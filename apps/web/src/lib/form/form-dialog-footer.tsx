@@ -12,8 +12,10 @@ export interface FormDialogFooterProps {
 
 /**
  * Standard Cancel/Submit footer for a form rendered inside `FormDialog`.
- * Reads submitting/canSubmit off the form context, so callers never wire
- * `disabled`/`loading` by hand. Pair with a form built on `useEntityForm`.
+ * Reads submitting state off the form context, so callers never wire
+ * `disabled`/`loading` by hand. Submit stays enabled while invalid so the user
+ * sees the errors (docs/web/08-form-design.md, Rule 3); only an in-flight
+ * request disables it. Pair with a form built on `useEntityForm`.
  *
  * Renders `DialogFooter` (the tinted band + divider from
  * `components/ui/dialog.tsx`) so forms rendered via the `content` render-prop
@@ -27,13 +29,13 @@ export function FormDialogFooter({
 	const form = useFormContext()
 
 	return (
-		<form.Subscribe selector={(state) => [state.isSubmitting, state.canSubmit] as const}>
-			{([isSubmitting, canSubmit]) => (
+		<form.Subscribe selector={(state) => state.isSubmitting}>
+			{(isSubmitting) => (
 				<DialogFooter>
 					<Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
 						{cancelLabel}
 					</Button>
-					<Button type="submit" disabled={isSubmitting || !canSubmit}>
+					<Button type="submit" disabled={isSubmitting}>
 						{isSubmitting && <Spinner className="size-3.5" />}
 						{submitLabel}
 					</Button>
