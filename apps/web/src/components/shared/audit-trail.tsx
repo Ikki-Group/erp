@@ -122,10 +122,7 @@ export function AuditTrail({
 							<RelativeTime value={entry.timestamp} className="text-xs text-muted-foreground" />
 						</div>
 						<div className="flex items-center gap-2">
-							<StatusBadge
-								variant={getActionVariant(entry.action)}
-								className="px-1.5 py-0 text-[10px]"
-							>
+							<StatusBadge variant={getActionVariant(entry.action)} className="px-1.5 py-0">
 								{formatAction(entry.action)}
 							</StatusBadge>
 						</div>
