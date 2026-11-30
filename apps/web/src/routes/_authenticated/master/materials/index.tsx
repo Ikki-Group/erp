@@ -98,7 +98,7 @@ function CategoryDialogBody({
 				<CategoryFormFields form={form} />
 				<FormDialogFooter
 					onCancel={() => close(false)}
-					submitLabel={defaultValues ? 'Simpan Perubahan' : 'Buat'}
+					submitLabel={defaultValues ? 'Simpan Perubahan' : 'Buat kategori'}
 				/>
 			</form>
 		</form.AppForm>

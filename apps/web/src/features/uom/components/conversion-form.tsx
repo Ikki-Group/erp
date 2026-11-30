@@ -78,7 +78,7 @@ export function ConversionFormBody({ onSaved, onCancel }: ConversionFormBodyProp
 					)}
 				</form.AppField>
 				<form.FormError />
-				<FormDialogFooter onCancel={onCancel} submitLabel="Buat" />
+				<FormDialogFooter onCancel={onCancel} submitLabel="Buat konversi" />
 			</FormRoot>
 		</form.AppForm>
 	)

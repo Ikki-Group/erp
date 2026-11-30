@@ -18,7 +18,7 @@ function NewUomPage() {
 			title="Tambah Satuan"
 			description="Buat satuan baru."
 			form={form}
-			submitLabel="Buat"
+			submitLabel="Buat satuan"
 			onCancel={onDone}
 		>
 			<UomFormFields form={form} />
