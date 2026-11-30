@@ -67,18 +67,28 @@ export function FormPage({
 		>
 			{children}
 
-			{/* Negative bottom offset cancels <main>'s padding (p-4 sm:p-6) so the bar sits flush with the viewport edge. */}
-			<div className="sticky -bottom-4 z-10 flex flex-wrap items-center justify-end gap-2 border-t bg-background pt-4 pb-4 max-sm:*:flex-1 sm:-bottom-6 sm:pb-6">
-				{actions}
-				<Button type="button" variant="outline" onClick={handleCancel} disabled={isSubmitting}>
-					{cancelLabel}
-				</Button>
-				{!readOnly && (
-					<LoadingButton type="submit" loading={isSubmitting}>
-						{submitLabel}
-					</LoadingButton>
-				)}
-			</div>
+			{/* Read-only pages have no footer: the top "Kembali" is the only way out.
+			    Negative bottom offset cancels <main>'s padding (p-4 sm:p-6) so the bar sits flush with the viewport edge. */}
+			{(!readOnly || actions) && (
+				<div className="sticky -bottom-4 z-10 flex flex-wrap items-center justify-end gap-2 border-t bg-background pt-4 pb-4 max-sm:*:flex-1 sm:-bottom-6 sm:pb-6">
+					{actions}
+					{!readOnly && (
+						<>
+							<Button
+								type="button"
+								variant="outline"
+								onClick={handleCancel}
+								disabled={isSubmitting}
+							>
+								{cancelLabel}
+							</Button>
+							<LoadingButton type="submit" loading={isSubmitting}>
+								{submitLabel}
+							</LoadingButton>
+						</>
+					)}
+				</div>
+			)}
 		</form>
 	)
 
