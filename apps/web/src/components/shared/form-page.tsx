@@ -75,7 +75,7 @@ export function FormPage({
 			>
 				{children}
 
-				<div className="sticky bottom-0 -mx-2 flex items-center justify-end gap-2 border-t bg-background/95 px-2 py-4 backdrop-blur">
+				<div className="sticky bottom-0 flex items-center justify-end gap-2 border-t bg-background/95 py-4 backdrop-blur">
 					{actions}
 					<Button type="button" variant="outline" onClick={handleCancel} disabled={isSubmitting}>
 						{cancelLabel}
