@@ -29,9 +29,9 @@ Scope: `apps/web` (36 static routes, 1474x986 and 390x844, light and dark spot c
 
 ### Still open
 
-- `serial` → identity/`bigint` primary keys: touches every table and FK; do it together with the next planned reset.
+- Done: identity primary keys (`generatedByDefaultAsIdentity`), `bigint` for `stock_movements` and `audit_logs` (migration `0016`). Dev and test reset and reseeded.
 - Two tab patterns (`PageTabs` vs `Tabs` in a card on the menu page).
-- Server tests: 219 pass, 2 fail, both from the test DB, not code. `company` reads a name the e2e suite overwrites ("PT. Ikki Test"). `order lines with modifiers` gets `50000.00` because the test DB still has scale 2 money columns although `0012_align_money_precision` is recorded as applied. Fix by resetting the test DB; `test:db:reset` skips because its guard expects `test-user` in `DATABASE_URL` and the test URL does not contain it.
+- Done: server tests 221/221 after the test DB reset. The reset guard now checks the database name (`*test*`); the old `test-user` URL check never matched the test URL.
 
 ## First-pass backlog (status above)
 
