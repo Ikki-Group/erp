@@ -113,6 +113,13 @@
       "when": 1796064807062,
       "tag": "0015_movement_enums_drop_unused_order_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796066581717,
+      "tag": "0016_identity_primary_keys",
+      "breakpoints": true
     }
   ]
 }

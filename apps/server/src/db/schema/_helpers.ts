@@ -1,9 +1,16 @@
-import { serial, timestamp, integer, boolean } from 'drizzle-orm/pg-core'
+import { bigint, timestamp, integer, boolean } from 'drizzle-orm/pg-core'
 
 // ─── Primary Key ───
 
+// Identity, not `serial` (the PostgreSQL-recommended form). "By default" so seeds and
+// fixtures may still insert explicit ids.
 export const pk = {
-	id: serial('id').primaryKey(),
+	id: integer('id').primaryKey().generatedByDefaultAsIdentity(),
+}
+
+/** For append-only, high-volume tables nothing references by FK (movements, audit). */
+export const bigPk = {
+	id: bigint('id', { mode: 'number' }).primaryKey().generatedByDefaultAsIdentity(),
 }
 
 // ─── Audit Columns ───

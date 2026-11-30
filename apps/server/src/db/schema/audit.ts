@@ -1,6 +1,6 @@
 import { pgTable, varchar, integer, jsonb, timestamp, index } from 'drizzle-orm/pg-core'
 
-import { pk } from './_helpers.ts'
+import { bigPk } from './_helpers.ts'
 import { locations } from './core.ts'
 import { users } from './iam.ts'
 
@@ -9,7 +9,7 @@ import { users } from './iam.ts'
 export const auditLogs = pgTable(
 	'audit_logs',
 	{
-		...pk,
+		...bigPk,
 		timestamp: timestamp('timestamp', { withTimezone: true }).notNull().defaultNow(),
 		userId: integer('user_id')
 			.notNull()

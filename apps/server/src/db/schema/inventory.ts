@@ -11,7 +11,7 @@ import {
 	uniqueIndex,
 } from 'drizzle-orm/pg-core'
 
-import { pk, auditBasicColumns } from './_helpers.ts'
+import { bigPk, pk, auditBasicColumns } from './_helpers.ts'
 import { locations } from './core.ts'
 import { users } from './iam.ts'
 import { materials } from './material.ts'
@@ -75,7 +75,7 @@ export const stockBalances = pgTable(
 export const stockMovements = pgTable(
 	'stock_movements',
 	{
-		...pk,
+		...bigPk,
 		materialId: integer('material_id')
 			.notNull()
 			.references(() => materials.id, { onDelete: 'restrict' }),
