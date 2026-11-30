@@ -1,7 +1,10 @@
+import { PhoneIcon, TruckIcon, WalletIcon } from 'lucide-react'
 import { z } from 'zod'
 
 import { isApiError } from '@/lib/api'
 import { useEntityEditor } from '@/lib/form/use-entity-editor'
+
+import { FormSection } from '@/components/shared/form-section'
 
 import { supplierResource } from '../api'
 import { SupplierCreateDto } from '../dto/index.ts'
@@ -106,52 +109,80 @@ export type SupplierForm = ReturnType<typeof useSupplierForm>
 /** The supplier form's field layout. Shared by the full-page create/edit routes. */
 export function SupplierFormFields({ form }: { form: SupplierForm }) {
 	return (
-		<div className="grid gap-4">
-			<div className="grid gap-4 sm:grid-cols-2">
-				<form.AppField name="code">
-					{(field) => <field.TextField label="Kode" placeholder="mis. SUP-001" />}
+		<>
+			<FormSection title="Identitas" icon={<TruckIcon />}>
+				<div className="grid gap-5 sm:grid-cols-[12rem_minmax(0,1fr)]">
+					<form.AppField name="code">
+						{(field) => <field.TextField label="Kode" placeholder="mis. SUP-001" />}
+					</form.AppField>
+					<form.AppField name="name">
+						{(field) => (
+							<field.TextField
+								label="Nama"
+								placeholder="mis. PT Sumber Makmur"
+								autoComplete="organization"
+							/>
+						)}
+					</form.AppField>
+				</div>
+			</FormSection>
+
+			<FormSection
+				title="Kontak"
+				description="Opsional. Dipakai tim pembelian untuk menghubungi pemasok."
+				icon={<PhoneIcon />}
+			>
+				<div className="grid gap-5 sm:grid-cols-2">
+					<form.AppField name="contactPerson">
+						{(field) => <field.TextField label="Narahubung (opsional)" autoComplete="name" />}
+					</form.AppField>
+					<form.AppField name="phone">
+						{(field) => (
+							<field.TextField
+								label="Telepon (opsional)"
+								type="tel"
+								inputMode="tel"
+								autoComplete="tel"
+							/>
+						)}
+					</form.AppField>
+				</div>
+				<form.AppField name="email">
+					{(field) => (
+						<field.TextField
+							label="Email (opsional)"
+							type="email"
+							inputMode="email"
+							autoComplete="email"
+						/>
+					)}
 				</form.AppField>
-				<form.AppField name="name">
-					{(field) => <field.TextField label="Nama" placeholder="mis. PT Sumber Makmur" />}
+				<form.AppField name="address">
+					{(field) => <field.TextField label="Alamat (opsional)" autoComplete="street-address" />}
 				</form.AppField>
-			</div>
+			</FormSection>
 
-			<div className="grid gap-4 sm:grid-cols-2">
-				<form.AppField name="contactPerson">
-					{(field) => <field.TextField label="Narahubung" placeholder="Opsional" />}
+			<FormSection title="Pembayaran & status" icon={<WalletIcon />}>
+				<form.AppField name="paymentTerms">
+					{(field) => (
+						<field.TextField
+							label="Termin pembayaran (opsional)"
+							description="Jumlah hari sampai tagihan jatuh tempo."
+							placeholder="mis. 30"
+							inputMode="numeric"
+							className="text-right font-mono tabular-nums sm:max-w-32"
+						/>
+					)}
 				</form.AppField>
-				<form.AppField name="phone">
-					{(field) => <field.TextField label="Telepon" placeholder="Opsional" />}
+				<form.AppField name="isActive">
+					{(field) => (
+						<field.SwitchField
+							label="Aktif"
+							description="Pemasok nonaktif tidak muncul di pilihan pembelian."
+						/>
+					)}
 				</form.AppField>
-			</div>
-
-			<form.AppField name="email">
-				{(field) => <field.TextField label="Email" placeholder="Opsional" />}
-			</form.AppField>
-
-			<form.AppField name="address">
-				{(field) => <field.TextField label="Alamat" placeholder="Opsional" />}
-			</form.AppField>
-
-			<form.AppField name="paymentTerms">
-				{(field) => (
-					<field.TextField
-						label="Termin Pembayaran (hari)"
-						placeholder="mis. 30"
-						inputMode="numeric"
-						className="text-right font-mono tabular-nums"
-					/>
-				)}
-			</form.AppField>
-
-			<form.AppField name="isActive">
-				{(field) => (
-					<field.SwitchField
-						label="Aktif"
-						description="Pemasok nonaktif tidak akan muncul di pilihan pembelian."
-					/>
-				)}
-			</form.AppField>
-		</div>
+			</FormSection>
+		</>
 	)
 }

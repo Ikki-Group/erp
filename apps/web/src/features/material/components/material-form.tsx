@@ -1,6 +1,9 @@
+import { BoxesIcon, PackageIcon, RulerIcon } from 'lucide-react'
 import { z } from 'zod'
 
 import { useEntityEditor } from '@/lib/form/use-entity-editor'
+
+import { FormSection } from '@/components/shared/form-section'
 
 import { UomLookupField } from '@/features/uom/components/uom-lookup-field'
 
@@ -109,67 +112,76 @@ interface MaterialFormFieldsProps {
 /** The material form's field layout. Shared by the full-page and dialog entry points. */
 export function MaterialFormFields({ form }: MaterialFormFieldsProps) {
 	return (
-		<div className="grid gap-4">
-			<div className="grid gap-4 sm:grid-cols-2">
-				<form.AppField name="code">
-					{(field) => <field.TextField label="Kode" placeholder="mis. MAT-001" />}
+		<>
+			<FormSection
+				title="Identitas"
+				description="Kode dan nama yang dipakai di stok, resep, dan pembelian."
+				icon={<PackageIcon />}
+			>
+				<div className="grid gap-5 sm:grid-cols-2">
+					<form.AppField name="code">
+						{(field) => <field.TextField label="Kode" placeholder="mis. MAT-001" />}
+					</form.AppField>
+					<form.AppField name="type">
+						{(field) => <field.SelectField label="Tipe" options={[...MATERIAL_TYPE_OPTIONS]} />}
+					</form.AppField>
+				</div>
+				<form.AppField name="name">
+					{(field) => <field.TextField label="Nama" placeholder="mis. Tepung Terigu" />}
 				</form.AppField>
-				<form.AppField name="type">
-					{(field) => <field.SelectField label="Tipe" options={[...MATERIAL_TYPE_OPTIONS]} />}
+				<form.AppField name="categoryId">
+					{() => (
+						<CategoryLookupField
+							label="Kategori (opsional)"
+							placeholder="Pilih kategori..."
+							description="Kosongkan untuk tanpa kategori."
+						/>
+					)}
 				</form.AppField>
-			</div>
+			</FormSection>
 
-			<form.AppField name="name">
-				{(field) => <field.TextField label="Nama" placeholder="mis. Tepung Terigu" />}
-			</form.AppField>
-
-			<form.AppField name="categoryId">
-				{() => (
-					<CategoryLookupField
-						label="Kategori"
-						placeholder="Pilih kategori..."
-						description="Opsional. Kosongkan pilihan untuk tanpa kategori."
-					/>
-				)}
-			</form.AppField>
-
-			<div className="grid gap-4 sm:grid-cols-2">
+			<FormSection
+				title="Satuan"
+				description="Satuan pembelian, stok, dan resep mengikuti satuan dasar bila dikosongkan."
+				icon={<RulerIcon />}
+			>
 				<form.AppField name="baseUomId">
-					{() => <UomLookupField label="Satuan Dasar" placeholder="Pilih satuan..." />}
+					{() => <UomLookupField label="Satuan dasar" placeholder="Pilih satuan..." />}
 				</form.AppField>
-				<form.AppField name="defaultPurchaseUomId">
-					{() => <UomLookupField label="Satuan Pembelian" placeholder="Sama dengan dasar" />}
-				</form.AppField>
-			</div>
+				<div className="grid gap-5 sm:grid-cols-3">
+					<form.AppField name="defaultPurchaseUomId">
+						{() => <UomLookupField label="Pembelian (opsional)" placeholder="Sama dengan dasar" />}
+					</form.AppField>
+					<form.AppField name="defaultStockUomId">
+						{() => <UomLookupField label="Stok (opsional)" placeholder="Sama dengan dasar" />}
+					</form.AppField>
+					<form.AppField name="defaultRecipeUomId">
+						{() => <UomLookupField label="Resep (opsional)" placeholder="Sama dengan dasar" />}
+					</form.AppField>
+				</div>
+			</FormSection>
 
-			<div className="grid gap-4 sm:grid-cols-2">
-				<form.AppField name="defaultStockUomId">
-					{() => <UomLookupField label="Satuan Stok" placeholder="Sama dengan dasar" />}
+			<FormSection title="Stok & status" icon={<BoxesIcon />}>
+				<form.AppField name="minStock">
+					{(field) => (
+						<field.TextField
+							label="Stok minimum (opsional)"
+							description="Bahan masuk daftar stok menipis di bawah angka ini."
+							placeholder="mis. 10.5"
+							inputMode="decimal"
+							className="text-right font-mono tabular-nums sm:max-w-48"
+						/>
+					)}
 				</form.AppField>
-				<form.AppField name="defaultRecipeUomId">
-					{() => <UomLookupField label="Satuan Resep" placeholder="Sama dengan dasar" />}
+				<form.AppField name="isActive">
+					{(field) => (
+						<field.SwitchField
+							label="Aktif"
+							description="Bahan nonaktif tidak muncul di pilihan."
+						/>
+					)}
 				</form.AppField>
-			</div>
-
-			<form.AppField name="minStock">
-				{(field) => (
-					<field.TextField
-						label="Stok Minimum"
-						placeholder="mis. 10.5 (opsional)"
-						inputMode="decimal"
-						className="text-right font-mono tabular-nums"
-					/>
-				)}
-			</form.AppField>
-
-			<form.AppField name="isActive">
-				{(field) => (
-					<field.SwitchField
-						label="Aktif"
-						description="Apakah bahan ini tersedia untuk digunakan."
-					/>
-				)}
-			</form.AppField>
-		</div>
+			</FormSection>
+		</>
 	)
 }
