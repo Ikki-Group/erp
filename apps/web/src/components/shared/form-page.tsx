@@ -67,7 +67,8 @@ export function FormPage({
 		>
 			{children}
 
-			<div className="sticky bottom-0 flex items-center justify-end gap-2 border-t bg-background/95 py-4 backdrop-blur">
+			{/* Negative bottom offset cancels <main>'s padding (p-4 sm:p-6) so the bar sits flush with the viewport edge. */}
+			<div className="sticky -bottom-4 z-10 flex items-center justify-end gap-2 border-t bg-background pt-4 pb-4 sm:-bottom-6 sm:pb-6">
 				{actions}
 				<Button type="button" variant="outline" onClick={handleCancel} disabled={isSubmitting}>
 					{cancelLabel}
