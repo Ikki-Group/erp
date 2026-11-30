@@ -81,9 +81,7 @@ export const tables = pgTable(
 		status: tableStatusEnum('status').notNull().default('available'),
 		isActive: boolean('is_active').notNull().default(true),
 	},
-	(t) => [
-		uniqueIndex('tables_location_number_uniq').on(t.locationId, t.number),
-	],
+	(t) => [uniqueIndex('tables_location_number_uniq').on(t.locationId, t.number)],
 )
 
 // ─── Cashier Shifts ───

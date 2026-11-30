@@ -184,7 +184,6 @@ describe('opname completion', () => {
 		expect(writes()).toHaveLength(0)
 	})
 
-
 	it('does not write when the pre-read fails, and a retry reads again before the single write', async () => {
 		detailResponse = async () => new Response('down', { status: 503 })
 		const { result } = mount()

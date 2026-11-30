@@ -81,9 +81,7 @@ export const modifierGroups = pgTable(
 		maxSelect: integer('max_select'),
 		...auditBasicColumns,
 	},
-	(t) => [
-		uniqueIndex('modifier_groups_location_name_uniq').on(t.locationId, t.name),
-	],
+	(t) => [uniqueIndex('modifier_groups_location_name_uniq').on(t.locationId, t.name)],
 )
 
 // ─── Modifier Options ───
