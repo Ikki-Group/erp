@@ -13,6 +13,7 @@ import {
 	DetailPage,
 	DetailSection,
 	StatCard,
+	StatGrid,
 } from '@/components/shared'
 import { CurrencyDisplay } from '@/components/shared/currency-display'
 import { PageError } from '@/components/shared/page-error'
@@ -130,7 +131,7 @@ function OverviewBody({
 	const { locations, people } = overview
 	return (
 		<>
-			<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+			<StatGrid>
 				<StatCard
 					title="Lokasi"
 					value={locations.total}
@@ -161,7 +162,7 @@ function OverviewBody({
 						/>
 					</>
 				)}
-			</div>
+			</StatGrid>
 			<DetailSection title="Lokasi Usaha" description={`Hari bisnis ${overview.businessDate}`}>
 				<ul className="space-y-3">
 					{overview.sites.map((site) => (

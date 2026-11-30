@@ -22,6 +22,7 @@ import {
 	EmptyState,
 	PageHeader,
 	StatCard,
+	StatGrid,
 	StatusBadge,
 } from '@/components/shared'
 import { InlineTip } from '@/components/shared/inline-tip.tsx'
@@ -178,7 +179,7 @@ function DashboardPage() {
 				}
 			/>
 
-			<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+			<StatGrid>
 				<StatCard
 					title="Stok Menipis"
 					value={lowStockCount}
@@ -208,7 +209,7 @@ function DashboardPage() {
 					description={isConsolidated ? 'Total semua lokasi' : 'Menunggu konfirmasi'}
 					isLoading={overviewQuery.isLoading || (!isConsolidated && receivingQuery.isLoading)}
 				/>
-			</div>
+			</StatGrid>
 
 			{isConsolidated && (
 				<InlineTip label="Semua lokasi">
