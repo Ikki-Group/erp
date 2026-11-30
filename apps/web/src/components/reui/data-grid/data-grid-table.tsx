@@ -802,7 +802,7 @@ function DataGridTableHeadRowCell<TData extends object>({
 			data-outer-pinned-col={isFirstStartPinned ? 'start' : isLastEndPinned ? 'end' : undefined}
 			data-last-col={isLastStartPinned ? 'start' : isFirstEndPinned ? 'end' : undefined}
 			className={cn(
-				'text-foreground relative h-10 text-left align-middle font-medium rtl:text-right has-[[role=checkbox]]:pe-0',
+				'relative h-10 text-left align-middle text-xs font-medium text-muted-foreground rtl:text-right has-[[role=checkbox]]:pe-0',
 				headerCellSpacing,
 				props.tableLayout?.headerBackground && 'bg-muted',
 				props.tableLayout?.cellBorder && 'border-e',
