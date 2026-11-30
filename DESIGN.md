@@ -19,6 +19,23 @@ Primary: 1474x986 desktop (back office). Secondary: 390x844 (POS/cashier on phon
 
 - Sidebar search button looks like a muted search field (`bg-sidebar-accent/50`), not a nav item; shows `⌘K` hint and a tooltip when collapsed.
 
+## Page templates
+
+Every authenticated page is one of these. Do not hand-build a page header, a location gate, a stat row or a form card.
+
+| Page             | Template (`components/shared`)     | Notes                                                                         |
+| ---------------- | ---------------------------------- | ----------------------------------------------------------------------------- |
+| List             | `EntityListPage`                   | `embedded` inside a tab panel (title becomes `h2`).                           |
+| Create / edit    | `EntityEditorPage` + `FormSection` | `aside={<FormAside />}` for guidance on `lg+`; never put required info there. |
+| Detail           | `DetailPage` + `DetailSection`     |                                                                               |
+| Wizard           | `WizardPage`                       | Receiving, transfers.                                                         |
+| Needs a location | `LocationRequiredPage`             | Offers one-click location buttons.                                            |
+| Anything else    | `PageShell`                        | One `h1` per page.                                                            |
+| Stat row         | `StatGrid` + `StatCard`            | Two per row on phones, four on desktop.                                       |
+| Card with header | `DataCard`                         | Same family as `FormSection`.                                                 |
+
+Forms follow `docs/web/08-form-design.md`. Submit is never disabled for invalid input, only while a request is in flight. Mark optional fields with "(opsional)" in the label, not the placeholder.
+
 ## Conventions (apps/web)
 
 Applies to `apps/web`. This is an **ERP application UI** (dashboards, data tables, forms, POS
