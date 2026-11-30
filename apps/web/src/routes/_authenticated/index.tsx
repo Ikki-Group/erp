@@ -109,13 +109,13 @@ function DashboardPage() {
 	const inTransitTransfers = transfersQuery.data?.data ?? []
 	const inTransitCount = transfersQuery.data?.meta?.total
 
-	// ─── Active stock counts (opname in progress) at the active location ───
+	// ─── Active stock counts (draft opnames) at the active location ───
 	const opnameQuery = useQuery({
 		...opnameResource.list.queryOptions({
 			page: 1,
 			limit: 1,
 			locationId: locationId!,
-			status: 'in_progress',
+			status: 'draft',
 		}),
 		enabled: locationId !== undefined,
 		refetchInterval: REFETCH_INTERVAL_MS,

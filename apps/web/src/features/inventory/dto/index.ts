@@ -181,14 +181,12 @@ export type TransferFilterDto = z.infer<typeof TransferFilterDto>
 
 // ─── Opname Enums ───
 
-export const OpnameStatusEnum = z.enum(['draft', 'in_progress', 'completed', 'cancelled'])
+export const OpnameStatusEnum = z.enum(['draft', 'completed'])
 export type OpnameStatusEnum = z.infer<typeof OpnameStatusEnum>
 
 export const OPNAME_STATUS_LABELS: Record<OpnameStatusEnum, string> = {
 	draft: 'Draf',
-	in_progress: 'Sedang Berjalan',
 	completed: 'Selesai',
-	cancelled: 'Dibatalkan',
 }
 
 // ─── Response: Opname Line ───

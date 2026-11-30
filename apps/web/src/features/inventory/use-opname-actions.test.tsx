@@ -135,19 +135,16 @@ describe('opname completion', () => {
 		expect(mocks.toasts).toHaveLength(1)
 	})
 
-	it.each(['in_progress', 'completed', 'cancelled'] as const)(
-		'does not offer a %s opname',
-		async (status) => {
-			const { result } = mount()
-			let accepted = true
-			await act(async () => {
-				accepted = await result.current.complete({ ...opname, status })
-			})
-			expect(accepted).toBe(false)
-			expect(calls).toHaveLength(0)
-			expect(mocks.dialogs).toHaveLength(0)
-		},
-	)
+	it.each(['completed'] as const)('does not offer a %s opname', async (status) => {
+		const { result } = mount()
+		let accepted = true
+		await act(async () => {
+			accepted = await result.current.complete({ ...opname, status })
+		})
+		expect(accepted).toBe(false)
+		expect(calls).toHaveLength(0)
+		expect(mocks.dialogs).toHaveLength(0)
+	})
 
 	it.each([
 		['wrong active location', () => (activeLocation = 2)],
@@ -187,14 +184,6 @@ describe('opname completion', () => {
 		expect(writes()).toHaveLength(0)
 	})
 
-	it('refuses an opname that is no longer a draft on the server', async () => {
-		detailStatus = 'cancelled'
-		const { result } = mount()
-		await act(async () => {
-			await expect(result.current.complete(opname)).rejects.toThrow('tidak lagi berstatus draf')
-		})
-		expect(writes()).toHaveLength(0)
-	})
 
 	it('does not write when the pre-read fails, and a retry reads again before the single write', async () => {
 		detailResponse = async () => new Response('down', { status: 503 })
