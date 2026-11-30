@@ -14,6 +14,7 @@ import type { DataGridFeatures } from '@/components/reui/data-grid/data-grid'
 import { EntityListPage } from '@/components/shared/entity-list-page'
 import { formDialog } from '@/components/shared/form-dialog'
 import { LocationRequiredPage } from '@/components/shared/location-required-page'
+import { PageSection } from '@/components/shared/page-section'
 import { PageTabs, pageTabPanelId } from '@/components/shared/page-tabs'
 import { usePermissionCheck } from '@/components/shared/permission-gate'
 import { TableToolbar } from '@/components/shared/table-toolbar'
@@ -296,16 +297,17 @@ function CategoryManagement({ location }: { location: AuthLocation }) {
 	})
 	if (!canRead && !canCreate) return null
 	return (
-		<section className="space-y-3" aria-label="Kategori menu">
-			<div className="flex flex-wrap items-center justify-between gap-3">
-				<h2 className="text-sm font-medium">Kategori</h2>
-				{canCreate && (
+		<PageSection
+			title="Kategori"
+			actions={
+				canCreate && (
 					<Button size="sm" variant="outline" onClick={() => openCategory()}>
 						<TagIcon />
 						Tambah Kategori
 					</Button>
-				)}
-			</div>
+				)
+			}
+		>
 			{canRead && (
 				<>
 					{failed.length > 0 && (
@@ -383,7 +385,7 @@ function CategoryManagement({ location }: { location: AuthLocation }) {
 					)}
 				</>
 			)}
-		</section>
+		</PageSection>
 	)
 }
 
