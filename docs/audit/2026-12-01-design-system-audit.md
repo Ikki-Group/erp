@@ -13,7 +13,27 @@ Scope: `apps/web` (36 static routes, 1474x986 and 390x844, light and dark spot c
 | Text | Badge text 11px → 12px (`text-xs`), audit badge 10px override removed. English edit descriptions ("Update details for …") translated. |
 | Database | 11 single-column indexes dropped where a composite index or unique constraint already starts with that column (migration `0014`, not applied yet). |
 
-## Backlog (not done, by priority)
+## Second pass (same day)
+
+| Item | Result |
+| --- | --- |
+| Dev server stalls | Not reproducible after stopping overlapping ego-browser sessions: 16 cold loads took 340–1140 ms. The ~60 s stalls coincided with two automation sessions driving one tab while files changed (HMR reloads). Re-open if seen with a single session. |
+| Remaining forms | Users, roles, company, uom, menu item, modifier group, recipe, payment method, table, voucher now use `FormSection`. Table and voucher editors moved from hand-composed `AppForm` + `FormPage` + guard to `EntityEditorPage`. |
+| Retry workaround | "Coba lagi simpan" buttons (company, payment method, users) removed; the submit button retries because it is no longer gated on validity. |
+| Primary verbs | Create buttons name the object ("Buat bahan", "Buat pengguna", …). Phones get full-width form actions. |
+| Headings | Secondary list sections (Kategori, Konversi) use `PageSection`. POS new order has an `h1`. |
+| Mobile toolbar | Menu category filter takes its own row on phones. |
+| Unlabeled controls | False positive: Base UI hidden inputs (`aria-hidden`, `tabindex=-1`). |
+| Database | Migrations `0014` and `0015` applied to dev and test. `stock_movements.type`/`reference_type` are enums; `orders.billing_mode`/`customer_id` dropped; `vouchers` usage ≤ limit check; `opname_status` is `draft`/`completed`. |
+| Bug | Dashboard "Opname Aktif" queried `in_progress`, a status no code writes, so it always showed 0. Now counts drafts. |
+
+### Still open
+
+- `serial` → identity/`bigint` primary keys: touches every table and FK; do it together with the next planned reset.
+- Two tab patterns (`PageTabs` vs `Tabs` in a card on the menu page).
+- Server tests: 219 pass, 2 fail, both from the test DB, not code. `company` reads a name the e2e suite overwrites ("PT. Ikki Test"). `order lines with modifiers` gets `50000.00` because the test DB still has scale 2 money columns although `0012_align_money_precision` is recorded as applied. Fix by resetting the test DB; `test:db:reset` skips because its guard expects `test-user` in `DATABASE_URL` and the test URL does not contain it.
+
+## First-pass backlog (status above)
 
 ### High
 
