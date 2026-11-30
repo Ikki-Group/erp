@@ -4,9 +4,7 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 
 import { useUnsavedChangesGuard } from '@/lib/form/index.ts'
 
-import { EmptyState } from '@/components/shared/empty-state.tsx'
-import { LocationChoices } from '@/components/shared/location-required-page.tsx'
-import { PageHeader } from '@/components/shared/page-header.tsx'
+import { LocationRequiredPage } from '@/components/shared/location-required-page.tsx'
 import { WizardPage } from '@/components/shared/wizard-page.tsx'
 
 import { toast } from '@/components/ui/toast'
@@ -32,17 +30,11 @@ function NewTransferPage() {
 
 	if (!activeLocation) {
 		return (
-			<div className="space-y-6">
-				<PageHeader
-					title="Buat Transfer"
-					description="Buat permintaan transfer bahan antar lokasi."
-				/>
-				<EmptyState
-					title="Pilih lokasi"
-					description="Pilih lokasi aktif untuk membuat transfer."
-					action={<LocationChoices />}
-				/>
-			</div>
+			<LocationRequiredPage
+				title="Buat Transfer"
+				description="Buat permintaan transfer bahan antar lokasi."
+				message="Pilih lokasi untuk membuat transfer."
+			/>
 		)
 	}
 

@@ -5,7 +5,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { ArrowLeftIcon, BoxesIcon, HistoryIcon, PackageIcon } from 'lucide-react'
 
 import { EmptyState } from '@/components/shared/empty-state'
-import { LocationChoices } from '@/components/shared/location-required-page.tsx'
+import { LocationRequiredPage } from '@/components/shared/location-required-page.tsx'
 import { PageHeader } from '@/components/shared/page-header'
 import { PageTabs, pageTabPanelId } from '@/components/shared/page-tabs'
 import type { PageTab } from '@/components/shared/page-tabs'
@@ -50,18 +50,12 @@ function StockPage() {
 
 	if (!activeLocation) {
 		return (
-			<div className="space-y-6">
-				<PageHeader
-					title="Stok Inventori"
-					description="Lihat saldo stok dan riwayat pergerakan barang."
-				/>
-				<EmptyState
-					title="Pilih lokasi"
-					description="Pilih lokasi aktif untuk melihat data stok."
-					icon={<PackageIcon className="size-5" />}
-					action={<LocationChoices />}
-				/>
-			</div>
+			<LocationRequiredPage
+				title="Stok Inventori"
+				description="Lihat saldo stok dan riwayat pergerakan barang."
+				message="Pilih lokasi untuk melihat data stok."
+				icon={<PackageIcon />}
+			/>
 		)
 	}
 

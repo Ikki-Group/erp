@@ -17,7 +17,7 @@ import { DataTable } from '@/components/data-table/data-table'
 import type { DataGridFeatures } from '@/components/reui/data-grid/data-grid'
 import type { DateRange } from '@/components/shared/date-range-filter'
 import { EmptyState } from '@/components/shared/empty-state'
-import { LocationChoices } from '@/components/shared/location-required-page.tsx'
+import { LocationRequiredPage } from '@/components/shared/location-required-page.tsx'
 import { PageError } from '@/components/shared/page-error'
 import { PageHeader } from '@/components/shared/page-header'
 import { usePermissionCheck } from '@/components/shared/permission-gate'
@@ -229,14 +229,11 @@ function OrdersPage() {
 
 	if (!locationId) {
 		return (
-			<div className="space-y-6">
-				<PageHeader title="Riwayat Pesanan" description="Daftar pesanan POS." />
-				<EmptyState
-					title="Tidak ada lokasi dipilih"
-					description="Pilih lokasi untuk melihat riwayat order."
-					action={<LocationChoices />}
-				/>
-			</div>
+			<LocationRequiredPage
+				title="Riwayat Pesanan"
+				description="Daftar pesanan POS."
+				message="Pilih lokasi untuk melihat riwayat pesanan."
+			/>
 		)
 	}
 
