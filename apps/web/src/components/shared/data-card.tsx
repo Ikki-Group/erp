@@ -33,8 +33,8 @@ export function DataCard({
 			data-slot="data-card"
 			className={cn('min-w-0 rounded-lg border bg-card text-card-foreground', className)}
 		>
-			<div className="flex flex-wrap items-start justify-between gap-4 border-b px-4 py-3.5">
-				<div className="flex min-w-0 items-start gap-3">
+			<div className="flex flex-wrap items-start justify-between gap-4 border-b px-4 py-3.5 sm:flex-nowrap">
+				<div className="flex min-w-0 flex-1 items-start gap-3">
 					{icon && (
 						<IconTile variant="soft" size="sm" className={TONE_CLASS[tone]}>
 							{icon}
