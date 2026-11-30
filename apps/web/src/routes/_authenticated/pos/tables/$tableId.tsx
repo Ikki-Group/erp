@@ -1,9 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 
-import { useUnsavedChangesGuard } from '@/lib/form/index.ts'
-
-import { FormPage } from '@/components/shared/form-page.tsx'
+import { EntityEditorPage } from '@/components/shared/entity-editor-page.tsx'
 import { PageSkeleton } from '@/components/shared/page-skeleton.tsx'
 
 import { toast } from '@/components/ui/toast'
@@ -61,19 +59,15 @@ function EditTableForm({ table, onDone }: EditTableFormProps) {
 		},
 	})
 
-	useUnsavedChangesGuard(form)
-
 	return (
-		<form.AppForm>
-			<FormPage
-				title="Ubah Meja"
-				description={`Perbarui data meja ${table.number}.`}
-				form={form}
-				submitLabel="Simpan Perubahan"
-				onCancel={onDone}
-			>
-				<TableFormFields form={form} />
-			</FormPage>
-		</form.AppForm>
+		<EntityEditorPage
+			title="Ubah Meja"
+			description={`Perbarui data meja ${table.number}.`}
+			form={form}
+			submitLabel="Simpan Perubahan"
+			onCancel={onDone}
+		>
+			<TableFormFields form={form} />
+		</EntityEditorPage>
 	)
 }

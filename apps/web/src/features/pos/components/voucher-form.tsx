@@ -1,6 +1,9 @@
+import { CalendarRangeIcon, PercentIcon, TicketIcon } from 'lucide-react'
 import { z } from 'zod'
 
 import { useEntityForm } from '@/lib/form/index.ts'
+
+import { FormSection } from '@/components/shared/form-section'
 
 import { VOUCHER_TYPE_OPTIONS, VoucherTypeEnum } from '../dto/index.ts'
 import type { VoucherDto } from '../dto/index.ts'
@@ -95,82 +98,89 @@ export type VoucherForm = ReturnType<typeof useVoucherForm>
 
 export function VoucherFormFields({ form }: { form: VoucherForm }) {
 	return (
-		<div className="grid gap-4">
-			<div className="grid grid-cols-2 gap-4">
-				<form.AppField name="code">
-					{(field) => <field.TextField label="Kode" placeholder="mis. DISKON20" />}
+		<>
+			<FormSection title="Voucher" icon={<TicketIcon />}>
+				<div className="grid gap-5 sm:grid-cols-2">
+					<form.AppField name="code">
+						{(field) => <field.TextField label="Kode" placeholder="mis. DISKON20" />}
+					</form.AppField>
+					<form.AppField name="type">
+						{(field) => <field.SelectField label="Tipe" options={[...VOUCHER_TYPE_OPTIONS]} />}
+					</form.AppField>
+				</div>
+				<form.AppField name="name">
+					{(field) => <field.TextField label="Nama" placeholder="mis. Diskon 20% Semua Item" />}
 				</form.AppField>
-				<form.AppField name="type">
-					{(field) => <field.SelectField label="Tipe" options={[...VOUCHER_TYPE_OPTIONS]} />}
-				</form.AppField>
-			</div>
+			</FormSection>
 
-			<form.AppField name="name">
-				{(field) => <field.TextField label="Nama" placeholder="mis. Diskon 20% Semua Item" />}
-			</form.AppField>
-
-			<div className="grid grid-cols-2 gap-4">
+			<FormSection title="Potongan" icon={<PercentIcon />}>
+				<div className="grid gap-5 sm:grid-cols-2">
+					<form.Subscribe selector={(state) => state.values.type}>
+						{(type) => (
+							<form.AppField name="value">
+								{(field) =>
+									type === 'percentage' ? (
+										<field.TextField
+											label="Nilai (%)"
+											placeholder="mis. 20"
+											inputMode="decimal"
+											className="text-right font-mono tabular-nums"
+										/>
+									) : (
+										<field.CurrencyField label="Nilai" />
+									)
+								}
+							</form.AppField>
+						)}
+					</form.Subscribe>
+					<form.AppField name="minPurchase">
+						{(field) => <field.CurrencyField label="Min. pembelian (opsional)" />}
+					</form.AppField>
+				</div>
 				<form.Subscribe selector={(state) => state.values.type}>
-					{(type) => (
-						<form.AppField name="value">
-							{(field) =>
-								type === 'percentage' ? (
-									<field.TextField label="Nilai (%)" placeholder="mis. 20" />
-								) : (
-									<field.CurrencyField label="Nilai" />
-								)
-							}
-						</form.AppField>
-					)}
+					{(type) =>
+						type === 'percentage' && (
+							<form.AppField name="maxDiscount">
+								{(field) => (
+									<field.CurrencyField
+										label="Maks. diskon (opsional)"
+										description="Batas rupiah untuk diskon persentase."
+									/>
+								)}
+							</form.AppField>
+						)
+					}
 				</form.Subscribe>
-				<form.AppField name="minPurchase">
-					{(field) => <field.CurrencyField label="Min. Pembelian" description="Opsional" />}
+			</FormSection>
+
+			<FormSection title="Masa berlaku & pemakaian" icon={<CalendarRangeIcon />}>
+				<div className="grid gap-5 sm:grid-cols-2">
+					<form.AppField name="validFrom">
+						{(field) => <field.DatePickerField label="Berlaku dari" />}
+					</form.AppField>
+					<form.AppField name="validUntil">
+						{(field) => <field.DatePickerField label="Berlaku sampai" />}
+					</form.AppField>
+				</div>
+				<form.AppField name="usageLimit">
+					{(field) => (
+						<field.TextField
+							label="Batas pemakaian (opsional)"
+							description="Kosongkan untuk pemakaian tak terbatas."
+							inputMode="numeric"
+							className="text-right font-mono tabular-nums sm:max-w-40"
+						/>
+					)}
 				</form.AppField>
-			</div>
-
-			<form.Subscribe selector={(state) => state.values.type}>
-				{(type) =>
-					type === 'percentage' && (
-						<form.AppField name="maxDiscount">
-							{(field) => (
-								<field.CurrencyField label="Maks. Diskon" description="Batasi jumlah diskon" />
-							)}
-						</form.AppField>
-					)
-				}
-			</form.Subscribe>
-
-			<div className="grid grid-cols-2 gap-4">
-				<form.AppField name="validFrom">
-					{(field) => <field.DatePickerField label="Berlaku Dari" />}
+				<form.AppField name="isActive">
+					{(field) => (
+						<field.SwitchField
+							label="Aktif"
+							description="Voucher nonaktif tidak dapat dipakai saat pembayaran."
+						/>
+					)}
 				</form.AppField>
-				<form.AppField name="validUntil">
-					{(field) => <field.DatePickerField label="Berlaku Sampai" />}
-				</form.AppField>
-			</div>
-
-			<form.AppField name="usageLimit">
-				{(field) => (
-					<field.TextField
-						label="Batas Pemakaian"
-						placeholder="Kosongkan untuk pemakaian tak terbatas"
-						description="Kosongkan untuk pemakaian tak terbatas"
-					/>
-				)}
-			</form.AppField>
-
-			<form.AppField name="isActive">
-				{(field) => (
-					<field.SwitchField
-						label="Aktif"
-						description="Voucher nonaktif tidak dapat dipakai saat pembayaran."
-					/>
-				)}
-			</form.AppField>
-
-			<form.AppForm>
-				<form.FormError />
-			</form.AppForm>
-		</div>
+			</FormSection>
+		</>
 	)
 }

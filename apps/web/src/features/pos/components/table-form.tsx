@@ -1,6 +1,9 @@
+import { ArmchairIcon } from 'lucide-react'
 import { z } from 'zod'
 
 import { useEntityForm } from '@/lib/form/index.ts'
+
+import { FormSection } from '@/components/shared/form-section'
 
 import type { TableDto } from '../dto/index.ts'
 
@@ -47,21 +50,27 @@ export type TableForm = ReturnType<typeof useTableForm>
 
 export function TableFormFields({ form }: { form: TableForm }) {
 	return (
-		<div className="grid gap-4">
-			<form.AppField name="number">
-				{(field) => <field.TextField label="Nomor / Nama" placeholder="mis. T-01 atau Meja 1" />}
-			</form.AppField>
-			<form.AppField name="capacity">
-				{(field) => <field.TextField label="Kapasitas" placeholder="4" />}
-			</form.AppField>
+		<FormSection title="Meja" icon={<ArmchairIcon />}>
+			<div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_8rem]">
+				<form.AppField name="number">
+					{(field) => <field.TextField label="Nomor / nama" placeholder="mis. T-01 atau Meja 1" />}
+				</form.AppField>
+				<form.AppField name="capacity">
+					{(field) => (
+						<field.TextField
+							label="Kapasitas"
+							placeholder="4"
+							inputMode="numeric"
+							className="text-right font-mono tabular-nums"
+						/>
+					)}
+				</form.AppField>
+			</div>
 			<form.AppField name="isActive">
 				{(field) => (
-					<field.SwitchField label="Aktif" description="Meja nonaktif tidak akan muncul di POS." />
+					<field.SwitchField label="Aktif" description="Meja nonaktif tidak muncul di POS." />
 				)}
 			</form.AppField>
-			<form.AppForm>
-				<form.FormError />
-			</form.AppForm>
-		</div>
+		</FormSection>
 	)
 }

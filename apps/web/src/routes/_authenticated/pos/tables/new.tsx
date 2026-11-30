@@ -1,11 +1,8 @@
 import { useMutation } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 
-import { useUnsavedChangesGuard } from '@/lib/form/index.ts'
-
-import { EmptyState } from '@/components/shared/empty-state.tsx'
-import { FormPage } from '@/components/shared/form-page.tsx'
-import { PageHeader } from '@/components/shared/page-header.tsx'
+import { EntityEditorPage } from '@/components/shared/entity-editor-page.tsx'
+import { LocationRequiredPage } from '@/components/shared/location-required-page.tsx'
 
 import { toast } from '@/components/ui/toast'
 
@@ -36,31 +33,25 @@ function NewTablePage() {
 		},
 	})
 
-	useUnsavedChangesGuard(form)
-
 	if (!activeLocation) {
 		return (
-			<div className="space-y-6">
-				<PageHeader title="Tambah Meja" description="Buat meja baru untuk lokasi ini." />
-				<EmptyState
-					title="Belum ada lokasi dipilih"
-					description="Pilih lokasi untuk mengelola meja."
-				/>
-			</div>
+			<LocationRequiredPage
+				title="Tambah Meja"
+				description="Buat meja baru untuk lokasi ini."
+				message="Pilih lokasi untuk mengelola meja."
+			/>
 		)
 	}
 
 	return (
-		<form.AppForm>
-			<FormPage
-				title="Tambah Meja"
-				description="Buat meja baru untuk lokasi ini."
-				form={form}
-				submitLabel="Buat"
-				onCancel={() => navigate({ to: '/pos/tables' })}
-			>
-				<TableFormFields form={form} />
-			</FormPage>
-		</form.AppForm>
+		<EntityEditorPage
+			title="Tambah Meja"
+			description="Buat meja baru untuk lokasi ini."
+			form={form}
+			submitLabel="Buat meja"
+			onCancel={() => navigate({ to: '/pos/tables' })}
+		>
+			<TableFormFields form={form} />
+		</EntityEditorPage>
 	)
 }
