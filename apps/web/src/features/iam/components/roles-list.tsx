@@ -152,6 +152,7 @@ export function RolesList({ searchParams }: RolesListProps) {
 
 	return (
 		<EntityListPage
+			embedded
 			title="Peran"
 			description="Kelola peran dan kumpulan izinnya."
 			createAction={addRoleAction}

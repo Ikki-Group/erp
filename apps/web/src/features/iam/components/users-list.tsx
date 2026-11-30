@@ -161,6 +161,7 @@ export function UsersList({ searchParams }: UsersListProps) {
 
 	return (
 		<EntityListPage
+			embedded
 			title="Pengguna"
 			description="Kelola akun pengguna dan penugasan perannya."
 			createAction={
