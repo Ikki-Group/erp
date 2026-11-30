@@ -10,6 +10,7 @@ import { createEntityColumns, listSearchSchema, useResourceList } from '@/compon
 import type { DataGridFeatures } from '@/components/reui/data-grid/data-grid'
 import { EntityListPage } from '@/components/shared/entity-list-page'
 import { formDialog } from '@/components/shared/form-dialog'
+import { PageSection } from '@/components/shared/page-section'
 import { PermissionGate, usePermissionCheck } from '@/components/shared/permission-gate'
 import { TableToolbar } from '@/components/shared/table-toolbar'
 import { useWorkflowAction } from '@/components/shared/workflow-action'
@@ -194,8 +195,7 @@ function UomPage() {
 				}
 			/>
 
-			<div className="mt-6 space-y-3">
-				<h3 className="text-sm font-medium">Konversi</h3>
+			<PageSection title="Konversi" className="mt-6">
 				{conversionsQuery.isError && (
 					<div
 						role="alert"
@@ -250,7 +250,7 @@ function UomPage() {
 						))}
 					</div>
 				)}
-			</div>
+			</PageSection>
 		</>
 	)
 }

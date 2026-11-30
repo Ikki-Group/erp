@@ -59,7 +59,7 @@ function EditMaterialForm({ material, onDone }: EditMaterialFormProps) {
 	return (
 		<EntityEditorPage
 			title="Ubah Bahan"
-			description={`Update details for ${material.name}.`}
+			description={`Perbarui data ${material.name}.`}
 			form={form}
 			submitLabel="Simpan Perubahan"
 			onCancel={onDone}

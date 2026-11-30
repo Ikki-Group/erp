@@ -52,7 +52,6 @@ export const supplierMaterials = pgTable(
 	},
 	(t) => [
 		uniqueIndex('supplier_materials_supplier_material_uniq').on(t.supplierId, t.materialId),
-		index('supplier_materials_supplier_id_idx').on(t.supplierId),
 		index('supplier_materials_material_id_idx').on(t.materialId),
 		index('supplier_materials_uom_id_idx').on(t.uomId),
 	],

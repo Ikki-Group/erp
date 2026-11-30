@@ -10,7 +10,7 @@ async function createMaterial(page: Page, code: string, name: string) {
 	await page.getByLabel('Nama').fill(name)
 	await page.getByRole('combobox', { name: 'Satuan Dasar' }).fill('Kilogram')
 	await page.getByRole('option', { name: /Kilogram/u }).click()
-	await page.getByRole('button', { name: 'Buat', exact: true }).click()
+	await page.getByRole('button', { name: 'Buat bahan', exact: true }).click()
 	await expect(page.getByText('Bahan berhasil dibuat.')).toBeVisible()
 }
 
@@ -136,7 +136,10 @@ test.describe('Materials - Category CRUD', () => {
 		await expect(page.getByRole('heading', { name: 'Tambah Kategori' })).toBeVisible()
 
 		await page.getByLabel('Nama').fill(name)
-		await page.getByRole('dialog').getByRole('button', { name: 'Buat', exact: true }).click()
+		await page
+			.getByRole('dialog')
+			.getByRole('button', { name: 'Buat kategori', exact: true })
+			.click()
 
 		await expect(page.getByText('Kategori berhasil dibuat.')).toBeVisible()
 		await expect(page.getByText(name, { exact: true })).toBeVisible()
@@ -161,7 +164,10 @@ test.describe('Materials - Category CRUD', () => {
 		// Create a category so the inline edit button has a target.
 		await page.getByRole('button', { name: 'Tambah Kategori' }).click()
 		await page.getByLabel('Nama').fill(name)
-		await page.getByRole('dialog').getByRole('button', { name: 'Buat', exact: true }).click()
+		await page
+			.getByRole('dialog')
+			.getByRole('button', { name: 'Buat kategori', exact: true })
+			.click()
 		await expect(page.getByText('Kategori berhasil dibuat.')).toBeVisible()
 
 		const categoryRow = page.getByText(name, { exact: true }).locator('..')

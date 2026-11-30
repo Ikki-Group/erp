@@ -18,7 +18,7 @@ function NewRolePage() {
 			title="Tambah Peran"
 			description="Buat peran baru dengan izin tertentu."
 			form={form}
-			submitLabel="Buat"
+			submitLabel="Buat peran"
 			onCancel={onDone}
 		>
 			<RoleFormFields form={form} />

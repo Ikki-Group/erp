@@ -28,6 +28,8 @@ export interface EntityListPageProps<TFeatures extends TableFeatures, TData exte
 	emptyMessage?: string
 	toolbar?: ReactNode
 	onRowClick?: (row: TData) => void
+	/** Rendered inside another page (a tab panel): title becomes an `h2`. */
+	embedded?: boolean
 	className?: string
 }
 
@@ -42,6 +44,7 @@ export function EntityListPage<TFeatures extends TableFeatures, TData extends ob
 	emptyMessage,
 	toolbar,
 	onRowClick,
+	embedded = false,
 	className,
 }: EntityListPageProps<TFeatures, TData>) {
 	const showRecordEmpty = list.state === 'record-empty' && emptyState
@@ -49,6 +52,7 @@ export function EntityListPage<TFeatures extends TableFeatures, TData extends ob
 		<PageShell
 			title={title}
 			description={description}
+			level={embedded ? 2 : 1}
 			actions={
 				actions || createAction ? (
 					<>

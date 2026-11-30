@@ -8,7 +8,7 @@ async function createTable(page: Page, number: string) {
 	await page.goto('/pos/tables/new')
 	await page.getByLabel('Nomor / Nama').fill(number)
 	await page.getByLabel('Kapasitas').fill('6')
-	await page.getByRole('button', { name: 'Buat' }).click()
+	await page.getByRole('button', { name: 'Buat meja' }).click()
 	await expect(page.getByText('Meja berhasil dibuat.')).toBeVisible()
 }
 

@@ -18,7 +18,7 @@ function NewMaterialPage() {
 			title="Tambah Bahan"
 			description="Buat bahan baru."
 			form={form}
-			submitLabel="Buat"
+			submitLabel="Buat bahan"
 			onCancel={onDone}
 		>
 			<MaterialFormFields form={form} />

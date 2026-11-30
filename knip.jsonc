@@ -38,9 +38,15 @@
 			],
 			"project": ["src/**/*.{ts,tsx,css}"],
 			// Router codegen is done by @tanstack/router-plugin; the CLI is unused.
-			"ignoreDependencies": ["@tanstack/router-cli"],
-			// Dead convenience wrapper (all call sites use @/components/ui/toast).
-			"ignoreFiles": ["src/lib/toast.ts"],
+			// shiki backs the code highlighter kept for the vendored AI/Code components.
+			"ignoreDependencies": ["@tanstack/router-cli", "shiki"],
+			// Dead convenience wrapper (all call sites use @/components/ui/toast);
+			// highlighter files are kept for the AI/Code components, not wired up yet.
+			"ignoreFiles": [
+				"src/lib/toast.ts",
+				"src/lib/highlighter.tsx",
+				"src/hooks/use-highlighted-code.ts",
+			],
 			// Helpers exported for tests/colocated use but only used in-file.
 			"ignoreExportsUsedInFile": true,
 		},

@@ -12,6 +12,7 @@ import type { DataGridFeatures } from '@/components/reui/data-grid/data-grid'
 import { ActionMenu } from '@/components/shared/action-menu'
 import { confirm } from '@/components/shared/confirm'
 import { EmptyState } from '@/components/shared/empty-state'
+import { LocationRequiredPage } from '@/components/shared/location-required-page.tsx'
 import { PageError } from '@/components/shared/page-error'
 import { PageHeader } from '@/components/shared/page-header'
 import { usePermissionCheck } from '@/components/shared/permission-gate'
@@ -157,13 +158,11 @@ function TablesPage() {
 
 	if (!locationId) {
 		return (
-			<div className="space-y-6">
-				<PageHeader title="Meja" description="Kelola meja makan di tempat untuk lokasi ini." />
-				<EmptyState
-					title="Belum ada lokasi dipilih"
-					description="Pilih lokasi untuk mengelola meja."
-				/>
-			</div>
+			<LocationRequiredPage
+				title="Meja"
+				description="Kelola meja makan di tempat untuk lokasi ini."
+				message="Pilih lokasi untuk mengelola meja."
+			/>
 		)
 	}
 

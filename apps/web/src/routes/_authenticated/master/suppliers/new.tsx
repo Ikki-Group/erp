@@ -18,7 +18,7 @@ function NewSupplierPage() {
 			title="Tambah Pemasok"
 			description="Buat pemasok baru."
 			form={form}
-			submitLabel="Buat"
+			submitLabel="Buat pemasok"
 			onCancel={onDone}
 		>
 			<SupplierFormFields form={form} />

@@ -1,0 +1,18 @@
+# Worklog
+
+Shared, append-only log of finished units of work by every agent and person. Read the last ~20 entries before starting, to see what just changed and what is open. Rules are in `AGENTS.md` (Git and Worklog).
+Format, one entry per line, newest at the bottom:
+`- YYYY-MM-DD <agent> [<area>]: what changed and why. Open: <follow-up, if any>.`
+No sha: `git log -- WORKLOG.md` maps each entry to its commit. Past ~200 lines, move entries older than 30 days to `docs/worklog-archive.md`.
+
+---
+
+- 2026-11-21 kiro [tooling]: added AGENTS.md hard rules + Definition of Done, skills `ikki-web-ui`/`ikki-server-slice`/`ikki-db-change`, WORKLOG.md, DESIGN.md; modelled on valto/arizta. Open: sidebar search button contrast needs a browser check.
+- 2026-11-21 kiro [tooling]: removed .kiro (steering merged into DESIGN.md, hooks and mcp.json dropped); AGENTS.md + .agents/skills are the single source.
+- 2026-11-30 kiro [web]: sidebar search button restyled as muted field (bg-sidebar-accent/50, text /70, soft Kbd chips); checked 1474x986 light+dark, overflow 0. Open: other viewports (390x844) not checked.
+- 2026-12-01 kiro [web]: desktop pass 1: removed content-area backdrop (slow paint, tinted cards), table header xs/muted, dashboard collapses empty panels in all-locations mode, Indonesian relative time, one-click location choices on location-required states, aligned company metrics, form footer, header location label. Checked 1474x986 light/dark, overflow 0. Open: suppliers, stock, audit, locations, detail pages, 390x844.
+- 2026-12-01 kiro [web,db]: design system audit (ego-browser sweep 36 routes desktop+mobile): FormSection/FormAside template, submit not gated on validity, mobile PageHeader, one h1 per page, StatGrid, LocationRequiredPage everywhere, badge 12px, 11 redundant indexes dropped (migration 0014, not applied). Open: backlog in docs/audit/2026-12-01-design-system-audit.md.
+- 2026-12-01 kiro [web,db]: audit pass 2: all full-page forms on FormSection, EntityEditorPage for table/voucher, retry buttons removed, object verbs on create buttons, PageSection headings, POS h1, menu filter mobile; migrations 0014+0015 applied to dev and test (movement enums, voucher check, drop billing_mode/customer_id, opname draft|completed); fixed dashboard opname count. Open: identity PKs, tab patterns, test DB drift (see docs/audit/2026-12-01-design-system-audit.md).
+- 2026-12-01 kiro [db]: identity PKs (bigint for stock_movements, audit_logs; migration 0016 hand-fixed for serial→identity), test reset guard checks DB name; dev and test DBs reset + reseeded; server tests 221/221. Open: tab patterns (PageTabs vs Tabs on menu).
+- 2026-12-01 kiro [ci]: pushed to dev; CI Server, Web, E2E (151 tests) green. Root check still red from pre-existing knip findings (unused apps/web/src/hooks/use-highlighted-code.ts, lib/highlighter.tsx, dependency shiki; added in eb040282). Open: delete them or wire them up.
+- 2026-12-01 kiro [tooling]: knip ignores highlighter files and shiki (kept for AI/Code components); root check green locally.

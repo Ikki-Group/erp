@@ -79,7 +79,6 @@ export const materialLocations = pgTable(
 	},
 	(t) => [
 		uniqueIndex('material_locations_material_location_uniq').on(t.materialId, t.locationId),
-		index('material_locations_material_id_idx').on(t.materialId),
 		index('material_locations_location_id_idx').on(t.locationId),
 	],
 )

@@ -6,17 +6,32 @@ interface PageHeaderProps {
 	title: string
 	description?: string
 	actions?: ReactNode
+	/** `2` when the header sits inside another page (tab panel), so the page keeps one `h1`. */
+	level?: 1 | 2
 	className?: string
 }
 
-export function PageHeader({ title, description, actions, className }: PageHeaderProps) {
+export function PageHeader({ title, description, actions, level = 1, className }: PageHeaderProps) {
+	const Heading = level === 1 ? 'h1' : 'h2'
 	return (
-		<div className={cn('flex items-start justify-between gap-4', className)}>
-			<div className="space-y-1">
-				<h1 className="font-heading text-lg font-semibold tracking-tight">{title}</h1>
+		<div
+			className={cn(
+				'flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4',
+				className,
+			)}
+		>
+			<div className="min-w-0 space-y-1">
+				<Heading
+					className={cn(
+						'font-heading font-semibold tracking-tight',
+						level === 1 ? 'text-lg' : 'text-base',
+					)}
+				>
+					{title}
+				</Heading>
 				{description && <p className="text-xs text-muted-foreground">{description}</p>}
 			</div>
-			{actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+			{actions && <div className="flex flex-wrap items-center gap-2 sm:shrink-0">{actions}</div>}
 		</div>
 	)
 }

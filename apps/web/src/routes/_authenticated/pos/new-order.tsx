@@ -5,7 +5,9 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 
 import { AlertTriangleIcon, TicketIcon } from 'lucide-react'
 
+import { EmptyState } from '@/components/shared/empty-state.tsx'
 import { InlineAlert } from '@/components/shared/inline-alert.tsx'
+import { PageShell } from '@/components/shared/page-shell.tsx'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -274,23 +276,24 @@ function NewOrderPage() {
 	// ─── No shift guard ───
 	if (!activeShift && !activeShiftQuery.isLoading) {
 		return (
-			<div className="flex h-full flex-col items-center justify-center gap-4 p-8">
-				<AlertTriangleIcon className="size-12 text-muted-foreground" />
-				<div className="text-center">
-					<h2 className="text-sm font-semibold">Tidak Ada Shift Aktif</h2>
-					<p className="mt-1 text-xs text-muted-foreground">
-						Buka shift terlebih dahulu sebelum membuat pesanan.
-					</p>
-				</div>
-				<Button size="sm" variant="outline" onClick={() => navigate({ to: '/pos/shifts' })}>
-					Buka Shift
-				</Button>
-			</div>
+			<PageShell title="Pesanan Baru">
+				<EmptyState
+					icon={<AlertTriangleIcon />}
+					title="Tidak ada shift aktif"
+					description="Buka shift terlebih dahulu sebelum membuat pesanan."
+					action={
+						<Button size="sm" variant="outline" onClick={() => navigate({ to: '/pos/shifts' })}>
+							Buka Shift
+						</Button>
+					}
+				/>
+			</PageShell>
 		)
 	}
 
 	return (
 		<div className="flex h-[calc(100dvh-4rem)] flex-col gap-4 p-4 lg:flex-row">
+			<h1 className="sr-only">Pesanan Baru</h1>
 			{/* Left: Menu Grid */}
 			<div className="flex-1 overflow-hidden">
 				<MenuGrid onSelectItem={handleSelectItem} />

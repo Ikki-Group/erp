@@ -22,8 +22,10 @@ import {
 	EmptyState,
 	PageHeader,
 	StatCard,
+	StatGrid,
 	StatusBadge,
 } from '@/components/shared'
+import { InlineTip } from '@/components/shared/inline-tip.tsx'
 import { usePermissionCheck } from '@/components/shared/permission-gate.tsx'
 
 import { Button } from '@/components/ui/button'
@@ -107,13 +109,13 @@ function DashboardPage() {
 	const inTransitTransfers = transfersQuery.data?.data ?? []
 	const inTransitCount = transfersQuery.data?.meta?.total
 
-	// ─── Active stock counts (opname in progress) at the active location ───
+	// ─── Active stock counts (draft opnames) at the active location ───
 	const opnameQuery = useQuery({
 		...opnameResource.list.queryOptions({
 			page: 1,
 			limit: 1,
 			locationId: locationId!,
-			status: 'in_progress',
+			status: 'draft',
 		}),
 		enabled: locationId !== undefined,
 		refetchInterval: REFETCH_INTERVAL_MS,
@@ -177,7 +179,7 @@ function DashboardPage() {
 				}
 			/>
 
-			<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+			<StatGrid>
 				<StatCard
 					title="Stok Menipis"
 					value={lowStockCount}
@@ -207,218 +209,239 @@ function DashboardPage() {
 					description={isConsolidated ? 'Total semua lokasi' : 'Menunggu konfirmasi'}
 					isLoading={overviewQuery.isLoading || (!isConsolidated && receivingQuery.isLoading)}
 				/>
-			</div>
+			</StatGrid>
 
-			<div className="grid gap-4 lg:grid-cols-3">
-				<DataCard
-					title="Transfer Berjalan"
-					description="Perpindahan stok antar lokasi yang sedang berjalan."
-					icon={<TruckIcon className="size-4" />}
-					tone="default"
-					noPadding
-					className="lg:col-span-2"
-				>
-					{isConsolidated ? (
-						<div className="p-4">
-							<EmptyState
-								title="Pilih lokasi untuk detail"
-								description="Angka di atas sudah mencakup semua lokasi."
-							/>
-						</div>
-					) : transfersQuery.isLoading ? (
-						<div className="space-y-2 p-4">
-							<Skeleton className="h-10 w-full" />
-							<Skeleton className="h-10 w-full" />
-							<Skeleton className="h-10 w-full" />
-						</div>
-					) : transfersQuery.isError ? (
-						<div className="space-y-2 p-4">
-							<p className="text-xs text-destructive">Gagal memuat data transfer.</p>
-							<Button variant="ghost" size="sm" onClick={() => transfersQuery.refetch()}>
-								<RefreshCwIcon />
-								Coba lagi
-							</Button>
-						</div>
-					) : inTransitTransfers.length === 0 ? (
-						<div className="p-4">
-							<EmptyState
-								title="Tidak ada transfer berjalan"
-								description="Semua transfer sudah diterima."
-							/>
-						</div>
-					) : (
-						<>
-							<div className="divide-y">
-								{inTransitTransfers.map((t) => (
-									<div key={t.id} className="flex items-center justify-between gap-3 px-4 py-3">
-										<div className="space-y-0.5">
-											<p className="font-mono text-sm font-medium">{t.transferNo}</p>
-											<p className="text-xs text-muted-foreground">
-												{locationNameById.get(t.fromLocationId) ?? '—'}
-												{' → '}
-												{locationNameById.get(t.toLocationId) ?? '—'}
-											</p>
-										</div>
-										<StatusBadge variant="warning">{TRANSFER_STATUS_LABELS[t.status]}</StatusBadge>
-									</div>
-								))}
+			{isConsolidated && (
+				<InlineTip label="Semua lokasi">
+					Angka di atas mencakup semua lokasi. Pilih satu lokasi di header untuk melihat daftar
+					transfer, stok menipis, dan penerimaan draf.
+				</InlineTip>
+			)}
+			{!isConsolidated && (
+				<div className="grid gap-4 lg:grid-cols-3">
+					<DataCard
+						title="Transfer Berjalan"
+						description="Perpindahan stok antar lokasi yang sedang berjalan."
+						icon={<TruckIcon className="size-4" />}
+						tone="default"
+						noPadding
+						className="lg:col-span-2"
+					>
+						{isConsolidated ? (
+							<div className="p-4">
+								<EmptyState
+									title="Pilih lokasi untuk detail"
+									description="Angka di atas sudah mencakup semua lokasi."
+								/>
 							</div>
-							<div className="border-t px-4 py-3">
-								<Button
-									variant="ghost"
-									size="sm"
-									className="w-full justify-between"
-									nativeButton={false}
-									render={<Link to="/inventory/transfers" />}
-								>
-									Lihat semua transfer
-									<ArrowRightIcon />
+						) : transfersQuery.isLoading ? (
+							<div className="space-y-2 p-4">
+								<Skeleton className="h-10 w-full" />
+								<Skeleton className="h-10 w-full" />
+								<Skeleton className="h-10 w-full" />
+							</div>
+						) : transfersQuery.isError ? (
+							<div className="space-y-2 p-4">
+								<p className="text-xs text-destructive">Gagal memuat data transfer.</p>
+								<Button variant="ghost" size="sm" onClick={() => transfersQuery.refetch()}>
+									<RefreshCwIcon />
+									Coba lagi
 								</Button>
 							</div>
-						</>
-					)}
-				</DataCard>
-
-				<DataCard
-					title="Stok Menipis"
-					description="Perlu perhatian segera."
-					icon={<AlertTriangleIcon className="size-4" />}
-					tone={lowStockCount > 0 ? 'warning' : 'default'}
-					noPadding
-				>
-					{isConsolidated ? (
-						<div className="p-4">
-							<EmptyState
-								title="Pilih lokasi untuk detail"
-								description="Angka di atas sudah mencakup semua lokasi."
-							/>
-						</div>
-					) : stockQuery.isLoading ? (
-						<div className="space-y-2 p-4">
-							<Skeleton className="h-10 w-full" />
-							<Skeleton className="h-10 w-full" />
-							<Skeleton className="h-10 w-full" />
-						</div>
-					) : stockQuery.isError ? (
-						<div className="space-y-2 p-4">
-							<p className="text-xs text-destructive">Gagal memuat data stok.</p>
-							<Button variant="ghost" size="sm" onClick={() => stockQuery.refetch()}>
-								<RefreshCwIcon />
-								Coba lagi
-							</Button>
-						</div>
-					) : lowStockItems.length === 0 ? (
-						<div className="p-4">
-							<EmptyState title="Semua stok aman" description="Tidak ada bahan di bawah minimum." />
-						</div>
-					) : (
-						<>
-							<div className="divide-y">
-								{lowStockItems.slice(0, 6).map((item) => (
-									<div
-										key={item.materialId}
-										className="flex items-center justify-between gap-3 px-4 py-3"
+						) : inTransitTransfers.length === 0 ? (
+							<div className="p-4">
+								<EmptyState
+									title="Tidak ada transfer berjalan"
+									description="Semua transfer sudah diterima."
+								/>
+							</div>
+						) : (
+							<>
+								<div className="divide-y">
+									{inTransitTransfers.map((t) => (
+										<div key={t.id} className="flex items-center justify-between gap-3 px-4 py-3">
+											<div className="space-y-0.5">
+												<p className="font-mono text-sm font-medium">{t.transferNo}</p>
+												<p className="text-xs text-muted-foreground">
+													{locationNameById.get(t.fromLocationId) ?? '—'}
+													{' → '}
+													{locationNameById.get(t.toLocationId) ?? '—'}
+												</p>
+											</div>
+											<StatusBadge variant="warning">
+												{TRANSFER_STATUS_LABELS[t.status]}
+											</StatusBadge>
+										</div>
+									))}
+								</div>
+								<div className="border-t px-4 py-3">
+									<Button
+										variant="ghost"
+										size="sm"
+										className="w-full justify-between"
+										nativeButton={false}
+										render={<Link to="/inventory/transfers" />}
 									>
-										<div className="space-y-0.5">
-											<p className="text-sm font-medium">{item.materialName}</p>
-											<p className="text-xs font-mono text-muted-foreground">{item.materialCode}</p>
-										</div>
-										<StatusBadge variant="warning">
-											<span className="tabular-nums">{Number(item.quantity)}</span> {item.uomCode}
-										</StatusBadge>
-									</div>
-								))}
+										Lihat semua transfer
+										<ArrowRightIcon />
+									</Button>
+								</div>
+							</>
+						)}
+					</DataCard>
+
+					<DataCard
+						title="Stok Menipis"
+						description="Perlu perhatian segera."
+						icon={<AlertTriangleIcon className="size-4" />}
+						tone={lowStockCount > 0 ? 'warning' : 'default'}
+						noPadding
+					>
+						{isConsolidated ? (
+							<div className="p-4">
+								<EmptyState
+									title="Pilih lokasi untuk detail"
+									description="Angka di atas sudah mencakup semua lokasi."
+								/>
 							</div>
-							{lowStockTruncated && (
-								<p className="px-4 pt-3 text-xs text-muted-foreground">
-									Menampilkan sebagian bahan — daftar dibatasi {STOCK_SCAN_LIMIT} baris.
-								</p>
-							)}
-							<div className="border-t px-4 py-3">
-								<Button
-									variant="ghost"
-									size="sm"
-									className="w-full justify-between"
-									nativeButton={false}
-									render={<Link to="/inventory/stock" />}
-								>
-									Lihat semua stok
-									<ArrowRightIcon />
+						) : stockQuery.isLoading ? (
+							<div className="space-y-2 p-4">
+								<Skeleton className="h-10 w-full" />
+								<Skeleton className="h-10 w-full" />
+								<Skeleton className="h-10 w-full" />
+							</div>
+						) : stockQuery.isError ? (
+							<div className="space-y-2 p-4">
+								<p className="text-xs text-destructive">Gagal memuat data stok.</p>
+								<Button variant="ghost" size="sm" onClick={() => stockQuery.refetch()}>
+									<RefreshCwIcon />
+									Coba lagi
 								</Button>
 							</div>
-						</>
-					)}
-				</DataCard>
-			</div>
-
+						) : lowStockItems.length === 0 ? (
+							<div className="p-4">
+								<EmptyState
+									title="Semua stok aman"
+									description="Tidak ada bahan di bawah minimum."
+								/>
+							</div>
+						) : (
+							<>
+								<div className="divide-y">
+									{lowStockItems.slice(0, 6).map((item) => (
+										<div
+											key={item.materialId}
+											className="flex items-center justify-between gap-3 px-4 py-3"
+										>
+											<div className="space-y-0.5">
+												<p className="text-sm font-medium">{item.materialName}</p>
+												<p className="text-xs font-mono text-muted-foreground">
+													{item.materialCode}
+												</p>
+											</div>
+											<StatusBadge variant="warning">
+												<span className="tabular-nums">{Number(item.quantity)}</span> {item.uomCode}
+											</StatusBadge>
+										</div>
+									))}
+								</div>
+								{lowStockTruncated && (
+									<p className="px-4 pt-3 text-xs text-muted-foreground">
+										Menampilkan sebagian bahan — daftar dibatasi {STOCK_SCAN_LIMIT} baris.
+									</p>
+								)}
+								<div className="border-t px-4 py-3">
+									<Button
+										variant="ghost"
+										size="sm"
+										className="w-full justify-between"
+										nativeButton={false}
+										render={<Link to="/inventory/stock" />}
+									>
+										Lihat semua stok
+										<ArrowRightIcon />
+									</Button>
+								</div>
+							</>
+						)}
+					</DataCard>
+				</div>
+			)}
 			<div className="grid gap-4 lg:grid-cols-3">
-				<DataCard
-					title="Penerimaan Draf"
-					description="Penerimaan barang yang menunggu konfirmasi."
-					icon={<InboxIcon className="size-4" />}
-					noPadding
-					className="lg:col-span-2"
-				>
-					{isConsolidated ? (
-						<div className="p-4">
-							<EmptyState
-								title="Pilih lokasi untuk detail"
-								description="Angka di atas sudah mencakup semua lokasi."
-							/>
-						</div>
-					) : receivingQuery.isLoading ? (
-						<div className="space-y-2 p-4">
-							<Skeleton className="h-10 w-full" />
-							<Skeleton className="h-10 w-full" />
-							<Skeleton className="h-10 w-full" />
-						</div>
-					) : receivingQuery.isError ? (
-						<div className="space-y-2 p-4">
-							<p className="text-xs text-destructive">Gagal memuat data penerimaan.</p>
-							<Button variant="ghost" size="sm" onClick={() => receivingQuery.refetch()}>
-								<RefreshCwIcon />
-								Coba lagi
-							</Button>
-						</div>
-					) : draftReceivings.length === 0 ? (
-						<div className="p-4">
-							<EmptyState
-								title="Tidak ada penerimaan draf"
-								description="Semua penerimaan sudah dikonfirmasi."
-							/>
-						</div>
-					) : (
-						<>
-							<div className="divide-y">
-								{draftReceivings.map((r) => (
-									<div key={r.id} className="flex items-center justify-between gap-3 px-4 py-3">
-										<div className="space-y-0.5">
-											<p className="font-mono text-sm font-medium">{r.receivingNo}</p>
-											<p className="text-xs text-muted-foreground">
-												{locationNameById.get(r.locationId) ?? '—'}
-											</p>
-										</div>
-										<StatusBadge variant="warning">{RECEIVING_STATUS_LABELS[r.status]}</StatusBadge>
-									</div>
-								))}
+				{!isConsolidated && (
+					<DataCard
+						title="Penerimaan Draf"
+						description="Penerimaan barang yang menunggu konfirmasi."
+						icon={<InboxIcon className="size-4" />}
+						noPadding
+						className="lg:col-span-2"
+					>
+						{isConsolidated ? (
+							<div className="p-4">
+								<EmptyState
+									title="Pilih lokasi untuk detail"
+									description="Angka di atas sudah mencakup semua lokasi."
+								/>
 							</div>
-							<div className="border-t px-4 py-3">
-								<Button
-									variant="ghost"
-									size="sm"
-									className="w-full justify-between"
-									nativeButton={false}
-									render={<Link to="/inventory/receiving" />}
-								>
-									Lihat semua penerimaan
-									<ArrowRightIcon />
+						) : receivingQuery.isLoading ? (
+							<div className="space-y-2 p-4">
+								<Skeleton className="h-10 w-full" />
+								<Skeleton className="h-10 w-full" />
+								<Skeleton className="h-10 w-full" />
+							</div>
+						) : receivingQuery.isError ? (
+							<div className="space-y-2 p-4">
+								<p className="text-xs text-destructive">Gagal memuat data penerimaan.</p>
+								<Button variant="ghost" size="sm" onClick={() => receivingQuery.refetch()}>
+									<RefreshCwIcon />
+									Coba lagi
 								</Button>
 							</div>
-						</>
-					)}
-				</DataCard>
-
-				<DataCard title="Aktivitas Terbaru" icon={<HistoryIcon className="size-4" />}>
+						) : draftReceivings.length === 0 ? (
+							<div className="p-4">
+								<EmptyState
+									title="Tidak ada penerimaan draf"
+									description="Semua penerimaan sudah dikonfirmasi."
+								/>
+							</div>
+						) : (
+							<>
+								<div className="divide-y">
+									{draftReceivings.map((r) => (
+										<div key={r.id} className="flex items-center justify-between gap-3 px-4 py-3">
+											<div className="space-y-0.5">
+												<p className="font-mono text-sm font-medium">{r.receivingNo}</p>
+												<p className="text-xs text-muted-foreground">
+													{locationNameById.get(r.locationId) ?? '—'}
+												</p>
+											</div>
+											<StatusBadge variant="warning">
+												{RECEIVING_STATUS_LABELS[r.status]}
+											</StatusBadge>
+										</div>
+									))}
+								</div>
+								<div className="border-t px-4 py-3">
+									<Button
+										variant="ghost"
+										size="sm"
+										className="w-full justify-between"
+										nativeButton={false}
+										render={<Link to="/inventory/receiving" />}
+									>
+										Lihat semua penerimaan
+										<ArrowRightIcon />
+									</Button>
+								</div>
+							</>
+						)}
+					</DataCard>
+				)}
+				<DataCard
+					title="Aktivitas Terbaru"
+					icon={<HistoryIcon className="size-4" />}
+					className={isConsolidated ? 'lg:col-span-3' : undefined}
+				>
 					{activityQuery.isError ? (
 						<div className="space-y-2">
 							<p className="text-xs text-destructive">Gagal memuat aktivitas.</p>

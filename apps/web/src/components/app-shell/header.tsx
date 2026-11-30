@@ -54,7 +54,7 @@ export function AppHeader() {
 			<DropdownMenu>
 				<DropdownMenuTrigger className="inline-flex min-h-9 w-56 min-w-0 max-w-[min(18rem,calc(100vw-9rem))] items-center gap-1.5 rounded-md border border-input bg-background px-2.5 text-sm font-normal hover:bg-accent disabled:pointer-events-none disabled:opacity-50">
 					<MapPinIcon className="size-4 shrink-0 text-muted-foreground" />
-					<span className="flex-1 truncate">{displayLocation}</span>
+					<span className="flex-1 truncate text-left">{displayLocation}</span>
 					<ChevronsUpDownIcon className="size-3.5 text-muted-foreground" />
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="start" sideOffset={8}>

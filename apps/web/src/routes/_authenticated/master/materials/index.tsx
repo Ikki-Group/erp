@@ -13,6 +13,7 @@ import { createEntityColumns, listSearchSchema, useResourceList } from '@/compon
 import type { DataGridFeatures } from '@/components/reui/data-grid/data-grid'
 import { EntityListPage } from '@/components/shared/entity-list-page'
 import { formDialog } from '@/components/shared/form-dialog'
+import { PageSection } from '@/components/shared/page-section'
 import { PermissionGate, usePermissionCheck } from '@/components/shared/permission-gate'
 import { TableToolbar } from '@/components/shared/table-toolbar'
 import { useWorkflowAction } from '@/components/shared/workflow-action'
@@ -98,7 +99,7 @@ function CategoryDialogBody({
 				<CategoryFormFields form={form} />
 				<FormDialogFooter
 					onCancel={() => close(false)}
-					submitLabel={defaultValues ? 'Simpan Perubahan' : 'Buat'}
+					submitLabel={defaultValues ? 'Simpan Perubahan' : 'Buat kategori'}
 				/>
 			</form>
 		</form.AppForm>
@@ -325,19 +326,18 @@ function MaterialsPage() {
 					className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-destructive/20 p-3 text-sm"
 				>
 					<p>
-						Could not load categories.{' '}
+						Gagal memuat kategori.{' '}
 						{categoriesQuery.data
 							? 'Menampilkan kategori terakhir yang dimuat.'
 							: 'Coba lagi untuk memulihkan filter kategori.'}
 					</p>
 					<Button size="sm" variant="outline" onClick={() => void categoriesQuery.refetch()}>
-						Retry categories
+						Coba lagi
 					</Button>
 				</div>
 			)}
 			{categories.length > 0 && (
-				<div className="space-y-3">
-					<h3 className="font-heading text-sm font-semibold tracking-tight">Kategori</h3>
+				<PageSection title="Kategori" className="mt-6">
 					<div className="divide-y rounded-md border">
 						{categories.map((cat) => (
 							<div key={cat.id} className="flex items-center justify-between px-4 py-3">
@@ -372,7 +372,7 @@ function MaterialsPage() {
 							</div>
 						))}
 					</div>
-				</div>
+				</PageSection>
 			)}
 		</>
 	)

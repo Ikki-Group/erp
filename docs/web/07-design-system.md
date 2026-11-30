@@ -26,7 +26,7 @@ The catalog sidebar searches component names and task keywords. Foundation secti
 
 ## Direction
 
-Warm, precise, understated ERP interface for Ikki Coffee & Resto. Warm neutral app background, white working surfaces, a deep charcoal-green sidebar, and a restrained forest-green primary accent. Minimal shadows, subtle borders, modest radius, no glassmorphism, no oversized dashboard cards. The one deliberate exception: a very low-opacity ambient glow (see "Shell backdrop" below) — everything else stays flat.
+Warm, precise, understated ERP interface for Ikki Coffee & Resto. Warm neutral app background, white working surfaces, a deep charcoal-green sidebar, and a restrained forest-green primary accent. Minimal shadows, subtle borders, modest radius, no glassmorphism, no oversized dashboard cards. The one deliberate exception: the sidebar glow (see "Shell backdrop" below). The content area is flat.
 
 ## Where tokens live
 
@@ -75,13 +75,7 @@ In **dark mode**, `sidebar` switches to the same ~85 warm-neutral hue as `backgr
 
 ### Shell backdrop
 
-`AppShell` (`components/app-shell/app-shell.tsx`) renders a `ShellBackdrop` on `SidebarInset`, and `SidebarNav` (`components/app-shell/sidebar-nav.tsx`) renders its own glow directly inside `<Sidebar>`. Both are blurred, low-opacity circles pinned to opposite corners via `position: absolute inset-0` — 10% primary/accent-warm against the content area's lighter surface, 25%/15% against the much darker sidebar (it can carry more opacity before looking heavy). Same technique as the login hero's orbs (`routes/login.tsx`), turned down from a feature splash to a background texture.
-
-**Deliberately no `z-index` on either layer.** Both live inside ancestors that already carry their own `z-index` (`sidebar-container`, the fixed desktop sidebar panel, is `z-10`). Giving the glow a negative `z-index` makes it resolve against *that* ancestor's stacking context instead of the panel directly wrapping it — which pushes it behind the panel's own `bg-sidebar`/`bg-background` fill, i.e. it silently disappears, even though it's correctly sized and colored in the DOM. Omitting `z-index` entirely keeps it in normal paint order instead: as the *first* child, it paints right after its parent's own background and before any content that comes after it in the markup — exactly "behind the nav items, in front of the panel fill." If you add another glow somewhere else in the shell, don't reach for `-z-10` "to be safe" — swap the gradient for an opaque `bg-red-500` first and confirm it's actually visible before dialing the opacity back down.
-
-The sidebar glow is the more noticeable of the two — the content-area one is mostly covered by opaque white/dark cards and only shows through the gutters between them, which is intentional (it's wallpaper, not a feature).
-
-Don't reach for this pattern per-page — it's shell-level chrome, set once. A page that wants its own accent (e.g. a hero banner) should still prefer a flat card per the rest of this doc.
+Only the sidebar carries a glow (`SidebarNav`, two blurred low-opacity circles as the first child of `<Sidebar>`, no `z-index` so it paints above the panel fill and below the nav). The content area has no backdrop: blurred washes behind cards tinted the tables, added no information and made the page slow to paint. Do not reintroduce one, and do not add per-page glows. A page that wants an accent uses a flat card.
 
 ### Status colors — the `-foreground` rule
 

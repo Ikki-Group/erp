@@ -17,6 +17,7 @@ import { DataTable } from '@/components/data-table/data-table'
 import type { DataGridFeatures } from '@/components/reui/data-grid/data-grid'
 import { EmptyState } from '@/components/shared/empty-state'
 import { formDialog } from '@/components/shared/form-dialog'
+import { LocationRequiredPage } from '@/components/shared/location-required-page.tsx'
 import { PageError } from '@/components/shared/page-error'
 import { PageHeader } from '@/components/shared/page-header'
 import { usePermissionCheck } from '@/components/shared/permission-gate'
@@ -200,13 +201,11 @@ function ShiftsPage() {
 
 	if (!locationId) {
 		return (
-			<div className="space-y-6">
-				<PageHeader title="Shift" description="Kelola shift kasir untuk lokasi ini." />
-				<EmptyState
-					title="Belum ada lokasi dipilih"
-					description="Pilih lokasi untuk mengelola shift."
-				/>
-			</div>
+			<LocationRequiredPage
+				title="Shift"
+				description="Kelola shift kasir untuk lokasi ini."
+				message="Pilih lokasi untuk mengelola shift."
+			/>
 		)
 	}
 

@@ -11,7 +11,7 @@ import {
 	uniqueIndex,
 } from 'drizzle-orm/pg-core'
 
-import { pk, auditBasicColumns } from './_helpers.ts'
+import { bigPk, pk, auditBasicColumns } from './_helpers.ts'
 import { locations } from './core.ts'
 import { users } from './iam.ts'
 import { materials } from './material.ts'
@@ -27,11 +27,24 @@ export const transferStatusEnum = pgEnum('transfer_status', [
 	'received',
 	'cancelled',
 ])
-export const opnameStatusEnum = pgEnum('opname_status', [
-	'draft',
-	'in_progress',
-	'completed',
-	'cancelled',
+export const opnameStatusEnum = pgEnum('opname_status', ['draft', 'completed'])
+export const movementTypeEnum = pgEnum('movement_type', [
+	'purchase_receipt',
+	'transfer_in',
+	'transfer_out',
+	'production_in',
+	'production_out',
+	'sales',
+	'adjustment_in',
+	'adjustment_out',
+	'return_in',
+])
+export const movementReferenceTypeEnum = pgEnum('movement_reference_type', [
+	'order',
+	'opname',
+	'receiving',
+	'production_order',
+	'transfer_request',
 ])
 export const receivingStatusEnum = pgEnum('receiving_status', ['draft', 'confirmed'])
 
@@ -53,7 +66,6 @@ export const stockBalances = pgTable(
 	(t) => [
 		uniqueIndex('stock_balances_material_location_uniq').on(t.materialId, t.locationId),
 		check('stock_balances_cost_price_nonneg_chk', sql`${t.costPrice} >= 0`),
-		index('stock_balances_material_id_idx').on(t.materialId),
 		index('stock_balances_location_id_idx').on(t.locationId),
 	],
 )
@@ -63,18 +75,18 @@ export const stockBalances = pgTable(
 export const stockMovements = pgTable(
 	'stock_movements',
 	{
-		...pk,
+		...bigPk,
 		materialId: integer('material_id')
 			.notNull()
 			.references(() => materials.id, { onDelete: 'restrict' }),
 		locationId: integer('location_id')
 			.notNull()
 			.references(() => locations.id, { onDelete: 'restrict' }),
-		type: varchar('type', { length: 50 }).notNull(),
+		type: movementTypeEnum('type').notNull(),
 		direction: movementDirectionEnum('direction').notNull(),
 		quantity: numeric('quantity', { precision: 18, scale: 6 }).notNull(),
 		costPrice: numeric('cost_price', { precision: 18, scale: 4 }).notNull(),
-		referenceType: varchar('reference_type', { length: 50 }),
+		referenceType: movementReferenceTypeEnum('reference_type'),
 		referenceId: integer('reference_id'),
 		notes: varchar('notes', { length: 1000 }),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
@@ -90,7 +102,6 @@ export const stockMovements = pgTable(
 			t.createdAt,
 			t.id,
 		),
-		index('stock_movements_material_id_idx').on(t.materialId),
 		index('stock_movements_location_id_idx').on(t.locationId),
 		index('stock_movements_created_by_idx').on(t.createdBy),
 	],

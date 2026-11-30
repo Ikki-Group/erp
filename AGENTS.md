@@ -4,6 +4,50 @@ Ikki ERP — Bun monorepo. Apps: `apps/server` (Elysia + Drizzle API), `apps/web
 
 This file is the single source of truth for conventions and commands. `CLAUDE.md` only routes here. Read the **Server architecture** section below before building server features. Note: several commands (`bun run verify`, `bun run build`, `db:*`) do NOT exist at the repo root — they are per-app.
 
+## Start here
+
+1. Read the last ~20 entries of `WORKLOG.md`.
+2. Load the matching skill from **Skills router** before editing.
+3. Domain words: `CONTEXT.md`. Read `DESIGN.md` before any UI work. Web docs: `docs/web/`.
+
+Precedence: this file beats any skill and any global rule. If code and docs disagree, the code wins; fix the doc.
+
+## Hard rules
+
+- Language: reply to the owner in Indonesian. Code, comments, commits and docs are concise English. User-facing UI copy is Indonesian.
+- Bun only (`bun add`, `bun run`, `bunx`); never npm/npx/yarn/pnpm. Lint is oxlint, format is oxfmt; never eslint/prettier/jest.
+- Smallest correct diff: no drive-by refactors, renames or reformatting outside the task. Pre-release: replace, never add compat shims.
+- Elysia/validation is Zod, never TypeBox. Base UI uses the `render` prop, never `asChild`.
+- Money and quantities use `Money`/`Qty` value objects (`CONTEXT.md`), never JS `number`.
+- No hex/oklch literals in components; semantic tokens only (`DESIGN.md`).
+- Never edit `*.gen.ts`. Never print or commit plaintext secrets (`scripts/secrets.sh`).
+- Never touch production DBs or deploy unless the owner asks in this conversation. Verify the DB target before any reset.
+- Do not claim checks you did not run. Report what ran and what did not.
+
+## Skills router
+
+Load before editing. One procedure per skill; skills point to this file instead of copying it.
+
+| Task                                                        | Skill               |
+| ----------------------------------------------------------- | ------------------- |
+| Any `apps/web` UI change (includes mandatory browser check) | `ikki-web-ui`       |
+| Component discovery, tables, forms, design system           | `ui-components`     |
+| Server module, slice, route, service, repo, contract        | `ikki-server-slice` |
+| Drizzle schema, migration, seed, reset                      | `ikki-db-change`    |
+| Browser automation, screenshots, UI QA                      | `ego-browser`       |
+| Hard bug or regression                                      | `diagnosing-bugs`   |
+
+## Definition of done
+
+1. Server work: `bun run verify` and `bun run test` pass in `apps/server`. Web work: `bun run verify` passes in `apps/web`.
+2. The changed path was exercised: UI in a real browser (`ikki-web-ui`), endpoints with one real call.
+3. A line is appended to `WORKLOG.md` and committed with the work.
+
+## Git and worklog
+
+- Commit after each completed unit of work, atomic, only your own files; conventional prefix with emoji (see Deploy / CI). Push and deploy only when asked.
+- Worklog line: `- YYYY-MM-DD <agent> [<area>]: what changed and why. Open: <follow-up>.` Append at the end only; never rewrite others' entries. Typos and formatting need no entry.
+
 ## Toolchain quirks
 
 - Linter is **oxlint**, formatter is **oxfmt** — NOT eslint/prettier. Config: `.oxlintrc.json`, `.oxfmtrc.json`.
@@ -42,7 +86,7 @@ Web (`apps/web`):
 - Production migrations run via the compiled `scripts/migrate.ts` (`/app/migrate`, Fly `release_command`) before new machines start.
 - DB driver is `pg` (node-postgres pool, `DB_POOL_MAX`). On Neon use the pooled (`-pooler`) endpoint.
 - `bun run db:studio`, `bun run db:seed`
-- **Destructive scripts are guarded**: reset/seed only run if `NODE_ENV=test` + `DATABASE_URL` contains `test-user`, OR `NODE_ENV=development` + URL contains `dev-user` (`scripts/db-scripts-helper.ts`). Point env at the right DB or they silently no-op.
+- **Destructive scripts are guarded**: reset/seed only run if `NODE_ENV=test` + the database name contains `test`, OR `NODE_ENV=development` + URL contains `dev-user` (`scripts/db-scripts-helper.ts`). Point env at the right DB or they silently no-op.
 - **Pre-release: no backward compatibility.** The app is still in research/development; there is no production data to preserve. Breaking API/schema changes are fine. If existing data conflicts with a migration (or migration history diverges), reset the database (`NODE_ENV=development DATABASE_URL=… bun run scripts/db-scripts-helper.ts all` = drop + migrate + seed) instead of writing data-preserving migrations.
 
 ## Agent config (omp)

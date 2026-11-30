@@ -182,7 +182,10 @@ function DataDisplayPage() {
 						icon={<AlertTriangleIcon className="size-4" />}
 						tone="warning"
 					>
-						<p className="text-sm text-muted-foreground">7 materials below minimum stock.</p>
+						<div className="flex items-center gap-2 text-sm font-medium text-warning">
+							<AlertTriangleIcon className="size-3.5 shrink-0" />
+							<span>7 materials below minimum stock</span>
+						</div>
 					</DataCard>
 				</div>
 			</PageSection>

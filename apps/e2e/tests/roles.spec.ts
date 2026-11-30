@@ -44,7 +44,7 @@ test.describe('Roles - CRUD', () => {
 		await page.getByLabel('Nama', { exact: true }).fill('Peran E2E')
 		await page.getByLabel('Deskripsi').fill('Peran dibuat oleh pengujian E2E.')
 
-		await page.getByRole('button', { name: 'Buat' }).click()
+		await page.getByRole('button', { name: 'Buat peran' }).click()
 
 		await expect(page.getByText('Peran berhasil dibuat.')).toBeVisible()
 		await expect(page).toHaveURL(/\/settings\/access-control/)
@@ -69,7 +69,7 @@ test.describe('Roles - CRUD', () => {
 		await page.goto('/settings/roles/new')
 		await page.getByLabel('Kode').fill(code)
 		await page.getByLabel('Nama', { exact: true }).fill('Peran E2E')
-		await page.getByRole('button', { name: 'Buat' }).click()
+		await page.getByRole('button', { name: 'Buat peran' }).click()
 		await expect(page.getByText('Peran berhasil dibuat.')).toBeVisible()
 		await expect(page).toHaveURL(/\/settings\/access-control/)
 
@@ -100,7 +100,7 @@ test.describe('Roles - CRUD', () => {
 		await page.goto('/settings/roles/new')
 		await page.getByLabel('Kode').fill(code)
 		await page.getByLabel('Nama', { exact: true }).fill('Peran E2E Hapus')
-		await page.getByRole('button', { name: 'Buat' }).click()
+		await page.getByRole('button', { name: 'Buat peran' }).click()
 		await expect(page.getByText('Peran berhasil dibuat.')).toBeVisible()
 		await expect(page).toHaveURL(/\/settings\/access-control/)
 

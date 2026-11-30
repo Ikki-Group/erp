@@ -63,7 +63,6 @@ export const paymentMethodLocations = pgTable(
 			t.paymentMethodId,
 			t.locationId,
 		),
-		index('payment_method_locations_payment_method_id_idx').on(t.paymentMethodId),
 		index('payment_method_locations_location_id_idx').on(t.locationId),
 	],
 )
@@ -82,10 +81,7 @@ export const tables = pgTable(
 		status: tableStatusEnum('status').notNull().default('available'),
 		isActive: boolean('is_active').notNull().default(true),
 	},
-	(t) => [
-		uniqueIndex('tables_location_number_uniq').on(t.locationId, t.number),
-		index('tables_location_id_idx').on(t.locationId),
-	],
+	(t) => [uniqueIndex('tables_location_number_uniq').on(t.locationId, t.number)],
 )
 
 // ─── Cashier Shifts ───
@@ -132,7 +128,6 @@ export const orders = pgTable(
 			.notNull()
 			.references(() => cashierShifts.id, { onDelete: 'restrict' }),
 		type: orderTypeEnum('type').notNull(),
-		billingMode: varchar('billing_mode', { length: 20 }).notNull().default('open'),
 		status: orderStatusEnum('status').notNull().default('open'),
 		subtotal: numeric('subtotal', { precision: 18, scale: 0 }).notNull().default('0'),
 		discountAmount: numeric('discount_amount', { precision: 18, scale: 0 }).notNull().default('0'),
@@ -140,7 +135,6 @@ export const orders = pgTable(
 		total: numeric('total', { precision: 18, scale: 0 }).notNull().default('0'),
 		voucherId: integer('voucher_id').references(() => vouchers.id, { onDelete: 'set null' }),
 		voucherCode: varchar('voucher_code', { length: 50 }),
-		customerId: integer('customer_id'),
 		source: orderSourceEnum('source').notNull().default('internal'),
 		externalRef: varchar('external_ref', { length: 255 }),
 		notes: varchar('notes', { length: 1000 }),
@@ -242,6 +236,10 @@ export const vouchers = pgTable(
 		uniqueIndex('vouchers_code_uniq').on(t.code),
 		check('vouchers_value_positive_chk', sql`${t.value} > 0`),
 		check('vouchers_usage_count_nonneg_chk', sql`${t.usageCount} >= 0`),
+		check(
+			'vouchers_usage_within_limit_chk',
+			sql`${t.usageLimit} IS NULL OR ${t.usageCount} <= ${t.usageLimit}`,
+		),
 		index('vouchers_is_active_idx').on(t.isActive),
 	],
 )

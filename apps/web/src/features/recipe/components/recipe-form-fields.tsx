@@ -1,5 +1,8 @@
+import { ChefHatIcon } from 'lucide-react'
+
 import type { PinnedEditorLocationScope } from '@/lib/form/use-editor-location-scope.ts'
 
+import { FormSection } from '@/components/shared/form-section'
 import { InlineAlert } from '@/components/shared/inline-alert.tsx'
 import { LineItemEditor } from '@/components/shared/line-item-editor.tsx'
 
@@ -51,38 +54,39 @@ export function RecipeFormFields({ form, scope, menuItemLocked, readOnly }: Reci
 				</InlineAlert>
 			)}
 			<fieldset disabled={readOnly} className="contents">
-				<form.AppField name="menuItemId">
-					{() => (
-						<MenuItemLookupField
-							label="Item Menu"
-							placeholder="Pilih item menu..."
-							locationId={location.id}
-							disabled={menuItemLocked || frozen}
-							description={
-								menuItemLocked ? 'Menu item tidak dapat diubah setelah resep dibuat.' : undefined
-							}
-						/>
-					)}
-				</form.AppField>
-
-				<div className="grid gap-4 sm:grid-cols-2">
-					<form.AppField name="name">
-						{(field) => (
-							<field.TextField label="Nama Resep" placeholder="mis. Es Kopi Susu Standar" />
-						)}
-					</form.AppField>
-					<form.AppField name="yieldQty">
-						{(field) => (
-							<field.TextField
-								label="Jumlah Hasil"
-								placeholder="mis. 1"
-								inputMode="decimal"
-								className="text-right font-mono tabular-nums"
+				<FormSection title="Resep" icon={<ChefHatIcon />}>
+					<form.AppField name="menuItemId">
+						{() => (
+							<MenuItemLookupField
+								label="Item Menu"
+								placeholder="Pilih item menu..."
+								locationId={location.id}
+								disabled={menuItemLocked || frozen}
+								description={
+									menuItemLocked ? 'Menu item tidak dapat diubah setelah resep dibuat.' : undefined
+								}
 							/>
 						)}
 					</form.AppField>
-				</div>
 
+					<div className="grid gap-5 sm:grid-cols-2">
+						<form.AppField name="name">
+							{(field) => (
+								<field.TextField label="Nama Resep" placeholder="mis. Es Kopi Susu Standar" />
+							)}
+						</form.AppField>
+						<form.AppField name="yieldQty">
+							{(field) => (
+								<field.TextField
+									label="Jumlah Hasil"
+									placeholder="mis. 1"
+									inputMode="decimal"
+									className="text-right font-mono tabular-nums"
+								/>
+							)}
+						</form.AppField>
+					</div>
+				</FormSection>
 				<form.AppField name="lines" mode="array">
 					{(linesField) => (
 						<LineItemEditor

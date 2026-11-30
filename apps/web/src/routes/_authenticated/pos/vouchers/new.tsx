@@ -1,9 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 
-import { useUnsavedChangesGuard } from '@/lib/form/index.ts'
-
-import { FormPage } from '@/components/shared/form-page.tsx'
+import { EntityEditorPage } from '@/components/shared/entity-editor-page.tsx'
 
 import { toast } from '@/components/ui/toast'
 
@@ -37,19 +35,15 @@ function NewVoucherPage() {
 		},
 	})
 
-	useUnsavedChangesGuard(form)
-
 	return (
-		<form.AppForm>
-			<FormPage
-				title="Tambah Voucher"
-				description="Buat voucher diskon baru."
-				form={form}
-				submitLabel="Buat"
-				onCancel={() => navigate({ to: '/pos/vouchers' })}
-			>
-				<VoucherFormFields form={form} />
-			</FormPage>
-		</form.AppForm>
+		<EntityEditorPage
+			title="Tambah Voucher"
+			description="Buat voucher diskon baru."
+			form={form}
+			submitLabel="Buat voucher"
+			onCancel={() => navigate({ to: '/pos/vouchers' })}
+		>
+			<VoucherFormFields form={form} />
+		</EntityEditorPage>
 	)
 }

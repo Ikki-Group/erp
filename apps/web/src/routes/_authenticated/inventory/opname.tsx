@@ -48,9 +48,7 @@ export const Route = createFileRoute('/_authenticated/inventory/opname')({
 const col = createEntityColumns<OpnameDto>()
 const labels = {
 	draft: { label: OPNAME_STATUS_LABELS.draft, variant: 'outline' },
-	in_progress: { label: OPNAME_STATUS_LABELS.in_progress, variant: 'warning' },
 	completed: { label: OPNAME_STATUS_LABELS.completed, variant: 'success' },
-	cancelled: { label: OPNAME_STATUS_LABELS.cancelled, variant: 'destructive' },
 } as const
 
 function OpnameRoute() {

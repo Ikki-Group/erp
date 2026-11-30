@@ -120,7 +120,6 @@ export function useOpnameActions({ onCreated }: UseOpnameActionsOptions = {}): O
 				)
 				return
 			}
-			if (current.data.status !== 'draft') throw new Error(NOT_DRAFT)
 			if (!sameOpnameCounts(toOpnameCountFormValues(current.data), opname.expectedCounts)) {
 				throw new Error(
 					'Hitungan tersimpan telah berubah. Tutup dialog dan muat hitungan terbaru untuk diperiksa sebelum menyelesaikan opname.',

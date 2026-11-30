@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react'
 
-import { ChevronRightIcon, SearchIcon, XIcon } from 'lucide-react'
+import { ChevronRightIcon, SearchIcon, ShieldCheckIcon, XIcon } from 'lucide-react'
 import { z } from 'zod'
 
 import { formatFieldError } from '@/lib/form/field-error'
 import { useEntityEditor } from '@/lib/form/use-entity-editor'
 import { cn } from '@/lib/utils'
+
+import { FormSection } from '@/components/shared/form-section'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -274,48 +276,50 @@ function PermissionsPicker({ value, onChange, readOnly }: PermissionsPickerProps
 
 export function RoleFormFields({ form }: { form: RoleForm }) {
 	return (
-		<div className="grid gap-5">
-			<div className="grid gap-4 sm:grid-cols-2">
-				<form.AppField name="code">
-					{(field) => <field.TextField label="Kode" placeholder="mis. manager" />}
-				</form.AppField>
-				<form.AppField name="name">
-					{(field) => <field.TextField label="Nama" placeholder="mis. Manajer Toko" />}
-				</form.AppField>
-			</div>
+		<>
+			<FormSection title="Peran" icon={<ShieldCheckIcon />}>
+				<div className="grid gap-5 sm:grid-cols-2">
+					<form.AppField name="code">
+						{(field) => <field.TextField label="Kode" placeholder="mis. manager" />}
+					</form.AppField>
+					<form.AppField name="name">
+						{(field) => <field.TextField label="Nama" placeholder="mis. Manajer Toko" />}
+					</form.AppField>
+				</div>
 
-			<form.AppField name="description">
-				{(field) => (
-					<field.TextareaField
-						label="Deskripsi"
-						placeholder="Jelaskan tanggung jawab peran ini..."
-						maxLength={500}
-						rows={3}
-					/>
-				)}
-			</form.AppField>
+				<form.AppField name="description">
+					{(field) => (
+						<field.TextareaField
+							label="Deskripsi"
+							placeholder="Jelaskan tanggung jawab peran ini..."
+							maxLength={500}
+							rows={3}
+						/>
+					)}
+				</form.AppField>
 
-			<form.AppField name="permissions">
-				{(field) => {
-					const error = field.state.meta.isTouched
-						? formatFieldError(field.state.meta.errors)
-						: undefined
-					return (
-						<div className="space-y-1.5">
-							<PermissionsPicker
-								value={field.state.value}
-								onChange={(value) => field.handleChange(value)}
-							/>
-							{error && (
-								<p role="alert" className="text-xs text-destructive">
-									{error}
-								</p>
-							)}
-						</div>
-					)
-				}}
-			</form.AppField>
-		</div>
+				<form.AppField name="permissions">
+					{(field) => {
+						const error = field.state.meta.isTouched
+							? formatFieldError(field.state.meta.errors)
+							: undefined
+						return (
+							<div className="space-y-1.5">
+								<PermissionsPicker
+									value={field.state.value}
+									onChange={(value) => field.handleChange(value)}
+								/>
+								{error && (
+									<p role="alert" className="text-xs text-destructive">
+										{error}
+									</p>
+								)}
+							</div>
+						)
+					}}
+				</form.AppField>
+			</FormSection>
+		</>
 	)
 }
 

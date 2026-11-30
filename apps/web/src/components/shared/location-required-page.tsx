@@ -2,8 +2,11 @@ import type { ReactNode } from 'react'
 
 import { MapPinIcon } from 'lucide-react'
 
+import { Button } from '@/components/ui/button'
+
 import { EmptyState } from './empty-state'
 import { PageShell } from './page-shell'
+import { useLocationContext } from '@/providers/location-provider.tsx'
 
 export interface LocationRequiredPageProps {
 	title: string
@@ -11,6 +14,27 @@ export interface LocationRequiredPageProps {
 	message?: string
 	icon?: ReactNode
 	children?: ReactNode
+}
+
+/** One-click location buttons for empty states shown while no location is active. */
+export function LocationChoices() {
+	const { locations, switchLocation } = useLocationContext()
+	if (locations.length === 0) return null
+	return (
+		<div className="flex max-w-md flex-wrap justify-center gap-2">
+			{locations.map((location) => (
+				<Button
+					key={location.id}
+					size="sm"
+					variant="outline"
+					onClick={() => switchLocation(location.id)}
+				>
+					<MapPinIcon />
+					{location.name}
+				</Button>
+			))}
+		</div>
+	)
 }
 
 /** Guards location-dependent pages while keeping their page chrome consistent. */
@@ -24,7 +48,12 @@ export function LocationRequiredPage({
 	return (
 		<PageShell title={title} description={description}>
 			{children ?? (
-				<EmptyState title="Pilih lokasi" description={message} icon={icon ?? <MapPinIcon />} />
+				<EmptyState
+					title="Pilih lokasi"
+					description={message}
+					icon={icon ?? <MapPinIcon />}
+					action={<LocationChoices />}
+				/>
 			)}
 		</PageShell>
 	)
