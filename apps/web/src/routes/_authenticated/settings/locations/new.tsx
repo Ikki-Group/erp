@@ -2,7 +2,11 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 
 import { EntityEditorPage } from '@/components/shared/entity-editor-page'
 
-import { LocationFormFields, useLocationForm } from '@/features/location/components/location-form'
+import {
+	LocationFormFields,
+	locationFormAside,
+	useLocationForm,
+} from '@/features/location/components/location-form'
 
 export const Route = createFileRoute('/_authenticated/settings/locations/new')({
 	component: NewLocationPage,
@@ -15,6 +19,7 @@ function NewLocationPage() {
 
 	return (
 		<EntityEditorPage
+			aside={locationFormAside}
 			title="Lokasi Baru"
 			description="Tambahkan lokasi toko atau gudang baru."
 			form={form}

@@ -1,7 +1,9 @@
-import { Building2Icon, CircleCheckIcon, MapPinIcon, PhoneIcon } from 'lucide-react'
+import { Building2Icon, MapPinIcon, PhoneIcon, PowerIcon } from 'lucide-react'
 import { z } from 'zod'
 
 import { useEntityEditor } from '@/lib/form/use-entity-editor'
+
+import { FormAside, FormSection } from '@/components/shared/form-section'
 
 import { locationResource } from '../api.ts'
 import { LOCATION_TYPE_OPTIONS, LocationCreateDto, LocationTypeEnum } from '../dto/index.ts'
@@ -82,118 +84,87 @@ export type LocationForm = ReturnType<typeof useLocationForm>
 /** The location form's field layout. Shared by the full-page create/edit routes. */
 export function LocationFormFields({ form }: { form: LocationForm }) {
 	return (
-		<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_15rem] lg:items-start">
-			<div className="grid gap-6">
-				<section className="rounded-xl border bg-card p-5 sm:p-6">
-					<div className="mb-5 flex items-start gap-3 border-b pb-4">
-						<div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-							<MapPinIcon className="size-4" />
-						</div>
-						<div>
-							<h2 className="font-heading text-sm font-semibold tracking-tight">
-								Identitas lokasi
-							</h2>
-							<p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-								Gunakan nama yang jelas dan kode singkat yang mudah dikenali tim Anda.
-							</p>
-						</div>
-					</div>
+		<>
+			<FormSection
+				title="Identitas lokasi"
+				description="Gunakan nama yang jelas dan kode singkat yang mudah dikenali tim Anda."
+				icon={<MapPinIcon />}
+			>
+				<form.AppField name="name">
+					{(field) => (
+						<field.TextField
+							label="Nama"
+							placeholder="mis. Toko Kemang"
+							description="Nama yang ditampilkan di seluruh ruang kerja Anda."
+						/>
+					)}
+				</form.AppField>
 
-					<div className="grid gap-5">
-						<form.AppField name="name">
-							{(field) => (
-								<field.TextField
-									label="Nama"
-									placeholder="mis. Toko Kemang"
-									description="Nama yang ditampilkan di seluruh ruang kerja Anda."
-								/>
-							)}
-						</form.AppField>
-
-						<div className="grid gap-5 sm:grid-cols-2">
-							<form.AppField name="code">
-								{(field) => (
-									<field.TextField
-										label="Kode"
-										placeholder="mis. LOC-001"
-										description="Referensi internal yang unik."
-									/>
-								)}
-							</form.AppField>
-							<form.AppField name="type">
-								{(field) => (
-									<field.SelectField
-										label="Tipe"
-										options={[...LOCATION_TYPE_OPTIONS]}
-										description="Membantu tim mengenali penggunaan lokasi ini."
-									/>
-								)}
-							</form.AppField>
-						</div>
-					</div>
-				</section>
-
-				<section className="rounded-xl border bg-card p-5 sm:p-6">
-					<div className="mb-5 flex items-start gap-3 border-b pb-4">
-						<div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-							<PhoneIcon className="size-4" />
-						</div>
-						<div>
-							<h2 className="font-heading text-sm font-semibold tracking-tight">Detail kontak</h2>
-							<p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-								Detail opsional membantu tim menghubungi orang yang tepat dengan cepat.
-							</p>
-						</div>
-					</div>
-
-					<div className="grid gap-5 sm:grid-cols-2">
-						<form.AppField name="address">
-							{(field) => <field.TextField label="Alamat" placeholder="Opsional" />}
-						</form.AppField>
-						<form.AppField name="phone">
-							{(field) => <field.TextField label="Telepon" placeholder="Opsional" />}
-						</form.AppField>
-					</div>
-				</section>
-
-				<section className="rounded-xl border bg-muted/35 p-5 sm:p-6">
-					<form.AppField name="isActive">
+				<div className="grid gap-5 sm:grid-cols-2">
+					<form.AppField name="code">
 						{(field) => (
-							<field.SwitchField
-								label="Tersedia untuk digunakan"
-								description="Lokasi nonaktif tetap tersimpan, tetapi tidak muncul di pilihan."
+							<field.TextField
+								label="Kode"
+								placeholder="mis. LOC-001"
+								description="Referensi internal yang unik."
 							/>
 						)}
 					</form.AppField>
-				</section>
-			</div>
+					<form.AppField name="type">
+						{(field) => (
+							<field.SelectField
+								label="Tipe"
+								options={[...LOCATION_TYPE_OPTIONS]}
+								description="Membantu tim mengenali penggunaan lokasi ini."
+							/>
+						)}
+					</form.AppField>
+				</div>
+			</FormSection>
 
-			<aside className="hidden space-y-5 lg:block">
-				<div className="rounded-xl border bg-primary/5 p-5">
-					<Building2Icon className="mb-4 size-5 text-primary" />
-					<h2 className="font-heading text-sm font-semibold tracking-tight">
-						Lokasi adalah tempat kerja
-					</h2>
-					<p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-						Toko dan gudang menjaga stok, bahan, dan operasional harian tetap terorganisir per
-						lokasi.
-					</p>
-				</div>
-				<div className="space-y-3 px-1">
-					<div className="flex gap-2.5">
-						<CircleCheckIcon className="mt-0.5 size-4 shrink-0 text-primary" />
-						<p className="text-xs leading-relaxed text-muted-foreground">
-							Jaga kode tetap singkat dan konsisten.
-						</p>
-					</div>
-					<div className="flex gap-2.5">
-						<CircleCheckIcon className="mt-0.5 size-4 shrink-0 text-primary" />
-						<p className="text-xs leading-relaxed text-muted-foreground">
-							Nonaktifkan lokasi alih-alih menghapus riwayatnya.
-						</p>
-					</div>
-				</div>
-			</aside>
-		</div>
+			<FormSection
+				title="Detail kontak"
+				description="Opsional. Membantu tim menghubungi lokasi dengan cepat."
+				icon={<PhoneIcon />}
+			>
+				<form.AppField name="address">
+					{(field) => <field.TextField label="Alamat (opsional)" autoComplete="street-address" />}
+				</form.AppField>
+				<form.AppField name="phone">
+					{(field) => (
+						<field.TextField
+							label="Telepon (opsional)"
+							type="tel"
+							inputMode="tel"
+							autoComplete="tel"
+							className="sm:max-w-xs"
+						/>
+					)}
+				</form.AppField>
+			</FormSection>
+
+			<FormSection title="Status" icon={<PowerIcon />}>
+				<form.AppField name="isActive">
+					{(field) => (
+						<field.SwitchField
+							label="Tersedia untuk digunakan"
+							description="Lokasi nonaktif tetap tersimpan, tetapi tidak muncul di pilihan."
+						/>
+					)}
+				</form.AppField>
+			</FormSection>
+		</>
 	)
 }
+
+export const locationFormAside = (
+	<FormAside
+		icon={<Building2Icon />}
+		title="Lokasi adalah tempat kerja"
+		description="Toko dan gudang menjaga stok, bahan, dan operasional harian tetap terorganisir per lokasi."
+		tips={[
+			'Jaga kode tetap singkat dan konsisten.',
+			'Nonaktifkan lokasi alih-alih menghapus riwayatnya.',
+		]}
+	/>
+)

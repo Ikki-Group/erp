@@ -6,7 +6,7 @@ import { IconTile } from '@/components/reui/icon-tile'
 
 import { TONE_CLASS, type StatCardTone } from './stat-card'
 
-interface DataCardProps {
+export interface DataCardProps {
 	title: string
 	description?: string
 	/** Small identifying glyph shown left of the title, tinted via `tone` — the same pairing `StatCard` uses, so a dashboard's cards and stat tiles read as one family. Omit for a plain titled card. */
@@ -41,7 +41,7 @@ export function DataCard({
 						</IconTile>
 					)}
 					<div className="min-w-0 space-y-0.5">
-						<h3 className="font-heading text-sm font-semibold tracking-tight">{title}</h3>
+						<h2 className="font-heading text-sm font-semibold tracking-tight">{title}</h2>
 						{description && <p className="text-xs text-muted-foreground">{description}</p>}
 					</div>
 				</div>
