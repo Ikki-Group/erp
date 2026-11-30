@@ -1,4 +1,6 @@
-import { useId, type ComponentProps } from 'react'
+import { useId, type ComponentProps, useState } from 'react'
+
+import { EyeIcon, EyeOffIcon } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
 
@@ -24,35 +26,52 @@ export function TextField({
 	id,
 	className,
 	wrapperClassName,
+	type = 'text',
 	...props
 }: TextFieldProps) {
 	const field = useFieldContext<string>()
 	const generatedId = useId()
 	const fieldId = id ?? generatedId
 	const error = field.state.meta.isTouched ? formatFieldError(field.state.meta.errors) : undefined
+	const [showPassword, setShowPassword] = useState(false)
+	const isPassword = type === 'password'
 
 	return (
 		<div className={cn('space-y-1.5', wrapperClassName)}>
 			<Label htmlFor={fieldId}>{label}</Label>
-			<Input
-				id={fieldId}
-				name={field.name}
-				value={field.state.value ?? ''}
-				onBlur={field.handleBlur}
-				onChange={(e) => field.handleChange(e.target.value)}
-				className={className}
-				{...props}
-				aria-invalid={!!error}
-				aria-describedby={
-					[
-						props['aria-describedby'],
-						description && `${fieldId}-description`,
-						error && `${fieldId}-error`,
-					]
-						.filter(Boolean)
-						.join(' ') || undefined
-				}
-			/>
+			<div className="relative">
+				<Input
+					id={fieldId}
+					name={field.name}
+					type={isPassword && !showPassword ? 'password' : 'text'}
+					value={field.state.value ?? ''}
+					onBlur={field.handleBlur}
+					onChange={(e) => field.handleChange(e.target.value)}
+					className={cn(className, isPassword && 'pr-10')}
+					{...props}
+					aria-invalid={!!error}
+					aria-describedby={
+						[
+							props['aria-describedby'],
+							description && `${fieldId}-description`,
+							error && `${fieldId}-error`,
+						]
+							.filter(Boolean)
+							.join(' ') || undefined
+					}
+				/>
+				{isPassword && (
+					<button
+						type="button"
+						className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+						onClick={() => setShowPassword((v) => !v)}
+						aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+						aria-pressed={showPassword}
+					>
+						{showPassword ? <EyeOffIcon className="size-4" /> : <EyeIcon className="size-4" />}
+					</button>
+				)}
+			</div>
 			{description && (
 				<p id={`${fieldId}-description`} className="text-xs text-muted-foreground">
 					{description}
