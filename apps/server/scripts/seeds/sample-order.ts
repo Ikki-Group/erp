@@ -125,11 +125,11 @@ export async function seedSampleOrder(sql: Sql, ctx: SeedOrderContext): Promise<
 	await sql`
 		INSERT INTO stock_movements (material_id, location_id, type, direction, quantity, cost_price, reference_type, reference_id, created_by)
 		VALUES
-			(${coffeeMat}, ${locationIds.store}, 'order_deduction', 'out', '0.020000', '185000.000000', 'order', ${orderId}, ${userIds.cashier}),
-			(${freshMilkMat}, ${locationIds.store}, 'order_deduction', 'out', '200.000000', '18.000000', 'order', ${orderId}, ${userIds.cashier}),
-			(${iceMat}, ${locationIds.store}, 'order_deduction', 'out', '0.100000', '5000.000000', 'order', ${orderId}, ${userIds.cashier}),
-			(${sugarMat}, ${locationIds.store}, 'order_deduction', 'out', '0.010000', '14000.000000', 'order', ${orderId}, ${userIds.cashier}),
-			(${coffeeMat}, ${locationIds.store}, 'order_deduction', 'out', '0.020000', '185000.000000', 'order', ${orderId}, ${userIds.cashier})
+			(${coffeeMat}, ${locationIds.store}, 'sales', 'out', '0.020000', '185000.000000', 'order', ${orderId}, ${userIds.cashier}),
+			(${freshMilkMat}, ${locationIds.store}, 'sales', 'out', '200.000000', '18.000000', 'order', ${orderId}, ${userIds.cashier}),
+			(${iceMat}, ${locationIds.store}, 'sales', 'out', '0.100000', '5000.000000', 'order', ${orderId}, ${userIds.cashier}),
+			(${sugarMat}, ${locationIds.store}, 'sales', 'out', '0.010000', '14000.000000', 'order', ${orderId}, ${userIds.cashier}),
+			(${coffeeMat}, ${locationIds.store}, 'sales', 'out', '0.020000', '185000.000000', 'order', ${orderId}, ${userIds.cashier})
 	`
 
 	console.log(`    • Sample order ${orderNo} completed (total: Rp ${total})`)

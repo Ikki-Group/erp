@@ -27,11 +27,24 @@ export const transferStatusEnum = pgEnum('transfer_status', [
 	'received',
 	'cancelled',
 ])
-export const opnameStatusEnum = pgEnum('opname_status', [
-	'draft',
-	'in_progress',
-	'completed',
-	'cancelled',
+export const opnameStatusEnum = pgEnum('opname_status', ['draft', 'completed'])
+export const movementTypeEnum = pgEnum('movement_type', [
+	'purchase_receipt',
+	'transfer_in',
+	'transfer_out',
+	'production_in',
+	'production_out',
+	'sales',
+	'adjustment_in',
+	'adjustment_out',
+	'return_in',
+])
+export const movementReferenceTypeEnum = pgEnum('movement_reference_type', [
+	'order',
+	'opname',
+	'receiving',
+	'production_order',
+	'transfer_request',
 ])
 export const receivingStatusEnum = pgEnum('receiving_status', ['draft', 'confirmed'])
 
@@ -69,11 +82,11 @@ export const stockMovements = pgTable(
 		locationId: integer('location_id')
 			.notNull()
 			.references(() => locations.id, { onDelete: 'restrict' }),
-		type: varchar('type', { length: 50 }).notNull(),
+		type: movementTypeEnum('type').notNull(),
 		direction: movementDirectionEnum('direction').notNull(),
 		quantity: numeric('quantity', { precision: 18, scale: 6 }).notNull(),
 		costPrice: numeric('cost_price', { precision: 18, scale: 4 }).notNull(),
-		referenceType: varchar('reference_type', { length: 50 }),
+		referenceType: movementReferenceTypeEnum('reference_type'),
 		referenceId: integer('reference_id'),
 		notes: varchar('notes', { length: 1000 }),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),

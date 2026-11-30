@@ -4,7 +4,7 @@ import { zc, zp, zq } from '@/shared/schema/index.ts'
 
 // ─── Enums ───
 
-export const OpnameStatusEnum = z.enum(['draft', 'in_progress', 'completed', 'cancelled'])
+export const OpnameStatusEnum = z.enum(['draft', 'completed'])
 export type OpnameStatusEnum = z.infer<typeof OpnameStatusEnum>
 
 // ─── Response: Opname Line ───

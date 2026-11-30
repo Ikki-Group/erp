@@ -36,8 +36,6 @@ function toOpnameDto(row: OpnameRow): OpnameDto {
 		id: row.id,
 		opnameNo: row.opnameNo,
 		locationId: row.locationId,
-		// DB enum is wider (draft/in_progress/completed/cancelled); we only use draft/completed
-		// but the Zod output type accepts any string — safe to pass through
 		status: row.status,
 		startedAt: row.startedAt,
 		completedAt: row.completedAt,

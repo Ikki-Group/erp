@@ -18,6 +18,14 @@ export const MovementTypeEnum = z.enum([
 export type MovementTypeEnum = z.infer<typeof MovementTypeEnum>
 
 export const MovementDirectionEnum = z.enum(['in', 'out'])
+export const MovementReferenceTypeEnum = z.enum([
+	'order',
+	'opname',
+	'receiving',
+	'production_order',
+	'transfer_request',
+])
+export type MovementReferenceTypeEnum = z.infer<typeof MovementReferenceTypeEnum>
 export type MovementDirectionEnum = z.infer<typeof MovementDirectionEnum>
 
 // ─── Response: Balance ───
@@ -45,7 +53,7 @@ export const StockMovementDto = z.object({
 	direction: MovementDirectionEnum,
 	quantity: zp.str,
 	costPrice: zp.str,
-	referenceType: zp.str.nullable(),
+	referenceType: MovementReferenceTypeEnum.nullable(),
 	referenceId: zp.num.nullable(),
 	notes: zp.str.nullable(),
 	createdAt: zp.datetime,
@@ -96,7 +104,7 @@ export interface RecordMovementInput {
 	direction: MovementDirectionEnum
 	qty: string
 	unitCost?: string
-	referenceType?: string
+	referenceType?: MovementReferenceTypeEnum
 	referenceId?: number
 	notes?: string
 	actorId: number
