@@ -5,6 +5,7 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useUnsavedChangesGuard } from '@/lib/form/index.ts'
 
 import { EmptyState } from '@/components/shared/empty-state.tsx'
+import { LocationChoices } from '@/components/shared/location-required-page.tsx'
 import { PageHeader } from '@/components/shared/page-header.tsx'
 import { WizardPage } from '@/components/shared/wizard-page.tsx'
 
@@ -35,6 +36,7 @@ function NewReceivingPage() {
 				<EmptyState
 					title="Pilih lokasi"
 					description="Pilih lokasi aktif untuk membuat penerimaan."
+					action={<LocationChoices />}
 				/>
 			</div>
 		)
