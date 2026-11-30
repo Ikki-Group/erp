@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react'
 
 import { format, formatDistanceToNow } from 'date-fns'
-import { enUS } from 'date-fns/locale'
+import { id } from 'date-fns/locale'
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
 export interface RelativeTimeProps {
 	/** The timestamp to render relative to now. */
 	value: Date | string
-	/** Appends "ago". Defaults to `true`. */
+	/** Appends the "yang lalu" suffix. Defaults to `true`. */
 	addSuffix?: boolean
 	/**
-	 * Re-renders on this interval (ms) so "2 minutes ago" keeps ticking
+	 * Re-renders on this interval (ms) so "2 menit yang lalu" keeps ticking
 	 * forward without a page refresh — e.g. for an activity feed left open.
 	 * Pass `false` to render once and never update.
 	 */
@@ -46,8 +46,8 @@ export function RelativeTime({
 		return <span className={className}>—</span>
 	}
 
-	const relative = formatDistanceToNow(date, { addSuffix, locale: enUS })
-	const absolute = format(date, 'dd MMM yyyy, HH:mm', { locale: enUS })
+	const relative = formatDistanceToNow(date, { addSuffix, locale: id })
+	const absolute = format(date, 'dd MMM yyyy, HH:mm', { locale: id })
 
 	return (
 		<Tooltip>
