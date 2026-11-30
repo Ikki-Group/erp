@@ -67,7 +67,7 @@ function EditTableForm({ table, onDone }: EditTableFormProps) {
 		<form.AppForm>
 			<FormPage
 				title="Ubah Meja"
-				description={`Update details for table ${table.number}.`}
+				description={`Perbarui data meja ${table.number}.`}
 				form={form}
 				submitLabel="Simpan Perubahan"
 				onCancel={onDone}

@@ -73,7 +73,7 @@ function EditVoucherForm({ voucher, onDone }: EditVoucherFormProps) {
 		<form.AppForm>
 			<FormPage
 				title="Ubah Voucher"
-				description={`Update details for ${voucher.code}.`}
+				description={`Perbarui data ${voucher.code}.`}
 				form={form}
 				submitLabel="Simpan Perubahan"
 				onCancel={onDone}

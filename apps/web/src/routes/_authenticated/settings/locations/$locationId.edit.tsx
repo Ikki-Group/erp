@@ -43,7 +43,7 @@ function EditLocationForm({ location, onDone }: { location: LocationDto; onDone:
 		<EntityEditorPage
 			aside={locationFormAside}
 			title="Ubah Lokasi"
-			description={`Update details for ${location.name}.`}
+			description={`Perbarui data ${location.name}.`}
 			form={form}
 			className="max-w-5xl"
 			submitLabel="Simpan Perubahan"
