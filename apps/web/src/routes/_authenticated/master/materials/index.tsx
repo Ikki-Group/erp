@@ -325,18 +325,18 @@ function MaterialsPage() {
 					className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-destructive/20 p-3 text-sm"
 				>
 					<p>
-						Could not load categories.{' '}
+						Gagal memuat kategori.{' '}
 						{categoriesQuery.data
 							? 'Menampilkan kategori terakhir yang dimuat.'
 							: 'Coba lagi untuk memulihkan filter kategori.'}
 					</p>
 					<Button size="sm" variant="outline" onClick={() => void categoriesQuery.refetch()}>
-						Retry categories
+						Coba lagi
 					</Button>
 				</div>
 			)}
 			{categories.length > 0 && (
-				<div className="space-y-3">
+				<div className="mt-6 space-y-3">
 					<h3 className="font-heading text-sm font-semibold tracking-tight">Kategori</h3>
 					<div className="divide-y rounded-md border">
 						{categories.map((cat) => (

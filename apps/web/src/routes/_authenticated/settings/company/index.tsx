@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 
@@ -225,12 +227,7 @@ function Metric({
 	return (
 		<div className="space-y-0.5">
 			<dt className="text-xs text-muted-foreground">{label}</dt>
-			<dd
-				className={cn(
-					'font-mono text-sm font-medium tabular-nums text-right',
-					warn && 'text-warning',
-				)}
-			>
+			<dd className={cn('font-mono text-sm font-medium tabular-nums', warn && 'text-warning')}>
 				{value}
 			</dd>
 		</div>
