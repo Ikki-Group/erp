@@ -8,7 +8,7 @@ async function createUnit(page: Page, code: string, name: string) {
 	await page.goto('/master/uom/new')
 	await page.getByLabel('Kode').fill(code)
 	await page.getByLabel('Nama').fill(name)
-	await page.getByRole('button', { name: 'Buat', exact: true }).click()
+	await page.getByRole('button', { name: 'Buat satuan', exact: true }).click()
 	await expect(page.getByText('Satuan berhasil dibuat.')).toBeVisible()
 }
 
@@ -145,7 +145,10 @@ test.describe('UoM - Conversions', () => {
 		await page.getByRole('option', { name: new RegExp(unitName, 'u') }).click()
 
 		await page.getByLabel('Faktor').fill('12')
-		await page.getByRole('dialog').getByRole('button', { name: 'Buat', exact: true }).click()
+		await page
+			.getByRole('dialog')
+			.getByRole('button', { name: 'Buat konversi', exact: true })
+			.click()
 
 		await expect(page.getByText('Konversi berhasil dibuat.')).toBeVisible()
 	})

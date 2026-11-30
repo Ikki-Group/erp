@@ -52,7 +52,7 @@ async function createVoucher(
 	await pickDate(page, 'Berlaku Dari', today)
 	await pickDate(page, 'Berlaku Sampai', future)
 
-	await page.getByRole('button', { name: 'Buat' }).click()
+	await page.getByRole('button', { name: 'Buat voucher' }).click()
 	await expect(page.getByText('Voucher berhasil dibuat.')).toBeVisible()
 	await expect(page).toHaveURL(/\/pos\/vouchers(\?.*)?$/u)
 }
@@ -230,7 +230,7 @@ test.describe('Vouchers - CRUD', () => {
 		await page.goto('/pos/vouchers')
 		await page.getByRole('button', { name: 'Tambah Voucher' }).first().click()
 
-		await page.getByRole('button', { name: 'Buat' }).click()
+		await page.getByRole('button', { name: 'Buat voucher' }).click()
 
 		await expect(page.getByText('Kode wajib diisi')).toBeVisible()
 		await expect(page.getByText('Nama minimal 3 karakter')).toBeVisible()

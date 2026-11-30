@@ -8,7 +8,7 @@ async function createSupplier(page: Page, code: string, name: string) {
 	await page.goto('/master/suppliers/new')
 	await page.getByLabel('Kode').fill(code)
 	await page.getByLabel('Nama').fill(name)
-	await page.getByRole('button', { name: 'Buat', exact: true }).click()
+	await page.getByRole('button', { name: 'Buat pemasok', exact: true }).click()
 	await expect(page.getByText('Pemasok berhasil dibuat.')).toBeVisible()
 }
 

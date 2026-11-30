@@ -44,7 +44,7 @@ test.describe('Payment Methods - CRUD', () => {
 		await page.getByLabel('Kode').fill(`CASH-E2E-${suffix}`)
 		await page.getByLabel('Nama', { exact: true }).fill('Tunai E2E')
 
-		await page.getByRole('button', { name: 'Buat' }).click()
+		await page.getByRole('button', { name: 'Buat metode pembayaran' }).click()
 
 		await expect(page.getByText('Metode pembayaran berhasil dibuat.')).toBeVisible()
 		await expect(page).toHaveURL(/\/master\/payment-methods(\?.*)?$/)
@@ -63,7 +63,7 @@ test.describe('Payment Methods - CRUD', () => {
 		await page.getByLabel('Tipe').click()
 		await page.getByRole('option', { name: 'Digital' }).click()
 
-		await page.getByRole('button', { name: 'Buat' }).click()
+		await page.getByRole('button', { name: 'Buat metode pembayaran' }).click()
 
 		await expect(page.getByText('Metode pembayaran berhasil dibuat.')).toBeVisible()
 	})
@@ -113,7 +113,7 @@ test.describe('Payment Methods - CRUD', () => {
 		await page.goto('/master/payment-methods/new')
 		await page.getByLabel('Kode').fill(code)
 		await page.getByLabel('Nama', { exact: true }).fill('Metode Hapus E2E')
-		await page.getByRole('button', { name: 'Buat' }).click()
+		await page.getByRole('button', { name: 'Buat metode pembayaran' }).click()
 		await expect(page.getByText('Metode pembayaran berhasil dibuat.')).toBeVisible()
 		await expect(page).toHaveURL(/\/master\/payment-methods(\?.*)?$/)
 
@@ -142,6 +142,7 @@ test.describe('Payment Methods - CRUD', () => {
 		await page.getByLabel('Nama', { exact: true }).press('Tab')
 
 		await expect(page.getByText('Nama minimal 3 karakter')).toBeVisible()
-		await expect(page.getByRole('button', { name: 'Buat' })).toBeDisabled()
+		// Submit stays enabled while invalid (docs/web/08-form-design.md, Rule 3).
+		await expect(page.getByRole('button', { name: 'Buat metode pembayaran' })).toBeEnabled()
 	})
 })
