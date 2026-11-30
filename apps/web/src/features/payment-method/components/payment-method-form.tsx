@@ -1,7 +1,10 @@
+import { WalletCardsIcon } from 'lucide-react'
 import { z } from 'zod'
 
 import { useEntityEditor } from '@/lib/form/use-entity-editor.ts'
 import type { EntityForm } from '@/lib/form/use-entity-form.ts'
+
+import { FormSection } from '@/components/shared/form-section'
 
 import { paymentMethodMutations } from '../api.ts'
 import {
@@ -81,8 +84,8 @@ export function usePaymentMethodForm({
 
 export function PaymentMethodFormFields({ form }: { form: PaymentMethodForm }) {
 	return (
-		<div className="grid gap-4">
-			<div className="grid gap-4 sm:grid-cols-2">
+		<FormSection title="Metode pembayaran" icon={<WalletCardsIcon />}>
+			<div className="grid gap-5 sm:grid-cols-2">
 				<form.AppField name="code">
 					{(field) => <field.TextField label="Kode" placeholder="mis. CASH" />}
 				</form.AppField>
@@ -97,10 +100,10 @@ export function PaymentMethodFormFields({ form }: { form: PaymentMethodForm }) {
 				{(field) => (
 					<field.SwitchField
 						label="Aktif"
-						description="Metode nonaktif tidak akan muncul di pembayaran POS."
+						description="Metode nonaktif tidak muncul di pembayaran POS."
 					/>
 				)}
 			</form.AppField>
-		</div>
+		</FormSection>
 	)
 }

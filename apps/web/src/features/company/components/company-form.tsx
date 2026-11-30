@@ -1,7 +1,10 @@
+import { Building2Icon, PrinterIcon, ReceiptIcon } from 'lucide-react'
 import { z } from 'zod'
 
 import { useEntityEditor } from '@/lib/form/use-entity-editor.ts'
 import type { EntityForm } from '@/lib/form/use-entity-form.ts'
+
+import { FormSection } from '@/components/shared/form-section'
 
 import { companyUpdate } from '../api.ts'
 import { CompanySettingsUpdateDto } from '../dto/index.ts'
@@ -120,42 +123,71 @@ export type CompanyForm = EntityForm<CompanyFormValues>
 /** The company settings field layout, split into logical sections like the previous card layout. */
 export function CompanyFormFields({ form }: { form: CompanyForm }) {
 	return (
-		<div className="grid gap-6">
-			<div className="grid gap-4 rounded-lg border p-4">
-				<h2 className="font-heading text-sm font-semibold tracking-tight">Info Perusahaan</h2>
+		<>
+			<FormSection title="Info perusahaan" icon={<Building2Icon />}>
 				<form.AppField name="name">
-					{(field) => <field.TextField label="Nama Perusahaan" placeholder="PT. Contoh" />}
-				</form.AppField>
-				<form.AppField name="email">
-					{(field) => <field.TextField label="Email" placeholder="info@perusahaan.com" />}
-				</form.AppField>
-				<form.AppField name="phone">
-					{(field) => <field.TextField label="Telepon" placeholder="+62 812 3456 7890" />}
-				</form.AppField>
-				<form.AppField name="address">
-					{(field) => (
-						<field.TextareaField label="Alamat" placeholder="Jl. Contoh No. 1, Jakarta" rows={3} />
-					)}
-				</form.AppField>
-			</div>
-
-			<div className="grid gap-4 rounded-lg border p-4">
-				<h2 className="font-heading text-sm font-semibold tracking-tight">Pajak & Mata Uang</h2>
-				<form.AppField name="taxId">
-					{(field) => <field.TextField label="NPWP" placeholder="00.000.000.0-000.000" />}
-				</form.AppField>
-				<form.AppField name="taxRate">
 					{(field) => (
 						<field.TextField
-							label="Tarif Pajak (%)"
-							placeholder="11"
-							inputMode="decimal"
-							className="text-right font-mono tabular-nums"
-							description="Tarif pajak bawaan untuk transaksi"
+							label="Nama Perusahaan"
+							placeholder="PT. Contoh"
+							autoComplete="organization"
 						/>
 					)}
 				</form.AppField>
-				<div className="grid grid-cols-2 gap-4">
+				<div className="grid gap-5 sm:grid-cols-2">
+					<form.AppField name="email">
+						{(field) => (
+							<field.TextField
+								label="Email"
+								placeholder="info@perusahaan.com"
+								type="email"
+								inputMode="email"
+								autoComplete="email"
+							/>
+						)}
+					</form.AppField>
+					<form.AppField name="phone">
+						{(field) => (
+							<field.TextField
+								label="Telepon"
+								placeholder="+62 812 3456 7890"
+								type="tel"
+								inputMode="tel"
+								autoComplete="tel"
+							/>
+						)}
+					</form.AppField>
+				</div>
+				<form.AppField name="address">
+					{(field) => (
+						<field.TextareaField
+							label="Alamat"
+							placeholder="Jl. Contoh No. 1, Jakarta"
+							rows={3}
+							autoComplete="street-address"
+						/>
+					)}
+				</form.AppField>
+			</FormSection>
+
+			<FormSection title="Pajak & mata uang" icon={<ReceiptIcon />}>
+				<div className="grid gap-5 sm:grid-cols-2">
+					<form.AppField name="taxId">
+						{(field) => <field.TextField label="NPWP" placeholder="00.000.000.0-000.000" />}
+					</form.AppField>
+					<form.AppField name="taxRate">
+						{(field) => (
+							<field.TextField
+								label="Tarif Pajak (%)"
+								placeholder="11"
+								inputMode="decimal"
+								className="text-right font-mono tabular-nums"
+								description="Tarif pajak bawaan untuk transaksi."
+							/>
+						)}
+					</form.AppField>
+				</div>
+				<div className="grid gap-5 sm:grid-cols-2">
 					<form.AppField name="currencyCode">
 						{(field) => <field.TextField label="Kode Mata Uang" placeholder="IDR" />}
 					</form.AppField>
@@ -163,10 +195,9 @@ export function CompanyFormFields({ form }: { form: CompanyForm }) {
 						{(field) => <field.TextField label="Simbol Mata Uang" placeholder="Rp" />}
 					</form.AppField>
 				</div>
-			</div>
+			</FormSection>
 
-			<div className="grid gap-4 rounded-lg border p-4">
-				<h2 className="font-heading text-sm font-semibold tracking-tight">Struk</h2>
+			<FormSection title="Struk" icon={<PrinterIcon />}>
 				<form.AppField name="receiptFooter">
 					{(field) => (
 						<field.TextareaField
@@ -176,7 +207,7 @@ export function CompanyFormFields({ form }: { form: CompanyForm }) {
 						/>
 					)}
 				</form.AppField>
-			</div>
-		</div>
+			</FormSection>
+		</>
 	)
 }

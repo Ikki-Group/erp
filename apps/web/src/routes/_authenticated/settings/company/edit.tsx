@@ -1,4 +1,3 @@
-import { useStore } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 
@@ -8,8 +7,6 @@ import { DetailBoundary } from '@/components/shared/detail-boundary.tsx'
 import { EntityEditorPage } from '@/components/shared/entity-editor-page.tsx'
 import { PageError } from '@/components/shared/page-error.tsx'
 import { usePermissionCheck } from '@/components/shared/permission-gate.tsx'
-
-import { Button } from '@/components/ui/button'
 
 import { companyDetail } from '@/features/company/api.ts'
 import { CompanyFormFields, useCompanyForm } from '@/features/company/components/company-form.tsx'
@@ -77,8 +74,6 @@ function CompanySettingsForm({
 		canWrite,
 		onSaved: () => navigate({ to: '/settings/company' }),
 	})
-	const saveFailed = useStore(form.store, (state) => state.errorMap.onSubmit !== undefined)
-	const isSubmitting = useStore(form.store, (state) => state.isSubmitting)
 
 	return (
 		<EntityEditorPage
@@ -93,16 +88,6 @@ function CompanySettingsForm({
 					<p className="text-xs text-muted-foreground">
 						Anda tidak memiliki izin untuk mengubah pengaturan perusahaan.
 					</p>
-				) : saveFailed ? (
-					// A failed save blocks the submit button until the next edit; retrying the same values must stay possible.
-					<Button
-						type="button"
-						variant="outline"
-						disabled={isSubmitting}
-						onClick={() => void form.handleSubmit()}
-					>
-						Coba lagi simpan
-					</Button>
 				) : undefined
 			}
 		>

@@ -94,14 +94,16 @@ it('keeps the draft after a failed save and retries once without duplicate in-fl
 	const name = screen.getByRole('textbox', { name: 'Nama' })
 	fireEvent.change(screen.getByRole('textbox', { name: 'Kode' }), { target: { value: 'GOPAY' } })
 	fireEvent.change(name, { target: { value: 'GoPay' } })
-	fireEvent.click(screen.getByRole('button', { name: 'Buat' }))
-	const retry = await screen.findByRole<HTMLButtonElement>('button', { name: 'Coba lagi simpan' })
+	const submit = screen.getByRole<HTMLButtonElement>('button', { name: 'Buat metode pembayaran' })
+	fireEvent.click(submit)
 	expect(await screen.findByText('Connection unavailable')).toBeTruthy()
 	expect(name).toHaveProperty('value', 'GoPay')
-	fireEvent.click(retry)
+	// Submit is never gated on validity, so the same button retries a failed save.
+	fireEvent.click(submit)
 	await waitFor(() => expect(create).toHaveBeenCalledTimes(2))
-	expect(screen.queryByRole('button', { name: 'Coba lagi simpan' })).toBeNull()
-	const submitting = screen.getByRole<HTMLButtonElement>('button', { name: /Buat/u })
+	const submitting = screen.getByRole<HTMLButtonElement>('button', {
+		name: /Buat metode pembayaran/u,
+	})
 	expect(submitting.disabled).toBe(true)
 	fireEvent.click(submitting)
 	await act(async () => {

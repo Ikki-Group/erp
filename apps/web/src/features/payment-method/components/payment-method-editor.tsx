@@ -1,8 +1,4 @@
-import { useStore } from '@tanstack/react-form'
-
 import { EntityEditorPage } from '@/components/shared/entity-editor-page.tsx'
-
-import { Button } from '@/components/ui/button'
 
 import type { PaymentMethodDto } from '../dto/index.ts'
 import { PaymentMethodFormFields, usePaymentMethodForm } from './payment-method-form.tsx'
@@ -18,17 +14,13 @@ export function PaymentMethodEditor({
 	onDone: () => void
 }) {
 	const form = usePaymentMethodForm({ method, canWrite, onSaved: onDone })
-	const saveFailed = useStore(form.store, (state) => state.errorMap.onSubmit !== undefined)
-	const isSubmitting = useStore(form.store, (state) => state.isSubmitting)
 
 	return (
 		<EntityEditorPage
 			title={method ? 'Ubah Metode Pembayaran' : 'Tambah Metode Pembayaran'}
-			description={
-				method ? `Perbarui detail untuk ${method.name}.` : 'Buat metode pembayaran baru.'
-			}
+			description={method ? `Perbarui data ${method.name}.` : 'Buat metode pembayaran baru.'}
 			form={form}
-			submitLabel={method ? 'Simpan Perubahan' : 'Buat'}
+			submitLabel={method ? 'Simpan Perubahan' : 'Buat metode pembayaran'}
 			onCancel={onDone}
 			readOnly={!canWrite}
 			actions={
@@ -36,19 +28,6 @@ export function PaymentMethodEditor({
 					<p className="text-xs text-muted-foreground">
 						Anda tidak memiliki izin untuk {method ? 'mengubah' : 'membuat'} metode pembayaran.
 					</p>
-				) : saveFailed ? (
-					// A failed save blocks the submit button until the next edit; retrying the same values must stay possible.
-					<Button
-						type="button"
-						variant="outline"
-						disabled={isSubmitting}
-						onClick={() => {
-							form.setErrorMap({ onSubmit: undefined })
-							void form.handleSubmit()
-						}}
-					>
-						Coba lagi simpan
-					</Button>
 				) : undefined
 			}
 		>
