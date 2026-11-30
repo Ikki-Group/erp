@@ -1,5 +1,8 @@
+import { SlidersHorizontalIcon } from 'lucide-react'
+
 import type { PinnedEditorLocationScope } from '@/lib/form/use-editor-location-scope.ts'
 
+import { FormSection } from '@/components/shared/form-section'
 import { InlineAlert } from '@/components/shared/inline-alert.tsx'
 import { LineItemEditor } from '@/components/shared/line-item-editor.tsx'
 
@@ -43,35 +46,36 @@ export function ModifierGroupFormFields({ form, scope, readOnly }: ModifierGroup
 				</InlineAlert>
 			)}
 			<fieldset disabled={readOnly} className="contents">
-				<form.AppField name="name">
-					{(field) => <field.TextField label="Nama Grup" placeholder="mis. Level Gula, Ukuran" />}
-				</form.AppField>
-
-				<div className="grid gap-4 sm:grid-cols-2">
-					<form.AppField name="selectionType">
-						{(field) => (
-							<field.SelectField label="Tipe Seleksi" options={[...SELECTION_TYPE_OPTIONS]} />
-						)}
+				<FormSection title="Grup modifier" icon={<SlidersHorizontalIcon />}>
+					<form.AppField name="name">
+						{(field) => <field.TextField label="Nama Grup" placeholder="mis. Level Gula, Ukuran" />}
 					</form.AppField>
-					<div className="flex items-end pb-1">
-						<form.AppField name="isRequired">
-							{(field) => <field.SwitchField label="Wajib dipilih" className="w-full" />}
+
+					<div className="grid gap-5 sm:grid-cols-2">
+						<form.AppField name="selectionType">
+							{(field) => (
+								<field.SelectField label="Tipe Seleksi" options={[...SELECTION_TYPE_OPTIONS]} />
+							)}
+						</form.AppField>
+						<div className="flex items-end pb-1">
+							<form.AppField name="isRequired">
+								{(field) => <field.SwitchField label="Wajib dipilih" className="w-full" />}
+							</form.AppField>
+						</div>
+						<form.AppField name="minSelect">
+							{(field) => <field.NumberField label="Min. Pilih" min={0} />}
+						</form.AppField>
+						<form.AppField name="maxSelect">
+							{(field) => (
+								<field.NumberField
+									label="Maks. Pilih"
+									min={1}
+									description="Kosongkan = tanpa batas"
+								/>
+							)}
 						</form.AppField>
 					</div>
-					<form.AppField name="minSelect">
-						{(field) => <field.NumberField label="Min. Pilih" min={0} />}
-					</form.AppField>
-					<form.AppField name="maxSelect">
-						{(field) => (
-							<field.NumberField
-								label="Maks. Pilih"
-								min={1}
-								description="Kosongkan = tanpa batas"
-							/>
-						)}
-					</form.AppField>
-				</div>
-
+				</FormSection>
 				<form.AppField name="options" mode="array">
 					{(optionsField) => (
 						<LineItemEditor
