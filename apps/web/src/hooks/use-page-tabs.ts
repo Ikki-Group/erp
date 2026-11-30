@@ -28,12 +28,14 @@ export function usePageTabs<T extends string>(
 	tabKey: string = 'tab',
 	defaultTab: T = 'info' as T,
 	validTabs?: readonly T[],
-): [T, (tabId: T) => void] {
-	const activeTab = (search[tabKey] as T | undefined) ?? defaultTab
+): [T, (tabId: string) => void] {
+	const raw = search[tabKey] as T | undefined
+	const activeTab = raw && (!validTabs || validTabs.includes(raw)) ? raw : defaultTab
 
 	const setActiveTab = useCallback(
-		(tabId: T) => {
-			if (validTabs && !validTabs.includes(tabId)) return
+		// Takes a plain string (PageTabs' contract) and drops ids outside `validTabs`.
+		(tabId: string) => {
+			if (validTabs && !validTabs.includes(tabId as T)) return
 			navigate({
 				search: (prev) => ({ ...prev, [tabKey]: tabId }),
 			})
