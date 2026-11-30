@@ -43,7 +43,7 @@ test.describe('Users - CRUD', () => {
 		await page.getByLabel('Nama pengguna').fill(username)
 		await page.getByLabel('Email').fill(`${username}@contoh.com`)
 		await page.getByLabel('Nama lengkap').fill('E2E Test User')
-		await page.getByLabel('Kata sandi').fill('rahasia123')
+		await page.getByLabel('Kata sandi', { exact: true }).fill('rahasia123')
 
 		await page.getByRole('button', { name: 'Buat pengguna' }).click()
 
@@ -136,7 +136,7 @@ test.describe('Users - CRUD', () => {
 		await page.getByLabel('Nama pengguna').fill(username)
 		await page.getByLabel('Email').fill(`${username}@contoh.com`)
 		await page.getByLabel('Nama lengkap').fill('E2E User Nonaktif')
-		await page.getByLabel('Kata sandi').fill('rahasia123')
+		await page.getByLabel('Kata sandi', { exact: true }).fill('rahasia123')
 		await page.getByRole('button', { name: 'Buat pengguna' }).click()
 		await expect(page.getByText('Pengguna berhasil dibuat.')).toBeVisible()
 		await expect(page).toHaveURL(/\/settings\/access-control/)
