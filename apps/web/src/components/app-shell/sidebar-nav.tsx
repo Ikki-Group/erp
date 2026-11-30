@@ -190,13 +190,13 @@ export function SidebarNav({ onOpenCommand }: { onOpenCommand: () => void }) {
 							onClick={onOpenCommand}
 							aria-keyshortcuts="Meta+K Control+K"
 							tooltip="Cari (⌘K)"
-							className="h-10 bg-sidebar-accent/50 text-sm text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-sidebar-foreground md:h-8 md:text-xs"
+							className="h-10 bg-sidebar-accent/50 text-sm text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground md:h-8 md:text-xs"
 						>
 							<SearchIcon />
 							<span>Cari…</span>
 							<KbdGroup className="ml-auto hidden group-data-[collapsible=icon]:hidden md:inline-flex">
-								<Kbd>⌘</Kbd>
-								<Kbd>K</Kbd>
+								<Kbd className="bg-sidebar-accent text-sidebar-foreground/70">⌘</Kbd>
+								<Kbd className="bg-sidebar-accent text-sidebar-foreground/70">K</Kbd>
 							</KbdGroup>
 						</SidebarMenuButton>
 					</SidebarMenuItem>
