@@ -47,7 +47,6 @@ export const uomConversions = pgTable(
 	},
 	(t) => [
 		uniqueIndex('uom_conversions_from_to_uniq').on(t.fromUomId, t.toUomId),
-		index('uom_conversions_from_uom_id_idx').on(t.fromUomId),
 		index('uom_conversions_to_uom_id_idx').on(t.toUomId),
 		check('uom_conversions_factor_positive_chk', sql`${t.factor} > 0`),
 	],

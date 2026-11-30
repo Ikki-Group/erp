@@ -53,7 +53,6 @@ export const stockBalances = pgTable(
 	(t) => [
 		uniqueIndex('stock_balances_material_location_uniq').on(t.materialId, t.locationId),
 		check('stock_balances_cost_price_nonneg_chk', sql`${t.costPrice} >= 0`),
-		index('stock_balances_material_id_idx').on(t.materialId),
 		index('stock_balances_location_id_idx').on(t.locationId),
 	],
 )
@@ -90,7 +89,6 @@ export const stockMovements = pgTable(
 			t.createdAt,
 			t.id,
 		),
-		index('stock_movements_material_id_idx').on(t.materialId),
 		index('stock_movements_location_id_idx').on(t.locationId),
 		index('stock_movements_created_by_idx').on(t.createdBy),
 	],

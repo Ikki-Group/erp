@@ -35,7 +35,6 @@ export const menuCategories = pgTable(
 	},
 	(t) => [
 		uniqueIndex('menu_categories_location_name_uniq').on(t.locationId, t.name),
-		index('menu_categories_location_id_idx').on(t.locationId),
 		index('menu_categories_parent_id_idx').on(t.parentId),
 	],
 )
@@ -62,7 +61,6 @@ export const menuItems = pgTable(
 	(t) => [
 		uniqueIndex('menu_items_location_sku_uniq').on(t.locationId, t.sku),
 		check('menu_items_base_price_nonneg_chk', sql`${t.basePrice} >= 0`),
-		index('menu_items_location_id_idx').on(t.locationId),
 		index('menu_items_category_id_idx').on(t.categoryId),
 	],
 )
@@ -85,7 +83,6 @@ export const modifierGroups = pgTable(
 	},
 	(t) => [
 		uniqueIndex('modifier_groups_location_name_uniq').on(t.locationId, t.name),
-		index('modifier_groups_location_id_idx').on(t.locationId),
 	],
 )
 
@@ -125,7 +122,6 @@ export const menuItemModifiers = pgTable(
 	},
 	(t) => [
 		uniqueIndex('menu_item_modifiers_item_group_uniq').on(t.menuItemId, t.modifierGroupId),
-		index('menu_item_modifiers_menu_item_id_idx').on(t.menuItemId),
 		index('menu_item_modifiers_modifier_group_id_idx').on(t.modifierGroupId),
 	],
 )

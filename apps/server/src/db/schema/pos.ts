@@ -63,7 +63,6 @@ export const paymentMethodLocations = pgTable(
 			t.paymentMethodId,
 			t.locationId,
 		),
-		index('payment_method_locations_payment_method_id_idx').on(t.paymentMethodId),
 		index('payment_method_locations_location_id_idx').on(t.locationId),
 	],
 )
@@ -84,7 +83,6 @@ export const tables = pgTable(
 	},
 	(t) => [
 		uniqueIndex('tables_location_number_uniq').on(t.locationId, t.number),
-		index('tables_location_id_idx').on(t.locationId),
 	],
 )
 
