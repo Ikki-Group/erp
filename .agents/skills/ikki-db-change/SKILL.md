@@ -11,7 +11,7 @@ Pre-release: no backward compatibility. Reset instead of writing data-preserving
 4. Update seeds in `scripts/seeds/` if columns or required rows changed.
 5. Test DB: `bun run test:db:reset`, then `bun run test`.
 ## Guards
-- Reset/seed only run for `NODE_ENV=test` + URL containing `test-user`, or `development` + `dev-user`. Verify the target first.
+- Reset/seed only run for `NODE_ENV=test` + a database name containing `test`, or `development` + `dev-user`. Verify the target first.
 - Never run against production. Ask before any remote DB operation.
 ## Done when
 `bun run verify` and `bun run test` pass, and `WORKLOG.md` has a line.
