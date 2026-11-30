@@ -20,7 +20,7 @@ export function MenuCategoryFilter({ locationId, value, onChange }: MenuCategory
 	const lookup = useResourceLookup(adapter, value ?? null)
 
 	return (
-		<div className="flex min-w-48 flex-col gap-1 sm:w-64">
+		<div className="flex w-full min-w-48 flex-col gap-1 sm:w-64">
 			<AsyncCombobox
 				aria-label="Kategori"
 				value={lookup.selectedOption}
