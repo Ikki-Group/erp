@@ -20,3 +20,4 @@ No sha: `git log -- WORKLOG.md` maps each entry to its commit. Past ~200 lines, 
 - 2026-12-23 kiro [docs]: removed tracked .scratch planning docs (backend-redesign, ui-integration-session, web-data-fetching-redesign, misc notes); not referenced by AGENTS.md. Open: confirm nothing links to them.
 - 2026-12-23 kiro [docs]: moved commit and branch rules from AGENTS.md into ikki-git skill; AGENTS.md routes to it. Open: none.
 - 2026-12-23 kiro [docs]: ikki-git skill: dropped emoji commit format, co-author rule and deploy note. Open: none.
+- 2026-12-23 kiro [docs]: audited agent skills. Removed 18 low-relevance or overlapping skills (public ones included); custom ikki-* skills kept. skills-lock.json synced to the 11 public skills still installed. Open: no custom replacement yet for public zod/drizzle/tanstack/typescript skills.
