@@ -18,3 +18,4 @@ No sha: `git log -- WORKLOG.md` maps each entry to its commit. Past ~200 lines, 
 - 2026-12-01 kiro [tooling]: knip ignores highlighter files and shiki (kept for AI/Code components); root check green locally.
 - 2026-12-23 kiro [docs]: removed root CLAUDE.md; AGENTS.md is the only agent instruction file. Open: update references to CLAUDE.md in apps/server/README.md and .agents/skills (writing-for-agents, setup-matt-pocock-skills).
 - 2026-12-23 kiro [docs]: removed tracked .scratch planning docs (backend-redesign, ui-integration-session, web-data-fetching-redesign, misc notes); not referenced by AGENTS.md. Open: confirm nothing links to them.
+- 2026-12-23 kiro [docs]: moved commit and branch rules from AGENTS.md into ikki-git skill; AGENTS.md routes to it. Open: none.

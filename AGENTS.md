@@ -34,6 +34,7 @@ Load before editing. One procedure per skill; skills point to this file instead 
 | Component discovery, tables, forms, design system           | `ui-components`     |
 | Server module, slice, route, service, repo, contract        | `ikki-server-slice` |
 | Drizzle schema, migration, seed, reset                      | `ikki-db-change`    |
+| Commit message, branch, push                                | `ikki-git`          |
 | Browser automation, screenshots, UI QA                      | `ego-browser`       |
 | Hard bug or regression                                      | `diagnosing-bugs`   |
 
@@ -41,11 +42,10 @@ Load before editing. One procedure per skill; skills point to this file instead 
 
 1. Server work: `bun run verify` and `bun run test` pass in `apps/server`. Web work: `bun run verify` passes in `apps/web`.
 2. The changed path was exercised: UI in a real browser (`ikki-web-ui`), endpoints with one real call.
-3. A line is appended to `WORKLOG.md` and committed with the work.
+3. A line is appended to `WORKLOG.md`.
 
-## Git and worklog
+## Worklog
 
-- Commit after each completed unit of work, atomic, only your own files; conventional prefix with emoji (see Deploy / CI). Push and deploy only when asked.
 - Worklog line: `- YYYY-MM-DD <agent> [<area>]: what changed and why. Open: <follow-up>.` Append at the end only; never rewrite others' entries. Typos and formatting need no entry.
 
 ## Toolchain quirks
@@ -125,7 +125,6 @@ Shared building blocks live in `apps/server/src/shared/` (`auth`, `cache`, `erro
 
 - CI (`.github/workflows/ci.yml`) runs server format check, `verify`, migrate+seed, tests and build on PRs and pushes to `dev`/`main`. Server deploys to Fly.io only after CI succeeds on `main` (`deploy-server.yml`, `workflow_run`). Build context is repo root (allowlist `.dockerignore`); Dockerfile/config at `apps/server`. Probes: `/health` (liveness), `/ready` (DB).
 - Active dev branch is `dev`; `main` triggers deploys.
-- Commit style: conventional prefixes, frequently with emoji (e.g. `✨ feat:`, `🔧 fix:`, `♻️ refactor:`).
 
 ## Agent skills
 
