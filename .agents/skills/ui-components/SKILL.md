@@ -369,21 +369,8 @@ Pattern for table with filters, search, and bulk actions:
 
 ## Integration with Other Skills
 
-### Use with `impeccable`
-When you need design decisions or UI/UX improvements:
-```
-User: "Make this form more polished"
-→ Load impeccable skill for design refinement
-→ Apply patterns from this ui-components skill
-```
-
-### Use with `shadcn-components`
-When working with shadcn/ui primitives:
-```
-User: "Create a custom button variant"
-→ Check shadcn-components for composition patterns
-→ Apply design rules from this skill
-```
+### Use with `ikki-web-ui`
+Every `apps/web` UI change also loads `ikki-web-ui`, which owns the design direction (`DESIGN.md`), the browser check, and the rules for where new components go. Apply this skill's component patterns inside that procedure.
 
 ### Use with `codebase-memory`
 When searching for specific components:

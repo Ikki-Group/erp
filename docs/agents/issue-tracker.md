@@ -11,7 +11,7 @@ Issues for this repo live in **GitHub Issues** on `Ikki-Group/erp`, managed with
 - **Apply/remove labels:** `gh issue edit <number> --add-label ... --remove-label ...`
 - **Close:** `gh issue close <number>` (with a reason comment where relevant)
 
-Skills that read from and write to this tracker: `to-tickets`, `to-spec`, `triage`, `wayfinder`.
+Skills that read from and write to this tracker: `to-tickets`, `to-spec`, `triage`.
 
 ## PRs as a request surface
 
