@@ -8,10 +8,9 @@ description: Use when writing a commit message, committing, creating or switchin
 
 - One commit per completed unit of work. Keep it atomic: one logical change per commit.
 - Stage only the files you changed. Never sweep in others' changes. Check `git status` first.
-- Format: `<emoji> <type>(<scope>): <summary>`, e.g. `✨ feat(web): ...`, `🔧 fix: ...`, `♻️ refactor: ...`, `📝 docs: ...`, `✅ test(e2e): ...`, `🎨 style: ...`, `💄 fix(web): ...`.
+- Format: `<type>(<scope>): <summary>`, e.g. `feat(web): ...`, `fix: ...`, `refactor: ...`, `docs: ...`, `test(e2e): ...`, `style: ...`. No emoji.
 - Summary is short, lowercase, imperative, English. No trailing period.
 - Add the `WORKLOG.md` line in the same commit as the work it describes.
-- Do not add `Co-authored-by` or tool attribution lines unless the owner asks.
 
 ## Branches
 
@@ -22,7 +21,6 @@ description: Use when writing a commit message, committing, creating or switchin
 ## Push and deploy
 
 - Push only when the owner asks in this conversation.
-- Deploys are not triggered by a push to `dev`. Do not deploy unless the owner asks (see `AGENTS.md` Deploy / CI).
 
 ## Done when
 
