@@ -17,3 +17,4 @@ No sha: `git log -- WORKLOG.md` maps each entry to its commit. Past ~200 lines, 
 - 2026-12-01 kiro [ci]: pushed to dev; CI Server, Web, E2E (151 tests) green. Root check still red from pre-existing knip findings (unused apps/web/src/hooks/use-highlighted-code.ts, lib/highlighter.tsx, dependency shiki; added in eb040282). Open: delete them or wire them up.
 - 2026-12-01 kiro [tooling]: knip ignores highlighter files and shiki (kept for AI/Code components); root check green locally.
 - 2026-12-23 kiro [docs]: removed root CLAUDE.md; AGENTS.md is the only agent instruction file. Open: update references to CLAUDE.md in apps/server/README.md and .agents/skills (writing-for-agents, setup-matt-pocock-skills).
+- 2026-12-23 kiro [docs]: removed tracked .scratch planning docs (backend-redesign, ui-integration-session, web-data-fetching-redesign, misc notes); not referenced by AGENTS.md. Open: confirm nothing links to them.
