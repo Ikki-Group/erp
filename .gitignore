@@ -48,6 +48,7 @@ secrets/*.key
 docs/draft
 
 # ai agents
+.scratch
 .windsurf
 .claude
 .notes
