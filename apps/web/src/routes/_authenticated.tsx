@@ -20,8 +20,8 @@ export const Route = createFileRoute('/_authenticated')({
 			// per-navigation re-verification: on cold boot the cache is empty, so
 			// this performs a real fetch; on every subsequent client-side
 			// navigation under `_authenticated/*` the cache already holds the
-			// result and this returns it synchronously with zero network calls
-			// (see .scratch/tanstack-router-auth-guard-research.md). The actual
+			// result and this returns it synchronously with zero network calls.
+			// The actual
 			// "is my session still valid" watchdog is `AuthProvider`'s own
 			// `useQuery(authMeQuery)`, which reacts to the `session` freshness
 			// tier + window-focus/reconnect — not this call.

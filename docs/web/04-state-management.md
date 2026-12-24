@@ -63,7 +63,7 @@ App Mount
 
 Login
   → POST /auth/login { username, password } (Bearer token, NOT cookies —
-    web and API are cross-origin; see .scratch/auth-review-action-items.md)
+    web and API are cross-origin)
   → response: { token, user, locations }
   → store token in localStorage, persist locations, invalidate authMeQuery
   → navigate to the `redirect` search param (or dashboard) — see 05-routing.md
@@ -178,7 +178,7 @@ new QueryClient({
 })
 ```
 
-`getRouter()` (`router.tsx`) injects `queryClient` into router context and sets `defaultPreload: 'intent'`, `defaultPreloadStaleTime: 0` (TanStack Query owns freshness). Endpoints opt into `static`/`standard`/`volatile`/`realtime` tiers; see ADR-0016.
+`getRouter()` (`router.tsx`) injects `queryClient` into router context and sets `defaultPreload: 'intent'`, `defaultPreloadStaleTime: 0` (TanStack Query owns freshness). Endpoints opt into `static`/`standard`/`session`/`volatile`/`realtime` tiers; see ADR-0016.
 
 ### Router Context Type
 

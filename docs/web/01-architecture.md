@@ -85,7 +85,7 @@ All server state lives in TanStack Query cache. No duplication in local state. S
 
 - Query client injected into router context; route `loader`s prefetch via `context.queryClient.ensureQueryData(endpoint.queryOptions(args))`, and components read the same options with `useSuspenseQuery` (via `suspenseOptions()`), so loading/error live at the route boundary (`pendingComponent`/`errorComponent`).
 - `QueryClientProvider` wraps the component tree.
-- Mutations declare `invalidates` (auto-invalidation on success). Freshness is a **named tier** (`static`/`standard`/`volatile`/`realtime`), not a raw `staleTime`.
+- Mutations declare `invalidates` (auto-invalidation on success). Freshness is a **named tier** (`static`/`standard`/`session`/`volatile`/`realtime`), not a raw `staleTime`.
 
 ### API Layer
 

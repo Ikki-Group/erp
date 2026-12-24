@@ -147,8 +147,6 @@ export const Route = createFileRoute('/_authenticated')({
 3. On failure (401, network error, or no `user` in the response) → `throw redirect({ to: '/login', search: { redirect: location.href } })`, preserving the page the user was headed to.
 4. On success → child routes render inside `AppShell`.
 
-Full reasoning (primary-source citations against the installed TanStack versions): `.scratch/tanstack-router-auth-guard-research.md`.
-
 ### After Login Navigation
 
 `/login` declares `validateSearch: z.object({ redirect: z.string().optional().catch('') })` and uses the same `redirect` param on both sides of the round trip:

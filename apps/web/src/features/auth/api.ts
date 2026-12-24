@@ -18,8 +18,7 @@ export const authMeQuery = defineQuery({
 	// (another device's /auth/sessions/revoke, or a future admin force-logout —
 	// see ADR-0018 on the server), so this query's staleness window directly
 	// bounds how long a revoked session still reads as valid client-side after
-	// the next window-focus/reconnect. See .scratch/tanstack-router-auth-guard-research.md
-	// for the full reasoning.
+	// the next window-focus/reconnect.
 	tier: 'session',
 })
 

@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-Battle-tested decisions for the Ikki ERP backend redesign, produced by grilling each one against the code and the AI-generated PRDs (`docs/product/`) rather than accepting them unexamined. Domain vocabulary lives in the root `CONTEXT.md`; the planning trail is archived under `.scratch/backend-redesign/`.
+Battle-tested decisions for the Ikki ERP backend redesign, produced by grilling each one against the code and the AI-generated PRDs (`docs/product/`) rather than accepting them unexamined. Domain vocabulary lives in the root `CONTEXT.md`.
 
 Scope: **foundation + core operations** (Core, Master Data, Costing, Menu, POS, Inventory, Production). Finance, HR, and CRM are deferred to a later effort.
 
