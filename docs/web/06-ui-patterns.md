@@ -1,6 +1,6 @@
 # UI Patterns
 
-Shared workflow modules remove repeated orchestration from views; features retain validation, API mapping, permissions, and business rules. Use `apps/web/COMPONENT_GUIDE.md` for component selection and `apps/web/DESIGN.md` for visual authority.
+Shared workflow modules remove repeated orchestration from views; features retain validation, API mapping, permissions, and business rules. Use `09-component-guide.md` for component selection and `DESIGN.md` (repo root) for visual authority.
 
 ## Resource lists
 

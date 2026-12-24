@@ -1,6 +1,6 @@
-# Ikki Web Component Guide
+# Component guide
 
-Use this guide to choose components. Visual authority is `DESIGN.md`; token values live in `src/styles.css`. The live `/design-system` catalog is the reference for rendered behavior in both themes. Product constraints live in `PRODUCT.md`.
+Use this guide to choose components. Visual authority is `DESIGN.md` at the repo root; token values live in `apps/web/src/styles.css`. The live `/design-system` catalog is the reference for rendered behavior in both themes. Product constraints live in `apps/web/PRODUCT.md`.
 
 ## Foundations
 
@@ -56,11 +56,11 @@ Import cell renderers from `@/components/data-table`:
 - Every query-backed list needs loading, error/retry, record-empty, and filtered-empty states. Check error before empty. Keep the header and toolbar available.
 - A filter chip must describe the filter actually applied to the query/table. Reset pagination when the filter changes.
 
-Prefer `createEntityColumns<T>()` for standard code/text/quantity/money/date/status columns. It packages cell conventions while retaining TanStack overrides. `useResourceList` derives initial/refresh/error/empty states and preserves typed URL filters; `EntityListPage` consumes `list` and reuses one `createAction` in its header and record-empty state. See `docs/web/06-ui-patterns.md` for the complete interface.
+Prefer `createEntityColumns<T>()` for standard code/text/quantity/money/date/status columns. It packages cell conventions while retaining TanStack overrides. `useResourceList` derives initial/refresh/error/empty states and preserves typed URL filters; `EntityListPage` consumes `list` and reuses one `createAction` in its header and record-empty state. See `06-ui-patterns.md` for the complete interface.
 
 ## Forms
 
-Use `useAppForm` for local state, `useEntityForm` for validation/error handling, and `useEntityEditor` for a feature-owned create/edit mutation lifecycle. `EntityEditorPage` supplies form context, inline errors, and the unsaved-changes guard; do not duplicate these around it. Materials, Suppliers, UOM, Locations, Users, and custom Roles are reference consumers. System roles remain read-only presentation. See `docs/web/06-ui-patterns.md` for mapping, partial-save handling, initialization, and adoption rules.
+Use `useAppForm` for local state, `useEntityForm` for validation/error handling, and `useEntityEditor` for a feature-owned create/edit mutation lifecycle. `EntityEditorPage` supplies form context, inline errors, and the unsaved-changes guard; do not duplicate these around it. Materials, Suppliers, UOM, Locations, Users, and custom Roles are reference consumers. System roles remain read-only presentation. See `06-ui-patterns.md` for mapping, partial-save handling, initialization, and adoption rules.
 
 ```tsx
 <form.AppField name="name">
@@ -133,12 +133,12 @@ Supply `aria-label` describing the measure and scope. Keep chart/card containers
 2. Check light/dark, desktop, and a real or emulated coarse pointer at phone/tablet widths.
 3. Check keyboard focus, names, field associations, errors, and long/missing/zero values.
 4. Spot-check a production consumer when available; the catalog doesn't replace an authenticated workflow check.
-5. Run the web app's typecheck, lint, and existing tests. See `AGENTS.md` for commands.
+5. Run `bun run verify` in `apps/web`.
 
 ## References
 
-- `DESIGN.md`: identity, visual hierarchy, tokens and density policy.
-- `src/styles.css`: actual theme values and coarse-pointer rules.
-- `docs/web/07-design-system.md`: visual implementation conventions.
-- `docs/web/06-ui-patterns.md`: form, table, and mutation composition.
-- `src/routes/design-system/`: runnable examples.
+- `DESIGN.md` (repo root): identity, visual hierarchy, tokens and density policy.
+- `apps/web/src/styles.css`: actual theme values and coarse-pointer rules.
+- `07-design-system.md`: catalog structure and component conventions.
+- `06-ui-patterns.md`: form, table, and mutation composition.
+- `apps/web/src/routes/design-system/`: runnable examples.

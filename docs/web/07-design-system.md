@@ -1,6 +1,6 @@
-# Design System — "Warm Precision"
+# Design system catalog and conventions
 
-Visual design tokens and conventions for `apps/web`. This complements `06-ui-patterns.md` (which documents component *contracts* — forms, tables, status display); this doc covers the *visual* layer underneath them: color, radius, and the status-color semantic rule.
+The `/design-system` catalog and the table, numeric and card conventions for `apps/web`. Component contracts are in `06-ui-patterns.md`; visual rules are in `DESIGN.md`.
 
 Live preview: **`/design-system`** — a multi-page catalog shell (its own left nav, independent of the app shell) with every token and component rendered live. Toggle the theme button (top left of the catalog nav) to check both light and dark. Treat this route as the source of truth for "does this look right" — screenshots in this doc will drift, the route won't.
 
@@ -24,86 +24,9 @@ To add a page: create `routes/design-system/<name>.tsx` (own `PageHeader` + one 
 
 The catalog sidebar searches component names and task keywords. Foundation sections and ERP recipe links provide deep links to examples. Catalog data is illustrative. Interactive examples must demonstrate the behavior they claim: category filters affect rows, quantities and units remain independent, and chart-type switches preserve datasets.
 
-## Direction
+## Visual rules
 
-Warm, precise, understated ERP interface for Ikki Coffee & Resto. Warm neutral app background, white working surfaces, a deep charcoal-green sidebar, and a restrained forest-green primary accent. Minimal shadows, subtle borders, modest radius, no glassmorphism, no oversized dashboard cards. The one deliberate exception: the sidebar glow (see "Shell backdrop" below). The content area is flat.
-
-## Where tokens live
-
-`apps/web/src/styles.css` is the single source of truth. It defines CSS variables in `:root` (light) and `.dark`, then maps them to Tailwind v4 utilities via `@theme inline`. **Never hardcode a hex/oklch color in a component** — reference the semantic token (`bg-primary`, `text-muted-foreground`, `border-sidebar-border`, ...) so both themes and future palette tweaks stay centralized.
-
-shadcn/ui components, `class-variance-authority` variants, and `tailwind-merge` (`cn()`) are unchanged — this is a token/value update, not a new styling system.
-
-## Color system
-
-Built in OKLCH for perceptually-even lightness/contrast control. Hue map:
-
-| Hue    | Family             | Used for                                                |
-| ------ | ------------------ | -------------------------------------------------------- |
-| ~85°   | Warm neutral       | `background`, `border`, body text (paper/charcoal, not gray) |
-| ~148°  | Forest green       | `primary`, `sidebar-primary`, focus `ring`                |
-| ~155°  | Charcoal-green     | `sidebar`, `invert` — same family as primary, pushed dark & desaturated |
-| ~70°   | Amber              | `warning`                                                 |
-| ~258°  | Blue-violet        | `info` — deliberately cool, so it reads as neutral/informational against the warm palette instead of competing with `success` |
-| ~25°   | Warm red           | `destructive`                                             |
-| ~50°   | Clay/terracotta    | `accent-warm` — decorative highlight only, not a status color |
-
-### Core surface tokens
-
-| Token                  | Role                                                        |
-| ----------------------- | ------------------------------------------------------------ |
-| `background`            | App background — warm neutral, not pure white               |
-| `card` / `popover`      | Working surfaces — pure white (light mode)                   |
-| `foreground`            | Body text — warm charcoal, not pure black                    |
-| `secondary` / `muted`   | Quiet fills (table stripes, disabled, subtle panels)         |
-| `accent`                | Hover/selected wash — tinted toward primary                  |
-| `border` / `input`      | Hairline borders, input outlines                              |
-| `ring`                  | Focus ring — forest green, visible on both light and dark surfaces |
-
-### Sidebar tokens
-
-The sidebar is deep charcoal-green **in light mode only** (`sidebar` hue ~155) — a deliberate dark-surface-on-light-content pattern, since the large lightness gap against the warm-neutral background carries the contrast on its own.
-
-In **dark mode**, `sidebar` switches to the same ~85 warm-neutral hue as `background` (just a touch darker), not green. Once the page background is itself dark, a differently-hued dark sidebar reads as a mismatched surface rather than a deliberate one — matching the hue keeps the sidebar and page container reading as the same material. `sidebar-primary` and `sidebar-ring` still carry the ~148 green brand accent for the active nav item and focus ring in both themes, so the brand color isn't lost — only the large background fill adapts.
-
-- `sidebar` / `sidebar-foreground` — base fill + text
-- `sidebar-accent` / `sidebar-accent-foreground` — hover state
-- `sidebar-primary` / `sidebar-primary-foreground` — active nav item (always green)
-- `sidebar-border`, `sidebar-ring` — hairline + focus ring tuned for the dark surface
-
-`invert` / `invert-foreground` follow the same rule (charcoal-green in light mode, warm-neutral in dark) — used for the login hero panel, ties the brand surface together across the two unauthenticated/authenticated entry points. When you change the sidebar hue, change `invert` to match.
-
-### Shell backdrop
-
-Only the sidebar carries a glow (`SidebarNav`, two blurred low-opacity circles as the first child of `<Sidebar>`, no `z-index` so it paints above the panel fill and below the nav). The content area has no backdrop: blurred washes behind cards tinted the tables, added no information and made the page slow to paint. Do not reintroduce one, and do not add per-page glows. A page that wants an accent uses a flat card.
-
-### Status colors — the `-foreground` rule
-
-One rule, applied consistently to `success`, `warning`, `info`, `destructive` (and every other semantic color — `primary`, `secondary`, `card`, `accent`, ...):
-
-> **`X-foreground` is the text/icon color for when the background IS a solid `X`.**
-
-Concretely:
-
-```tsx
-// Solid fill → use the -foreground companion
-<span className="bg-destructive text-destructive-foreground">...</span>
-
-// Soft/5–10%-opacity wash → use the base color directly as text
-<span className="bg-destructive/10 text-destructive">...</span>
-```
-
-`StatusBadge`, `InlineTip`, `InlineAlert`, and `CurrencyDisplay` all use the soft-wash pattern (`bg-success/10 text-success`, etc.) — never `text-success-foreground` on a `/10` background. If you add a new status-colored component, follow the same rule: solid fill pairs with `-foreground`, soft fill uses the base color as text.
-
-This also means `success`/`warning`/`info`/`destructive` base colors are tuned to work as **readable text on white/warm-neutral surfaces** (≈45–55% OKLCH lightness in light mode), not just as saturated fill colors — check contrast against `card`/`background` before changing them.
-
-## Radius, spacing, elevation
-
-- `--radius: 0.5rem` drives four derived steps (`sm`, `md`, `lg`, `xl`); `full` is reserved for pills. There is no additional large-radius scale.
-- Deliberately modest — avoid bumping the base radius up for a "softer" look; the brief calls for a precise, understated interface, not a rounded consumer one.
-- **One edge treatment per surface, not two.** Inline surfaces (`Card`, `StatCard`, `DataCard`) use a single subtle `border` and *no* shadow — stacking a shadow on top of a border/ring reads as a muddy double edge. Shadow is reserved for things that actually float above content: dialogs, popovers, dropdowns. If a card needs more presence, reach for a slightly stronger border (`hover:border-foreground/15`) before reaching for a shadow.
-- **Compact desktop, comfortable touch:** shared controls remain compact for fine pointers and reserve at least 44px on `(pointer: coarse)`. This includes numeric groups and real checkbox/radio/switch layout bounds; never add overlapping invisible targets. Wide tables remain scrollable and chart containers use `min-w-0`/`aspect-auto` so content fits narrow cards.
-- **Accessible field contract:** generated unique IDs, associated labels/hints/errors, full-contrast placeholders, and named icon controls. Explicit caller IDs are supported. See `COMPONENT_GUIDE.md` and the live validation example.
+Direction, tokens, colour roles, the status `-foreground` rule, radius and elevation, typography tiers, dialog anatomy and the sidebar-only glow live in `DESIGN.md` at the repo root. They are not repeated here. This file covers the catalog, table and numeric conventions, and the shared stat/data cards.
 
 ## Numeric & table conventions (Inventory pilot)
 
@@ -137,16 +60,6 @@ Five deliberate text tiers covering structural headings down to field labels, ap
 
 The rule that matters: **anything that functions as a title — regardless of HTML tag — is `font-semibold tracking-tight`,** never `font-medium`. `font-medium` is reserved for labels, legends, and emphasized body/data text (e.g. `DetailList`'s value column), which are a different tier and shouldn't be confused with a title by matching its weight. Before adding a new ad-hoc section heading in a feature file, check whether `PageSection` already fits instead of hand-rolling another `<h2 className="...">`.
 
-## Dialog anatomy
-
-`Dialog` (`components/ui/dialog.tsx`) uses a three-band layout: a tinted header, a plain body, and a tinted footer, each separated by a hairline divider — not a single undifferentiated padded box.
-
-- `DialogHeader` and `DialogFooter` break out of `DialogContent`'s padding via negative margins (`-mx-4 -mt-4` / `-mx-4 -mb-4`) so their `bg-muted/40` band and `border-b`/`border-t` divider run edge-to-edge, independent of whatever the body does. `DialogContent` carries `overflow-hidden` so the bands' own `rounded-t-xl`/`rounded-b-xl` corners clip cleanly against the popup's corner radius.
-- The body (whatever children sit between `DialogHeader` and `DialogFooter`) keeps `DialogContent`'s own `p-4` — no extra wrapper needed.
-- This is deliberately **not** applied to `AlertDialog` — its compact, centered, icon-led confirm card (see `ConfirmDialog`) stays minimal; banding would add weight to a component that's supposed to read as a quick yes/no, not a form surface.
-
-See the "Form Dialog (react-call)" demo in `/design-system` for the live result.
-
 ## Stat cards
 
 `StatCard` (`components/shared/stat-card.tsx`) takes three optional props beyond `title`/`value`/`icon`/`trend`/`description`:
@@ -172,5 +85,4 @@ See the "Form Dialog (react-call)" demo in `/design-system` for the live result.
 - Form adapters generate unique IDs across forms, associate descriptions/errors, and label numeric increment/decrement and UOM controls.
 - Overflowing TextCell strings are reachable by keyboard and remeasure on resize.
 - Chart examples have names, exact-value tables, and a switch that preserves its dataset.
-- `COMPONENT_GUIDE.md` is aligned with Warm Precision rather than the retired dark/acid-lime direction.
 
