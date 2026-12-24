@@ -4,7 +4,7 @@ Only when the owner asks. Commands marked "not run" were written from `fnox --he
 
 ## Add a person or a key
 
-1. They create a key (`age-keygen -o file`, or a Secure Enclave key) and send you the **public** key only.
+1. They create a key (`age-keygen -o file`, a plain software key; avoid hardware-backed keys, they block unattended runs) and send you the **public** key only.
 2. Add it to `recipients` in `fnox.toml` under `[providers.age]`.
 3. Re-encrypt the repo's secrets so the new key can read them. Name the keys: a bare `fnox reencrypt` also tries the owner's global secrets and files in `~/.config/fnox/config.toml`, which a project key cannot decrypt and which makes it fail.
 
@@ -48,5 +48,5 @@ The deploy workflows still use `FLY_API_TOKEN`, `CLOUDFLARE_API_TOKEN` and `CLOU
 
 ## Lost key
 
-- Project key (`.local/age.key`) lost: use the owner's Touch ID or recovery key to decrypt, create a new key, add it to `recipients`, `fnox reencrypt`, commit.
+- Project key (`.local/age.key`) lost: use the owner's recovery key (passphrase in the password manager) to decrypt, create a new key, add it to `recipients`, `fnox reencrypt`, commit.
 - All identities lost: the ciphertext cannot be recovered. Recreate each secret at its provider and `fnox set` it again.

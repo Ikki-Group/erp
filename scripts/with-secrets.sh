@@ -5,7 +5,7 @@
 #
 # - Default profile is dev.
 # - Uses the project age key (.local/age.key) when it exists, so unattended runs never wait
-#   for Touch ID. Set FNOX_AGE_KEY_FILE or FNOX_AGE_KEY yourself to override.
+#   for a key prompt. Set FNOX_AGE_KEY_FILE or FNOX_AGE_KEY yourself to override.
 # - Without fnox (for example CI), runs the command directly and relies on the environment.
 # - RUST_LOG=error hides fnox warnings about the owner's unrelated global secrets. If a
 #   secret is missing, run `fnox check --profile <name>` to see why.

@@ -46,12 +46,12 @@ fnox doctor                                 # config, providers, environment
 ## First time on a machine
 
 1. `mise install` (installs bun and fnox at the pinned versions).
-2. Get the project key from the owner and save it as `.local/age.key` with mode `600`. Or use your own Touch ID identity at `~/.config/fnox/age.txt` if the owner added your public key.
+2. Get the project key from the owner and save it as `.local/age.key` with mode `600`. A teammate with their own software key can be added instead (`02-team-ci-production.md`).
 3. `fnox check --profile dev`.
 
 ## Troubleshooting
 
-- **A command hangs.** fnox is waiting for Touch ID on your Secure Enclave key. The wrapper uses `.local/age.key` when it exists. If it does not, create it or run from a shell where you can touch the sensor. Agents cannot answer a Touch ID prompt.
+- **A command hangs.** fnox is waiting for a key prompt, for example a passphrase-protected or hardware-backed key from your global `~/.config/fnox/age.txt`. The wrapper uses `.local/age.key` when it exists, so create it. Agents cannot answer a prompt.
 - **`DATABASE_URL is required`.** The secret did not resolve. The wrapper hides fnox warnings (`RUST_LOG=error`), so run `fnox check --profile dev`. Common causes: no `.local/age.key`, wrong profile, key not in `recipients`.
 - **`No matching keys found`.** Your identity is not a recipient of that secret. Ask the owner to add your public key (`02-team-ci-production.md`).
 - **Warnings about `GITHUB_TOKEN` or other names you did not set.** They come from the owner's global `~/.config/fnox/config.toml`, merged into every project. They are unrelated and hidden by the wrapper.
