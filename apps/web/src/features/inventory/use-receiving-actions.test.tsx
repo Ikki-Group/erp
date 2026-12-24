@@ -122,7 +122,7 @@ describe('receiving confirmation', () => {
 		expect(calls.map((call) => call.method)).toEqual(['GET', 'POST'])
 		expect(writes()[0]!.body).toEqual({ receivingId: 7 })
 		expect(mocks.dialogs[0]!.description).toContain('RCV-7')
-		expect(mocks.toasts).toEqual(['Penerimaan berhasil dikonfirmasi.'])
+		expect(mocks.toasts).toEqual(['Goods receipt confirmed.'])
 	})
 
 	it.each([
@@ -180,7 +180,7 @@ describe('receiving confirmation', () => {
 			await result.current.run(receiving)
 		})
 		expect(writes()).toHaveLength(0)
-		expect(mocks.toasts).toEqual(['Penerimaan berhasil dikonfirmasi.'])
+		expect(mocks.toasts).toEqual(['Goods receipt confirmed.'])
 		for (const key of keys) expect(client.getQueryState(key)?.isInvalidated).toBe(true)
 	})
 
@@ -191,7 +191,7 @@ describe('receiving confirmation', () => {
 		}
 		const { result } = mount()
 		await act(async () => {
-			await expect(result.current.run(receiving)).rejects.toThrow('Lokasi aktif')
+			await expect(result.current.run(receiving)).rejects.toThrow('active location changed')
 		})
 		expect(writes()).toHaveLength(0)
 		expect(mocks.toasts).toHaveLength(0)
@@ -201,7 +201,7 @@ describe('receiving confirmation', () => {
 		detailResponse = async () => json({ ...detailBody(), locationId: 2 })
 		const { result } = mount()
 		await act(async () => {
-			await expect(result.current.run(receiving)).rejects.toThrow('bukan milik lokasi aktif')
+			await expect(result.current.run(receiving)).rejects.toThrow('does not belong to the active location')
 		})
 		expect(writes()).toHaveLength(0)
 	})

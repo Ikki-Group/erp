@@ -38,7 +38,7 @@ export const OpnameCountFormSchema = z.object({
 			countedQty: z
 				.string()
 				.trim()
-				.regex(COUNT_PATTERN, 'Jumlah harus angka tidak negatif, mis. 12.5'),
+				.regex(COUNT_PATTERN, 'Count must be a non-negative number, e.g. 12.5'),
 			reason: z.string(),
 		}),
 	),

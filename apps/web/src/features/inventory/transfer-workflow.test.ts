@@ -108,7 +108,7 @@ describe('remaining receipt quantities', () => {
 	})
 
 	it('rejects malformed quantities instead of guessing', () => {
-		expect(() => remainingTransferQty('abc', null)).toThrow('tidak valid')
+		expect(() => remainingTransferQty('abc', null)).toThrow('is not valid')
 	})
 })
 
@@ -164,7 +164,7 @@ describe('ship workflow', () => {
 
 	it('rejects cancelled transfers', async () => {
 		const { state, workflows } = setup({ current: detail('cancelled') })
-		await expect(workflows.ship.execute(detail('requested'))).rejects.toThrow('status saat ini')
+		await expect(workflows.ship.execute(detail('requested'))).rejects.toThrow('current status')
 		expect(state.ships).toEqual([])
 	})
 })
@@ -216,7 +216,7 @@ describe('receive workflow', () => {
 	it('rejects a transfer that was never shipped', async () => {
 		const { state, workflows } = setup({ current: detail('requested'), locationId: 2 })
 		await expect(workflows.receive.execute(detail('in_transit'))).rejects.toThrow(
-			'tidak sedang dalam perjalanan',
+			'is not in transit',
 		)
 		expect(state.receives).toEqual([])
 	})
@@ -255,7 +255,7 @@ describe('dialog behavior', () => {
 		])
 		await flow.confirm()
 		expect(state.receives).toHaveLength(1)
-		expect(flow.successes).toEqual(['Transfer berhasil diterima.'])
+		expect(flow.successes).toEqual(['Transfer received.'])
 	})
 
 	it('suppresses a duplicate run while pending and duplicate concurrent confirmations', async () => {

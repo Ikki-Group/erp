@@ -103,13 +103,12 @@ function OpnameCountSession({
 		<div className="space-y-4">
 			{scope.isCurrent ? (
 				<InlineAlert variant="info">
-					Opname ini dihitung untuk lokasi <strong>{location.name}</strong>.
+					This stock count is for <strong>{location.name}</strong>.
 				</InlineAlert>
 			) : (
-				<InlineAlert variant="warning" title="Lokasi aktif telah berubah">
+				<InlineAlert variant="warning" title="The active location changed">
 					<p>
-						Hitungan tetap untuk lokasi <strong>{location.name}</strong>. Draf Anda dipertahankan,
-						tetapi tidak dapat disimpan atau diselesaikan sampai lokasi tersebut dipilih kembali.
+						Counts stay for <strong>{location.name}</strong>. Your draft is kept, but you cannot save or complete it until you switch back to that location.
 					</p>
 					<Button
 						type="button"
@@ -118,28 +117,27 @@ function OpnameCountSession({
 						disabled={!scope.canRestore}
 						onClick={restore}
 					>
-						Kembali ke {location.name}
+						Back to {location.name}
 					</Button>
 				</InlineAlert>
 			)}
 
 			{isDraft && (
 				<p className="text-xs text-muted-foreground">
-					Jumlah awal diambil dari stok sistem saat opname dibuat. Periksa setiap material dan ubah
-					sesuai hasil hitung fisik.
+					Starting counts come from system stock when the count was created. Check each material and change the count to match your physical count.
 				</p>
 			)}
 			{isDraft && !canUpdate && (
 				<p role="status" className="text-sm text-muted-foreground">
-					Anda tidak memiliki izin untuk mengubah hitungan ini.
+					You do not have permission to change these counts.
 				</p>
 			)}
 			{serverChanged && !isSubmitting && (
-				<InlineAlert variant="warning" title="Hitungan tersimpan telah berubah">
+				<InlineAlert variant="warning" title="Saved counts changed">
 					<p>
 						{hasUnsaved
-							? 'Draf Anda tetap dipertahankan. Memuat hitungan terbaru akan membuang perubahan yang belum disimpan.'
-							: 'Muat dan periksa hitungan terbaru sebelum menyelesaikan opname.'}
+							? 'Your draft is kept. Loading the latest counts will discard unsaved changes.'
+							: 'Load and review the latest counts before completing the stock count.'}
 					</p>
 					<Button
 						type="button"
@@ -152,10 +150,10 @@ function OpnameCountSession({
 								if (
 									hasUnsaved &&
 									!(await confirm({
-										title: 'Buang perubahan hitungan?',
+										title: 'Discard count changes?',
 										description:
-											'Perubahan yang belum disimpan akan diganti dengan hitungan tersimpan terbaru.',
-										confirmLabel: 'Buang dan muat',
+											'Unsaved changes will be replaced with the latest saved counts.',
+										confirmLabel: 'Discard and load',
 										variant: 'destructive',
 									}))
 								)
@@ -166,7 +164,7 @@ function OpnameCountSession({
 							}
 						}}
 					>
-						Muat hitungan terbaru
+						Load latest counts
 					</Button>
 				</InlineAlert>
 			)}
@@ -174,7 +172,7 @@ function OpnameCountSession({
 			<FormRoot form={form} className="space-y-4">
 				<div
 					role="region"
-					aria-label="Hitungan bahan"
+					aria-label="Material counts"
 					tabIndex={0}
 					className="data-table-horizontal-scroll max-w-full overflow-x-auto rounded-md border focus-visible:outline-2 focus-visible:outline-ring [&>div]:overflow-visible"
 				>
@@ -182,11 +180,11 @@ function OpnameCountSession({
 						<TableHeader>
 							<TableRow>
 								<TableHead className="w-12">#</TableHead>
-								<TableHead>Bahan</TableHead>
-								<TableHead className="w-28 text-right">Stok Sistem</TableHead>
-								<TableHead className="w-36 text-right">Jumlah Aktual</TableHead>
-								<TableHead className="w-28 text-right">Selisih</TableHead>
-								<TableHead className="min-w-48">Alasan</TableHead>
+								<TableHead>Material</TableHead>
+								<TableHead className="w-28 text-right">System stock</TableHead>
+								<TableHead className="w-36 text-right">Actual count</TableHead>
+								<TableHead className="w-28 text-right">Variance</TableHead>
+								<TableHead className="min-w-48">Reason</TableHead>
 							</TableRow>
 						</TableHeader>
 						<TableBody>
@@ -217,7 +215,7 @@ function OpnameCountSession({
 																	type="text"
 																	inputMode="decimal"
 																	autoComplete="off"
-																	aria-label={`Jumlah aktual ${line.materialName}`}
+																	aria-label={`Actual count ${line.materialName}`}
 																	aria-invalid={!!error}
 																	aria-describedby={
 																		error ? `opname-count-error-${line.lineId}` : undefined
@@ -245,7 +243,7 @@ function OpnameCountSession({
 												<span className="font-mono tabular-nums">{saved.countedQty}</span>
 											)}
 											{unsaved && (
-												<p className="mt-1 text-xs text-muted-foreground">Belum disimpan</p>
+												<p className="mt-1 text-xs text-muted-foreground">Not saved yet</p>
 											)}
 										</TableCell>
 										<TableCell className="text-right font-mono tabular-nums">
@@ -272,8 +270,8 @@ function OpnameCountSession({
 														<Input
 															type="text"
 															autoComplete="off"
-															placeholder="Opsional"
-															aria-label={`Alasan ${line.materialName}`}
+															placeholder="Optional"
+															aria-label={`Reason ${line.materialName}`}
 															disabled={inputsLocked}
 															name={field.name}
 															value={field.state.value}
@@ -294,7 +292,7 @@ function OpnameCountSession({
 				</div>
 				{editable && (
 					<p className="text-xs text-muted-foreground">
-						Selisih dihitung dari hitungan yang sudah tersimpan terhadap stok sistem.
+						Variance is calculated from saved counts against system stock.
 					</p>
 				)}
 
@@ -306,8 +304,8 @@ function OpnameCountSession({
 					<div className="flex flex-wrap items-center justify-between gap-3">
 						<p id="opname-complete-hint" className="text-xs text-muted-foreground">
 							{hasUnsaved
-								? 'Simpan perubahan hitungan terlebih dahulu. Opname hanya dapat diselesaikan dengan hitungan yang sudah tersimpan.'
-								: 'Menyelesaikan opname memakai hitungan yang sudah tersimpan.'}
+								? 'Save your count changes first. A stock count can only be completed with saved counts.'
+								: 'Completing the stock count uses the saved counts.'}
 						</p>
 						<div className="flex items-center gap-2">
 							{editable && (
@@ -325,7 +323,7 @@ function OpnameCountSession({
 									}
 								>
 									<CheckIcon />
-									{saveFailed ? 'Coba simpan lagi' : 'Simpan Hitungan'}
+									{saveFailed ? 'Try saving again' : 'Save counts'}
 								</Button>
 							)}
 							{canComplete && (
@@ -338,7 +336,7 @@ function OpnameCountSession({
 									}}
 								>
 									<ClipboardCheckIcon />
-									Selesaikan Opname
+									Complete stock count
 								</Button>
 							)}
 						</div>

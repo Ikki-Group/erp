@@ -21,15 +21,15 @@ export const MovementDirectionEnum = z.enum(['in', 'out'])
 export type MovementDirectionEnum = z.infer<typeof MovementDirectionEnum>
 
 export const MOVEMENT_TYPE_LABELS: Record<MovementTypeEnum, string> = {
-	receiving: 'Penerimaan',
-	transfer_in: 'Transfer Masuk',
-	transfer_out: 'Transfer Keluar',
-	production_in: 'Produksi Masuk',
-	production_out: 'Produksi Keluar',
+	receiving: 'Goods receipt',
+	transfer_in: 'Transfer in',
+	transfer_out: 'Transfer out',
+	production_in: 'Production in',
+	production_out: 'Production out',
 	sale: 'Penjualan',
-	adjustment_in: 'Penyesuaian Masuk',
-	adjustment_out: 'Penyesuaian Keluar',
-	opname: 'Stock Opname',
+	adjustment_in: 'Adjustment in',
+	adjustment_out: 'Adjustment out',
+	opname: 'Stock count',
 }
 
 // ─── Response: Balance ───
@@ -91,8 +91,8 @@ export const TransferStatusEnum = z.enum(['requested', 'in_transit', 'received',
 export type TransferStatusEnum = z.infer<typeof TransferStatusEnum>
 
 export const TRANSFER_STATUS_LABELS: Record<TransferStatusEnum, string> = {
-	requested: 'Diajukan',
-	in_transit: 'Dalam Perjalanan',
+	requested: 'Requested',
+	in_transit: 'In transit',
 	received: 'Diterima',
 	cancelled: 'Dibatalkan',
 }
@@ -136,7 +136,7 @@ export type TransferDetailDto = z.infer<typeof TransferDetailDto>
 
 const TransferLineInputDto = z.object({
 	materialId: z.number().int().positive(),
-	qty: z.string().regex(/^\d+(\.\d+)?$/u, 'Harus berupa angka positif'),
+	qty: z.string().regex(/^\d+(\.\d+)?$/u, 'Must be a positive number'),
 	uomId: z.number().int().positive(),
 })
 
@@ -159,7 +159,7 @@ export type TransferShipDto = z.infer<typeof TransferShipDto>
 
 const TransferReceiveLineDto = z.object({
 	materialId: z.number().int().positive(),
-	receivedQty: z.string().regex(/^\d+(\.\d+)?$/u, 'Harus berupa angka positif'),
+	receivedQty: z.string().regex(/^\d+(\.\d+)?$/u, 'Must be a positive number'),
 })
 
 export const TransferReceiveDto = z.object({
@@ -185,7 +185,7 @@ export const OpnameStatusEnum = z.enum(['draft', 'completed'])
 export type OpnameStatusEnum = z.infer<typeof OpnameStatusEnum>
 
 export const OPNAME_STATUS_LABELS: Record<OpnameStatusEnum, string> = {
-	draft: 'Draf',
+	draft: 'Draft',
 	completed: 'Selesai',
 }
 
@@ -271,8 +271,8 @@ export const ReceivingStatusEnum = z.enum(['draft', 'confirmed'])
 export type ReceivingStatusEnum = z.infer<typeof ReceivingStatusEnum>
 
 export const RECEIVING_STATUS_LABELS: Record<ReceivingStatusEnum, string> = {
-	draft: 'Draf',
-	confirmed: 'Dikonfirmasi',
+	draft: 'Draft',
+	confirmed: 'Confirmed',
 }
 
 // ─── Response: Receiving ───
@@ -313,8 +313,8 @@ export type ReceivingDetailDto = z.infer<typeof ReceivingDetailDto>
 
 const ReceivingLineInputDto = z.object({
 	materialId: z.number().int().positive(),
-	qty: z.string().regex(/^\d+(\.\d+)?$/u, 'Harus berupa angka positif'),
-	unitCost: z.string().regex(/^\d+(\.\d+)?$/u, 'Harus berupa angka positif atau nol'),
+	qty: z.string().regex(/^\d+(\.\d+)?$/u, 'Must be a positive number'),
+	unitCost: z.string().regex(/^\d+(\.\d+)?$/u, 'Must be zero or a positive number'),
 	uomId: z.number().int().positive(),
 })
 

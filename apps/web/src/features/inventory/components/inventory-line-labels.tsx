@@ -18,10 +18,10 @@ interface LabelProps {
 }
 
 const KIND_LABELS: Record<string, string> = {
-	Material: 'Bahan',
-	UOM: 'Satuan',
-	Supplier: 'Pemasok',
-	Location: 'Lokasi',
+	Material: 'Material',
+	UOM: 'UOM',
+	Supplier: 'Supplier',
+	Location: 'Location',
 }
 
 function InventoryLabel({ id, kind, label, query }: LabelProps) {
@@ -36,10 +36,10 @@ function InventoryLabel({ id, kind, label, query }: LabelProps) {
 					size="xs"
 					variant="outline"
 					disabled={query.isFetching}
-					aria-label={`Coba lagi ${kindLabel.toLowerCase()} #${id}`}
+					aria-label={`Try again for ${kindLabel.toLowerCase()} #${id}`}
 					onClick={() => void query.refetch()}
 				>
-					Coba lagi
+					Try again
 				</Button>
 			)}
 		</span>

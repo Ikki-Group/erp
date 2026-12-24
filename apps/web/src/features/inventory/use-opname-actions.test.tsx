@@ -169,7 +169,7 @@ describe('opname completion', () => {
 		}
 		const { result } = mount()
 		await act(async () => {
-			await expect(result.current.complete(opname)).rejects.toThrow('Lokasi aktif')
+			await expect(result.current.complete(opname)).rejects.toThrow('active location changed')
 		})
 		expect(writes()).toHaveLength(0)
 		expect(mocks.toasts).toHaveLength(0)
@@ -209,7 +209,7 @@ describe('opname completion', () => {
 					...opname,
 					expectedCounts: { lines: [{ lineId: 1, materialId: 2, countedQty: '0', reason: '' }] },
 				}),
-			).rejects.toThrow('Hitungan tersimpan telah berubah')
+			).rejects.toThrow('Saved counts changed')
 		})
 		expect(writes()).toHaveLength(0)
 	})
@@ -288,7 +288,7 @@ describe('opname snapshot creation', () => {
 		// The scope changes after availability passed but before the confirmed execution starts.
 		setActiveLocationAccessor(vi.fn<() => number>().mockReturnValueOnce(1).mockReturnValue(2))
 		await act(async () => {
-			await expect(result.current.create(location)).rejects.toThrow('Lokasi aktif')
+			await expect(result.current.create(location)).rejects.toThrow('active location changed')
 		})
 		expect(writes()).toHaveLength(0)
 		expect(onCreated).not.toHaveBeenCalled()

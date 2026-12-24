@@ -39,11 +39,11 @@ export interface OpnameActions {
 	completing: boolean
 }
 
-const CREATE_DENIED = 'Anda tidak memiliki izin untuk membuat stock opname.'
-const COMPLETE_DENIED = 'Anda tidak memiliki izin untuk menyelesaikan stock opname ini.'
-const NOT_DRAFT = 'Stock opname ini tidak lagi berstatus draf.'
+const CREATE_DENIED = 'You do not have permission to create a stock count.'
+const COMPLETE_DENIED = 'You do not have permission to complete this stock count.'
+const NOT_DRAFT = 'This stock count is no longer a draft.'
 const SCOPE_CHANGED =
-	'Lokasi aktif telah berubah. Kembali ke lokasi stock opname ini untuk melanjutkan.'
+	'The active location changed. Switch back to this stock count's location to continue.'
 
 /**
  * Snapshot creation and completion for stock opname. Both writes are non-idempotent and are only
@@ -74,9 +74,9 @@ export function useOpnameActions({ onCreated }: UseOpnameActionsOptions = {}): O
 	const createAction = useWorkflowAction<CreateTicket>({
 		availability: ({ location }) => createRefusal(location) ?? true,
 		confirmation: ({ location }) => ({
-			title: 'Buat snapshot stock opname?',
-			description: `Stok sistem ${location.name} saat ini akan disalin sebagai snapshot untuk dihitung secara fisik. Lanjutkan?`,
-			confirmLabel: 'Buat Snapshot',
+			title: 'Create stock count snapshot?',
+			description: `Current system stock for ${location.name} will be copied as a snapshot for physical counting. Continue?`,
+			confirmLabel: 'Create snapshot',
 		}),
 		execute: async (ticket) => {
 			const { location } = ticket
@@ -85,16 +85,16 @@ export function useOpnameActions({ onCreated }: UseOpnameActionsOptions = {}): O
 			const result = await opnameResource.create.fetch({ locationId: location.id })
 			ticket.id = result.data.id
 		},
-		successMessage: 'Snapshot stock opname berhasil dibuat.',
+		successMessage: 'Stock count snapshot created.',
 	})
 
 	const completeAction = useWorkflowAction<OpnameCompletionRef>({
 		availability: (opname) =>
 			completeRefusal(opname) ?? (opname.status === 'draft' ? true : NOT_DRAFT),
 		confirmation: (opname) => ({
-			title: 'Selesaikan stock opname?',
-			description: `Hitungan tersimpan pada ${opname.opnameNo} akan dijadikan penyesuaian stok dan tidak dapat dibatalkan. Pastikan semua hitungan sudah benar. Lanjutkan?`,
-			confirmLabel: 'Selesaikan',
+			title: 'Complete stock count?',
+			description: `Saved counts on ${opname.opnameNo} will become stock adjustments and cannot be undone. Make sure all counts are correct. Continue?`,
+			confirmLabel: 'Complete count',
 		}),
 		execute: async (opname) => {
 			const denied = completeRefusal(opname)
@@ -111,7 +111,7 @@ export function useOpnameActions({ onCreated }: UseOpnameActionsOptions = {}): O
 			const deniedAfterRead = completeRefusal(opname)
 			if (deniedAfterRead) throw new Error(deniedAfterRead)
 			if (current.data.locationId !== opname.locationId) {
-				throw new Error('Stock opname ini bukan milik lokasi aktif.')
+				throw new Error('This stock count does not belong to the active location.')
 			}
 			if (current.data.status === 'completed') {
 				// Never write twice; the skipped complete endpoint would have refreshed these readers.
@@ -124,13 +124,13 @@ export function useOpnameActions({ onCreated }: UseOpnameActionsOptions = {}): O
 			}
 			if (!sameOpnameCounts(toOpnameCountFormValues(current.data), opname.expectedCounts)) {
 				throw new Error(
-					'Hitungan tersimpan telah berubah. Tutup dialog dan muat hitungan terbaru untuk diperiksa sebelum menyelesaikan opname.',
+					'Saved counts changed. Close the dialog and load the latest counts to review them before completing the stock count.',
 				)
 			}
 
 			await opnameResource.complete.fetch({ opnameId: opname.id })
 		},
-		successMessage: (opname) => `Stock opname ${opname.opnameNo} berhasil diselesaikan.`,
+		successMessage: (opname) => `Stock count ${opname.opnameNo} completed.`,
 	})
 
 	return {

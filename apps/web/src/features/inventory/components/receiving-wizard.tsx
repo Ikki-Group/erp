@@ -49,15 +49,15 @@ const ReceivingLineSchema = z.object({
 		.int()
 		.positive()
 		.nullable()
-		.refine((v) => v !== null, { error: 'Bahan wajib dipilih' }),
-	qty: decimal('Jumlah harus angka positif'),
-	unitCost: decimal('Harga satuan harus angka positif atau nol'),
+		.refine((v) => v !== null, { error: 'Select a material' }),
+	qty: decimal('Enter a positive quantity'),
+	unitCost: decimal('Enter a unit cost of zero or more'),
 	uomId: z
 		.number()
 		.int()
 		.positive()
 		.nullable()
-		.refine((v) => v !== null, { error: 'Satuan wajib dipilih' }),
+		.refine((v) => v !== null, { error: 'Select a UOM' }),
 })
 
 export const ReceivingWizardSchema = z.object({
@@ -66,9 +66,9 @@ export const ReceivingWizardSchema = z.object({
 		.int()
 		.positive()
 		.nullable()
-		.refine((v) => v !== null, { error: 'Pemasok wajib dipilih' }),
+		.refine((v) => v !== null, { error: 'Select a supplier' }),
 	notes: z.string().trim().default(''),
-	lines: z.array(ReceivingLineSchema).min(1, 'Tambahkan minimal satu item'),
+	lines: z.array(ReceivingLineSchema).min(1, 'Add at least one item'),
 })
 
 export function makeReceivingLineValues(): ReceivingLineValues {
@@ -115,10 +115,10 @@ export function ReceivingStepSupplier({ form }: { form: ReceivingWizardForm }) {
 	return (
 		<div className="grid gap-4">
 			<form.AppField name="supplierId">
-				{() => <SupplierLookupField label="Pemasok" placeholder="Pilih pemasok" />}
+				{() => <SupplierLookupField label="Supplier" placeholder="Select supplier" />}
 			</form.AppField>
 			<form.AppField name="notes">
-				{(field) => <field.TextField label="Catatan" placeholder="Opsional" />}
+				{(field) => <field.TextField label="Notes" placeholder="Optional" />}
 			</form.AppField>
 		</div>
 	)
@@ -142,14 +142,14 @@ export function ReceivingStepLines({ form }: { form: ReceivingWizardForm }) {
 		<form.AppField name="lines" mode="array">
 			{(linesField) => (
 				<LineItemEditor
-					label="Item Penerimaan"
+					label="Receipt items"
 					rows={linesField.state.value}
 					createRow={makeReceivingLineValues}
 					onAdd={(row) => linesField.pushValue(row)}
 					onRemove={(index) => linesField.removeValue(index)}
 					errors={linesField.state.meta.errors}
 					fieldCount={4}
-					emptyMessage="Belum ada item. Tambah baris manual atau muat dari katalog pemasok."
+					emptyMessage="No items yet. Add a row, or load items from the supplier catalog."
 					actions={
 						supplierId !== null && (
 							<Button
@@ -170,19 +170,19 @@ export function ReceivingStepLines({ form }: { form: ReceivingWizardForm }) {
 									}
 								}}
 							>
-								Muat dari katalog supplier
+								Load from supplier catalog
 							</Button>
 						)
 					}
 					renderFields={(_, index) => (
 						<>
 							<form.AppField name={`lines[${index}].materialId`}>
-								{() => <MaterialLookupField label="Bahan" placeholder="Pilih bahan" />}
+								{() => <MaterialLookupField label="Material" placeholder="Select material" />}
 							</form.AppField>
 							<form.AppField name={`lines[${index}].qty`}>
 								{(field) => (
 									<field.TextField
-										label="Jumlah"
+										label="Quantity"
 										placeholder="0"
 										inputMode="decimal"
 										className="text-right font-mono tabular-nums"
@@ -190,10 +190,10 @@ export function ReceivingStepLines({ form }: { form: ReceivingWizardForm }) {
 								)}
 							</form.AppField>
 							<form.AppField name={`lines[${index}].unitCost`}>
-								{(field) => <field.CurrencyField label="Harga Satuan" />}
+								{(field) => <field.CurrencyField label="Unit cost" />}
 							</form.AppField>
 							<form.AppField name={`lines[${index}].uomId`}>
-								{() => <UomLookupField label="Satuan" placeholder="UoM" />}
+								{() => <UomLookupField label="UOM" placeholder="UOM" />}
 							</form.AppField>
 						</>
 					)}
@@ -220,7 +220,7 @@ export function ReceivingStepReview({ form }: { form: ReceivingWizardForm }) {
 			<div className="rounded-md border p-4">
 				<dl className="grid grid-cols-2 gap-3 text-sm">
 					<div>
-						<dt className="text-muted-foreground">Pemasok</dt>
+						<dt className="text-muted-foreground">Supplier</dt>
 						<dd className="font-medium">
 							{supplier
 								? `${supplier.name} (${supplier.code})`
@@ -230,7 +230,7 @@ export function ReceivingStepReview({ form }: { form: ReceivingWizardForm }) {
 						</dd>
 					</div>
 					<div>
-						<dt className="text-muted-foreground">Catatan</dt>
+						<dt className="text-muted-foreground">Notes</dt>
 						<dd className="font-medium">{values.notes || '—'}</dd>
 					</div>
 				</dl>
@@ -240,10 +240,10 @@ export function ReceivingStepReview({ form }: { form: ReceivingWizardForm }) {
 				<table className="w-full text-sm">
 					<thead className="bg-muted/50">
 						<tr>
-							<th className="px-3 py-2 text-left font-medium">Bahan</th>
-							<th className="px-3 py-2 text-right font-medium">Jumlah</th>
-							<th className="px-3 py-2 text-left font-medium">Satuan</th>
-							<th className="px-3 py-2 text-right font-medium">Harga Satuan</th>
+							<th className="px-3 py-2 text-left font-medium">Material</th>
+							<th className="px-3 py-2 text-right font-medium">Quantity</th>
+							<th className="px-3 py-2 text-left font-medium">UOM</th>
+							<th className="px-3 py-2 text-right font-medium">Unit cost</th>
 							<th className="px-3 py-2 text-right font-medium">Subtotal</th>
 						</tr>
 					</thead>

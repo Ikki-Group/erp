@@ -9,7 +9,7 @@ interface DecimalQty {
 
 function parseQty(value: string, label: string): DecimalQty {
 	const canonical = value.trim()
-	if (!/^\d+(\.\d+)?$/u.test(canonical)) throw new Error(`Jumlah ${label} tidak valid: "${value}".`)
+	if (!/^\d+(\.\d+)?$/u.test(canonical)) throw new Error(`${label} quantity is not valid: "${value}".`)
 	const [whole, fraction = ''] = canonical.split('.')
 	return { units: BigInt(`${whole}${fraction}`), scale: fraction.length }
 }
@@ -82,15 +82,15 @@ export function createTransferWorkflows(deps: TransferWorkflowDeps): TransferWor
 		transfer: Pick<TransferRef, 'fromLocationId' | 'toLocationId'>,
 	): string | undefined => {
 		if (direction === 'ship') {
-			if (!deps.canShip()) return 'Anda tidak memiliki izin untuk mengirim transfer ini.'
+			if (!deps.canShip()) return 'You do not have permission to ship this transfer.'
 			if (deps.getActiveLocationId() !== transfer.fromLocationId) {
-				return 'Transfer hanya dapat dikirim dari lokasi asal. Pindah ke lokasi asal terlebih dahulu.'
+				return 'This transfer can only be shipped from its source location. Switch to the source location first.'
 			}
 			return undefined
 		}
-		if (!deps.canReceive()) return 'Anda tidak memiliki izin untuk menerima transfer ini.'
+		if (!deps.canReceive()) return 'You do not have permission to receive this transfer.'
 		if (deps.getActiveLocationId() !== transfer.toLocationId) {
-			return 'Transfer hanya dapat diterima di lokasi tujuan. Pindah ke lokasi tujuan terlebih dahulu.'
+			return 'This transfer can only be received at its destination. Switch to the destination location first.'
 		}
 		return undefined
 	}
@@ -99,11 +99,11 @@ export function createTransferWorkflows(deps: TransferWorkflowDeps): TransferWor
 		ship: {
 			availability: (transfer) =>
 				scopeRefusal('ship', transfer) ??
-				(transfer.status === 'requested' ? true : 'Transfer ini tidak lagi berstatus diajukan.'),
+				(transfer.status === 'requested' ? true : 'This transfer is no longer in the requested state.'),
 			confirmation: (transfer) => ({
-				title: 'Kirim transfer?',
-				description: `Transfer ${transfer.transferNo} akan ditandai sebagai "Dalam Perjalanan" dan stok lokasi asal akan berkurang. Lanjutkan?`,
-				confirmLabel: 'Kirim',
+				title: 'Ship transfer?',
+				description: `Transfer ${transfer.transferNo} will be marked as "In transit" and stock at the source location will go down. Continue?`,
+				confirmLabel: 'Ship transfer',
 			}),
 			execute: async (transfer) => {
 				// Authoritative state: a lost response or another session may already have shipped it.
@@ -115,20 +115,20 @@ export function createTransferWorkflows(deps: TransferWorkflowDeps): TransferWor
 					return
 				}
 				if (current.status !== 'requested') {
-					throw new Error('Transfer ini tidak dapat dikirim pada status saat ini.')
+					throw new Error('This transfer cannot be shipped in its current status.')
 				}
 				await deps.ship({ transferId: current.id })
 			},
-			successMessage: 'Transfer berhasil dikirim.',
+			successMessage: 'Transfer shipped.',
 		},
 		receive: {
 			availability: (transfer) =>
 				scopeRefusal('receive', transfer) ??
-				(transfer.status === 'in_transit' ? true : 'Transfer ini tidak sedang dalam perjalanan.'),
+				(transfer.status === 'in_transit' ? true : 'This transfer is not in transit.'),
 			confirmation: (transfer) => ({
-				title: 'Terima transfer?',
-				description: `Sisa jumlah yang belum diterima pada setiap item ${transfer.transferNo} akan dicatat sebagai diterima dan stok lokasi ini akan bertambah. Lanjutkan?`,
-				confirmLabel: 'Terima',
+				title: 'Receive transfer?',
+				description: `Any quantity not yet received on each item in ${transfer.transferNo} will be recorded as received, and stock at this location will go up. Continue?`,
+				confirmLabel: 'Receive transfer',
 			}),
 			execute: async (transfer) => {
 				const current = (await deps.fetchDetail(transfer.id)).data
@@ -139,7 +139,7 @@ export function createTransferWorkflows(deps: TransferWorkflowDeps): TransferWor
 					return
 				}
 				if (current.status !== 'in_transit') {
-					throw new Error('Transfer ini tidak sedang dalam perjalanan.')
+					throw new Error('This transfer is not in transit.')
 				}
 				const lines = calculateRemainingReceiptLines(current.lines)
 				if (lines.length === 0) {
@@ -148,7 +148,7 @@ export function createTransferWorkflows(deps: TransferWorkflowDeps): TransferWor
 				}
 				await deps.receive({ transferId: current.id, lines })
 			},
-			successMessage: 'Transfer berhasil diterima.',
+			successMessage: 'Transfer received.',
 		},
 	}
 }

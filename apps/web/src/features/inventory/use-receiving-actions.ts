@@ -12,8 +12,8 @@ import type { ReceivingDto } from './dto/index.ts'
 
 type ReceivingRef = Pick<ReceivingDto, 'id' | 'receivingNo' | 'locationId' | 'status'>
 
-const DENIED = 'Anda tidak memiliki izin untuk mengonfirmasi penerimaan ini.'
-const NOT_DRAFT = 'Penerimaan ini tidak lagi berstatus draf.'
+const DENIED = 'You do not have permission to confirm this goods receipt.'
+const NOT_DRAFT = 'This goods receipt is no longer a draft.'
 
 /**
  * Draft receiving confirmation. The write adds stock at the receiving's own location, so it is
@@ -31,7 +31,7 @@ export function useReceivingConfirmation() {
 	const refusal = (receiving: ReceivingRef): string | undefined => {
 		if (!permissionRef.current) return DENIED
 		if (getActiveLocationId() !== receiving.locationId) {
-			return 'Lokasi aktif telah berubah. Kembali ke lokasi penerimaan ini untuk mengonfirmasinya.'
+			return 'The active location changed. Switch back to this receipt's location to confirm it.'
 		}
 		return undefined
 	}
@@ -40,9 +40,9 @@ export function useReceivingConfirmation() {
 		availability: (receiving) =>
 			refusal(receiving) ?? (receiving.status === 'draft' ? true : NOT_DRAFT),
 		confirmation: (receiving) => ({
-			title: 'Konfirmasi penerimaan?',
-			description: `Penerimaan ${receiving.receivingNo} akan dikonfirmasi dan stok akan diperbarui. Lanjutkan?`,
-			confirmLabel: 'Konfirmasi',
+			title: 'Confirm goods receipt?',
+			description: `Goods receipt ${receiving.receivingNo} will be confirmed and stock will be updated. Continue?`,
+			confirmLabel: 'Confirm receipt',
 		}),
 		execute: async (receiving) => {
 			const denied = refusal(receiving)
@@ -59,7 +59,7 @@ export function useReceivingConfirmation() {
 			const deniedAfterRead = refusal(receiving)
 			if (deniedAfterRead) throw new Error(deniedAfterRead)
 			if (current.data.locationId !== receiving.locationId) {
-				throw new Error('Penerimaan ini bukan milik lokasi aktif.')
+				throw new Error('This goods receipt does not belong to the active location.')
 			}
 			if (current.data.status === 'confirmed') {
 				// Never write twice; the skipped confirm endpoint would have refreshed these readers.
@@ -73,7 +73,7 @@ export function useReceivingConfirmation() {
 
 			await receivingResource.confirm.fetch({ receivingId: receiving.id })
 		},
-		successMessage: 'Penerimaan berhasil dikonfirmasi.',
+		successMessage: 'Goods receipt confirmed.',
 	})
 
 	return { ...action, canConfirm }

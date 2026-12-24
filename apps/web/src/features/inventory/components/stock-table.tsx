@@ -33,8 +33,8 @@ function getStockStatus(qty: string, minStock: string | null): StockStatus {
 
 const STATUS_CONFIG: Record<StockStatus, { label: string; variant: StatusBadgeVariant }> = {
 	normal: { label: 'Normal', variant: 'success' },
-	low: { label: 'Stok Rendah', variant: 'warning' },
-	out: { label: 'Habis', variant: 'destructive' },
+	low: { label: 'Low stock', variant: 'warning' },
+	out: { label: 'Out of stock', variant: 'destructive' },
 }
 
 // ─── Columns ───
@@ -43,29 +43,29 @@ const col = createColumnHelper<DataGridFeatures, StockBalanceDto>()
 
 const baseColumns = [
 	col.accessor('materialCode', {
-		header: 'Kode',
+		header: 'Code',
 		size: 90,
 		cell: ({ getValue }) => <TextCell value={getValue()} mono muted />,
 	}),
 	col.accessor('materialName', {
-		header: 'Bahan',
+		header: 'Material',
 		size: 220,
 		cell: ({ getValue }) => <TextCell value={getValue()} truncate className="font-medium" />,
 	}),
 	col.accessor('quantity', {
-		header: rightAlignedHeader('Stok'),
+		header: rightAlignedHeader('Stock'),
 		size: 110,
 		cell: ({ row }) => <NumericCell value={row.original.quantity} unit={row.original.uomCode} />,
 	}),
 	col.accessor('minStock', {
-		header: rightAlignedHeader('Min. Stok'),
+		header: rightAlignedHeader('Min. stock'),
 		size: 100,
 		cell: ({ getValue, row }) => (
 			<NumericCell value={getValue()} unit={row.original.uomCode} muted />
 		),
 	}),
 	col.accessor('costPrice', {
-		header: rightAlignedHeader('Harga Pokok'),
+		header: rightAlignedHeader('Cost price'),
 		size: 140,
 		cell: ({ getValue }) => <CurrencyCell value={getValue()} />,
 	}),
@@ -120,8 +120,8 @@ export function StockTable({ locationId, onRowClick }: StockTableProps) {
 	if (listQuery.isError) {
 		return (
 			<PageError
-				title="Gagal memuat data stok"
-				message="Tidak dapat terhubung ke server. Periksa koneksi Anda dan coba lagi."
+				title="Could not load stock"
+				message="Cannot reach the server. Check your connection and try again."
 				onRetry={() => listQuery.refetch()}
 			/>
 		)
@@ -130,8 +130,8 @@ export function StockTable({ locationId, onRowClick }: StockTableProps) {
 	if (isEmpty) {
 		return (
 			<EmptyState
-				title="Belum ada data stok"
-				description="Stok akan muncul setelah ada penerimaan barang di lokasi ini."
+				title="No stock yet"
+				description="Stock appears after goods are received at this location."
 			/>
 		)
 	}
@@ -141,7 +141,7 @@ export function StockTable({ locationId, onRowClick }: StockTableProps) {
 			table={table}
 			recordCount={totalCount}
 			isLoading={listQuery.isLoading}
-			emptyMessage="Tidak ada data stok."
+			emptyMessage="No stock data found."
 			onRowClick={onRowClick}
 		/>
 	)

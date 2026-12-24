@@ -24,12 +24,12 @@ const col = createColumnHelper<DataGridFeatures, StockMovementDto>()
 
 const baseColumns = [
 	col.accessor('createdAt', {
-		header: 'Tanggal',
+		header: 'Date',
 		size: 140,
 		cell: ({ getValue }) => <DateCell value={getValue()} withTime />,
 	}),
 	col.accessor('type', {
-		header: 'Tipe',
+		header: 'Type',
 		size: 150,
 		cell: ({ getValue }) => {
 			const type = getValue() as MovementTypeEnum
@@ -37,7 +37,7 @@ const baseColumns = [
 		},
 	}),
 	col.accessor('direction', {
-		header: 'Arah',
+		header: 'Direction',
 		size: 80,
 		cell: ({ getValue }) => {
 			const dir = getValue()
@@ -45,14 +45,14 @@ const baseColumns = [
 				return (
 					<StatusBadge variant="success">
 						<ArrowDownIcon className="size-3" />
-						Masuk
+						In
 					</StatusBadge>
 				)
 			}
 			return (
 				<StatusBadge variant="destructive">
 					<ArrowUpIcon className="size-3" />
-					Keluar
+					Out
 				</StatusBadge>
 			)
 		},
@@ -74,7 +74,7 @@ const baseColumns = [
 		},
 	}),
 	col.accessor('notes', {
-		header: 'Catatan',
+		header: 'Notes',
 		size: 180,
 		cell: ({ getValue }) => <TextCell value={getValue()} truncate />,
 	}),
@@ -120,8 +120,8 @@ export function MovementHistory({ materialId, locationId }: MovementHistoryProps
 	if (listQuery.isError) {
 		return (
 			<PageError
-				title="Gagal memuat riwayat pergerakan"
-				message="Tidak dapat terhubung ke server. Periksa koneksi Anda dan coba lagi."
+				title="Could not load movement history"
+				message="Cannot reach the server. Check your connection and try again."
 				onRetry={() => listQuery.refetch()}
 			/>
 		)
@@ -130,8 +130,8 @@ export function MovementHistory({ materialId, locationId }: MovementHistoryProps
 	if (isEmpty) {
 		return (
 			<EmptyState
-				title="Belum ada riwayat pergerakan"
-				description="Riwayat akan muncul setelah ada transaksi stok untuk bahan ini."
+				title="No movement history yet"
+				description="History appears after this material has stock transactions."
 			/>
 		)
 	}
@@ -141,7 +141,7 @@ export function MovementHistory({ materialId, locationId }: MovementHistoryProps
 			table={table}
 			recordCount={totalCount}
 			isLoading={listQuery.isLoading}
-			emptyMessage="Tidak ada data pergerakan."
+			emptyMessage="No movement data found."
 		/>
 	)
 }

@@ -46,9 +46,9 @@ export function useOpnameCountEditor({ opname, location, canUpdate }: UseOpnameC
 	const baselineRef = useRef(baseline)
 
 	const refusal = (): string | undefined => {
-		if (!permissionRef.current) return 'Anda tidak memiliki izin untuk mengubah hitungan ini.'
+		if (!permissionRef.current) return 'You do not have permission to change these counts.'
 		if (getActiveLocationId() !== location.id) {
-			return `Lokasi aktif telah berubah. Kembali ke "${location.name}" untuk menyimpan hitungan ini.`
+			return `The active location changed. Switch back to "${location.name}" to save these counts.`
 		}
 		return undefined
 	}
@@ -65,7 +65,7 @@ export function useOpnameCountEditor({ opname, location, canUpdate }: UseOpnameC
 				const denied = refusal()
 				if (denied) throw new Error(denied)
 				if (request.lines.length === 0)
-					throw new Error('Tidak ada perubahan hitungan untuk disimpan.')
+					throw new Error('There are no count changes to save.')
 
 				// Authoritative state: another session may already have completed this opname.
 				const detailKey = opnameResource.detail.queryKey({ id: opname.id })
@@ -79,11 +79,11 @@ export function useOpnameCountEditor({ opname, location, canUpdate }: UseOpnameC
 				const deniedAfterRead = refusal()
 				if (deniedAfterRead) throw new Error(deniedAfterRead)
 				if (current.data.locationId !== location.id) {
-					throw new Error('Opname ini bukan milik lokasi aktif.')
+					throw new Error('This stock count does not belong to the active location.')
 				}
 				if (current.data.status !== 'draft') {
 					throw new Error(
-						'Opname ini sudah tidak berstatus draft sehingga hitungan tidak dapat diubah. Draf Anda tetap dipertahankan.',
+						'This stock count is no longer a draft, so its counts cannot be changed. Your draft is kept.',
 					)
 				}
 				const readVersion = queryClient.getQueryState(detailKey)?.dataUpdateCount
@@ -130,7 +130,7 @@ export function useOpnameCountEditor({ opname, location, canUpdate }: UseOpnameC
 		toPayload: (values) => ({
 			request: toOpnameCountsInput(opname.id, values, baselineRef.current),
 		}),
-		successMessage: 'Hitungan berhasil disimpan.',
+		successMessage: 'Counts saved.',
 		baselineAfterSave: (_payload, saved) => {
 			const next = normalizeOpnameCountValues(saved)
 			baselineRef.current = next

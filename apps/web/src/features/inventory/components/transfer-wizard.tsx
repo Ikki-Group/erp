@@ -39,17 +39,17 @@ const TransferLineSchema = z.object({
 		.int()
 		.positive()
 		.nullable()
-		.refine((v) => v !== null, { error: 'Bahan wajib dipilih' }),
+		.refine((v) => v !== null, { error: 'Select a material' }),
 	qty: z
 		.string()
 		.trim()
-		.regex(/^\d+(\.\d+)?$/u, 'Jumlah harus angka positif'),
+		.regex(/^\d+(\.\d+)?$/u, 'Enter a positive quantity'),
 	uomId: z
 		.number()
 		.int()
 		.positive()
 		.nullable()
-		.refine((v) => v !== null, { error: 'Satuan wajib dipilih' }),
+		.refine((v) => v !== null, { error: 'Select a UOM' }),
 })
 
 export const TransferWizardSchema = z
@@ -59,18 +59,18 @@ export const TransferWizardSchema = z
 			.int()
 			.positive()
 			.nullable()
-			.refine((v) => v !== null, { error: 'Lokasi asal wajib dipilih' }),
+			.refine((v) => v !== null, { error: 'Select a source location' }),
 		toLocationId: z
 			.number()
 			.int()
 			.positive()
 			.nullable()
-			.refine((v) => v !== null, { error: 'Lokasi tujuan wajib dipilih' }),
+			.refine((v) => v !== null, { error: 'Select a destination location' }),
 		notes: z.string().trim().default(''),
-		lines: z.array(TransferLineSchema).min(1, 'Tambahkan minimal satu item'),
+		lines: z.array(TransferLineSchema).min(1, 'Add at least one item'),
 	})
 	.refine((v) => v.fromLocationId === null || v.fromLocationId !== v.toLocationId, {
-		error: 'Lokasi tujuan harus berbeda dari lokasi asal',
+		error: 'Destination must be different from the source location',
 		path: ['toLocationId'],
 	})
 
@@ -137,18 +137,18 @@ export function TransferStepLocations({
 				<form.AppField name="fromLocationId">
 					{() => (
 						<LocationLookupField
-							label="Lokasi Asal"
-							placeholder="Pilih lokasi asal"
+							label="Source location"
+							placeholder="Select source location"
 							disabled={fromLocationLocked}
 						/>
 					)}
 				</form.AppField>
 				<form.AppField name="toLocationId">
-					{() => <LocationLookupField label="Lokasi Tujuan" placeholder="Pilih lokasi tujuan" />}
+					{() => <LocationLookupField label="Destination location" placeholder="Select destination location" />}
 				</form.AppField>
 			</div>
 			<form.AppField name="notes">
-				{(field) => <field.TextField label="Catatan" placeholder="Opsional" />}
+				{(field) => <field.TextField label="Notes" placeholder="Optional" />}
 			</form.AppField>
 		</div>
 	)
@@ -161,21 +161,21 @@ export function TransferStepLines({ form }: { form: TransferWizardForm }) {
 		<form.AppField name="lines" mode="array">
 			{(linesField) => (
 				<LineItemEditor
-					label="Item Transfer"
+					label="Transfer items"
 					rows={linesField.state.value}
 					createRow={makeTransferLineValues}
 					onAdd={(row) => linesField.pushValue(row)}
 					onRemove={(index) => linesField.removeValue(index)}
 					errors={linesField.state.meta.errors}
 					fieldCount={3}
-					emptyMessage="Belum ada item. Tambah baris untuk memindahkan bahan."
+					emptyMessage="No items yet. Add a row to move material."
 					renderFields={(_, index) => (
 						<>
 							<form.AppField name={`lines[${index}].materialId`}>
 								{() => (
 									<MaterialLookupField
-										label="Bahan"
-										placeholder="Pilih bahan"
+										label="Material"
+										placeholder="Select material"
 										onSelect={(material) => {
 											if (material?.baseUomId)
 												form.setFieldValue(`lines[${index}].uomId`, material.baseUomId)
@@ -186,7 +186,7 @@ export function TransferStepLines({ form }: { form: TransferWizardForm }) {
 							<form.AppField name={`lines[${index}].qty`}>
 								{(field) => (
 									<field.TextField
-										label="Jumlah"
+										label="Quantity"
 										placeholder="0"
 										inputMode="decimal"
 										className="text-right font-mono tabular-nums"
@@ -194,7 +194,7 @@ export function TransferStepLines({ form }: { form: TransferWizardForm }) {
 								)}
 							</form.AppField>
 							<form.AppField name={`lines[${index}].uomId`}>
-								{() => <UomLookupField label="Satuan" placeholder="UoM" />}
+								{() => <UomLookupField label="UOM" placeholder="UOM" />}
 							</form.AppField>
 						</>
 					)}
@@ -226,7 +226,7 @@ export function TransferStepReview({ form }: { form: TransferWizardForm }) {
 			<div className="rounded-md border p-4">
 				<dl className="grid grid-cols-2 gap-3 text-sm">
 					<div>
-						<dt className="text-muted-foreground">Dari</dt>
+						<dt className="text-muted-foreground">From</dt>
 						<dd className="font-medium">
 							{fromLocation
 								? `${fromLocation.name} (${fromLocation.code})`
@@ -236,7 +236,7 @@ export function TransferStepReview({ form }: { form: TransferWizardForm }) {
 						</dd>
 					</div>
 					<div>
-						<dt className="text-muted-foreground">Ke</dt>
+						<dt className="text-muted-foreground">To</dt>
 						<dd className="font-medium">
 							{toLocation
 								? `${toLocation.name} (${toLocation.code})`
@@ -246,7 +246,7 @@ export function TransferStepReview({ form }: { form: TransferWizardForm }) {
 						</dd>
 					</div>
 					<div className="col-span-2">
-						<dt className="text-muted-foreground">Catatan</dt>
+						<dt className="text-muted-foreground">Notes</dt>
 						<dd className="font-medium">{values.notes || '—'}</dd>
 					</div>
 				</dl>
@@ -256,9 +256,9 @@ export function TransferStepReview({ form }: { form: TransferWizardForm }) {
 				<table className="w-full text-sm">
 					<thead className="bg-muted/50">
 						<tr>
-							<th className="px-3 py-2 text-left font-medium">Bahan</th>
-							<th className="px-3 py-2 text-right font-medium">Jumlah</th>
-							<th className="px-3 py-2 text-left font-medium">Satuan</th>
+							<th className="px-3 py-2 text-left font-medium">Material</th>
+							<th className="px-3 py-2 text-right font-medium">Quantity</th>
+							<th className="px-3 py-2 text-left font-medium">UOM</th>
 						</tr>
 					</thead>
 					<tbody>

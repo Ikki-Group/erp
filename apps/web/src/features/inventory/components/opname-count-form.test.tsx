@@ -140,10 +140,10 @@ function QueryBoundCountForm() {
 	)
 }
 
-const qty = (name: string) => screen.getByLabelText(`Jumlah aktual ${name}`) as HTMLInputElement
-const reason = (name: string) => screen.getByLabelText(`Alasan ${name}`) as HTMLInputElement
-const save = () => screen.getByRole('button', { name: /simpan hitungan|coba simpan lagi/iu })
-const complete = () => screen.getByRole('button', { name: 'Selesaikan Opname' })
+const qty = (name: string) => screen.getByLabelText(`Actual count ${name}`) as HTMLInputElement
+const reason = (name: string) => screen.getByLabelText(`Reason ${name}`) as HTMLInputElement
+const save = () => screen.getByRole('button', { name: /save counts|try saving again/iu })
+const complete = () => screen.getByRole('button', { name: 'Complete stock count' })
 const puts = () => calls.filter((c) => c.method === 'PUT')
 
 describe('OpnameCountForm', () => {
@@ -209,11 +209,11 @@ describe('OpnameCountForm', () => {
 		fireEvent.change(qty('Susu'), { target: { value: '9007199254740993.500001' } })
 		putStatus = 500
 		fireEvent.click(save())
-		await screen.findByRole('button', { name: 'Coba simpan lagi' })
+		await screen.findByRole('button', { name: 'Try saving again' })
 		expect(qty('Susu').value).toBe('9007199254740993.500001')
 		expect(complete()).toHaveProperty('disabled', true)
 		putStatus = 200
-		fireEvent.click(screen.getByRole('button', { name: 'Coba simpan lagi' }))
+		fireEvent.click(screen.getByRole('button', { name: 'Try saving again' }))
 		await waitFor(() => expect(puts()).toHaveLength(2))
 		expect(puts()[1]!.body).toEqual(puts()[0]!.body)
 	})
@@ -223,7 +223,7 @@ describe('OpnameCountForm', () => {
 		fireEvent.change(qty('Gula'), { target: { value: '4' } })
 		serverStatus = 'completed'
 		fireEvent.click(save())
-		await screen.findByRole('button', { name: 'Coba simpan lagi' })
+		await screen.findByRole('button', { name: 'Try saving again' })
 		expect(puts()).toHaveLength(0)
 		expect(qty('Gula').value).toBe('4')
 	})
@@ -245,7 +245,7 @@ describe('OpnameCountForm', () => {
 		)
 		expect(qty('Gula').value).toBe('0')
 		expect(complete()).toHaveProperty('disabled', true)
-		fireEvent.click(screen.getByRole('button', { name: 'Muat hitungan terbaru' }))
+		fireEvent.click(screen.getByRole('button', { name: 'Load latest counts' }))
 		expect(qty('Gula').value).toBe('99')
 		expect(complete()).toHaveProperty('disabled', false)
 	})
@@ -266,7 +266,7 @@ describe('OpnameCountForm', () => {
 		await waitFor(() => expect(calls.filter((call) => call.method === 'GET')).toHaveLength(2))
 		expect(save()).toHaveProperty('disabled', true)
 		expect(complete()).toHaveProperty('disabled', true)
-		expect(screen.queryByRole('button', { name: 'Muat hitungan terbaru' })).toBeNull()
+		expect(screen.queryByRole('button', { name: 'Load latest counts' })).toBeNull()
 		await act(async () => {
 			refresh.resolve(new Response('unavailable', { status: 503 }))
 		})
@@ -280,7 +280,7 @@ describe('OpnameCountForm', () => {
 		expect(qty('Gula').value).toBe('1.25')
 		expect(reason('Gula').value).toBe('Keep zero reason')
 		expect(qty('Susu').value).toBe('9007199254740993.500000')
-		expect(screen.queryByRole('button', { name: 'Muat hitungan terbaru' })).toBeNull()
+		expect(screen.queryByRole('button', { name: 'Load latest counts' })).toBeNull()
 		view.unmount()
 		mount()
 		expect(qty('Gula').value).toBe('1.25')
@@ -308,7 +308,7 @@ describe('OpnameCountForm', () => {
 					}),
 				)
 			})
-			const loadLatest = await screen.findByRole('button', { name: 'Muat hitungan terbaru' })
+			const loadLatest = await screen.findByRole('button', { name: 'Load latest counts' })
 			expect(complete()).toHaveProperty('disabled', true)
 			expect(qty('Gula').value).toBe('1.25')
 			fireEvent.click(loadLatest)
@@ -318,7 +318,7 @@ describe('OpnameCountForm', () => {
 
 	it('is read-only when completed', () => {
 		render(ui({ opname: { ...opname, status: 'completed' } }))
-		expect(screen.queryByLabelText('Jumlah aktual Gula')).toBeNull()
-		expect(screen.queryByRole('button', { name: 'Selesaikan Opname' })).toBeNull()
+		expect(screen.queryByLabelText('Actual count Gula')).toBeNull()
+		expect(screen.queryByRole('button', { name: 'Complete stock count' })).toBeNull()
 	})
 })
