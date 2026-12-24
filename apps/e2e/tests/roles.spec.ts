@@ -9,9 +9,9 @@ test.describe('Roles - CRUD', () => {
 		await login()
 		await page.goto('/settings/access-control?tab=roles')
 
-		await expect(page.getByRole('heading', { name: 'Kontrol Akses' })).toBeVisible()
-		await expect(page.getByRole('heading', { name: 'Peran' })).toBeVisible()
-		await expect(page.getByText('Kelola peran dan kumpulan izinnya.')).toBeVisible()
+		await expect(page.getByRole('heading', { name: 'Access control' })).toBeVisible()
+		await expect(page.getByRole('heading', { name: 'Roles' })).toBeVisible()
+		await expect(page.getByText('Manage roles and the permissions they include.')).toBeVisible()
 	})
 
 	/** Add Role button is visible for authorized users */
@@ -19,7 +19,7 @@ test.describe('Roles - CRUD', () => {
 		await login()
 		await page.goto('/settings/access-control?tab=roles')
 
-		await expect(page.getByRole('button', { name: 'Tambah Peran' })).toBeVisible()
+		await expect(page.getByRole('button', { name: 'Create role' })).toBeVisible()
 	})
 
 	/** Opening the full-page create form */
@@ -27,10 +27,10 @@ test.describe('Roles - CRUD', () => {
 		await login()
 		await page.goto('/settings/access-control?tab=roles')
 
-		await page.getByRole('button', { name: 'Tambah Peran' }).click()
+		await page.getByRole('button', { name: 'Create role' }).click()
 
 		await expect(page).toHaveURL(/\/settings\/roles\/new$/)
-		await expect(page.getByRole('heading', { name: 'Tambah Peran' })).toBeVisible()
+		await expect(page.getByRole('heading', { name: 'Create role' })).toBeVisible()
 	})
 
 	/** Create a new role end-to-end */
@@ -40,13 +40,13 @@ test.describe('Roles - CRUD', () => {
 
 		const code = `e2e-role-${uniqueSuffix()}`
 
-		await page.getByLabel('Kode').fill(code)
-		await page.getByLabel('Nama', { exact: true }).fill('Peran E2E')
-		await page.getByLabel('Deskripsi').fill('Peran dibuat oleh pengujian E2E.')
+		await page.getByLabel('Code').fill(code)
+		await page.getByLabel('Name', { exact: true }).fill('E2E role')
+		await page.getByLabel('Description').fill('Role created by an E2E test.')
 
-		await page.getByRole('button', { name: 'Buat peran' }).click()
+		await page.getByRole('button', { name: 'Create role' }).click()
 
-		await expect(page.getByText('Peran berhasil dibuat.')).toBeVisible()
+		await expect(page.getByText('Role created.')).toBeVisible()
 		await expect(page).toHaveURL(/\/settings\/access-control/)
 	})
 
@@ -55,7 +55,7 @@ test.describe('Roles - CRUD', () => {
 		await login()
 		await page.goto('/settings/access-control?tab=roles')
 
-		await page.getByPlaceholder('Cari berdasarkan kode atau nama...').fill('owner')
+		await page.getByPlaceholder('Search by code or name...').fill('owner')
 
 		await expect(page).toHaveURL(/[?&]q=owner/)
 		await expect(page.getByRole('row').filter({ hasText: 'owner' }).first()).toBeVisible()
@@ -67,29 +67,29 @@ test.describe('Roles - CRUD', () => {
 
 		const code = `e2e-role-${uniqueSuffix()}`
 		await page.goto('/settings/roles/new')
-		await page.getByLabel('Kode').fill(code)
-		await page.getByLabel('Nama', { exact: true }).fill('Peran E2E')
-		await page.getByRole('button', { name: 'Buat peran' }).click()
-		await expect(page.getByText('Peran berhasil dibuat.')).toBeVisible()
+		await page.getByLabel('Code').fill(code)
+		await page.getByLabel('Name', { exact: true }).fill('E2E role')
+		await page.getByRole('button', { name: 'Create role' }).click()
+		await expect(page.getByText('Role created.')).toBeVisible()
 		await expect(page).toHaveURL(/\/settings\/access-control/)
 
-		await page.getByPlaceholder('Cari berdasarkan kode atau nama...').fill(code)
+		await page.getByPlaceholder('Search by code or name...').fill(code)
 		await expect(page).toHaveURL(new RegExp(`[?&]q=${code}`))
 
 		const row = page.getByRole('row').filter({ hasText: code })
 		await row.getByRole('button', { name: 'Actions' }).click()
-		await page.getByRole('menuitem', { name: 'Ubah' }).click()
+		await page.getByRole('menuitem', { name: 'Edit' }).click()
 
 		await expect(page).toHaveURL(/\/settings\/roles\/\d+$/)
-		await expect(page.getByRole('heading', { name: 'Ubah Peran' })).toBeVisible()
+		await expect(page.getByRole('heading', { name: 'Edit role' })).toBeVisible()
 
-		const nameField = page.getByLabel('Nama', { exact: true })
+		const nameField = page.getByLabel('Name', { exact: true })
 		await nameField.clear()
-		await nameField.fill('Peran E2E Diperbarui')
+		await nameField.fill('E2E role updated')
 
-		await page.getByRole('button', { name: 'Simpan Perubahan' }).click()
+		await page.getByRole('button', { name: 'Save changes' }).click()
 
-		await expect(page.getByText('Peran berhasil diperbarui.')).toBeVisible()
+		await expect(page.getByText('Role updated.')).toBeVisible()
 	})
 
 	/** Delete a role via action menu */
@@ -98,25 +98,25 @@ test.describe('Roles - CRUD', () => {
 
 		const code = `e2e-role-${uniqueSuffix()}`
 		await page.goto('/settings/roles/new')
-		await page.getByLabel('Kode').fill(code)
-		await page.getByLabel('Nama', { exact: true }).fill('Peran E2E Hapus')
-		await page.getByRole('button', { name: 'Buat peran' }).click()
-		await expect(page.getByText('Peran berhasil dibuat.')).toBeVisible()
+		await page.getByLabel('Code').fill(code)
+		await page.getByLabel('Name', { exact: true }).fill('E2E role to delete')
+		await page.getByRole('button', { name: 'Create role' }).click()
+		await expect(page.getByText('Role created.')).toBeVisible()
 		await expect(page).toHaveURL(/\/settings\/access-control/)
 
-		await page.getByPlaceholder('Cari berdasarkan kode atau nama...').fill(code)
+		await page.getByPlaceholder('Search by code or name...').fill(code)
 		await expect(page).toHaveURL(new RegExp(`[?&]q=${code}`))
 
 		const row = page.getByRole('row').filter({ hasText: code })
 		await row.getByRole('button', { name: 'Actions' }).click()
-		await page.getByRole('menuitem', { name: 'Hapus' }).click()
+		await page.getByRole('menuitem', { name: 'Delete' }).click()
 
 		const dialog = page.locator('[data-slot="dialog-content"]')
 		await expect(dialog).toBeVisible()
-		await expect(dialog.getByRole('heading', { name: 'Hapus peran?' })).toBeVisible()
-		await dialog.getByRole('button', { name: 'Hapus' }).click()
+		await expect(dialog.getByRole('heading', { name: 'Delete role?' })).toBeVisible()
+		await dialog.getByRole('button', { name: 'Delete' }).click()
 
-		await expect(page.getByText('Peran berhasil dihapus.')).toBeVisible()
+		await expect(page.getByText('Role deleted.')).toBeVisible()
 	})
 
 	/** System roles are viewable but remain immutable */
@@ -124,21 +124,21 @@ test.describe('Roles - CRUD', () => {
 		await login()
 		await page.goto('/settings/access-control?tab=roles')
 
-		await page.getByPlaceholder('Cari berdasarkan kode atau nama...').fill('owner')
+		await page.getByPlaceholder('Search by code or name...').fill('owner')
 		await expect(page).toHaveURL(/[?&]q=owner/u)
 
 		const ownerRow = page.getByRole('row').filter({ hasText: 'owner' })
 		await expect(ownerRow).toBeVisible()
 
 		await ownerRow.getByRole('button', { name: 'Actions' }).click()
-		await expect(page.getByRole('menuitem', { name: 'Lihat' })).toBeVisible()
-		await expect(page.getByRole('menuitem', { name: 'Ubah' })).toHaveCount(0)
-		await expect(page.getByRole('menuitem', { name: 'Hapus' })).toHaveCount(0)
-		await page.getByRole('menuitem', { name: 'Lihat' }).click()
+		await expect(page.getByRole('menuitem', { name: 'View' })).toBeVisible()
+		await expect(page.getByRole('menuitem', { name: 'Edit' })).toHaveCount(0)
+		await expect(page.getByRole('menuitem', { name: 'Delete' })).toHaveCount(0)
+		await page.getByRole('menuitem', { name: 'View' }).click()
 
 		await expect(page).toHaveURL(/\/settings\/roles\/\d+$/)
-		await expect(page.getByRole('heading', { name: 'Detail Peran Sistem' })).toBeVisible()
-		await expect(page.getByRole('button', { name: 'Kembali' })).toBeVisible()
-		await expect(page.getByRole('button', { name: 'Simpan Perubahan' })).toHaveCount(0)
+		await expect(page.getByRole('heading', { name: 'System role details' })).toBeVisible()
+		await expect(page.getByRole('button', { name: 'Back' })).toBeVisible()
+		await expect(page.getByRole('button', { name: 'Save changes' })).toHaveCount(0)
 	})
 })
