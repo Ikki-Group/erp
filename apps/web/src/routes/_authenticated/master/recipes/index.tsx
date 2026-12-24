@@ -42,9 +42,9 @@ function RecipesRoute() {
 	if (!activeLocation) {
 		return (
 			<LocationRequiredPage
-				title="Resep (BOM)"
-				description="Kelola resep dan HPP menu item."
-				message="Pilih lokasi terlebih dahulu untuk mengelola resep."
+				title="Recipes (BOM)"
+				description="Manage recipes and HPP for menu items."
+				message="Select a location first to manage recipes."
 			/>
 		)
 	}
@@ -70,29 +70,29 @@ function RecipesPage({ location }: { location: AuthLocation }) {
 	const { run: handleDelete, isPending: deleting } = useWorkflowAction<RecipeDto>({
 		availability: () => canDelete,
 		confirmation: (recipe) => ({
-			title: 'Hapus resep?',
-			description: `"${recipe.name}" akan dihapus permanen.`,
-			confirmLabel: 'Hapus',
+			title: 'Delete recipe?',
+			description: `"${recipe.name}" will be permanently deleted.`,
+			confirmLabel: 'Delete',
 			variant: 'destructive',
 		}),
 		execute: (recipe) => recipeResource.remove.fetch({ id: recipe.id }),
-		successMessage: 'Resep berhasil dihapus.',
+		successMessage: 'Recipe deleted.',
 	})
 
 	const columns = useMemo(
 		() =>
 			[
-				col.text('name', { header: 'Nama Resep', size: 200, enableSorting: false }),
+				col.text('name', { header: 'Recipe name', size: 200, enableSorting: false }),
 				display.display({
 					id: 'menuItem',
-					header: 'Item Menu',
+					header: 'Menu item',
 					size: 180,
 					enableSorting: false,
 					// oxlint-disable-next-line react/no-unstable-nested-components
 					cell: ({ row }) => <RecipeMenuItemLabel id={row.original.menuItemId} />,
 				}),
 				col.text('yieldQty', {
-					header: rightAlignedHeader('Hasil'),
+					header: rightAlignedHeader('Yield'),
 					size: 80,
 					enableSorting: false,
 					cellProps: { className: 'block text-right font-mono tabular-nums' },
@@ -110,7 +110,7 @@ function RecipesPage({ location }: { location: AuthLocation }) {
 					// oxlint-disable-next-line react/no-unstable-nested-components -- action-item factory, not a rendered component
 					getItems: (recipe) => [
 						canEdit && {
-							label: 'Ubah',
+							label: 'Edit',
 							icon: <EditIcon />,
 							onClick: () =>
 								navigate({
@@ -119,7 +119,7 @@ function RecipesPage({ location }: { location: AuthLocation }) {
 								}),
 						},
 						canDelete && {
-							label: 'Hapus',
+							label: 'Delete',
 							icon: <TrashIcon />,
 							onClick: () => handleDelete(recipe),
 							variant: 'destructive' as const,
@@ -140,22 +140,22 @@ function RecipesPage({ location }: { location: AuthLocation }) {
 
 	return (
 		<EntityListPage
-			title="Resep (BOM)"
-			description={`Daftar resep berlaku untuk semua lokasi. HPP dan pilihan bahan mengikuti lokasi aktif: ${location.name}.`}
+			title="Recipes (BOM)"
+			description={`Recipes apply to all locations. HPP and material choices follow the active location: ${location.name}.`}
 			list={list}
 			createAction={
 				<PermissionGate permission="recipe.create">
 					<Button onClick={() => navigate({ to: '/master/recipes/new' })}>
 						<PlusIcon />
-						Tambah Resep
+						Add recipe
 					</Button>
 				</PermissionGate>
 			}
 			emptyState={{
-				title: 'Belum ada resep',
-				description: 'Mulai dengan menambahkan resep pertama untuk menu item.',
+				title: 'No recipes yet',
+				description: 'Add your first recipe for a menu item.',
 			}}
-			emptyMessage="Tidak ada resep yang cocok."
+			emptyMessage="No recipes found."
 		/>
 	)
 }

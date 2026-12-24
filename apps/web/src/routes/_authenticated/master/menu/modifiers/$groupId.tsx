@@ -24,8 +24,8 @@ function EditModifierGroupPage() {
 	if (!canRead)
 		return (
 			<PageError
-				title="Tidak ada akses"
-				message="Anda tidak memiliki izin melihat modifier group."
+				title="No access"
+				message="You do not have permission to view modifier groups."
 			/>
 		)
 
