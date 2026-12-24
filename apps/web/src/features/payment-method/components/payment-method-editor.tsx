@@ -28,7 +28,7 @@ export function PaymentMethodEditor({
 			actions={
 				!canWrite ? (
 					<p className="text-xs text-muted-foreground">
-						You don't have permission to {method ? 'edit' : 'create'} payment methods.
+						You don&apos;t have permission to {method ? 'edit' : 'create'} payment methods.
 					</p>
 				) : undefined
 			}
