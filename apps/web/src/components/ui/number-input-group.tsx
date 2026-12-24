@@ -171,7 +171,7 @@ export const NumberInputGroup = React.forwardRef<HTMLInputElement, NumberInputGr
 					<SelectTrigger
 						data-slot="input-group-addon"
 						size="sm"
-						aria-label="Satuan"
+						aria-label="UOM"
 						{...uomTriggerProps}
 						className={cn(
 							'order-last shrink-0 rounded-none rounded-r-md border-0 border-l bg-transparent px-2 font-mono shadow-none focus-visible:ring-inset data-[size=sm]:h-auto self-stretch dark:bg-transparent',

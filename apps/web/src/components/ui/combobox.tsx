@@ -39,7 +39,7 @@ function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
 	return (
 		<ComboboxPrimitive.Clear
 			data-slot="combobox-clear"
-			aria-label="Bersihkan pilihan"
+			aria-label="Clear selection"
 			render={<InputGroupButton variant="ghost" size="icon-xs" />}
 			className={cn(className)}
 			{...props}
@@ -66,7 +66,7 @@ function ComboboxInput({
 			<InputGroupAddon align="inline-end">
 				{showTrigger && (
 					<InputGroupButton
-						aria-label="Tampilkan opsi"
+						aria-label="Show options"
 						size="icon-xs"
 						variant="ghost"
 						render={<ComboboxTrigger />}

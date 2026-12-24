@@ -58,12 +58,12 @@ function PaginationLink({ className, isActive, size = 'icon', ...props }: Pagina
 
 function PaginationPrevious({
 	className,
-	text = 'Sebelumnya',
+	text = 'Previous',
 	...props
 }: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
 	return (
 		<PaginationLink
-			aria-label="Ke halaman sebelumnya"
+			aria-label="Go to previous page"
 			size="default"
 			className={cn('pl-2!', className)}
 			{...props}
@@ -76,12 +76,12 @@ function PaginationPrevious({
 
 function PaginationNext({
 	className,
-	text = 'Berikutnya',
+	text = 'Next',
 	...props
 }: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
 	return (
 		<PaginationLink
-			aria-label="Ke halaman berikutnya"
+			aria-label="Go to next page"
 			size="default"
 			className={cn('pr-2!', className)}
 			{...props}
@@ -104,7 +104,7 @@ function PaginationEllipsis({ className, ...props }: React.ComponentProps<'span'
 			{...props}
 		>
 			<MoreHorizontalIcon />
-			<span className="sr-only">Halaman lainnya</span>
+			<span className="sr-only">More pages</span>
 		</span>
 	)
 }

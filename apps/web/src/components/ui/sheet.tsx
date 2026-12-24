@@ -71,7 +71,7 @@ function SheetContent({
 						}
 					>
 						<XIcon />
-						<span className="sr-only">Tutup</span>
+						<span className="sr-only">Close</span>
 					</SheetPrimitive.Close>
 				)}
 			</SheetPrimitive.Popup>

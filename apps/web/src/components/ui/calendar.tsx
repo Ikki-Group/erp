@@ -35,10 +35,10 @@ function Calendar({
 			captionLayout={captionLayout}
 			locale={locale}
 			labels={{
-				labelNext: () => 'Bulan berikutnya',
-				labelPrevious: () => 'Bulan sebelumnya',
-				labelMonthDropdown: () => 'Pilih bulan',
-				labelYearDropdown: () => 'Pilih tahun',
+				labelNext: () => 'Next month',
+				labelPrevious: () => 'Previous month',
+				labelMonthDropdown: () => 'Select month',
+				labelYearDropdown: () => 'Select year',
 				...labels,
 			}}
 			formatters={{
