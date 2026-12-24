@@ -1,7 +1,5 @@
 # Product
 
-<!-- impeccable:product-schema 1 -->
-
 ## Platform
 
 web
@@ -40,21 +38,20 @@ Real-time, location-scoped stock visibility and recipe-driven costing (HPP), uni
 - Single business, not multi-tenant SaaS: one company settings record (single tax rate, single currency — IDR).
 - **Permissive stock principle:** sales/consumption never block on insufficient stock (a negative balance is a restock signal, not an error); transfer-out still requires sufficient stock.
 - Existing frontend stack (already answers "Stack"): React 19, Vite, TanStack Router/Query/Table/Form, shadcn/ui on Base UI primitives, Tailwind v4.
-- **Bahasa Indonesia** is the UI language and voice for staff-facing copy.
+- **Bahasa Indonesia** is the UI language and voice for all staff-facing copy (labels, buttons, toasts, empty states, errors). Code, comments and docs stay English (`AGENTS.md`).
 - The user has stated they are open to replacing anything in the current implementation — the incumbent code is a starting point, not a constraint to preserve for its own sake.
-- **UI language direction revised**: primary language is **English for now**; the longer-term direction trends toward a mixed English/Indonesian voice (common in Indonesian tech-worker speech), not full Bahasa Indonesia. The codebase currently has a real, unresolved ~50/50 English/Indonesian split across production routes (flagged by two design critique rounds) — this is tracked as **copywriting backlog**, explicitly deferred. Do not do copy/wording/language-consistency passes unless specifically asked; structural UI/UX work takes priority.
 
 ## Brand Commitments
 
 - Name: **Ikki ERP** (short form "Ikki"). Business: **Ikki Group**.
-- **New logo** added at `apps/web/public/logo.png` (plus `logo-light.png`, `logo-dark.png`): a faceted, gradient "ik" mark in blue/cyan tones. This supersedes any prior/incumbent brand mark used in the UI (e.g., the generic `StoreIcon` placeholder currently on the login page).
+- **Logo:** `apps/web/public/logo.png` (plus `logo-light.png`, `logo-dark.png`), a gradient "ik" mark in blue tones, rendered by `components/brand`. Use these assets, not a placeholder icon. The blue mark and the forest-green UI theme (`DESIGN.md`) are separate: the logo does not drive UI colors.
 - Voice: Bahasa Indonesia, direct and warm (e.g., existing login copy: "Masuk untuk mengelola bisnis Anda", "Ruang kerja Anda, satu sumber kebenaran").
 
 ## Evidence on Hand
 
 - Real brand asset: `apps/web/public/logo.png`, `logo-light.png`, `logo-dark.png` — use these rather than a placeholder mark.
 - No real customer/sales data, loyalty data, or financial reports exist yet. Do not fabricate metrics, testimonials, or sample data for future work; use genuinely empty/placeholder states instead.
-- `docs/web/07-design-system.md` documents an existing "Warm Precision" design system in code. Visual maturity exists, but per the docs-mismatch caveat above, its accuracy against current code should be verified (e.g., via `$impeccable document`) before being treated as settled DESIGN.md-equivalent authority.
+- `DESIGN.md` (repo root) documents the "Warm Precision" design system and was checked against `src/styles.css`. It is the visual authority.
 
 ## Product Principles
 
