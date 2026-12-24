@@ -1,0 +1,44 @@
+# Pipeline
+
+Source of truth: `.github/workflows/ci.yml`, `deploy-server.yml`, `deploy-web.yml`, `apps/server/fly.toml`, `apps/server/Dockerfile`.
+
+## Flow
+
+```
+feature work on dev ──push──▶ CI on dev (no deploy)
+dev ──pull request──▶ main ──push──▶ CI ──success──▶ deploy-server + deploy-web
+```
+
+- Work happens on `dev`. `main` only moves through a merged pull request from `dev` (history shows "Merge pull request … from Ikki-Group/dev").
+- CI (`ci.yml`) runs on every pull request and every push to `dev` or `main`. Jobs: root `check`, `server` (format, verify, migrate + seed on Postgres 17, tests, build), `web` (verify, build), `e2e` (Playwright, after server and web).
+- `deploy-server.yml` and `deploy-web.yml` start from `workflow_run` of CI, only for a **push to `main`** whose CI concluded `success`, or from a manual `workflow_dispatch`. They check out the exact commit CI validated (`head_sha`).
+- Every successful push to `main` redeploys both apps. `workflow_run` cannot filter by path.
+
+## Server (Fly.io)
+
+- App `ikki-erp-dev` (note the name), region `sin`. Config `apps/server/fly.toml`, Dockerfile `apps/server/Dockerfile`, build context is the repo root.
+- `flyctl deploy --remote-only --config apps/server/fly.toml --dockerfile apps/server/Dockerfile`, with secret `FLY_API_TOKEN`.
+- The image is a compiled Bun binary on distroless: `/app/server`, `/app/migrate`, `/app/migrations`. Port 4001.
+- **`release_command = '/app/migrate'`** applies Drizzle migrations before new machines start. If it fails, the deploy fails and the old version keeps serving.
+- Health: `/health` is liveness only (Fly check, every 15s). `/ready` pings the database (`app.ts`; the comment in `fly.toml` also mentions Redis, but the code does not check it).
+- Machines auto-stop and auto-start (`min_machines_running = 0`), so the first request after idle is slow. Concurrency limit 25 connections.
+
+## Web (Cloudflare Pages)
+
+- Project `ikki-erp`, deployed only when the branch is `main`. Build is `bunx --bun vite build` in `apps/web`, output `dist`, deployed with `wrangler pages deploy`. Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
+- **Open question:** the web build runs on the GitHub runner, and the workflow sets no `VITE_API_URL`. The code default is `http://localhost:4001` (`src/config/constant.ts`). Unless the value comes from somewhere not visible in the repo, the deployed bundle calls localhost. Check the live app before relying on it, and set `VITE_API_URL` in the build step when confirmed.
+
+## Environment and secrets
+
+- Server env is validated in `apps/server/src/shared/config/env.ts`. In production `DATABASE_URL` and `CORS_ORIGINS` are required (`CORS_ORIGINS` must name the web origin; `*` only if set explicitly). `REDIS_URL` is optional: without it the cache is L1 memory only, per machine. Full list: `apps/server/.env.example`.
+- Runtime env on Fly is set on the Fly app (`flyctl secrets`), not from the repo. Changing it restarts machines.
+- `apps/server/.env` is age-encrypted in the repo (`apps/server/.env.age`, `scripts/secrets.sh`; see `secrets/README.md`). Never print or commit plaintext.
+- GitHub repository secrets in use: `FLY_API_TOKEN`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
+- A new required server env var must be added in three places: Fly secrets, the `.env.test` block inside the CI `e2e` job (and `server` job if tests need it), and `.env.example`.
+
+## Changing the pipeline
+
+- Keep deploy gated on CI success for `main`. Do not add a deploy path from `dev`.
+- Keep `concurrency` groups on the deploy jobs so two deploys never overlap.
+- Pin tool versions (Bun 1.4.2 appears in CI, deploy-web and the Dockerfile; change them together).
+- `.github/workflows/README.md` is a summary; update it with any workflow change.
