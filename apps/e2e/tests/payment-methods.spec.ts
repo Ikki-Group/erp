@@ -108,7 +108,7 @@ test.describe('Payment Methods - CRUD', () => {
 		await login()
 
 		const suffix = uniqueSuffix()
-		const code = `HAPUS-E2E-${suffix}`
+		const code = `DELETE-E2E-${suffix}`
 
 		await page.goto('/master/payment-methods/new')
 		await page.getByLabel('Code').fill(code)
