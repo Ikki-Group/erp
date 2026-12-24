@@ -4,7 +4,7 @@ import { test, expect } from './fixtures/auth.fixture'
 
 /** Wizard step 1: destination must differ from the locked source location. */
 async function chooseDestination(page: Page) {
-	await page.getByLabel('Lokasi Tujuan').click()
+	await page.getByLabel('Destination location').click()
 	await page.getByRole('option', { name: /warehouse pusat/i }).click()
 }
 
@@ -14,7 +14,7 @@ test.describe('Inventory Transfers - Page Load', () => {
 		await login()
 		await page.goto('/inventory/transfers')
 
-		await expect(page.getByRole('heading', { name: 'Transfer Inventori' })).toBeVisible()
+		await expect(page.getByRole('heading', { name: 'Stock transfers' })).toBeVisible()
 	})
 
 	/** Shows location name in description when location is active */
@@ -22,15 +22,15 @@ test.describe('Inventory Transfers - Page Load', () => {
 		await login()
 		await page.goto('/inventory/transfers')
 
-		await expect(page.getByText(/transfer antar lokasi dari dan ke/i)).toBeVisible()
+		await expect(page.getByText(/stock transfers to and from/i)).toBeVisible()
 	})
 
-	/** Shows "Buat Transfer" button */
+	/** Shows "Create transfer" button */
 	test('shows create transfer button', async ({ page, login }) => {
 		await login()
 		await page.goto('/inventory/transfers')
 
-		await expect(page.getByRole('button', { name: /buat transfer/i })).toBeVisible()
+		await expect(page.getByRole('button', { name: /create transfer/i })).toBeVisible()
 	})
 })
 
@@ -41,7 +41,7 @@ test.describe('Inventory Transfers - Empty State', () => {
 		await page.goto('/inventory/transfers')
 
 		const hasTable = page.locator('table')
-		const hasEmpty = page.getByText(/belum ada transfer/i)
+		const hasEmpty = page.getByText(/no transfers yet/i)
 
 		await expect(hasTable.or(hasEmpty)).toBeVisible()
 	})
@@ -53,12 +53,12 @@ test.describe('Inventory Transfers - Create Wizard', () => {
 		await login()
 		await page.goto('/inventory/transfers')
 
-		await page.getByRole('button', { name: /buat transfer/i }).click()
+		await page.getByRole('button', { name: /create transfer/i }).click()
 
 		await expect(page).toHaveURL(/\/inventory\/transfers\/new/)
-		await expect(page.getByRole('heading', { name: 'Buat Transfer' })).toBeVisible()
-		await expect(page.getByLabel('Lokasi Asal')).toBeVisible()
-		await expect(page.getByLabel('Lokasi Tujuan')).toBeVisible()
+		await expect(page.getByRole('heading', { name: 'Create transfer' })).toBeVisible()
+		await expect(page.getByLabel('Source location')).toBeVisible()
+		await expect(page.getByLabel('Destination location')).toBeVisible()
 	})
 
 	/** Item step shows the line editor with its add-row button */
@@ -69,7 +69,7 @@ test.describe('Inventory Transfers - Create Wizard', () => {
 		await chooseDestination(page)
 		await page.getByRole('button', { name: 'Next' }).click()
 
-		await expect(page.getByRole('heading', { name: /item transfer/i })).toBeVisible()
+		await expect(page.getByRole('heading', { name: /transfer items/i })).toBeVisible()
 		await expect(page.getByRole('button', { name: /add row/i })).toBeVisible()
 	})
 
@@ -82,7 +82,7 @@ test.describe('Inventory Transfers - Create Wizard', () => {
 		await page.getByRole('button', { name: 'Next' }).click()
 		await page.getByRole('button', { name: /add row/i }).click()
 
-		const materialInputs = page.getByPlaceholder('Pilih bahan')
+		const materialInputs = page.getByPlaceholder('Select material')
 		await expect(materialInputs).toHaveCount(1)
 	})
 })

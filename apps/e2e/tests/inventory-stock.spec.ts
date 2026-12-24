@@ -6,7 +6,7 @@ test.describe('Inventory Stock - Page Load', () => {
 		await login()
 		await page.goto('/inventory/stock')
 
-		await expect(page.getByRole('heading', { name: /stok inventori/i })).toBeVisible()
+		await expect(page.getByRole('heading', { name: 'Stock', exact: true })).toBeVisible()
 	})
 
 	/** Shows location name in description when location is active */
@@ -14,26 +14,26 @@ test.describe('Inventory Stock - Page Load', () => {
 		await login()
 		await page.goto('/inventory/stock')
 
-		await expect(page.getByText(/saldo stok di/i)).toBeVisible()
+		await expect(page.getByText(/stock balances at/i)).toBeVisible()
 	})
 
 	/** Tab navigation is visible */
-	test('shows tab navigation with Saldo Stok and Riwayat', async ({ page, login }) => {
+	test('shows tab navigation with Stock balances and Movement history', async ({ page, login }) => {
 		await login()
 		await page.goto('/inventory/stock')
 
-		await expect(page.getByRole('tab', { name: /saldo stok/i })).toBeVisible()
-		await expect(page.getByRole('tab', { name: /riwayat pergerakan/i })).toBeVisible()
+		await expect(page.getByRole('tab', { name: /stock balances/i })).toBeVisible()
+		await expect(page.getByRole('tab', { name: /movement history/i })).toBeVisible()
 	})
 })
 
 test.describe('Inventory Stock - Balance Tab', () => {
-	/** Saldo Stok tab is active by default */
-	test('defaults to Saldo Stok tab', async ({ page, login }) => {
+	/** Stock balances tab is active by default */
+	test('defaults to Stock balances tab', async ({ page, login }) => {
 		await login()
 		await page.goto('/inventory/stock')
 
-		const tab = page.getByRole('tab', { name: /saldo stok/i })
+		const tab = page.getByRole('tab', { name: /stock balances/i })
 		await expect(tab).toHaveAttribute('aria-selected', 'true')
 	})
 
@@ -44,21 +44,21 @@ test.describe('Inventory Stock - Balance Tab', () => {
 
 		// Either we see the table or an empty state
 		const hasTable = page.locator('table')
-		const hasEmpty = page.getByText(/belum ada data stok/i)
+		const hasEmpty = page.getByText(/no stock yet/i)
 
 		await expect(hasTable.or(hasEmpty)).toBeVisible()
 	})
 })
 
 test.describe('Inventory Stock - Movement Tab', () => {
-	/** Switching to Riwayat tab shows material selection prompt */
-	test('shows material selection prompt on Riwayat tab', async ({ page, login }) => {
+	/** Switching to the movement history tab shows the material selection prompt */
+	test('shows material selection prompt on Movement history tab', async ({ page, login }) => {
 		await login()
 		await page.goto('/inventory/stock')
 
-		await page.getByRole('tab', { name: /riwayat pergerakan/i }).click()
+		await page.getByRole('tab', { name: /movement history/i }).click()
 
-		await expect(page.getByText(/pilih bahan/i)).toBeVisible()
+		await expect(page.getByText(/select a material/i)).toBeVisible()
 	})
 })
 

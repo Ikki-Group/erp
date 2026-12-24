@@ -4,7 +4,7 @@ import { test, expect } from './fixtures/auth.fixture'
 
 /** Wizard step 1: pick a seeded supplier so the Item step unlocks. */
 async function chooseSupplier(page: Page) {
-	await page.getByLabel('Pemasok').click()
+	await page.getByLabel('Supplier').click()
 	await page.getByRole('option', { name: /PT Kopi Nusantara/ }).click()
 }
 
@@ -14,7 +14,7 @@ test.describe('Inventory Receiving - Page Load', () => {
 		await login()
 		await page.goto('/inventory/receiving')
 
-		await expect(page.getByRole('heading', { name: 'Penerimaan Barang' })).toBeVisible()
+		await expect(page.getByRole('heading', { name: 'Goods receipts' })).toBeVisible()
 	})
 
 	/** Shows active location context in description */
@@ -22,15 +22,15 @@ test.describe('Inventory Receiving - Page Load', () => {
 		await login()
 		await page.goto('/inventory/receiving')
 
-		await expect(page.getByText(/penerimaan dari supplier ke/i)).toBeVisible()
+		await expect(page.getByText(/goods received from suppliers at/i)).toBeVisible()
 	})
 
-	/** Shows "Buat Penerimaan" button */
+	/** Shows "Create goods receipt" button */
 	test('shows create receiving button', async ({ page, login }) => {
 		await login()
 		await page.goto('/inventory/receiving')
 
-		await expect(page.getByRole('button', { name: /buat penerimaan/i }).first()).toBeVisible()
+		await expect(page.getByRole('button', { name: /create goods receipt/i }).first()).toBeVisible()
 	})
 })
 
@@ -41,7 +41,7 @@ test.describe('Inventory Receiving - Empty State', () => {
 		await page.goto('/inventory/receiving')
 
 		const hasTable = page.locator('table')
-		const hasEmpty = page.getByText(/belum ada penerimaan/i)
+		const hasEmpty = page.getByText(/no goods receipts yet/i)
 
 		await expect(hasTable.or(hasEmpty)).toBeVisible()
 	})
@@ -54,13 +54,13 @@ test.describe('Inventory Receiving - Create Wizard', () => {
 		await page.goto('/inventory/receiving')
 
 		await page
-			.getByRole('button', { name: /buat penerimaan/i })
+			.getByRole('button', { name: /create goods receipt/i })
 			.first()
 			.click()
 
 		await expect(page).toHaveURL(/\/inventory\/receiving\/new/)
-		await expect(page.getByRole('heading', { name: 'Buat Penerimaan' })).toBeVisible()
-		await expect(page.getByLabel('Pemasok')).toBeVisible()
+		await expect(page.getByRole('heading', { name: 'Create goods receipt' })).toBeVisible()
+		await expect(page.getByLabel('Supplier')).toBeVisible()
 	})
 
 	/** Item step shows the line editor with its add-row button */
@@ -71,7 +71,7 @@ test.describe('Inventory Receiving - Create Wizard', () => {
 		await chooseSupplier(page)
 		await page.getByRole('button', { name: 'Next' }).click()
 
-		await expect(page.getByRole('heading', { name: /item penerimaan/i })).toBeVisible()
+		await expect(page.getByRole('heading', { name: /receipt items/i })).toBeVisible()
 		await expect(page.getByRole('button', { name: /add row/i })).toBeVisible()
 	})
 
@@ -84,19 +84,19 @@ test.describe('Inventory Receiving - Create Wizard', () => {
 		await page.getByRole('button', { name: 'Next' }).click()
 		await page.getByRole('button', { name: /add row/i }).click()
 
-		const materialInputs = page.getByPlaceholder('Pilih bahan')
+		const materialInputs = page.getByPlaceholder('Select material')
 		await expect(materialInputs).toHaveCount(1)
 	})
 })
 
 test.describe('Inventory Receiving - Detail View', () => {
-	/** Detail button is visible when receivings exist */
-	test('shows detail button in table rows', async ({ page, login }) => {
+	/** View button is visible when goods receipts exist */
+	test('shows view button in table rows', async ({ page, login }) => {
 		await login()
 		await page.goto('/inventory/receiving')
 
-		const detailBtn = page.getByRole('button', { name: /^detail /i }).first()
-		const emptyState = page.getByText(/belum ada penerimaan/i)
+		const detailBtn = page.getByRole('button', { name: /^view /i }).first()
+		const emptyState = page.getByText(/no goods receipts yet/i)
 
 		await expect(detailBtn.or(emptyState)).toBeVisible()
 	})
