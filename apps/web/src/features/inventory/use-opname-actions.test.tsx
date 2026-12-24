@@ -179,7 +179,9 @@ describe('opname completion', () => {
 		detailResponse = async () => json({ ...detailBody(), locationId: 2 })
 		const { result } = mount()
 		await act(async () => {
-			await expect(result.current.complete(opname)).rejects.toThrow('bukan milik lokasi aktif')
+			await expect(result.current.complete(opname)).rejects.toThrow(
+				'does not belong to the active location',
+			)
 		})
 		expect(writes()).toHaveLength(0)
 	})

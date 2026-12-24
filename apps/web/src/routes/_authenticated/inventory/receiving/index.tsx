@@ -116,7 +116,7 @@ function ReceivingRoute() {
 	if (!canRead) {
 		return (
 			<PageError
-				title="Akses ditolak"
+				title="Access denied"
 				message="You do not have permission to view goods receipts."
 			/>
 		)
@@ -258,7 +258,7 @@ function ReceivingDetailPage({ id, location }: { id: number; location: AuthLocat
 						onClick={() => void confirmation.run(receiving)}
 					>
 						<CheckCircleIcon />
-						Konfirmasi
+						Confirm
 					</Button>
 				) : undefined
 			}

@@ -26,7 +26,7 @@ export const MOVEMENT_TYPE_LABELS: Record<MovementTypeEnum, string> = {
 	transfer_out: 'Transfer out',
 	production_in: 'Production in',
 	production_out: 'Production out',
-	sale: 'Penjualan',
+	sale: 'Sale',
 	adjustment_in: 'Adjustment in',
 	adjustment_out: 'Adjustment out',
 	opname: 'Stock count',

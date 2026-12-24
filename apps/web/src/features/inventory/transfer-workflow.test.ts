@@ -137,7 +137,7 @@ describe('ship workflow', () => {
 			state.locationId = 2
 			return { data: state.current }
 		}
-		await expect(workflows.ship.execute(detail('requested'))).rejects.toThrow('lokasi asal')
+		await expect(workflows.ship.execute(detail('requested'))).rejects.toThrow('source location')
 		expect(state.ships).toEqual([])
 	})
 
@@ -147,7 +147,7 @@ describe('ship workflow', () => {
 			state.canShip = false
 			return { data: state.current }
 		}
-		await expect(workflows.ship.execute(detail('requested'))).rejects.toThrow('izin')
+		await expect(workflows.ship.execute(detail('requested'))).rejects.toThrow('permission')
 		expect(state.ships).toEqual([])
 		expect(state.refreshes).toBe(0)
 	})
@@ -197,7 +197,7 @@ describe('receive workflow', () => {
 
 	it('never writes from the source location', async () => {
 		const { state, workflows } = setup({ current: partial, locationId: 1 })
-		await expect(workflows.receive.execute(detail('in_transit'))).rejects.toThrow('lokasi tujuan')
+		await expect(workflows.receive.execute(detail('in_transit'))).rejects.toThrow('destination')
 		expect(state.receives).toEqual([])
 	})
 

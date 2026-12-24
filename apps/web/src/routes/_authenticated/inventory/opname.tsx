@@ -96,7 +96,7 @@ function OpnameList({ location }: { location: AuthLocation }) {
 				col.code('opnameNo', { header: 'Stock count no.', size: 160, enableSorting: false }),
 				col.status('status', labels, { header: 'Status', size: 140, enableSorting: false }),
 				col.date('createdAt', { header: 'Date', size: 150, enableSorting: false }),
-				col.date('completedAt', { header: 'Selesai', size: 150, enableSorting: false }),
+				col.date('completedAt', { header: 'Completed', size: 150, enableSorting: false }),
 				col.actions({
 					// oxlint-disable-next-line react/no-unstable-nested-components -- action factory
 					getItems: (opname) => [
