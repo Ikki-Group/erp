@@ -165,12 +165,17 @@ function DashboardPage() {
 			{/* Screen reader announcement for location and alerts */}
 			<div className="sr-only" aria-live="polite" aria-atomic="true">
 				{scopeLabel}
-				{lowStockCount > 0 && `: ${lowStockCount} items need attention`}
+				{lowStockCount > 0 &&
+					`: ${lowStockCount} ${lowStockCount === 1 ? 'item needs' : 'items need'} attention`}
 			</div>
 
 			<PageHeader
 				title={`Welcome, ${user?.name?.split(' ')[0] ?? 'back'}`}
-				description={`Operations overview for ${scopeLabel}.`}
+				description={
+					isConsolidated
+						? 'Operations overview for all locations.'
+						: `Operations overview for ${scopeLabel}.`
+				}
 				actions={
 					<div className="hidden items-center gap-1.5 rounded-md border bg-muted/40 px-2.5 py-1.5 text-xs text-muted-foreground sm:flex">
 						<CalendarIcon className="size-3.5" />
