@@ -12,7 +12,7 @@ export interface AppBootScreenProps {
 
 /**
  * Full-page boot screen shown while `_authenticated`'s `beforeLoad` performs
- * its one-time, cold-boot session check (see `routes/_authenticated.tsx`).
+ * its one-time, cold-boot session check (see `routes/_authenticated/route.tsx`).
  * Only renders on a hard refresh / first load — once `/auth/me` has resolved
  * once, it's cached and this never shows again for the rest of the SPA
  * session. Exists purely so cold boot shows an intentional, on-brand loading
