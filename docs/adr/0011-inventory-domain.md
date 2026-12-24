@@ -5,6 +5,8 @@
 **Depends on:** ADR-0002 (transactions/events), ADR-0006 (permissive stock), ADR-0009 (assignment), ADR-0010 (costing).
 **Reviews:** the AI-generated `docs/product/06-prd-inventory.md`. **Closes:** D5 FLAG #1 (void reversal permissive), D5 FLAG #5 (journal event hook).
 
+**Implementation note (2026-12-23):** The `StockMovementRecorded` event hook in §3 is not implemented. No event bus exists in the code (see the note in ADR-0002), so nothing publishes it. When Finance is built, add the hook then.
+
 ## Context
 
 Inventory owns stock balances (one per material per location) and an immutable movement ledger, plus transfer, opname, receiving, and min-stock alerts. It also exposes the atomic `deductForOrder(...tx)` effect that POS (D6) depends on. Two review flags land here: void reversal must be permissive, and a journal hook must exist so Finance can attach later without re-opening finished modules.

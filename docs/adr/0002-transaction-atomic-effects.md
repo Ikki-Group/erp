@@ -5,6 +5,8 @@
 **Supersedes:** archived `ADR-0002-unit-of-work-neon-websocket.md` and `ADR-0003-hybrid-cross-module.md` (consolidated and re-grilled here).
 **Depends on:** ADR-0001 (module standard).
 
+**Implementation note (2026-12-23):** The decision stands, with two gaps between this text and the code. (1) The database driver is now `pg` (node-postgres, `drizzle-orm/node-postgres`), not Neon WebSocket; `uow.run` still maps to `db.transaction` and now retries up to 3 times on deadlock or serialization failure, so transaction callbacks must be re-runnable. (2) The in-process event bus (§5) is not built. Non-critical effects run as direct service calls after the main write, for example `order.service` marks a table occupied through `tableService.updateStatus`. Treat the "domain event" rows and §5 as a design option, not current behaviour. See `docs/server/04-transactions-cache.md`.
+
 ## Context
 
 Write operations frequently trigger effects in other modules: completing an order deducts inventory stock, increments voucher usage, and writes an audit record. The live P0 is that stock deduction runs **fire-and-forget after the order is already committed**, with errors swallowed by `logger.warn` — so a deduction failure silently corrupts stock and the user never learns.
