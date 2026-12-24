@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 
 import { createCallable } from 'react-call'
 
+import { DialogBusyContext } from '@/lib/form/dialog-busy.ts'
 import { cn } from '@/lib/utils'
 
 import { Button } from '@/components/ui/button'
@@ -73,7 +74,10 @@ function isRenderProp(
 
 export const FormDialog = createCallable<FormDialogProps, FormDialogResponse>(
 	({ call, title, description, content, className, onSubmit, submitLabel, cancelLabel }) => {
-		const [loading, setLoading] = useState(false)
+		const [legacyLoading, setLoading] = useState(false)
+		// Set by `FormRoot` while a render-prop form is submitting.
+		const [formBusy, setFormBusy] = useState(false)
+		const loading = legacyLoading || formBusy
 		const [error, setError] = useState<string | null>(null)
 		const isClosingRef = useRef(false)
 
@@ -122,7 +126,9 @@ export const FormDialog = createCallable<FormDialogProps, FormDialogResponse>(
 					</DialogHeader>
 
 					{isRenderProp(content) ? (
-						content({ close })
+						<DialogBusyContext.Provider value={setFormBusy}>
+							{content({ close })}
+						</DialogBusyContext.Provider>
 					) : (
 						<>
 							<div className="py-2">{content}</div>
