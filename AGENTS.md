@@ -16,7 +16,7 @@ If code and docs disagree, the code wins; fix the doc. This file beats any skill
 | Anything in `apps/web`        | `ikki-web`     |
 | Anything in `apps/server`     | `ikki-server`  |
 | Commit, branch, push          | `ikki-git`     |
-| Browser automation, UI QA     | `ego-browser`  |
+| Browser testing, UI QA        | `ikki-browser` |
 | Playwright, `apps/e2e`        | `ikki-e2e`     |
 | Review a diff, branch or PR   | `ikki-review`  |
 | Release, deploy, CI, rollback | `ikki-release` |

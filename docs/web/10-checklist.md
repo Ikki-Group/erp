@@ -30,14 +30,7 @@ Tick through the one that matches. Details live in the numbered docs.
 
 ## Browser check (mandatory before calling UI work done)
 
-Load skill `ego-browser`. Start the apps with `bun run dev:server` and `bun run dev:web` from the repo root (API on 4001, web on 4002; DB target per `docs/server/06-database.md`).
-
-- [ ] Exercise the changed interaction in the real page, not only a screenshot. Use a seed login (`owner` / `password123` on a dev DB).
-- [ ] Desktop 1474x986 and phone 390x844, light and dark.
-- [ ] Keyboard: tab order, visible focus ring, dialogs trap and restore focus.
-- [ ] Long, empty, zero and failed-request states.
-- [ ] If you added or changed a shared component, check its page in `/design-system`.
-- [ ] Say which of these you did not run.
+Load skill `ikki-browser`. It covers the stack, seed logins, viewports, themes, what to check and how to report. Say which checks you did not run.
 
 ## Done
 

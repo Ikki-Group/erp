@@ -22,7 +22,7 @@ Rules live in `DESIGN.md` (repo root) and `docs/web/`. Read only what your task 
 
 Overall picture: `docs/web/01-architecture.md`. Domain words: `CONTEXT.md`. Server contract: `docs/server/`. Product context: `apps/web/PRODUCT.md`.
 
-A new page usually reads `DESIGN.md`, 09, 03, 05, then 10. A style fix usually needs only `DESIGN.md`. Load skill `ego-browser` for the browser check.
+A new page usually reads `DESIGN.md`, 09, 03, 05, then 10. A style fix usually needs only `DESIGN.md`. Load skill `ikki-browser` for the browser check.
 
 ## Hard rules
 

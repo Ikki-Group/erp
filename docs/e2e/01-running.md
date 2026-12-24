@@ -36,7 +36,7 @@ Rate limiting is off in this setup (`AUTH_RATE_LIMIT_ENABLED=false`, and `NODE_E
 
 1. Re-run just that spec with a visible browser: `bun run test:e2e inventory-receiving --headed`.
 2. Open the HTML report, or a trace: `bun --filter e2e test:trace <trace.zip>`.
-3. Check the failure against the app by hand with skill `ego-browser` before changing the test. A test that fails because the UI really broke must not be "fixed" by loosening the assertion.
+3. Check the failure against the app by hand with skill `ikki-browser` before changing the test. A test that fails because the UI really broke must not be "fixed" by loosening the assertion.
 4. A failure that only happens in parallel usually means shared data (a fixed code, a global count, or a shared singleton like an active shift). See `02-writing-tests.md`.
 
 ## CI notes
