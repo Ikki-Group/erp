@@ -53,7 +53,7 @@ const ALL_VALUE = '__all__'
  */
 export function TableFilterSelect({
 	options,
-	allLabel = 'Semua',
+	allLabel = 'All',
 	className,
 	'aria-label': ariaLabel = allLabel,
 	...props

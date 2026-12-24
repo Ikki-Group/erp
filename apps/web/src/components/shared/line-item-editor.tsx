@@ -27,7 +27,7 @@ interface LineItemEditorProps<T extends LineItem> {
 	errors?: FieldErrors
 	actions?: ReactNode
 	emptyMessage: string
-	/** Label of the add button. Defaults to "Tambah Baris". */
+	/** Label of the add button. Defaults to "Add row". */
 	addLabel?: string
 	/** Rows that cannot be removed (their remove buttons are disabled). Defaults to 0. */
 	minRows?: number
@@ -45,7 +45,7 @@ export function LineItemEditor<T extends LineItem>({
 	errors,
 	actions,
 	emptyMessage,
-	addLabel = 'Tambah Baris',
+	addLabel = 'Add row',
 	minRows = 0,
 }: LineItemEditorProps<T>) {
 	const id = useId()
@@ -104,7 +104,7 @@ export function LineItemEditor<T extends LineItem>({
 			<div className="space-y-3">
 				{rows.map((row, index) => (
 					<fieldset key={row.clientKey} className="min-w-0 rounded-md border p-3">
-						<legend className="sr-only">Baris {index + 1}</legend>
+						<legend className="sr-only">Row {index + 1}</legend>
 						<div className="grid min-w-0 gap-3 lg:grid-cols-[minmax(0,1fr)_auto]">
 							<div
 								ref={(element) => {
@@ -125,7 +125,7 @@ export function LineItemEditor<T extends LineItem>({
 								variant="ghost"
 								size="icon"
 								className="justify-self-end lg:mt-6"
-								aria-label={`Hapus baris ${index + 1}`}
+								aria-label={`Delete row ${index + 1}`}
 								onClick={() => {
 									removalFocus.current =
 										rows[index + 1]?.clientKey ?? rows[index - 1]?.clientKey ?? null

@@ -67,9 +67,9 @@ export function AsyncCombobox({
 	hasMore = false,
 	isLoadingMore = false,
 	onLoadMore,
-	placeholder = 'Cari...',
+	placeholder = 'Search...',
 	loadingMessage = 'Searching...',
-	emptyMessage = 'Tidak ada hasil ditemukan.',
+	emptyMessage = 'No results found.',
 	disabled = false,
 	className,
 	id,
@@ -153,7 +153,7 @@ export function AsyncCombobox({
 						</p>
 						{onRetry && (
 							<Button type="button" variant="outline" size="sm" onClick={onRetry}>
-								Muat ulang pencarian
+								Reload search
 							</Button>
 						)}
 					</div>
@@ -177,7 +177,7 @@ export function AsyncCombobox({
 							disabled={isLoadingMore}
 							onClick={onLoadMore}
 						>
-							{isLoadingMore ? 'Memuat lebih banyak...' : 'Muat lebih banyak'}
+							{isLoadingMore ? 'Loading more...' : 'Load more'}
 						</Button>
 					</div>
 				)}

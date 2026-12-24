@@ -48,31 +48,31 @@ export function createDefaultDateRangePresets(): DateRangePreset[] {
 	const today = new Date()
 	return [
 		{
-			label: 'Hari ini',
+			label: 'Today',
 			getValue: () => ({ from: today, to: today }),
 		},
 		{
-			label: '7 hari terakhir',
+			label: 'Last 7 days',
 			getValue: () => ({ from: subDays(today, 6), to: today }),
 		},
 		{
-			label: 'Minggu ini',
+			label: 'This week',
 			getValue: () => ({ from: startOfWeek(today, { weekStartsOn: 1 }), to: today }),
 		},
 		{
-			label: '30 hari terakhir',
+			label: 'Last 30 days',
 			getValue: () => ({ from: subDays(today, 29), to: today }),
 		},
 		{
-			label: 'Bulan ini',
+			label: 'This month',
 			getValue: () => ({ from: startOfMonth(today), to: today }),
 		},
 		{
-			label: '3 bulan terakhir',
+			label: 'Last 3 months',
 			getValue: () => ({ from: subMonths(today, 3), to: today }),
 		},
 		{
-			label: '6 bulan terakhir',
+			label: 'Last 6 months',
 			getValue: () => ({ from: subMonths(today, 6), to: today }),
 		},
 	]
@@ -90,7 +90,7 @@ interface DateRangeFilterProps {
 export function DateRangeFilter({
 	value,
 	onChange,
-	placeholder = 'Pilih rentang tanggal',
+	placeholder = 'Select date range',
 	presets,
 	className,
 }: DateRangeFilterProps) {
@@ -148,7 +148,7 @@ export function DateRangeFilter({
 								setOpen(false)
 							}}
 						>
-							Bersihkan
+							Clear
 						</Button>
 					)}
 				</div>

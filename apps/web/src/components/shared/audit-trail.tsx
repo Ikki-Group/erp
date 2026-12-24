@@ -38,8 +38,8 @@ const ACTION_LABELS: Record<string, string> = {
 	complete: 'Selesai',
 	ship: 'Dikirim',
 	receive: 'Diterima',
-	void: 'Dibatalkan',
-	'close-other': 'Ditutup (oleh manajer)',
+	void: 'Cancelled',
+	'close-other': 'Closed (by manager)',
 	'reset-password': 'Reset kata sandi',
 }
 
@@ -76,7 +76,7 @@ function getActionVariant(action: string): StatusBadgeVariant {
 export function AuditTrail({
 	entries,
 	isLoading,
-	emptyMessage = 'Belum ada aktivitas tercatat.',
+	emptyMessage = 'No activity recorded yet.',
 	className,
 }: AuditTrailProps) {
 	if (isLoading) {
@@ -92,7 +92,7 @@ export function AuditTrail({
 	if (entries.length === 0) {
 		return (
 			<EmptyState
-				title="Belum ada aktivitas"
+				title="No activity yet"
 				description={emptyMessage}
 				icon={<HistoryIcon className="size-5" />}
 			/>

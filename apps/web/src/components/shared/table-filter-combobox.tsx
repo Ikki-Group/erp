@@ -53,7 +53,7 @@ export function TableFilterCombobox({
 	value,
 	onValueChange,
 	placeholder = 'Filter...',
-	emptyMessage = 'Tidak ada hasil ditemukan.',
+	emptyMessage = 'No results found.',
 	className,
 	'aria-label': ariaLabel = placeholder,
 }: TableFilterComboboxProps) {

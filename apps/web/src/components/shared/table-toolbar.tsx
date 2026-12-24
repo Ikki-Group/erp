@@ -73,7 +73,7 @@ interface TableToolbarProps<TData extends object = object> {
 	filters?: TableFilterDef[]
 	/** Optional date-range filter, rendered alongside the dropdown filters. */
 	dateRange?: TableDateRangeFilterDef
-	/** Renders a "Kolom" button that toggles which columns are visible. Pass the same `table` given to `DataTable`. */
+	/** Renders a "Columns" button that toggles which columns are visible. Pass the same `table` given to `DataTable`. */
 	table?: DataGridTableInstance<TData>
 	actions?: ReactNode
 	className?: string
@@ -84,7 +84,7 @@ const NO_FILTERS: TableFilterDef[] = []
 
 /**
  * Standard list-page toolbar: search input (with clear button), one or more
- * filter dropdowns, and a chips row + "Bersihkan filter" button once any
+ * filter dropdowns, and a chips row + "Clear filters" button once any
  * non-search filter is active. This is the single toolbar pattern for all
  * `DataTable` list pages — search alone, search+filter, or search+multiple
  * filters all use this same component.
@@ -92,7 +92,7 @@ const NO_FILTERS: TableFilterDef[] = []
 export function TableToolbar<TData extends object = object>({
 	searchValue,
 	onSearchChange,
-	searchPlaceholder = 'Cari...',
+	searchPlaceholder = 'Search...',
 	filters = NO_FILTERS,
 	dateRange,
 	table,
@@ -153,7 +153,7 @@ export function TableToolbar<TData extends object = object>({
 								size="icon-xs"
 								className="absolute right-1.5 top-1/2 -translate-y-1/2"
 								onClick={() => setDraftSearch('')}
-								aria-label="Bersihkan pencarian"
+								aria-label="Clear search"
 							>
 								{isPending ? <LoaderCircleIcon className="animate-spin" /> : <XIcon />}
 							</Button>
@@ -170,7 +170,7 @@ export function TableToolbar<TData extends object = object>({
 								value={filter.value}
 								onValueChange={filter.onChange}
 								options={filter.options}
-								placeholder={filter.allLabel ?? `Semua ${filter.label}`}
+								placeholder={filter.allLabel ?? `All ${filter.label}`}
 							/>
 						) : (
 							<TableFilterSelect
@@ -180,7 +180,7 @@ export function TableToolbar<TData extends object = object>({
 								value={filter.value}
 								onValueChange={filter.onChange}
 								options={filter.options}
-								allLabel={filter.allLabel ?? `Semua ${filter.label}`}
+								allLabel={filter.allLabel ?? `All ${filter.label}`}
 							/>
 						)
 					) : (
@@ -190,7 +190,7 @@ export function TableToolbar<TData extends object = object>({
 							value={filter.value}
 							onValueChange={filter.onChange}
 							options={filter.options}
-							allLabel={filter.allLabel ?? `Semua ${filter.label}`}
+							allLabel={filter.allLabel ?? `All ${filter.label}`}
 						/>
 					),
 				)}
@@ -212,7 +212,7 @@ export function TableToolbar<TData extends object = object>({
 								trigger={
 									<Button variant="outline" size="sm" className="gap-1.5">
 										<ColumnsSettingsIcon />
-										Kolom
+										Columns
 									</Button>
 								}
 							/>
@@ -235,7 +235,7 @@ export function TableToolbar<TData extends object = object>({
 									size="icon-xs"
 									className="size-4 shrink-0 rounded-full focus-visible:ring-offset-0"
 									onClick={() => filter.onChange(undefined)}
-									aria-label={`Hapus filter ${filter.label}`}
+									aria-label={`Remove filter ${filter.label}`}
 								>
 									<XIcon />
 								</Button>
@@ -251,7 +251,7 @@ export function TableToolbar<TData extends object = object>({
 								size="icon-xs"
 								className="size-4 shrink-0 rounded-full focus-visible:ring-offset-0"
 								onClick={() => dateRange.onChange(undefined)}
-								aria-label={`Hapus filter ${dateRange.label}`}
+								aria-label={`Remove filter ${dateRange.label}`}
 							>
 								<XIcon />
 							</Button>
@@ -266,7 +266,7 @@ export function TableToolbar<TData extends object = object>({
 							dateRange?.onChange(undefined)
 						}}
 					>
-						Bersihkan filter
+						Clear filters
 					</Button>
 				</div>
 			)}

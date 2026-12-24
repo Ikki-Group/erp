@@ -108,15 +108,15 @@ describe('LineItemEditor', () => {
 			createLineItem({ material: 'Sugar', qty: '3' }),
 		]
 		render(<Harness initialRows={rows} />)
-		const originalLastRow = screen.getByRole('group', { name: 'Baris 3' })
+		const originalLastRow = screen.getByRole('group', { name: 'Row 3' })
 		const material = within(originalLastRow).getByLabelText('Material')
 		fireEvent.change(within(originalLastRow).getByLabelText('Quantity'), {
 			target: { value: '3.75' },
 		})
-		fireEvent.click(screen.getByRole('button', { name: 'Hapus baris 2' }))
+		fireEvent.click(screen.getByRole('button', { name: 'Delete row 2' }))
 
 		await waitFor(() => expect(screen.getAllByRole('group')).toHaveLength(2))
-		expect(screen.getByRole('group', { name: 'Baris 2' })).toBe(originalLastRow)
+		expect(screen.getByRole('group', { name: 'Row 2' })).toBe(originalLastRow)
 		expect(document.activeElement).toBe(material)
 		expect(values()).toEqual([rows[0], { ...rows[2], qty: '3.75' }])
 
@@ -128,22 +128,22 @@ describe('LineItemEditor', () => {
 
 	it('focuses new rows and returns focus to the previous row or add button on removal', async () => {
 		render(<Harness />)
-		const add = screen.getByRole('button', { name: 'Tambah Baris' })
+		const add = screen.getByRole('button', { name: 'Add row' })
 		fireEvent.click(add)
-		const firstRow = screen.getByRole('group', { name: 'Baris 1' })
+		const firstRow = screen.getByRole('group', { name: 'Row 1' })
 		expect(document.activeElement).toBe(within(firstRow).getByLabelText('Material'))
 		fireEvent.change(within(firstRow).getByLabelText('Material'), { target: { value: 'Coffee' } })
 		fireEvent.click(add)
-		const secondRow = screen.getByRole('group', { name: 'Baris 2' })
+		const secondRow = screen.getByRole('group', { name: 'Row 2' })
 		expect(document.activeElement).toBe(within(secondRow).getByLabelText('Material'))
 		expect(values()[0]?.clientKey).not.toBe(values()[1]?.clientKey)
 
-		fireEvent.click(screen.getByRole('button', { name: 'Hapus baris 2' }))
+		fireEvent.click(screen.getByRole('button', { name: 'Delete row 2' }))
 		await waitFor(() =>
 			expect(document.activeElement).toBe(within(firstRow).getByLabelText('Material')),
 		)
 		expect(values()[0]?.material).toBe('Coffee')
-		fireEvent.click(screen.getByRole('button', { name: 'Hapus baris 1' }))
+		fireEvent.click(screen.getByRole('button', { name: 'Delete row 1' }))
 		await waitFor(() => expect(document.activeElement).toBe(add))
 		expect(screen.getByText('No items')).toBeTruthy()
 		expect(screen.getByRole('alert').textContent).toBe('At least one line is required')
@@ -152,7 +152,7 @@ describe('LineItemEditor', () => {
 	it('focuses the first imported row and preserves imported values and independent keys', () => {
 		render(<Harness />)
 		fireEvent.click(screen.getByRole('button', { name: 'Import' }))
-		const firstRow = screen.getByRole('group', { name: 'Baris 1' })
+		const firstRow = screen.getByRole('group', { name: 'Row 1' })
 		expect(document.activeElement).toBe(within(firstRow).getByLabelText('Material'))
 		expect(values().map(({ material, qty }) => ({ material, qty }))).toEqual([
 			{ material: 'Imported A', qty: '2' },
@@ -166,20 +166,20 @@ describe('LineItemEditor', () => {
 			<Harness
 				initialRows={[createLineItem({ material: 'Coffee', qty: '1' })]}
 				minRows={1}
-				addLabel="Tambah Bahan"
+				addLabel="Add material"
 			/>,
 		)
-		const remove = screen.getByRole('button', { name: 'Hapus baris 1' }) as HTMLButtonElement
+		const remove = screen.getByRole('button', { name: 'Delete row 1' }) as HTMLButtonElement
 		expect(remove.disabled).toBe(true)
-		fireEvent.click(screen.getByRole('button', { name: 'Tambah Bahan' }))
+		fireEvent.click(screen.getByRole('button', { name: 'Add material' }))
 		await waitFor(() => expect(screen.getAllByRole('group')).toHaveLength(2))
 		expect(
-			(screen.getByRole('button', { name: 'Hapus baris 1' }) as HTMLButtonElement).disabled,
+			(screen.getByRole('button', { name: 'Delete row 1' }) as HTMLButtonElement).disabled,
 		).toBe(false)
-		fireEvent.click(screen.getByRole('button', { name: 'Hapus baris 2' }))
+		fireEvent.click(screen.getByRole('button', { name: 'Delete row 2' }))
 		await waitFor(() => expect(screen.getAllByRole('group')).toHaveLength(1))
 		expect(
-			(screen.getByRole('button', { name: 'Hapus baris 1' }) as HTMLButtonElement).disabled,
+			(screen.getByRole('button', { name: 'Delete row 1' }) as HTMLButtonElement).disabled,
 		).toBe(true)
 	})
 })
