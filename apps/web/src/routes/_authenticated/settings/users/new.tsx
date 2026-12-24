@@ -17,10 +17,10 @@ function NewUserPage() {
 
 	return (
 		<EntityEditorPage
-			title="Tambah Pengguna"
-			description="Buat akun pengguna baru."
+			title="Create user"
+			description="Create a new user account."
 			form={form}
-			submitLabel={mode === 'create' ? 'Buat pengguna' : 'Simpan perubahan tersisa'}
+			submitLabel={mode === 'create' ? 'Create user' : 'Save remaining changes'}
 			onCancel={onDone}
 		>
 			<UserFormFields form={form} mode={mode} />

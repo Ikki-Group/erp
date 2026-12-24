@@ -50,10 +50,10 @@ const DETAIL_LOADING = (
 
 function renderDetailError(_error: Error, retry: () => void) {
 	return (
-		<InlineAlert variant="error" title="Gagal memuat detail audit">
-			<p>Detail audit tidak dapat dimuat. Coba lagi.</p>
+		<InlineAlert variant="error" title="Could not load audit details">
+			<p>This audit entry could not be loaded. Try again.</p>
 			<Button type="button" variant="outline" size="sm" onClick={retry}>
-				Coba lagi
+				Try again
 			</Button>
 		</InlineAlert>
 	)
@@ -72,9 +72,9 @@ export function AuditDetailDialog({ entryId, onClose }: AuditDetailDialogProps) 
 		<Dialog open={enabled} onOpenChange={(open) => !open && onClose()}>
 			<DialogContent className="max-h-[calc(100dvh-2rem)] grid-rows-[auto_minmax(0,1fr)] gap-4 sm:max-w-lg">
 				<DialogHeader className="pr-12">
-					<DialogTitle>Detail Audit</DialogTitle>
+					<DialogTitle>Audit details</DialogTitle>
 					<DialogDescription>
-						Rincian perubahan yang tercatat, termasuk nilai lama dan baru.
+						Recorded changes for this entry, including old and new values.
 					</DialogDescription>
 				</DialogHeader>
 
@@ -91,22 +91,22 @@ export function AuditDetailDialog({ entryId, onClose }: AuditDetailDialogProps) 
 								return (
 									<div className="min-w-0 space-y-4">
 										<dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-xs">
-											<dt className="text-muted-foreground">Waktu</dt>
+											<dt className="text-muted-foreground">Time</dt>
 											<dd className="min-w-0 break-words">
 												{format(new Date(entry.timestamp), 'dd MMM yyyy, HH:mm:ss')}
 											</dd>
-											<dt className="text-muted-foreground">Aktor</dt>
+											<dt className="text-muted-foreground">Actor</dt>
 											<dd className="min-w-0 break-words">{entry.userName}</dd>
-											<dt className="text-muted-foreground">Modul / Entitas</dt>
+											<dt className="text-muted-foreground">Module / Entity</dt>
 											<dd className="min-w-0 break-words">
 												{entry.module} / {entry.entity} #{entry.entityId}
 											</dd>
-											<dt className="text-muted-foreground">Aksi</dt>
+											<dt className="text-muted-foreground">Action</dt>
 											<dd className="min-w-0 break-words">{entry.action}</dd>
 										</dl>
 										<p className="break-words text-xs">{entry.summary}</p>
-										<JsonBlock label="Nilai lama" value={entry.oldValues} />
-										<JsonBlock label="Nilai baru" value={entry.newValues} />
+										<JsonBlock label="Old values" value={entry.oldValues} />
+										<JsonBlock label="New values" value={entry.newValues} />
 										<JsonBlock label="Metadata" value={entry.metadata} />
 									</div>
 								)

@@ -15,17 +15,17 @@ function actionVariant(action: string): 'success' | 'warning' | 'destructive' | 
 
 export const auditColumns = [
 	col.date('timestamp', {
-		header: 'Waktu',
+		header: 'Time',
 		size: 170,
 		enableSorting: false,
 		cellProps: { withTime: true },
 	}),
-	col.text('userName', { header: 'Aktor', size: 140, enableSorting: false }),
-	col.text('module', { header: 'Modul', size: 110, enableSorting: false }),
-	col.text('entity', { header: 'Entitas', size: 130, enableSorting: false }),
+	col.text('userName', { header: 'Actor', size: 140, enableSorting: false }),
+	col.text('module', { header: 'Module', size: 110, enableSorting: false }),
+	col.text('entity', { header: 'Entity', size: 130, enableSorting: false }),
 	col.code('entityId', { header: 'ID', size: 80, enableSorting: false }),
 	col.text('action', {
-		header: 'Aksi',
+		header: 'Action',
 		size: 110,
 		enableSorting: false,
 		cell: ({ getValue }) => (
@@ -33,7 +33,7 @@ export const auditColumns = [
 		),
 	}),
 	col.text('summary', {
-		header: 'Ringkasan',
+		header: 'Summary',
 		size: 320,
 		enableSorting: false,
 	}),

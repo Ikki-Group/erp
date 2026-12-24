@@ -24,7 +24,7 @@ export const Route = createFileRoute('/_authenticated/settings/location-staff')(
 	component: LocationStaffRoute,
 })
 
-const TITLE = 'Staf Lokasi'
+const TITLE = 'Location staff'
 
 function LocationStaffRoute() {
 	const canRead = usePermissionCheck({ permission: 'location-staff.read' })
@@ -33,8 +33,8 @@ function LocationStaffRoute() {
 	if (!canRead) {
 		return (
 			<PageError
-				title="Akses ditolak"
-				message="Anda tidak memiliki izin untuk melihat staf lokasi ini."
+				title="Access denied"
+				message="You don't have permission to view staff for this location."
 			/>
 		)
 	}
@@ -43,8 +43,8 @@ function LocationStaffRoute() {
 		return (
 			<LocationRequiredPage
 				title={TITLE}
-				description="Pengguna yang ditugaskan ke lokasi aktif."
-				message="Pilih lokasi aktif untuk melihat staf yang ditugaskan."
+				description="Users assigned to the active location."
+				message="Choose an active location to view its assigned staff."
 			/>
 		)
 	}
@@ -82,15 +82,15 @@ function LocationStaffPage({ location }: { location: AuthLocation }) {
 			description={`Users assigned to ${location.name}.`}
 			list={list}
 			emptyState={{
-				title: 'Belum ada staf ditugaskan',
-				description: 'Belum ada pengguna yang ditugaskan ke lokasi ini.',
+				title: 'No staff assigned yet',
+				description: 'No users are assigned to this location yet.',
 			}}
-			emptyMessage="Tidak ada staf yang cocok dengan pencarian Anda."
+			emptyMessage="No staff match your search."
 			toolbar={
 				<TableToolbar
 					searchValue={list.globalFilter}
 					onSearchChange={(q) => list.setFilters({ q: q.trim() || undefined })}
-					searchPlaceholder="Cari staf..."
+					searchPlaceholder="Search staff..."
 					filters={[
 						{
 							key: 'isActive',
@@ -98,7 +98,7 @@ function LocationStaffPage({ location }: { location: AuthLocation }) {
 							value: search.isActive === undefined ? undefined : String(search.isActive),
 							onChange: (value) => list.setFilters({ isActive: parseLocationStaffStatus(value) }),
 							options: LOCATION_STAFF_STATUS_OPTIONS,
-							allLabel: 'Semua Status',
+							allLabel: 'All statuses',
 						},
 					]}
 				/>

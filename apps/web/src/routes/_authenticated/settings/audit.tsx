@@ -32,8 +32,8 @@ function AuditPage() {
 	if (!canRead)
 		return (
 			<PageError
-				title="Tidak ada akses"
-				message="Anda tidak memiliki izin untuk melihat audit log."
+				title="No access"
+				message="You don't have permission to view the audit log."
 			/>
 		)
 	return <AuditList />
@@ -60,7 +60,7 @@ function AuditList() {
 					// oxlint-disable-next-line react/no-unstable-nested-components -- action-item factory, not a component
 					getItems: (entry) => [
 						{
-							label: 'Detail',
+							label: 'View details',
 							onClick: () => navigate({ search: (prev) => ({ ...prev, id: entry.id }) }),
 						},
 					],
@@ -78,41 +78,41 @@ function AuditList() {
 	return (
 		<>
 			<EntityListPage
-				title="Log Audit"
-				description="Riwayat setiap perubahan yang tercatat di sistem."
+				title="Audit log"
+				description="History of every change recorded in the system."
 				list={list}
 				emptyState={{
-					title: 'Belum ada entri audit',
-					description: 'Perubahan sistem yang tercatat akan muncul di sini.',
+					title: 'No audit entries yet',
+					description: 'Recorded system changes will appear here.',
 				}}
-				emptyMessage="Tidak ada entri audit yang cocok."
+				emptyMessage="No audit entries match."
 				onRowClick={(row) => navigate({ search: (prev) => ({ ...prev, id: row.id }) })}
 				toolbar={
 					<TableToolbar
 						searchValue={list.globalFilter}
 						onSearchChange={(q) => list.setFilters({ q: q.trim() || undefined })}
-						searchPlaceholder="Cari ringkasan..."
+						searchPlaceholder="Search summaries..."
 						filters={[
 							{
 								key: 'module',
-								label: 'Modul',
+								label: 'Module',
 								value: search.module,
 								onChange: (module) => list.setFilters({ module }),
 								options: toFilterOptions(optionsQuery.data?.data.modules),
-								allLabel: 'Semua modul',
+								allLabel: 'All modules',
 							},
 							{
 								key: 'action',
-								label: 'Aksi',
+								label: 'Action',
 								value: search.action,
 								onChange: (action) => list.setFilters({ action }),
 								options: toFilterOptions(optionsQuery.data?.data.actions),
-								allLabel: 'Semua aksi',
+								allLabel: 'All actions',
 							},
 						]}
 						dateRange={{
 							key: 'timestamp',
-							label: 'Tanggal',
+							label: 'Date',
 							value:
 								search.dateFrom && search.dateTo
 									? { from: new Date(search.dateFrom), to: new Date(search.dateTo) }
@@ -122,7 +122,7 @@ function AuditList() {
 									dateFrom: range?.from.toISOString(),
 									dateTo: range?.to.toISOString(),
 								}),
-							placeholder: 'Filter tanggal',
+							placeholder: 'Filter by date',
 						}}
 					/>
 				}

@@ -15,10 +15,10 @@ function NewRolePage() {
 
 	return (
 		<EntityEditorPage
-			title="Tambah Peran"
-			description="Buat peran baru dengan izin tertentu."
+			title="Create role"
+			description="Create a new role with specific permissions."
 			form={form}
-			submitLabel="Buat peran"
+			submitLabel="Create role"
 			onCancel={onDone}
 		>
 			<RoleFormFields form={form} />

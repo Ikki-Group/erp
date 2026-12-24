@@ -54,12 +54,12 @@ interface RolePageProps {
 function SystemRoleDetail({ role, onDone }: RolePageProps) {
 	return (
 		<DetailPage
-			title="Detail Peran Sistem"
-			description={`${role.name} dikelola oleh sistem dan tidak dapat diubah.`}
+			title="System role details"
+			description={`${role.name} is managed by the system and cannot be changed.`}
 			actions={
 				<Button variant="outline" size="sm" onClick={onDone}>
 					<ArrowLeftIcon />
-					Kembali
+					Back
 				</Button>
 			}
 			className="mx-auto max-w-2xl"
@@ -74,10 +74,10 @@ function EditRoleForm({ role, onDone }: RolePageProps) {
 
 	return (
 		<EntityEditorPage
-			title="Ubah Peran"
+			title="Edit role"
 			description={`Update permissions for ${role.name}.`}
 			form={form}
-			submitLabel="Simpan Perubahan"
+			submitLabel="Save changes"
 			onCancel={onDone}
 		>
 			<RoleFormFields form={form} />

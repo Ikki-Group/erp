@@ -69,13 +69,13 @@ function AccessControlPage() {
 		() => [
 			{
 				id: 'users',
-				label: 'Pengguna',
+				label: 'Users',
 				icon: <UserIcon className="size-3.5" />,
 				count: totalUsers,
 			},
 			{
 				id: 'roles',
-				label: 'Peran',
+				label: 'Roles',
 				icon: <ShieldCheckIcon className="size-3.5" />,
 				count: totalRoles,
 			},
@@ -86,8 +86,8 @@ function AccessControlPage() {
 	return (
 		<div className="space-y-6">
 			<PageHeader
-				title="Kontrol Akses"
-				description="Kelola pengguna dan peran untuk kontrol akses."
+				title="Access control"
+				description="Manage users and roles for access control."
 			/>
 
 			<PageTabs tabs={tabs} activeTab={tab} onTabChange={handleTabChange} />

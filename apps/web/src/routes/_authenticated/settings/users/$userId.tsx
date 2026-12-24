@@ -104,7 +104,7 @@ function AssignmentGroups({ assignments }: AssignmentGroupsProps) {
 				<div>
 					<div className="mb-2 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
 						<DetailIcon icon={<Globe2Icon />} className="size-3.5" />
-						<span>Global · semua lokasi</span>
+						<span>Global · all locations</span>
 					</div>
 					<div className="grid gap-3 sm:grid-cols-2">
 						{globalAssignments.map((assignment) => (
@@ -177,12 +177,12 @@ function UserDetailView({ user, onBack, onEdit }: UserDetailViewProps) {
 			breadcrumbs={
 				<Button variant="ghost" size="sm" className="-ml-2 gap-1.5" onClick={onBack}>
 					<ArrowLeftIcon />
-					Kembali ke pengguna
+					Back to users
 				</Button>
 			}
 			status={
 				<StatusBadge variant={user.isActive ? 'success' : 'default'}>
-					{user.isActive ? 'Aktif' : 'Nonaktif'}
+					{user.isActive ? 'Active' : 'Inactive'}
 				</StatusBadge>
 			}
 			actions={
@@ -190,22 +190,22 @@ function UserDetailView({ user, onBack, onEdit }: UserDetailViewProps) {
 					<div className="flex gap-2">
 						<Button variant="outline" size="sm" onClick={handleResetPassword}>
 							<KeyRoundIcon />
-							Reset Kata Sandi
+							Reset password
 						</Button>
 						<Button size="sm" onClick={onEdit}>
 							<EditIcon />
-							Ubah Pengguna
+							Edit user
 						</Button>
 					</div>
 				)
 			}
 		>
-			<DetailSection title="Profil" description="Informasi dasar akun dan status masuk.">
+			<DetailSection title="Profile" description="Basic account details and sign-in status.">
 				<DetailList
 					items={[
-						{ label: 'Nama lengkap', value: user.name },
+						{ label: 'Full name', value: user.name },
 						{
-							label: 'Nama pengguna',
+							label: 'Username',
 							value: <code className="font-mono text-sm">{user.username}</code>,
 						},
 						{ label: 'Email', value: user.email },
@@ -213,7 +213,7 @@ function UserDetailView({ user, onBack, onEdit }: UserDetailViewProps) {
 							label: 'Status',
 							value: (
 								<StatusBadge variant={user.isActive ? 'success' : 'default'}>
-									{user.isActive ? 'Aktif' : 'Nonaktif'}
+									{user.isActive ? 'Active' : 'Inactive'}
 								</StatusBadge>
 							),
 						},
@@ -228,7 +228,7 @@ function UserDetailView({ user, onBack, onEdit }: UserDetailViewProps) {
 			</DetailSection>
 
 			<DetailSection
-				title="Penugasan peran"
+				title="Role assignments"
 				description={
 					user.assignments.length === 0
 						? undefined
@@ -237,8 +237,8 @@ function UserDetailView({ user, onBack, onEdit }: UserDetailViewProps) {
 			>
 				{user.assignments.length === 0 ? (
 					<EmptyState
-						title="Belum ada peran ditugaskan"
-						description="Pengguna ini tidak dapat mengakses sumber daya yang dilindungi."
+						title="No roles assigned"
+						description="This user cannot access protected resources."
 					/>
 				) : (
 					<AssignmentGroups assignments={user.assignments} />
@@ -246,11 +246,11 @@ function UserDetailView({ user, onBack, onEdit }: UserDetailViewProps) {
 			</DetailSection>
 
 			{canReadAudit && (
-				<DetailSection title="Aktivitas" description="Perubahan terbaru pada akun ini.">
+				<DetailSection title="Activity" description="Recent changes to this account.">
 					<AuditTrail
 						entries={auditQuery.data?.data ?? []}
 						isLoading={auditQuery.isLoading}
-						emptyMessage="Belum ada perubahan yang tercatat untuk pengguna ini."
+						emptyMessage="No changes recorded for this user yet."
 					/>
 				</DetailSection>
 			)}
@@ -268,10 +268,10 @@ function EditUserForm({ user, onDone }: EditUserFormProps) {
 
 	return (
 		<EntityEditorPage
-			title="Ubah Pengguna"
-			description={`Perbarui detail dan penugasan akses untuk ${user.name}.`}
+			title="Edit user"
+			description={`Update the details and access assignments for ${user.name}.`}
 			form={form}
-			submitLabel="Simpan Perubahan"
+			submitLabel="Save changes"
 			onCancel={onDone}
 		>
 			<UserFormFields form={form} mode={mode} />
