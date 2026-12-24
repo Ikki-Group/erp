@@ -48,7 +48,7 @@ export function DatePickerField({
 			.join(' ') || undefined
 
 	const [open, setOpen] = useState(false)
-	const currentYear = new Date().getFullYear()
+	const [currentYear] = useState(() => new Date().getFullYear())
 	const startYear = fromYear ?? currentYear - 10
 	const endYear = toYear ?? currentYear + 5
 	const value = field.state.value

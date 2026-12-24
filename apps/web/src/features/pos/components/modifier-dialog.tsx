@@ -51,6 +51,7 @@ export function ModifierDialog({ open, onOpenChange, menuItem, onConfirm }: Modi
 			const groups = detailQuery.data.data?.modifierGroups ?? []
 			if (groups.length === 0) {
 				onConfirm(menuItem, { optionIds: [], optionNames: [], priceTotal: 0 })
+				// oxlint-disable-next-line react/set-state-in-effect -- auto-confirm reacts to the fetched detail.
 				setSelections({})
 				onOpenChange(false)
 			}

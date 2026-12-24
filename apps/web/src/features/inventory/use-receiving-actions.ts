@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 
 import { useQueryClient } from '@tanstack/react-query'
 
@@ -24,7 +24,9 @@ export function useReceivingConfirmation() {
 	const queryClient = useQueryClient()
 	// The confirmation dialog outlives renders; execute must read live permission after awaits.
 	const permissionRef = useRef(canConfirm)
-	permissionRef.current = canConfirm
+	useEffect(() => {
+		permissionRef.current = canConfirm
+	}, [canConfirm])
 
 	const refusal = (receiving: ReceivingRef): string | undefined => {
 		if (!permissionRef.current) return DENIED

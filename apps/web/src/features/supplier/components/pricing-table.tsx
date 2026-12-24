@@ -182,6 +182,7 @@ function SupplierPricingList({ supplierId, permissions }: PricingTableProps) {
 
 	useEffect(() => {
 		if (listQuery.isSuccess && !listQuery.isFetching && search.page > totalPages) {
+			// oxlint-disable-next-line react/set-state-in-effect -- clamps the page once the server reports fewer pages.
 			setSearch((current) => ({ ...current, page: totalPages }))
 		}
 	}, [listQuery.isSuccess, listQuery.isFetching, search.page, totalPages])

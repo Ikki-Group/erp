@@ -20,6 +20,7 @@ let submit: () => Promise<void>
 
 function Page() {
 	const form = useAppForm({ defaultValues: { name: 'Original' }, onSubmit: async () => {} })
+	// oxlint-disable-next-line react/globals -- test harness exposes submit to the test body.
 	submit = () => form.handleSubmit()
 	useUnsavedChangesGuard(form)
 	return (

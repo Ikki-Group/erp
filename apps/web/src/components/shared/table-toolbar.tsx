@@ -112,7 +112,9 @@ export function TableToolbar<TData extends object = object>({
 	}, [searchValue])
 
 	const onSearchChangeRef = useRef(onSearchChange)
-	onSearchChangeRef.current = onSearchChange
+	useEffect(() => {
+		onSearchChangeRef.current = onSearchChange
+	})
 
 	useEffect(() => {
 		if (!onSearchChangeRef.current || draftSearch === (searchValue ?? '')) return

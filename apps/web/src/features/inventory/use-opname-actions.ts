@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 
 import { useQueryClient } from '@tanstack/react-query'
 
@@ -55,7 +55,9 @@ export function useOpnameActions({ onCreated }: UseOpnameActionsOptions = {}): O
 	const queryClient = useQueryClient()
 	// Dialogs outlive renders; execute must read live permission and callback after awaits.
 	const liveRef = useRef({ canCreate, canComplete, onCreated })
-	liveRef.current = { canCreate, canComplete, onCreated }
+	useEffect(() => {
+		liveRef.current = { canCreate, canComplete, onCreated }
+	}, [canCreate, canComplete, onCreated])
 
 	const createRefusal = (location: OpnameLocationRef): string | undefined => {
 		if (!liveRef.current.canCreate) return CREATE_DENIED

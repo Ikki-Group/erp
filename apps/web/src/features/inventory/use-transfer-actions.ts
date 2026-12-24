@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 
 import { useQueryClient } from '@tanstack/react-query'
 
@@ -20,10 +20,13 @@ export function useTransferActions() {
 	const queryClient = useQueryClient()
 	// The confirmation dialog outlives renders; execute must read live permissions after awaits.
 	const permissionRef = useRef({ canShip, canReceive })
-	permissionRef.current = { canShip, canReceive }
+	useEffect(() => {
+		permissionRef.current = { canShip, canReceive }
+	}, [canShip, canReceive])
 
 	const workflows = useMemo(
 		() =>
+			// oxlint-disable-next-line react/refs -- the permission getters run inside the dialog after awaits, never during render.
 			createTransferWorkflows({
 				canShip: () => permissionRef.current.canShip,
 				canReceive: () => permissionRef.current.canReceive,

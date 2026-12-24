@@ -64,13 +64,15 @@ export function useResourceLookup<TEntity extends { id: number }>(
 		initialDataUpdatedAt: 0,
 		throwOnError: false,
 	})
+	const detailKey = detailOptions.queryKey
+	const refetchDetail = detail.refetch
 	useEffect(() => {
 		if (!listedSelection || detail.data) return
 		// The list may finish after detail fails. Retain its real label in the
 		// canonical detail cache before retrying, rather than a separate ID cache.
-		client.setQueryData(detailOptions.queryKey, listedSelection, { updatedAt: 0 })
-		void detail.refetch()
-	}, [client, detail.data, detail.refetch, detailOptions.queryKey, listedSelection])
+		client.setQueryData(detailKey, listedSelection, { updatedAt: 0 })
+		void refetchDetail()
+	}, [client, detail.data, refetchDetail, detailKey, listedSelection])
 	const selected = selectedId === null ? null : (detail.data?.data ?? listedSelection?.data ?? null)
 	const selectedValue = selected ? String(selected.id) : null
 	const selectedLabel = selected ? adapter.label(selected) : ''

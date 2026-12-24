@@ -234,8 +234,10 @@ function CategoryManagement({ location }: { location: AuthLocation }) {
 	const canEdit = usePermissionCheck({ permission: 'category.update' })
 	const canDelete = usePermissionCheck({ permission: 'category.delete' })
 	const live = useRef({ canCreate, canEdit, mounted: true })
-	live.current.canCreate = canCreate
-	live.current.canEdit = canEdit
+	useEffect(() => {
+		live.current.canCreate = canCreate
+		live.current.canEdit = canEdit
+	}, [canCreate, canEdit])
 	useEffect(() => {
 		live.current.mounted = true
 		return () => {

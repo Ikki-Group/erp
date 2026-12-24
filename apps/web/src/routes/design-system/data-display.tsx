@@ -38,6 +38,7 @@ export const Route = createFileRoute('/design-system/data-display')({
 })
 
 function DataDisplayPage() {
+	const [now] = useState(() => Date.now())
 	return (
 		<div className="space-y-10">
 			<PageHeader
@@ -293,19 +294,19 @@ function DataDisplayPage() {
 				<dl className="grid max-w-md grid-cols-2 gap-3 text-sm">
 					<dt className="text-muted-foreground">Just now</dt>
 					<dd>
-						<RelativeTime value={new Date(Date.now() - 15_000)} />
+						<RelativeTime value={new Date(now - 15_000)} />
 					</dd>
 					<dt className="text-muted-foreground">8 minutes ago</dt>
 					<dd>
-						<RelativeTime value={new Date(Date.now() - 8 * 60_000)} />
+						<RelativeTime value={new Date(now - 8 * 60_000)} />
 					</dd>
 					<dt className="text-muted-foreground">3 hours ago</dt>
 					<dd>
-						<RelativeTime value={new Date(Date.now() - 3 * 3_600_000)} />
+						<RelativeTime value={new Date(now - 3 * 3_600_000)} />
 					</dd>
 					<dt className="text-muted-foreground">2 days ago</dt>
 					<dd>
-						<RelativeTime value={new Date(Date.now() - 2 * 86_400_000)} />
+						<RelativeTime value={new Date(now - 2 * 86_400_000)} />
 					</dd>
 				</dl>
 			</PageSection>

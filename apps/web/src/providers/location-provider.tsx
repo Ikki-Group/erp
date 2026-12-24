@@ -50,6 +50,7 @@ export function LocationProvider({ children, locations }: LocationProviderProps)
 	// render time) via `getActiveLocationId`, so it needs a live ref rather than
 	// the closed-over `currentLocation`. Keep the ref current every render.
 	const currentLocationRef = useRef(currentLocation)
+	// oxlint-disable-next-line react/refs -- render-time sync is deliberate, see the comment above.
 	currentLocationRef.current = currentLocation
 
 	// Wire the accessor SYNCHRONOUSLY during render (not in an effect): a child
@@ -58,13 +59,16 @@ export function LocationProvider({ children, locations }: LocationProviderProps)
 	// then. The parent renders before its children, so a render-time wire is live
 	// by the time any child query builds its key. Guarded to install once.
 	if (!accessorWired) {
+		// oxlint-disable-next-line react/globals -- one-time render-time wiring, see the comment above.
 		accessorWired = true
+		// oxlint-disable-next-line react/refs -- the accessor runs at query-build time, not during render.
 		setActiveLocationAccessor(() => currentLocationRef.current?.id ?? null)
 	}
 
 	// Drop a persisted location when it is no longer in the user's access list.
 	useEffect(() => {
 		if (currentLocation && !locations.some((location) => location.id === currentLocation.id)) {
+			// oxlint-disable-next-line react/set-state-in-effect -- also clears localStorage; reacts to a new access list.
 			setCurrentLocation(null)
 			localStorage.removeItem(STORAGE_KEY)
 		}

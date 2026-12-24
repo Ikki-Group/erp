@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { toast } from '@/components/ui/toast'
 
@@ -76,8 +76,11 @@ export function createWorkflowAction<TEntity>(
 
 export function useWorkflowAction<TEntity>(options: WorkflowActionOptions<TEntity>) {
 	const optionsRef = useRef(options)
-	optionsRef.current = options
+	useEffect(() => {
+		optionsRef.current = options
+	})
 	const [isPending, setPending] = useState(false)
+	// oxlint-disable-next-line react/refs -- the getter runs on action.run, after awaits, never during render.
 	const [action] = useState(() =>
 		createWorkflowAction(() => optionsRef.current, {
 			confirm,

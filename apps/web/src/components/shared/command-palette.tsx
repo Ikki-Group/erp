@@ -79,16 +79,15 @@ export function CommandPalette({
 		return order.map((key) => ({ group: key, actions: byGroup.get(key) ?? [] }))
 	}, [filtered])
 
-	useEffect(() => {
-		setActiveIndex(0)
-	}, [filtered.length, query])
-
-	useEffect(() => {
+	// Reset on close, during render: an effect would paint one stale frame first.
+	const [wasOpen, setWasOpen] = useState(open)
+	if (open !== wasOpen) {
+		setWasOpen(open)
 		if (!open) {
 			setQuery('')
 			setActiveIndex(0)
 		}
-	}, [open])
+	}
 
 	useEffect(() => {
 		listRef.current
@@ -114,7 +113,10 @@ export function CommandPalette({
 						<input
 							autoFocus
 							value={query}
-							onChange={(e) => setQuery(e.target.value)}
+							onChange={(e) => {
+								setQuery(e.target.value)
+								setActiveIndex(0)
+							}}
 							placeholder={placeholder}
 							role="combobox"
 							aria-expanded="true"

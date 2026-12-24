@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
@@ -49,6 +49,7 @@ export const Route = createFileRoute('/_authenticated/')({
 })
 
 function DashboardPage() {
+	const [today] = useState(() => new Date())
 	const { user } = useAuth()
 	const { activeLocation, isConsolidated, locations } = useLocationContext()
 	const locationId = activeLocation?.id
@@ -174,7 +175,7 @@ function DashboardPage() {
 				actions={
 					<div className="hidden items-center gap-1.5 rounded-md border bg-muted/40 px-2.5 py-1.5 text-xs text-muted-foreground sm:flex">
 						<CalendarIcon className="size-3.5" />
-						{format(new Date(), 'EEEE, d MMMM yyyy', { locale: idLocale })}
+						{format(today, 'EEEE, d MMMM yyyy', { locale: idLocale })}
 					</div>
 				}
 			/>
