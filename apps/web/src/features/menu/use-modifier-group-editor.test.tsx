@@ -53,7 +53,7 @@ const group: ModifierGroupWithOptionsDto = {
 		{
 			id: 2,
 			groupId: 7,
-			name: 'Sedang',
+			name: 'Medium',
 			priceAdjustment: '2500.5',
 			isDefault: false,
 			sortOrder: 1,
@@ -183,7 +183,7 @@ describe('modifier group editor location scope', () => {
 			options: [
 				{ name: 'Kecil', priceAdjustment: '0', isDefault: true, sortOrder: 0, isActive: true },
 				{
-					name: 'Sedang',
+					name: 'Medium',
 					priceAdjustment: '2500.5',
 					isDefault: false,
 					sortOrder: 1,
@@ -236,7 +236,7 @@ describe('modifier group editor session', () => {
 			name: 'Jumbo',
 			priceAdjustment: '-1000',
 		})
-		expect(options.find((option) => option.name === 'Sedang')).toMatchObject({
+		expect(options.find((option) => option.name === 'Medium')).toMatchObject({
 			isActive: false,
 			sortOrder: 1,
 		})

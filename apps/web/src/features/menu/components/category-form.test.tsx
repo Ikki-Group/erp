@@ -13,7 +13,7 @@ import { CategoryFormBody } from './category-form.tsx'
 const category: MenuCategoryDto = {
 	id: 9,
 	locationId: 1,
-	name: 'Minuman',
+	name: 'Drinks',
 	parentId: 4,
 	sortOrder: 3,
 	createdAt: new Date('2026-01-01'),
@@ -86,22 +86,22 @@ describe('category form', () => {
 	it('creates with trimmed name, normalized sort order and no parentId', async () => {
 		const onSaved = vi.fn<() => void>()
 		open({ onSaved })
-		fireEvent.change(name(), { target: { value: '  Makanan  ' } })
+		fireEvent.change(name(), { target: { value: '  Food  ' } })
 		fireEvent.click(save())
 		await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1))
 		expect(calls).toHaveLength(1)
 		expect(calls[0]?.method).toBe('POST')
-		expect(calls[0]?.body).toEqual({ locationId: 1, name: 'Makanan', sortOrder: 0 })
+		expect(calls[0]?.body).toEqual({ locationId: 1, name: 'Food', sortOrder: 0 })
 	})
 
 	it('updates an existing category using its own location and omits parentId', async () => {
 		const onSaved = vi.fn<() => void>()
 		open({ category, location: { id: 2, name: 'BSD' }, onSaved })
-		fireEvent.change(name(), { target: { value: 'Minuman Dingin' } })
+		fireEvent.change(name(), { target: { value: 'Cold drinks' } })
 		fireEvent.click(save())
 		await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1))
 		expect(calls[0]?.method).toBe('PUT')
-		expect(calls[0]?.body).toEqual({ id: 9, name: 'Minuman Dingin', sortOrder: 3 })
+		expect(calls[0]?.body).toEqual({ id: 9, name: 'Cold drinks', sortOrder: 3 })
 	})
 
 	it('keeps the draft after a server error and retries the unchanged values', async () => {
@@ -153,7 +153,7 @@ describe('category form', () => {
 		respond = () => gate.promise
 		const onSaved = vi.fn<() => void>()
 		open({ onSaved })
-		fireEvent.change(name(), { target: { value: 'Makanan' } })
+		fireEvent.change(name(), { target: { value: 'Food' } })
 		fireEvent.click(save())
 		await waitFor(() => expect(save().matches(':disabled')).toBe(true))
 		fireEvent.click(save())

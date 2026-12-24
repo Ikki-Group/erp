@@ -184,7 +184,7 @@ export function NumberInputGroupField({
 				aria-invalid={!!error}
 				aria-describedby={describedBy}
 				uomTriggerProps={{
-					'aria-label': `${label}: satuan`,
+					'aria-label': `${label}: UOM`,
 					...uomTriggerProps,
 					id: uomId,
 					onBlur: (event) => {
