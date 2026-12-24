@@ -39,6 +39,6 @@ test.describe('Auth Guards', () => {
 
 		await page.goto('/this-does-not-exist')
 
-		await expect(page.getByText(/tidak ditemukan|not found/i)).toBeVisible()
+		await expect(page.getByText(/not found/i)).toBeVisible()
 	})
 })

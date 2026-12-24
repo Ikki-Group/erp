@@ -33,7 +33,7 @@ const test = base.extend<AuthFixture>({
 
 			await page.locator('input[name="username"]').fill(username ?? TEST_CREDENTIALS.owner.username)
 			await page.locator('input[name="password"]').fill(password ?? TEST_CREDENTIALS.owner.password)
-			await page.getByRole('button', { name: 'Masuk' }).click()
+			await page.getByRole('button', { name: 'Sign in' }).click()
 
 			// Wait until redirected away from login
 			await baseExpect(page).not.toHaveURL(/\/login/)

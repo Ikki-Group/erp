@@ -9,7 +9,7 @@ test.describe('Login', () => {
 
 		await expect(page.locator('input[name="username"]')).toBeVisible()
 		await expect(page.locator('input[name="password"]')).toBeVisible()
-		await expect(page.getByRole('button', { name: 'Masuk' })).toBeVisible()
+		await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible()
 	})
 
 	/** Valid credentials should redirect to dashboard */
@@ -26,7 +26,7 @@ test.describe('Login', () => {
 
 		await page.locator('input[name="username"]').fill('nonexistent')
 		await page.locator('input[name="password"]').fill('wrongpassword')
-		await page.getByRole('button', { name: 'Masuk' }).click()
+		await page.getByRole('button', { name: 'Sign in' }).click()
 
 		// Should show a destructive alert with error text
 		await expect(page.getByRole('alert')).toBeVisible()
@@ -37,7 +37,7 @@ test.describe('Login', () => {
 	test('prevents submission with empty fields', async ({ page }) => {
 		await page.goto('/login')
 
-		await page.getByRole('button', { name: 'Masuk' }).click()
+		await page.getByRole('button', { name: 'Sign in' }).click()
 
 		// Should remain on login page
 		await expect(page).toHaveURL(/\/login/)
