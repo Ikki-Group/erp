@@ -8,7 +8,7 @@ This file is the single source of truth for conventions and commands. Load skill
 
 1. Read the last ~20 entries of `WORKLOG.md`.
 2. Load the matching skill from **Skills router** before editing.
-3. Domain words: `CONTEXT.md`. Read `DESIGN.md` before any UI work. Web docs: `docs/web/`.
+3. Domain words: `CONTEXT.md`. Load skill `ikki-web` before any `apps/web` work (it routes to `DESIGN.md` and `docs/web/`).
 
 Precedence: this file beats any skill and any global rule. If code and docs disagree, the code wins; fix the doc.
 
@@ -28,13 +28,13 @@ Precedence: this file beats any skill and any global rule. If code and docs disa
 
 Load before editing. One procedure per skill; skills point to this file instead of copying it.
 
-| Task                                              | Skill             |
-| ------------------------------------------------- | ----------------- |
-| Component discovery, tables, forms, design system | `ui-components`   |
-| Anything in `apps/server`                         | `ikki-server`     |
-| Commit message, branch, push                      | `ikki-git`        |
-| Browser automation, screenshots, UI QA            | `ego-browser`     |
-| Hard bug or regression                            | `diagnosing-bugs` |
+| Task                                                      | Skill             |
+| --------------------------------------------------------- | ----------------- |
+| Anything in `apps/web` (UI, route, form, table, API hook) | `ikki-web`        |
+| Anything in `apps/server`                                 | `ikki-server`     |
+| Commit message, branch, push                              | `ikki-git`        |
+| Browser automation, screenshots, UI QA                    | `ego-browser`     |
+| Hard bug or regression                                    | `diagnosing-bugs` |
 
 ## Definition of done
 
@@ -110,13 +110,3 @@ Default triage vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `rea
 ### Domain docs
 
 Single-context: one `CONTEXT.md` + `docs/adr/` at the repo root. See `docs/agents/domain.md`.
-
-### UI Components & Design System
-
-Use the `ui-components` skill when building UI features, forms, tables, or ensuring design consistency. It provides component discovery, usage patterns, and critical design rules (e.g., numbers are right-aligned, use cell components in tables).
-
-**Quick links:**
-
-- Live examples: http://localhost:4002/design-system
-- Full guide: apps/web/COMPONENT_GUIDE.md
-- Skill: .agents/skills/ui-components/SKILL.md

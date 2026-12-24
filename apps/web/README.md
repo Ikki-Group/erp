@@ -1,21 +1,7 @@
-# TanStack Start + shadcn/ui
+# apps/web
 
-This is a template for a new TanStack Start project with React, TypeScript, and shadcn/ui.
+Ikki ERP frontend: React 19, Vite, TanStack Router/Query/Table/Form, shadcn/ui on Base UI, Tailwind v4.
 
-## Adding components
-
-To add components to your app, run the following command:
-
-```bash
-npx shadcn@latest add button
-```
-
-This will place the ui components in the `components` directory.
-
-## Using components
-
-To use the components in your app, import them as follows:
-
-```tsx
-import { Button } from '@/components/ui/button'
-```
+- Run: `bun run dev:web` from the repo root (port 4002). The API runs on 4001.
+- Gate: `bun run verify` here (lint, typecheck, vitest).
+- Docs: `docs/web/` (start at `readme.md`). Visual rules: `DESIGN.md` at the repo root. Product context: `PRODUCT.md`.
