@@ -26,13 +26,13 @@ export function ModifierGroupFormFields({ form, scope, readOnly }: ModifierGroup
 		<div className="grid gap-4">
 			{isCurrent ? (
 				<InlineAlert variant="info">
-					Grup modifier ini dikelola untuk lokasi <strong>{location.name}</strong>.
+					This modifier group is managed for <strong>{location.name}</strong>.
 				</InlineAlert>
 			) : (
-				<InlineAlert variant="warning" title="Lokasi aktif telah berubah">
+				<InlineAlert variant="warning" title="Active location changed">
 					<p>
-						Draf ini tetap untuk lokasi <strong>{location.name}</strong> dan tidak dapat disimpan
-						sampai lokasi tersebut dipilih kembali.
+						This draft stays with <strong>{location.name}</strong> and cannot be saved
+						until you switch back to that location.
 					</p>
 					<Button
 						type="button"
@@ -41,36 +41,36 @@ export function ModifierGroupFormFields({ form, scope, readOnly }: ModifierGroup
 						disabled={!scope.canRestore}
 						onClick={restore}
 					>
-						Kembali ke {location.name}
+						Back to {location.name}
 					</Button>
 				</InlineAlert>
 			)}
 			<fieldset disabled={readOnly} className="contents">
-				<FormSection title="Grup modifier" icon={<SlidersHorizontalIcon />}>
+				<FormSection title="Modifier group" icon={<SlidersHorizontalIcon />}>
 					<form.AppField name="name">
-						{(field) => <field.TextField label="Nama Grup" placeholder="mis. Level Gula, Ukuran" />}
+						{(field) => <field.TextField label="Group name" placeholder="e.g. Sugar level, Size" />}
 					</form.AppField>
 
 					<div className="grid gap-5 sm:grid-cols-2">
 						<form.AppField name="selectionType">
 							{(field) => (
-								<field.SelectField label="Tipe Seleksi" options={[...SELECTION_TYPE_OPTIONS]} />
+								<field.SelectField label="Selection type" options={[...SELECTION_TYPE_OPTIONS]} />
 							)}
 						</form.AppField>
 						<div className="flex items-end pb-1">
 							<form.AppField name="isRequired">
-								{(field) => <field.SwitchField label="Wajib dipilih" className="w-full" />}
+								{(field) => <field.SwitchField label="Required" className="w-full" />}
 							</form.AppField>
 						</div>
 						<form.AppField name="minSelect">
-							{(field) => <field.NumberField label="Min. Pilih" min={0} />}
+							{(field) => <field.NumberField label="Min. selections" min={0} />}
 						</form.AppField>
 						<form.AppField name="maxSelect">
 							{(field) => (
 								<field.NumberField
-									label="Maks. Pilih"
+									label="Max. selections"
 									min={1}
-									description="Kosongkan = tanpa batas"
+									description="Leave empty for no limit"
 								/>
 							)}
 						</form.AppField>
@@ -79,8 +79,8 @@ export function ModifierGroupFormFields({ form, scope, readOnly }: ModifierGroup
 				<form.AppField name="options" mode="array">
 					{(optionsField) => (
 						<LineItemEditor
-							label="Opsi"
-							addLabel="Tambah Opsi"
+							label="Options"
+							addLabel="Add option"
 							rows={optionsField.state.value}
 							createRow={() =>
 								createModifierOption(nextModifierSortOrder(optionsField.state.value))
@@ -90,16 +90,16 @@ export function ModifierGroupFormFields({ form, scope, readOnly }: ModifierGroup
 							errors={optionsField.state.meta.errors}
 							fieldCount={3}
 							minRows={1}
-							emptyMessage="Belum ada opsi. Tambahkan minimal satu opsi."
+							emptyMessage="No options yet. Add at least one option."
 							renderFields={(_, index) => (
 								<>
 									<form.AppField name={`options[${index}].name`}>
-										{(field) => <field.TextField label="Nama" placeholder="mis. Reguler" />}
+										{(field) => <field.TextField label="Name" placeholder="e.g. Regular" />}
 									</form.AppField>
 									<form.AppField name={`options[${index}].priceAdjustment`}>
 										{(field) => (
 											<field.TextField
-												label="Harga (+/-)"
+												label="Price (+/-)"
 												placeholder="0"
 												inputMode="decimal"
 												className="text-right font-mono tabular-nums"
@@ -107,14 +107,14 @@ export function ModifierGroupFormFields({ form, scope, readOnly }: ModifierGroup
 										)}
 									</form.AppField>
 									<form.AppField name={`options[${index}].sortOrder`}>
-										{(field) => <field.NumberField label="Urutan" min={0} />}
+										{(field) => <field.NumberField label="Sort order" min={0} />}
 									</form.AppField>
 									<div className="flex flex-wrap gap-x-6 gap-y-2 sm:col-span-2 lg:col-span-3">
 										<form.AppField name={`options[${index}].isDefault`}>
-											{(field) => <field.SwitchField label="Bawaan" />}
+											{(field) => <field.SwitchField label="Default" />}
 										</form.AppField>
 										<form.AppField name={`options[${index}].isActive`}>
-											{(field) => <field.SwitchField label="Aktif" />}
+											{(field) => <field.SwitchField label="Active" />}
 										</form.AppField>
 									</div>
 								</>

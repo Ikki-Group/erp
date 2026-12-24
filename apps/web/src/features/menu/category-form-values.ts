@@ -8,7 +8,7 @@ export interface CategoryFormValues {
 }
 
 export const CategoryFormSchema = z.object({
-	name: z.string().trim().min(2, 'Minimal 2 karakter').max(100),
+	name: z.string().trim().min(2, 'Enter at least 2 characters').max(100),
 	sortOrder: z.number().int().min(0).nullable(),
 })
 

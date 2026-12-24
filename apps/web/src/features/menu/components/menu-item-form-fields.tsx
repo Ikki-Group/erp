@@ -37,14 +37,14 @@ export function MenuItemFormFields({
 		<div className="grid gap-4">
 			{isCurrent ? (
 				<InlineAlert variant="info">
-					Menu item ini dikelola untuk lokasi <strong>{location.name}</strong>. Kategori yang dapat
-					dipilih mengikuti lokasi tersebut.
+					This menu item is managed for <strong>{location.name}</strong>. The categories you can
+					pick follow that location.
 				</InlineAlert>
 			) : (
-				<InlineAlert variant="warning" title="Lokasi aktif telah berubah">
+				<InlineAlert variant="warning" title="Active location changed">
 					<p>
-						Draf ini tetap untuk lokasi <strong>{location.name}</strong>. Pilihan kategori dikunci
-						dan menu item tidak dapat disimpan sampai lokasi tersebut dipilih kembali.
+						This draft stays with <strong>{location.name}</strong>. Category choices are locked,
+						and the menu item cannot be saved until you switch back to that location.
 					</p>
 					<Button
 						type="button"
@@ -53,7 +53,7 @@ export function MenuItemFormFields({
 						disabled={!scope.canRestore}
 						onClick={restore}
 					>
-						Kembali ke {location.name}
+						Back to {location.name}
 					</Button>
 				</InlineAlert>
 			)}
@@ -61,7 +61,7 @@ export function MenuItemFormFields({
 				<FormSection title="Menu item" icon={<UtensilsIcon />}>
 					<div className="grid gap-5 sm:grid-cols-2">
 						<form.AppField name="sku">
-							{(field) => <field.TextField label="SKU" placeholder="mis. MNU-001" />}
+							{(field) => <field.TextField label="SKU" placeholder="e.g. MNU-001" />}
 						</form.AppField>
 						<form.AppField name="status">
 							{(field) => (
@@ -71,24 +71,24 @@ export function MenuItemFormFields({
 					</div>
 
 					<form.AppField name="name">
-						{(field) => <field.TextField label="Nama" placeholder="mis. Es Kopi Susu" />}
+						{(field) => <field.TextField label="Name" placeholder="e.g. Iced milk coffee" />}
 					</form.AppField>
 
 					<div className="grid gap-5 sm:grid-cols-2">
 						<form.AppField name="basePrice">
-							{(field) => <field.CurrencyField label="Harga Dasar" />}
+							{(field) => <field.CurrencyField label="Base price" />}
 						</form.AppField>
 						<form.AppField name="categoryId">
 							{() => (
 								<MenuCategoryLookupField
-									label="Kategori"
+									label="Category"
 									locationId={location.id}
 									known={knownCategory}
 									disabled={frozen || !canReadCategories}
 									description={
 										canReadCategories
-											? 'Kosongkan untuk menu item tanpa kategori.'
-											: 'Anda tidak memiliki izin melihat kategori; kategori saat ini dipertahankan.'
+											? 'Leave empty for a menu item without a category.'
+											: 'You do not have permission to view categories. The current category is kept.'
 									}
 								/>
 							)}

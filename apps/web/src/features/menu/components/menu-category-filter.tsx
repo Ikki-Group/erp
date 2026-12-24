@@ -22,7 +22,7 @@ export function MenuCategoryFilter({ locationId, value, onChange }: MenuCategory
 	return (
 		<div className="flex w-full min-w-48 flex-col gap-1 sm:w-64">
 			<AsyncCombobox
-				aria-label="Kategori"
+				aria-label="Category"
 				value={lookup.selectedOption}
 				onValueChange={(option) => {
 					const category = lookup.select(option)
@@ -32,16 +32,16 @@ export function MenuCategoryFilter({ locationId, value, onChange }: MenuCategory
 				onSearchChange={lookup.setSearch}
 				options={lookup.options}
 				isLoading={lookup.isLoading}
-				errorMessage={lookup.searchError ? 'Gagal memuat hasil. Coba lagi.' : undefined}
+				errorMessage={lookup.searchError ? 'Could not load results. Try again.' : undefined}
 				onRetry={lookup.retrySearch}
 				hasMore={lookup.hasMore}
 				isLoadingMore={lookup.isLoadingMore}
 				onLoadMore={lookup.loadMore}
-				placeholder="Semua kategori"
+				placeholder="All categories"
 			/>
 			{lookup.selectionError && (
 				<div role="alert" className="flex items-center gap-2 text-xs text-destructive">
-					<span>Kategori terpilih tidak dapat dimuat.</span>
+					<span>The selected category could not be loaded.</span>
 					<Button
 						type="button"
 						variant="outline"
@@ -49,7 +49,7 @@ export function MenuCategoryFilter({ locationId, value, onChange }: MenuCategory
 						disabled={lookup.isRetryingSelection}
 						onClick={lookup.retrySelection}
 					>
-						Coba lagi
+						Try again
 					</Button>
 				</div>
 			)}

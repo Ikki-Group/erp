@@ -49,11 +49,11 @@ export function useCategoryEditor({
 		mutation: {
 			retry: false,
 			mutationFn: async (values) => {
-				if (!canSave()) throw new Error('Anda tidak memiliki izin untuk menyimpan kategori ini.')
+				if (!canSave()) throw new Error('You do not have permission to save this category.')
 				if (getActiveLocationId() !== locationId) {
-					const name = location.id === locationId ? location.name : `Lokasi #${locationId}`
+					const name = location.id === locationId ? location.name : `Location #${locationId}`
 					throw new Error(
-						`Lokasi aktif telah berubah. Kembali ke "${name}" untuk menyimpan kategori ini.`,
+						`Active location changed. Switch back to "${name}" to save this category.`,
 					)
 				}
 				return category
@@ -62,7 +62,7 @@ export function useCategoryEditor({
 			},
 		},
 		toPayload: (values) => values,
-		successMessage: category ? 'Kategori berhasil diperbarui.' : 'Kategori berhasil dibuat.',
+		successMessage: category ? 'Category updated.' : 'Category created.',
 		onSaved,
 	})
 }
@@ -81,27 +81,27 @@ export function CategoryFormBody({ onCancel, canSave, ...session }: CategoryForm
 							<form.AppField name="name">
 								{(field) => (
 									<field.TextField
-										label="Nama Kategori"
-										placeholder="mis. Minuman, Makanan Berat"
+										label="Category name"
+										placeholder="e.g. Drinks, Main dishes"
 									/>
 								)}
 							</form.AppField>
 							<form.AppField name="sortOrder">
-								{(field) => <field.NumberField label="Urutan" min={0} />}
+								{(field) => <field.NumberField label="Sort order" min={0} />}
 							</form.AppField>
 						</fieldset>
 					)}
 				</form.Subscribe>
 				{readOnly && (
 					<p role="status" className="text-sm text-muted-foreground">
-						Anda tidak memiliki izin untuk mengubah kategori ini.
+						You do not have permission to edit this category.
 					</p>
 				)}
 				<form.FormError />
 				{readOnly ? (
 					<DialogFooter>
 						<Button type="button" variant="outline" onClick={onCancel}>
-							Tutup
+							Close
 						</Button>
 					</DialogFooter>
 				) : (
@@ -110,7 +110,7 @@ export function CategoryFormBody({ onCancel, canSave, ...session }: CategoryForm
 							failed ? (
 								<DialogFooter>
 									<Button type="button" variant="outline" onClick={onCancel}>
-										Batal
+										Cancel
 									</Button>
 									<Button
 										type="button"
@@ -120,11 +120,11 @@ export function CategoryFormBody({ onCancel, canSave, ...session }: CategoryForm
 											void form.handleSubmit()
 										}}
 									>
-										Coba lagi
+										Try again
 									</Button>
 								</DialogFooter>
 							) : (
-								<FormDialogFooter onCancel={onCancel} submitLabel="Simpan" />
+								<FormDialogFooter onCancel={onCancel} submitLabel="Save changes" />
 							)
 						}
 					</form.Subscribe>

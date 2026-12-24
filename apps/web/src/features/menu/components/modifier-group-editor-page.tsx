@@ -23,9 +23,9 @@ export function ModifierGroupEditorPage({ group }: { group?: ModifierGroupWithOp
 	if (!scope.location) {
 		return (
 			<LocationRequiredPage
-				title="Tambah Grup Modifier"
-				description="Buat grup modifier baru untuk lokasi ini."
-				message="Pilih lokasi terlebih dahulu untuk mengelola menu."
+				title="Add modifier group"
+				description="Create a modifier group for this location."
+				message="Select a location first to manage the menu."
 			/>
 		)
 	}
@@ -48,11 +48,11 @@ function ModifierGroupEditor({
 
 	return (
 		<EntityEditorPage
-			title={group ? 'Ubah Grup Modifier' : 'Tambah Grup Modifier'}
-			description={group ? `Ubah "${group.name}".` : 'Buat modifier group baru untuk lokasi ini.'}
+			title={group ? 'Edit modifier group' : 'Add modifier group'}
+			description={group ? `Edit "${group.name}".` : 'Create a modifier group for this location.'}
 			form={form}
-			submitLabel="Simpan"
-			cancelLabel="Batal"
+			submitLabel="Save changes"
+			cancelLabel="Cancel"
 			onCancel={onDone}
 			readOnly={!canWrite || !scope.isCurrent}
 			actions={
@@ -66,14 +66,14 @@ function ModifierGroupEditor({
 							void form.handleSubmit()
 						}}
 					>
-						Coba simpan lagi
+						Try saving again
 					</Button>
 				) : undefined
 			}
 		>
 			{!canWrite && (
 				<p role="status" className="text-sm text-muted-foreground">
-					Anda tidak memiliki izin untuk menyimpan modifier group ini.
+					You do not have permission to save this modifier group.
 				</p>
 			)}
 			<ModifierGroupFormFields form={form} scope={scope} readOnly={!canWrite} />

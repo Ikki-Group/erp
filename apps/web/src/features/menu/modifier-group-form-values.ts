@@ -35,11 +35,11 @@ export interface ModifierGroupFormValues {
 // ─── Schema ───
 
 const ModifierOptionSchema = z.object({
-	name: z.string().trim().min(1, 'Nama opsi wajib diisi').max(100),
+	name: z.string().trim().min(1, 'Enter an option name').max(100),
 	priceAdjustment: z
 		.string()
 		.trim()
-		.regex(/^-?\d+(\.\d+)?$/u, 'Harus berupa angka, boleh negatif'),
+		.regex(/^-?\d+(\.\d+)?$/u, 'Enter a number (negative values are allowed)'),
 	isDefault: z.boolean(),
 	isActive: z.boolean(),
 	sortOrder: z
@@ -47,17 +47,17 @@ const ModifierOptionSchema = z.object({
 		.int()
 		.min(0)
 		.nullable()
-		.refine((value) => value !== null, { error: 'Urutan wajib diisi' }),
+		.refine((value) => value !== null, { error: 'Enter a sort order' }),
 })
 
 /** Form-shape schema mirroring the server contract; no extra policy on min/max. */
 export const ModifierGroupFormSchema = z.object({
-	name: z.string().trim().min(2, 'Minimal 2 karakter').max(100),
+	name: z.string().trim().min(2, 'Enter at least 2 characters').max(100),
 	selectionType: SelectionTypeEnum,
 	isRequired: z.boolean(),
 	minSelect: z.number().int().min(0).nullable(),
 	maxSelect: z.number().int().positive().nullable(),
-	options: z.array(ModifierOptionSchema).min(1, 'Tambahkan minimal satu opsi'),
+	options: z.array(ModifierOptionSchema).min(1, 'Add at least one option'),
 })
 
 // ─── Mapping ───

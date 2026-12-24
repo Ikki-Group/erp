@@ -47,7 +47,7 @@ export function createMenuCategoryLookup(
 							data: { id: found.id, name: found.name },
 						}
 					}
-					if (page >= result.meta.totalPages) throw new Error('Kategori tidak ditemukan.')
+					if (page >= result.meta.totalPages) throw new Error('Category not found.')
 				}
 			},
 		}),
@@ -76,5 +76,5 @@ export function MenuCategoryLookupField({
 			),
 		[locationId, knownId, knownName],
 	)
-	return <ResourceLookupField adapter={adapter} placeholder="Cari kategori..." {...props} />
+	return <ResourceLookupField adapter={adapter} placeholder="Search categories..." {...props} />
 }

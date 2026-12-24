@@ -44,10 +44,10 @@ export function useModifierGroupEditor({
 			retry: false,
 			mutationFn: async ({ values }: ModifierGroupSaveInput) => {
 				if (!canWrite)
-					throw new Error('Anda tidak memiliki izin untuk menyimpan modifier group ini.')
+					throw new Error('You do not have permission to save this modifier group.')
 				if (getActiveLocationId() !== location.id) {
 					throw new Error(
-						`Lokasi aktif telah berubah. Kembali ke "${location.name}" untuk menyimpan modifier group ini.`,
+						`Active location changed. Switch back to "${location.name}" to save this modifier group.`,
 					)
 				}
 				return group
@@ -56,7 +56,7 @@ export function useModifierGroupEditor({
 			},
 		},
 		toPayload: (values) => ({ values }),
-		successMessage: group ? 'Grup modifier berhasil diperbarui.' : 'Grup modifier berhasil dibuat.',
+		successMessage: group ? 'Modifier group updated.' : 'Modifier group created.',
 		onSaved,
 	})
 }

@@ -42,10 +42,10 @@ export function useMenuItemEditor({
 		schema: MenuItemFormSchema,
 		mutation: {
 			mutationFn: async ({ values }: MenuItemSaveInput) => {
-				if (!canWrite) throw new Error('Anda tidak memiliki izin untuk menyimpan menu item ini.')
+				if (!canWrite) throw new Error('You do not have permission to save this menu item.')
 				if (getActiveLocationId() !== location.id) {
 					throw new Error(
-						`Lokasi aktif telah berubah. Kembali ke "${location.name}" untuk menyimpan menu item ini.`,
+						`Active location changed. Switch back to "${location.name}" to save this menu item.`,
 					)
 				}
 				return item
@@ -54,7 +54,7 @@ export function useMenuItemEditor({
 			},
 		},
 		toPayload: (values) => ({ values }),
-		successMessage: item ? 'Item menu berhasil diperbarui.' : 'Item menu berhasil dibuat.',
+		successMessage: item ? 'Menu item updated.' : 'Menu item created.',
 		onSaved,
 	})
 }

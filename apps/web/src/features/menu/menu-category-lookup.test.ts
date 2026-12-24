@@ -99,6 +99,6 @@ describe('menu category lookup', () => {
 		const lookup = createMenuCategoryLookup(1)
 		await expect(
 			queryClient.fetchQuery({ ...lookup.detailOptions(999), retry: false }),
-		).rejects.toThrow('Kategori tidak ditemukan.')
+		).rejects.toThrow('Category not found.')
 	})
 })

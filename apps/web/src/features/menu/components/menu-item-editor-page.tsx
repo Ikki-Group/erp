@@ -23,9 +23,9 @@ export function MenuItemEditorPage({ item }: { item?: MenuItemDetailDto }) {
 	if (!scope.location) {
 		return (
 			<LocationRequiredPage
-				title="Tambah Item Menu"
-				description="Buat item menu baru untuk lokasi ini."
-				message="Pilih lokasi terlebih dahulu untuk mengelola menu."
+				title="Add menu item"
+				description="Create a menu item for this location."
+				message="Select a location first to manage the menu."
 			/>
 		)
 	}
@@ -49,11 +49,11 @@ function MenuItemEditor({
 
 	return (
 		<EntityEditorPage
-			title={item ? 'Ubah Item Menu' : 'Tambah Item Menu'}
-			description={item ? `Ubah "${item.name}".` : 'Buat item menu baru untuk lokasi ini.'}
+			title={item ? 'Edit menu item' : 'Add menu item'}
+			description={item ? `Edit "${item.name}".` : 'Create a menu item for this location.'}
 			form={form}
-			submitLabel="Simpan"
-			cancelLabel="Batal"
+			submitLabel="Save changes"
+			cancelLabel="Cancel"
 			onCancel={onDone}
 			readOnly={!canWrite || !scope.isCurrent}
 			actions={
@@ -67,14 +67,14 @@ function MenuItemEditor({
 							void form.handleSubmit()
 						}}
 					>
-						Coba simpan lagi
+						Try saving again
 					</Button>
 				) : undefined
 			}
 		>
 			{!canWrite && (
 				<p role="status" className="text-sm text-muted-foreground">
-					Anda tidak memiliki izin untuk menyimpan menu item ini.
+					You do not have permission to save this menu item.
 				</p>
 			)}
 			<MenuItemFormFields

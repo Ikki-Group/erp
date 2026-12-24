@@ -79,8 +79,8 @@ function open(
 	)
 }
 
-const name = () => screen.getByLabelText('Nama Kategori') as HTMLInputElement
-const save = () => screen.getByRole('button', { name: /Simpan/u })
+const name = () => screen.getByLabelText('Category name') as HTMLInputElement
+const save = () => screen.getByRole('button', { name: /Save changes/u })
 
 describe('category form', () => {
 	it('creates with trimmed name, normalized sort order and no parentId', async () => {
@@ -111,11 +111,11 @@ describe('category form', () => {
 		fireEvent.change(name(), { target: { value: 'Draft' } })
 		fireEvent.click(save())
 		await waitFor(() => expect(calls).toHaveLength(1))
-		await screen.findByRole('button', { name: 'Coba lagi' })
+		await screen.findByRole('button', { name: 'Try again' })
 		expect(onSaved).not.toHaveBeenCalled()
 		expect(name().value).toBe('Draft')
 		respond = async () => ok()
-		fireEvent.click(screen.getByRole('button', { name: 'Coba lagi' }))
+		fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
 		await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1))
 		expect(calls).toHaveLength(2)
 		expect(calls[1]?.body).toEqual(calls[0]?.body)
@@ -126,7 +126,7 @@ describe('category form', () => {
 		active = 2
 		fireEvent.change(name(), { target: { value: 'Draft' } })
 		fireEvent.click(save())
-		await waitFor(() => expect(screen.getByText(/Lokasi aktif telah berubah/u)).toBeTruthy())
+		await waitFor(() => expect(screen.getByText(/Active location changed/u)).toBeTruthy())
 		expect(calls).toHaveLength(0)
 		expect(name().value).toBe('Draft')
 	})
@@ -144,7 +144,7 @@ describe('category form', () => {
 
 	it('is read-only without permission: no submit action and fields disabled', () => {
 		open({ category, canSave: () => false })
-		expect(screen.queryByRole('button', { name: /Simpan/u })).toBeNull()
+		expect(screen.queryByRole('button', { name: /Save changes/u })).toBeNull()
 		expect(name().matches(':disabled')).toBe(true)
 	})
 
