@@ -20,8 +20,9 @@ If code and docs disagree, the code wins; fix the doc. This file beats any skill
 | Playwright, `apps/e2e`        | `ikki-e2e`     |
 | Review a diff, branch or PR   | `ikki-review`  |
 | Release, deploy, CI, rollback | `ikki-release` |
+| Secrets, env values, fnox     | `ikki-secrets` |
 
-Rules live in `DESIGN.md`, `docs/web/`, `docs/server/`, `docs/e2e/` and `docs/release/`; the skills route to them.
+Rules live in `DESIGN.md`, `docs/web/`, `docs/server/`, `docs/e2e/`, `docs/release/` and `docs/secrets/`; the skills route to them.
 
 ## Hard rules
 

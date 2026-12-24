@@ -50,5 +50,5 @@ The test preload (`src/tests/setup.ts`) also refuses to run unless `NODE_ENV=tes
 ## Never
 
 - Run reset, seed, or migrations against production or any shared remote DB without the owner asking in the current conversation.
-- Print or commit plaintext secrets. Env files are age-encrypted (`scripts/secrets.sh`).
+- Print or commit plaintext secrets. Secrets are encrypted in `fnox.toml` (`docs/secrets/`); the DB scripts get `DATABASE_URL` through `scripts/with-secrets.sh`.
 - Use raw string-built SQL.

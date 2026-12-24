@@ -32,9 +32,9 @@ dev ──pull request──▶ main ──push──▶ CI ──success──�
 
 - Server env is validated in `apps/server/src/shared/config/env.ts`. In production `DATABASE_URL` and `CORS_ORIGINS` are required (`CORS_ORIGINS` must name the web origin; `*` only if set explicitly). `REDIS_URL` is optional: without it the cache is L1 memory only, per machine. Full list: `apps/server/.env.example`.
 - Runtime env on Fly is set on the Fly app (`flyctl secrets`), not from the repo. Changing it restarts machines.
-- `apps/server/.env` is age-encrypted in the repo (`apps/server/.env.age`, `scripts/secrets.sh`; see `secrets/README.md`). Never print or commit plaintext.
+- Local and test secrets are encrypted in `fnox.toml` (profiles `dev`, `test`, `production`; see `docs/secrets/`). Never print or commit plaintext.
 - GitHub repository secrets in use: `FLY_API_TOKEN`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
-- A new required server env var must be added in three places: Fly secrets, the `.env.test` block inside the CI `e2e` job (and `server` job if tests need it), and `.env.example`.
+- A new required server env var must be added in these places: Fly secrets, `fnox.toml` (`fnox set --profile dev|test NAME`), the job `env` of the CI `server` and `e2e` jobs if tests need it, and `apps/server/.env.example`.
 
 ## Changing the pipeline
 

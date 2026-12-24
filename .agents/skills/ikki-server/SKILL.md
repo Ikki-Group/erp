@@ -28,5 +28,5 @@ A typical new slice reads 01, 02, 03, 04, 05, then 08 and 99. A bug fix usually 
 - Validation is Zod, never TypeBox.
 - Smallest correct diff. Pre-release: replace code, never add compat shims.
 - Never touch production DBs or deploy unless the owner asks in this conversation. Verify the DB target before any reset or seed; the guarded scripts silently no-op on the wrong DB.
-- Never print or commit plaintext secrets (`scripts/secrets.sh`, age-encrypted).
+- Never print or commit plaintext secrets. Secrets live encrypted in `fnox.toml`; load skill `ikki-secrets` before touching them.
 - Do not claim checks you did not run. Server work is done when `bun run verify` and `bun run test` pass in `apps/server` and the changed endpoint was called once for real.
