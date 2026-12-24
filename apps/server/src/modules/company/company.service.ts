@@ -1,4 +1,5 @@
 import type { AuditPort } from '@/shared/audit/audit.port.ts'
+import { stampUpdate } from '@/shared/audit/stamp.ts'
 import type { Actor } from '@/shared/auth/actor.ts'
 import type { CachePort } from '@/shared/cache/cache.port.ts'
 import { mutate } from '@/shared/service/mutate.ts'
@@ -26,7 +27,8 @@ export class CompanyService {
 			audit: deps.audit,
 			module: 'company',
 			entity: 'company_settings',
-			invalidate: (ref) => deps.cache.invalidate('company', ref.id),
+			// the settings read is cached under 'settings', which cache.invalidate() does not clear
+			invalidate: () => deps.cache.invalidateKeys(['company:settings']),
 		}
 	}
 
@@ -46,7 +48,11 @@ export class CompanyService {
 			const existing = await this.deps.repo.findOne(tx)
 			if (!existing || existing.id !== id) throw CompanyError.notFound()
 
-			const written = await this.deps.repo.update(id, updateData, tx)
+			const written = await this.deps.repo.update(
+				id,
+				{ ...updateData, ...stampUpdate(actor.id) },
+				tx,
+			)
 			if (!written) throw CompanyError.updateFailed()
 			return {
 				result: written,
