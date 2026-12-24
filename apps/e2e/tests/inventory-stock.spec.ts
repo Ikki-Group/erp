@@ -67,7 +67,7 @@ test.describe('Inventory Stock - Navigation', () => {
 	test('can navigate to stock page from sidebar', async ({ page, login }) => {
 		await login()
 
-		await page.getByRole('link', { name: 'Stok', exact: true }).click()
+		await page.getByRole('link', { name: 'Stock', exact: true }).click()
 
 		await expect(page).toHaveURL(/\/inventory\/stock/)
 	})

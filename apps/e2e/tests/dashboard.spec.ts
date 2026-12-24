@@ -15,15 +15,15 @@ test.describe('Dashboard', () => {
 		await login()
 
 		// Sidebar renders its grouped nav links (no <nav> landmark in the shell)
-		await expect(page.getByRole('link', { name: 'Dasbor' })).toBeVisible()
-		await expect(page.getByRole('link', { name: 'Stok', exact: true })).toBeVisible()
+		await expect(page.getByRole('link', { name: 'Dashboard' })).toBeVisible()
+		await expect(page.getByRole('link', { name: 'Stock', exact: true })).toBeVisible()
 	})
 
 	/** User can navigate from sidebar */
 	test('can navigate to access control from sidebar', async ({ page, login }) => {
 		await login()
 
-		await page.getByRole('link', { name: 'Kontrol Akses' }).click()
+		await page.getByRole('link', { name: 'Access control' }).click()
 
 		await expect(page).toHaveURL(/\/settings\/access-control/)
 	})

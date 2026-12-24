@@ -92,7 +92,7 @@ test.describe('Inventory Transfers - Navigation', () => {
 	test('can navigate to transfers page from sidebar', async ({ page, login }) => {
 		await login()
 
-		await page.getByRole('link', { name: /transfer stok/i }).click()
+		await page.getByRole('link', { name: /stock transfers/i }).click()
 
 		await expect(page).toHaveURL(/\/inventory\/transfers/)
 	})

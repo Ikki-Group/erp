@@ -18,7 +18,7 @@ const test = base.extend<AuthFixture>({
 		const selectFn = async (name: string) => {
 			await page
 				.getByRole('button', { name: new RegExp(SEED.storeName, 'u') })
-				.or(page.getByRole('button', { name: /semua lokasi/i }))
+				.or(page.getByRole('button', { name: /all locations/i }))
 				.click()
 			await page.getByRole('menuitem', { name }).click()
 			await baseExpect(page.getByRole('button', { name })).toBeVisible()
@@ -39,7 +39,7 @@ const test = base.extend<AuthFixture>({
 			await baseExpect(page).not.toHaveURL(/\/login/)
 
 			// Location-scoped pages need a concrete location; the default view is
-			// the consolidated "Semua Lokasi", which renders empty states.
+			// the consolidated "All locations", which renders empty states.
 			await selectLocation(SEED.storeName)
 		}
 

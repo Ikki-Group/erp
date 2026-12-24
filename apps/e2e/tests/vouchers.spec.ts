@@ -19,7 +19,7 @@ async function pickDate(page: Page, label: string, date: Date) {
 	const cell = popover.locator(`[data-day="${isoDate(date)}"] button`)
 	for (let i = 0; i < 12 && !(await cell.isVisible()); i++) {
 		await popover
-			.getByRole('button', { name: 'Bulan berikutnya' })
+			.getByRole('button', { name: 'Next month' })
 			.filter({ visible: true })
 			.first()
 			.click()

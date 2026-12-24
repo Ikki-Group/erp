@@ -107,7 +107,7 @@ test.describe('Inventory Receiving - Navigation', () => {
 	test('can navigate to receiving page from sidebar', async ({ page, login }) => {
 		await login()
 
-		await page.getByRole('link', { name: /penerimaan barang/i }).click()
+		await page.getByRole('link', { name: /goods receipts/i }).click()
 
 		await expect(page).toHaveURL(/\/inventory\/receiving/)
 	})
