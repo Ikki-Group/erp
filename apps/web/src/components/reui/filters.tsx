@@ -166,7 +166,7 @@ export const DEFAULT_I18N: FilterI18nConfig = {
 		notEquals: 'does not equal',
 		greaterThan: 'greater than',
 		lessThan: 'less than',
-		overlaps: 'tumpang tindih',
+		overlaps: 'overlaps',
 		includes: 'includes',
 		excludes: 'excludes',
 		includesAllOf: 'includes all of',
