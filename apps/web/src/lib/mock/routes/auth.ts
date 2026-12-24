@@ -20,7 +20,7 @@ function toAuthLocation(loc: { id: number; code: string; name: string; type: str
 registerRoute('post', endpoint.auth.login, (_params, body) => {
 	const { username, password } = body as LoginBody
 	const user = session.login(username, password)
-	if (!user) return mockError(401, 'Nama pengguna atau kata sandi salah.', 'INVALID_CREDENTIALS')
+	if (!user) return mockError(401, 'Username or password is incorrect.', 'INVALID_CREDENTIALS')
 
 	return mockSuccess({
 		user: toAuthUser(user),
@@ -30,7 +30,7 @@ registerRoute('post', endpoint.auth.login, (_params, body) => {
 
 registerRoute('get', endpoint.auth.me, () => {
 	const user = session.currentUser()
-	if (!user) return mockError(401, 'Sesi tidak ditemukan.', 'UNAUTHENTICATED')
+	if (!user) return mockError(401, 'Session not found.', 'UNAUTHENTICATED')
 
 	return mockSuccess({
 		user: toAuthUser(user),

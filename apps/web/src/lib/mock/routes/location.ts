@@ -28,7 +28,7 @@ registerRoute('get', endpoint.location.list, (params) => {
 registerRoute('get', endpoint.location.detail, (params) => {
 	const id = Number(params.get('id'))
 	const row = table.get(id)
-	if (!row) return mockError(404, 'Lokasi tidak ditemukan.', 'NOT_FOUND')
+	if (!row) return mockError(404, 'Location not found.', 'NOT_FOUND')
 	return mockSuccess(row)
 })
 
@@ -50,13 +50,13 @@ registerRoute('post', endpoint.location.create, (_params, body) => {
 registerRoute('put', endpoint.location.update, (_params, body) => {
 	const input = body as LocationUpdateDto
 	const row = table.update(input.id, { ...input, updatedAt: new Date(), updatedBy: 1 })
-	if (!row) return mockError(404, 'Lokasi tidak ditemukan.', 'NOT_FOUND')
+	if (!row) return mockError(404, 'Location not found.', 'NOT_FOUND')
 	return mockSuccess({ id: row.id })
 })
 
 registerRoute('delete', endpoint.location.remove, (params) => {
 	const id = Number(params.get('id'))
 	const removed = table.remove(id)
-	if (!removed) return mockError(404, 'Lokasi tidak ditemukan.', 'NOT_FOUND')
+	if (!removed) return mockError(404, 'Location not found.', 'NOT_FOUND')
 	return mockSuccess({ id })
 })

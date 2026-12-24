@@ -231,7 +231,7 @@ function DataDisplayPage() {
 			<PageSection title="Segmented Bar" description="Proportional breakdown visualization.">
 				<div className="max-w-md space-y-6">
 					<div className="space-y-1.5">
-						<p className="text-xs font-medium text-muted-foreground uppercase">Opname Accuracy</p>
+						<p className="text-xs font-medium text-muted-foreground uppercase">Stock count accuracy</p>
 						<SegmentedBar
 							items={[
 								{ label: 'Matched', value: 188, className: 'bg-success' },
@@ -316,7 +316,7 @@ function DataDisplayPage() {
 			{/* ─── AUDIT TRAIL ─── */}
 			<PageSection
 				title="Audit Trail"
-				description="Chronological activity log for a single entity, rendered on the Timeline primitive — used in Opname/Receiving/Transfers/Material/User detail pages."
+				description="Chronological activity log for a single entity, rendered on the Timeline primitive — used in Stock count, Goods receipt, Transfers, Material and User detail pages."
 			>
 				<AuditTrailDemo />
 			</PageSection>

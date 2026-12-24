@@ -48,10 +48,10 @@ const revenueChartConfig: ChartConfig = {
 	orders: { label: 'Orders', color: 'var(--primary)' },
 }
 
-/** Compact Rp axis label (e.g. "Rp 42jt") -- full precision stays in the tooltip. */
+/** Compact Rp axis label (e.g. "Rp 42M") -- full precision stays in the tooltip. */
 function formatCompactRupiah(value: number): string {
-	if (value >= 1_000_000) return `Rp ${(value / 1_000_000).toFixed(0)}jt`
-	if (value >= 1_000) return `Rp ${(value / 1_000).toFixed(0)}rb`
+	if (value >= 1_000_000) return `Rp ${(value / 1_000_000).toFixed(0)}M`
+	if (value >= 1_000) return `Rp ${(value / 1_000).toFixed(0)}K`
 	return `Rp ${value}`
 }
 
