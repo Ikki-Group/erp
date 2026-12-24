@@ -113,7 +113,7 @@ Shared props: `label`, `placeholder?`, `description?`, `disabled?`, `excludeIds?
 
 `ResourceLookupField` and `useResourceLookup` own debounced server search, 25-record pages and Load more, canonical resource caching, selection outside the current page, error/retry states, and accessible field wiring. Search failures are not empty results. A failed selected-record fetch preserves the selected ID and any known label. Lists never silently stop at the first 100 records. Enter during pending search cannot select a stale option or submit the enclosing form.
 
-Keep endpoint filters and display mapping in feature adapters. Location detail currently rejects inactive locations server-side; the field exposes a retryable selected-record failure rather than inventing a label.
+Keep endpoint filters and display mapping in feature adapters. The location lookup lists active locations only. A selected location that was later deactivated still resolves by detail, because the server's `/location/detail` opens inactive locations; a failed detail read exposes a retryable selected-record failure rather than an invented label.
 
 ## Operational line items
 
@@ -149,7 +149,7 @@ const deletion = useWorkflowAction<MaterialDto>({
 
 Call `deletion.run(entity)` and use `deletion.isPending` for presentation. Availability is checked before opening and again before execution; it may return a reason string. One interaction owns one dialog and one in-flight execution, including retries. A failed execution leaves Cancel and Try Again visible and never announces success. Backend authorization and resource invalidation remain unchanged. Do not describe soft deletion as irreversible destruction.
 
-Locations use feature-owned `useLocationDelete({ onDeleted? })` in both list and detail views. Despite the API verb, the operation deactivates the location; history remains. The backend lists and resolves active locations only, so the list supports search/type filters, not an unsupported inactive-status filter. Units and conversions are permanently deleted; their confirmation copy and server constraint failures remain distinct.
+Locations use feature-owned `useLocationDelete({ onDeleted? })` in both list and detail views. Despite the API verb, the operation deactivates the location; history remains. The list supports search, type and active/inactive status filters (`isActive` in the URL); without a status filter it shows both, and a deactivated location can be reactivated (`use-location-reactivate.ts`). Units and conversions are permanently deleted; their confirmation copy and server constraint failures remain distinct.
 
 ## Lightweight dialog forms
 

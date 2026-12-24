@@ -1,6 +1,6 @@
 # Form Design
 
-Rules for every form surface in `apps/web`. `06-ui-patterns.md` owns the component *contracts* (which hook, mapping, lifecycle); `07-design-system.md` owns the visual tokens. This doc owns the middle layer: **which form surface to use, and how any of them must behave**.
+Rules for every form surface in `apps/web`. `06-ui-patterns.md` owns the component *contracts* (which hook, mapping, lifecycle); `DESIGN.md` (repo root) owns the visual tokens. This doc owns the middle layer: **which form surface to use, and how any of them must behave**.
 
 Each rule cites the primary source that owns it; the full evidence is in `docs/research/2026-11-22-modern-form-design.md` (GOV.UK, USWDS, Material 3, Apple HIG, Carbon, Atlassian, NN/g, WCAG / ARIA APG). Live examples: `/design-system/forms`.
 
@@ -78,7 +78,7 @@ Primary-source coverage is thin (Carbon has none on purpose; Atlassian's *inline
 - **Short, infrequent, one-decision only.** If it needs sections, a scroll of more than a screen, or cross-field editing, it is a page (M3 — Dialogs; Carbon — Modal usage).
 - **Fixed header and footer, scrolling body.** `DialogContent` already clips the bands; let the body scroll, never the whole surface, and never sideways (Carbon — Modal usage).
 - **Focus: in on open, trapped while open, back to the invoker on close** (ARIA APG — Dialog Modal). `Dialog`/`Sheet` provide the trap; the initial focus should land on the first field (Carbon — Modal usage).
-- **Close behaviour.** Escape / backdrop / "×" = cancel without saving; Cancel = revert; the primary completes and closes. Validate before closing — an invalid form keeps the dialog open with the field marked (Carbon — Modal usage). `FormDialog` refuses to close while a submit is in flight.
+- **Close behaviour.** Escape / backdrop / "×" = cancel without saving; Cancel = revert; the primary completes and closes. Validate before closing — an invalid form keeps the dialog open with the field marked (Carbon — Modal usage). `FormDialog` blocks close while its legacy `onSubmit` is in flight. Render-prop `content` (`FormRoot` + `FormDialogFooter`, the pattern to use) does not yet block Escape or backdrop during a submit; the footer buttons are disabled, so close the dialog only from `onSaved`. Known gap.
 - **Sheet vs dialog is a container choice, not a rules choice** — the same single-column, label-above, inline-error rules apply inside both.
 
 ## Rule 8 — complex forms
