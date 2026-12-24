@@ -11,9 +11,8 @@ import { Spinner } from '@/components/ui/spinner'
 import { usePasswordForm } from './password-form.ts'
 
 export function passwordChangedMessage(revokedSessions: number): string {
-	if (revokedSessions === 0)
-		return 'Kata sandi Anda telah diubah. Tidak ada sesi lain yang sedang masuk.'
-	return `Kata sandi Anda telah diubah. ${revokedSessions} sesi lain telah dikeluarkan.`
+	if (revokedSessions === 0) return 'Your password has been changed. No other sessions are signed in.'
+	return `Your password has been changed. ${revokedSessions} other sessions were signed out.`
 }
 
 export function PasswordSection() {
@@ -26,7 +25,7 @@ export function PasswordSection() {
 				<form.AppField name="currentPassword">
 					{(field) => (
 						<field.TextField
-							label="Kata sandi saat ini"
+							label="Current password"
 							type="password"
 							autoComplete="current-password"
 						/>
@@ -35,17 +34,17 @@ export function PasswordSection() {
 				<form.AppField name="newPassword">
 					{(field) => (
 						<field.TextField
-							label="Kata sandi baru"
+							label="New password"
 							type="password"
 							autoComplete="new-password"
-							description="Minimal 8 karakter."
+							description="At least 8 characters."
 						/>
 					)}
 				</form.AppField>
 				<form.AppField name="confirmPassword">
 					{(field) => (
 						<field.TextField
-							label="Konfirmasi kata sandi baru"
+							label="Confirm new password"
 							type="password"
 							autoComplete="new-password"
 						/>
@@ -64,7 +63,7 @@ export function PasswordSection() {
 								onClick={() => setRevoked(null)}
 							>
 								{isSubmitting && <Spinner className="size-3.5" />}
-								Ubah kata sandi
+								Change password
 							</Button>
 						)}
 					</form.Subscribe>

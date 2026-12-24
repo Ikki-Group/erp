@@ -22,16 +22,16 @@ export const EMPTY_PASSWORD_VALUES: PasswordFormValues = {
 
 export const PasswordFormSchema = z
 	.object({
-		currentPassword: z.string().min(1, 'Masukkan kata sandi saat ini'),
+		currentPassword: z.string().min(1, 'Enter your current password'),
 		newPassword: z
 			.string()
-			.min(8, 'Kata sandi minimal 8 karakter')
-			.max(100, 'Kata sandi maksimal 100 karakter'),
+			.min(8, 'Password must be at least 8 characters')
+			.max(100, 'Password must be at most 100 characters'),
 		confirmPassword: z.string(),
 	})
 	.refine((values) => values.newPassword === values.confirmPassword, {
 		path: ['confirmPassword'],
-		message: 'Kata sandi tidak cocok',
+		message: 'Passwords do not match',
 	})
 
 export interface PasswordFieldError {
@@ -43,10 +43,10 @@ export interface PasswordFieldError {
 export function mapPasswordError(error: unknown): PasswordFieldError | undefined {
 	if (!isApiError(error)) return undefined
 	if (error.code === 'INVALID_CURRENT_PASSWORD') {
-		return { field: 'currentPassword', message: 'Kata sandi saat ini salah' }
+		return { field: 'currentPassword', message: 'Current password is incorrect' }
 	}
 	if (error.code === 'PASSWORD_UNCHANGED') {
-		return { field: 'newPassword', message: 'Kata sandi baru harus berbeda dari yang sekarang' }
+		return { field: 'newPassword', message: 'New password must be different from the current one' }
 	}
 	return undefined
 }
@@ -68,7 +68,7 @@ export function usePasswordForm({
 					currentPassword: value.currentPassword,
 					newPassword: value.newPassword,
 				})
-				toast.add({ title: 'Kata sandi berhasil diubah.', type: 'success' })
+				toast.add({ title: 'Password changed.', type: 'success' })
 				formApi.reset(EMPTY_PASSWORD_VALUES)
 				onChanged(result.data.revokedSessions)
 			} catch (error) {
@@ -81,7 +81,7 @@ export function usePasswordForm({
 					? error.friendlyMessage
 					: error instanceof Error
 						? error.message
-						: 'Terjadi kesalahan tak terduga.'
+						: 'Something unexpected happened.'
 				formApi.setErrorMap({ onSubmit: { form: message, fields: {} } })
 			}
 		},

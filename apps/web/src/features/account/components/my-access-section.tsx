@@ -13,14 +13,14 @@ export function MyAccessSection({ me }: { me: MeResponse }) {
 		<div className="space-y-4">
 			{me.isOwner && (
 				<p className="text-sm">
-					Anda adalah <span className="font-medium">pemilik</span>: Anda memiliki akses penuh ke
-					semua lokasi dan pengaturan.
+					You are the <span className="font-medium">owner</span>: you have full access to all
+					locations and settings.
 				</p>
 			)}
 			{globalRoles.length > 0 && (
 				<p className="text-sm">
-					Akses seluruh perusahaan: <span className="font-medium">{globalRoles.join(', ')}</span>.
-					Berlaku untuk semua lokasi.
+					Company-wide access: <span className="font-medium">{globalRoles.join(', ')}</span>.
+					Applies to all locations.
 				</p>
 			)}
 			{locations.length > 0 ? (
@@ -40,14 +40,16 @@ export function MyAccessSection({ me }: { me: MeResponse }) {
 										</StatusBadge>
 									))
 								) : (
-									<span className="text-xs text-muted-foreground">Tanpa peran</span>
+									<span className="text-xs text-muted-foreground">No roles</span>
 								)}
 							</div>
 						</li>
 					))}
 				</ul>
 			) : (
-				<p className="text-sm text-muted-foreground">Anda belum ditugaskan ke lokasi mana pun.</p>
+				<p className="text-sm text-muted-foreground">
+					You are not assigned to any location yet.
+				</p>
 			)}
 		</div>
 	)

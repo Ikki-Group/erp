@@ -18,7 +18,7 @@ export const Route = createFileRoute('/_authenticated/account')({
 
 function renderAccountError(_error: Error, retry: () => void) {
 	return (
-		<PageError title="Gagal memuat akun Anda" message="Coba muat akun Anda lagi." onRetry={retry} />
+		<PageError title="Failed to load your account" message="Try loading your account again." onRetry={retry} />
 	)
 }
 
@@ -27,14 +27,14 @@ function AccountPage() {
 
 	return (
 		<PageShell
-			title="Akun Saya"
-			description="Kelola profil, kata sandi, dan perangkat yang masuk."
+			title="My account"
+			description="Manage your profile, password, and signed-in devices."
 			className="mx-auto max-w-2xl"
 		>
 			<DetailBoundary query={query} error={renderAccountError}>
 				{(response) => (
 					<div className="space-y-8">
-						<PageSection title="Profil" description="Tampilan Anda di mata tim.">
+						<PageSection title="Profile" description="How your team sees you.">
 							<div className="rounded-lg border p-4">
 								<ProfileForm
 									key={response.data.user.id}
@@ -44,19 +44,19 @@ function AccountPage() {
 							</div>
 						</PageSection>
 						<PageSection
-							title="Ubah kata sandi"
-							description="Mengubah kata sandi akan mengeluarkan Anda dari perangkat lain."
+							title="Change password"
+							description="Changing your password signs you out of other devices."
 						>
 							<div className="rounded-lg border p-4">
 								<PasswordSection />
 							</div>
 						</PageSection>
-						<PageSection title="Sesi aktif" description="Perangkat yang sedang masuk ke akun Anda.">
+						<PageSection title="Active sessions" description="Devices currently signed in to your account.">
 							<SessionsSection />
 						</PageSection>
 						<PageSection
-							title="Akses saya"
-							description="Lokasi kerja Anda dan peran yang Anda miliki."
+							title="My access"
+							description="Your work locations and roles."
 						>
 							<MyAccessSection me={response.data} />
 						</PageSection>

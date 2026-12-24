@@ -24,11 +24,11 @@ export function NoAccessLayout({ children }: { children: ReactNode }) {
 				<div className="flex-1" />
 				<Button variant="ghost" size="sm" nativeButton={false} render={<Link to="/account" />}>
 					<UserIcon />
-					Akun saya
+					My account
 				</Button>
 				<Button variant="ghost" size="sm" onClick={() => void logout()}>
 					<LogOutIcon />
-					Keluar
+					Sign out
 				</Button>
 			</header>
 			<main className="min-w-0 flex-1 p-4 sm:p-6">{children}</main>
@@ -44,23 +44,23 @@ export function NoAccessScreen() {
 			<IconTile variant="soft" size="lg" className="mb-4">
 				<LockKeyholeIcon />
 			</IconTile>
-			<h1 className="font-heading text-lg font-semibold tracking-tight">Belum ada akses</h1>
+			<h1 className="font-heading text-lg font-semibold tracking-tight">No access yet</h1>
 			<p className="mt-2 text-sm text-muted-foreground">
-				Akun Anda belum diberi akses ke lokasi atau fitur apa pun. Hubungi administrator untuk
-				mendapatkan peran.
+				Your account has no access to any location or feature yet. Contact an administrator to
+				get a role.
 			</p>
 			{user && (
 				<p className="mt-4 text-sm">
-					Masuk sebagai <span className="font-medium">{user.name}</span>{' '}
+					Signed in as <span className="font-medium">{user.name}</span>{' '}
 					<span className="font-mono text-muted-foreground">({user.username})</span>
 				</p>
 			)}
 			<div className="mt-6 flex flex-wrap justify-center gap-2">
 				<Button nativeButton={false} render={<Link to="/account" />}>
-					Akun saya
+					My account
 				</Button>
 				<Button variant="outline" onClick={() => void logout()}>
-					Keluar
+					Sign out
 				</Button>
 			</div>
 		</div>

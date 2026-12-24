@@ -19,14 +19,14 @@ import { sessionRevoke, sessionsList, sessionsRevokeOthers } from '../api.ts'
 import type { SessionDto } from '../dto/index.ts'
 
 function errorText(error: unknown): string {
-	return isApiError(error) ? error.friendlyMessage : 'Terjadi kesalahan. Silakan coba lagi.'
+	return isApiError(error) ? error.friendlyMessage : 'Something went wrong. Try again.'
 }
 
 function renderSessionsError(_error: Error, retry: () => void) {
 	return (
 		<PageError
-			title="Gagal memuat sesi"
-			message="Coba muat sesi aktif Anda lagi."
+			title="Failed to load sessions"
+			message="Try loading your active sessions again."
 			onRetry={retry}
 		/>
 	)
@@ -52,10 +52,10 @@ function SessionList({ sessions }: { sessions: SessionDto[] }) {
 		setPendingId(session.id)
 		try {
 			await revokeOne.mutateAsync({ id: session.id })
-			toast.add({ title: 'Sesi berhasil dikeluarkan.', type: 'success' })
+			toast.add({ title: 'Session signed out.', type: 'success' })
 		} catch (error) {
 			toast.add({
-				title: 'Gagal mengeluarkan sesi',
+				title: 'Failed to sign out session',
 				description: errorText(error),
 				type: 'error',
 			})
@@ -66,15 +66,15 @@ function SessionList({ sessions }: { sessions: SessionDto[] }) {
 
 	const handleRevokeOthers = async () => {
 		await confirm({
-			title: 'Keluarkan semua sesi lain?',
-			description: 'Semua perangkat selain perangkat ini harus masuk kembali.',
-			confirmLabel: 'Keluarkan sesi lain',
+			title: 'Sign out all other sessions?',
+			description: 'Every device except this one will need to sign in again.',
+			confirmLabel: 'Sign out other sessions',
 			variant: 'destructive',
 			onConfirm: async () => {
 				try {
 					const result = await revokeOthers.mutateAsync()
 					toast.add({
-						title: `${result.data.revoked} sesi lain telah dikeluarkan.`,
+						title: `${result.data.revoked} other sessions were signed out.`,
 						type: 'success',
 					})
 				} catch (error) {
@@ -93,10 +93,10 @@ function SessionList({ sessions }: { sessions: SessionDto[] }) {
 						<div className="min-w-0 flex-1 space-y-0.5">
 							<p className="flex flex-wrap items-center gap-2 text-sm font-medium">
 								<span className="truncate">{describeUserAgent(session.userAgent)}</span>
-								{session.isCurrent && <StatusBadge variant="success">Perangkat ini</StatusBadge>}
+								{session.isCurrent && <StatusBadge variant="success">This device</StatusBadge>}
 							</p>
 							<p className="text-xs text-muted-foreground">
-								{session.ipAddress ?? 'IP tidak dikenal'} · Terakhir aktif{' '}
+								{session.ipAddress ?? 'Unknown IP'} · Last active{' '}
 								<RelativeTime value={session.lastSeenAt} />
 							</p>
 						</div>
@@ -108,7 +108,7 @@ function SessionList({ sessions }: { sessions: SessionDto[] }) {
 								disabled={pendingId !== null}
 								onClick={() => void handleRevoke(session)}
 							>
-								Keluarkan
+								Sign out
 							</Button>
 						)}
 					</li>
@@ -122,7 +122,7 @@ function SessionList({ sessions }: { sessions: SessionDto[] }) {
 						disabled={pendingId !== null}
 						onClick={() => void handleRevokeOthers()}
 					>
-						Keluarkan semua sesi lain
+						Sign out all other sessions
 					</Button>
 				</div>
 			)}
@@ -132,7 +132,7 @@ function SessionList({ sessions }: { sessions: SessionDto[] }) {
 
 /** A readable "Browser on OS" label; the raw agent string is not meant for people. */
 export function describeUserAgent(userAgent: string | null): string {
-	if (!userAgent) return 'Perangkat tidak dikenal'
+	if (!userAgent) return 'Unknown device'
 	const browser = /Edg\//u.test(userAgent)
 		? 'Edge'
 		: /OPR\/|Opera/u.test(userAgent)
@@ -155,6 +155,6 @@ export function describeUserAgent(userAgent: string | null): string {
 					: /Linux/u.test(userAgent)
 						? 'Linux'
 						: undefined
-	if (browser && os) return `${browser} di ${os}`
+	if (browser && os) return `${browser} on ${os}`
 	return browser ?? os ?? userAgent
 }
