@@ -25,8 +25,8 @@ export interface LocationFormValues {
  * `string | null | undefined`.
  */
 const LocationFormSchema = z.object({
-	code: z.string().trim().min(1, 'Kode wajib diisi').max(50),
-	name: z.string().trim().min(3, 'Nama minimal 3 karakter').max(100),
+	code: z.string().trim().min(1, 'Enter a code').max(50),
+	name: z.string().trim().min(3, 'Name must be at least 3 characters').max(100),
 	type: LocationTypeEnum,
 	address: z.string().trim().max(500).default(''),
 	phone: z.string().trim().max(50).default(''),
@@ -74,7 +74,7 @@ export function useLocationForm({
 					: locationResource.create.fetch(input),
 		},
 		toPayload: toLocationInput,
-		successMessage: location ? 'Lokasi berhasil diperbarui.' : 'Lokasi berhasil dibuat.',
+		successMessage: location ? 'Location updated.' : 'Location created.',
 		onSaved,
 	})
 }
@@ -86,16 +86,16 @@ export function LocationFormFields({ form }: { form: LocationForm }) {
 	return (
 		<>
 			<FormSection
-				title="Identitas lokasi"
-				description="Gunakan nama yang jelas dan kode singkat yang mudah dikenali tim Anda."
+				title="Location details"
+				description="Use a clear name and a short code your team can recognize."
 				icon={<MapPinIcon />}
 			>
 				<form.AppField name="name">
 					{(field) => (
 						<field.TextField
-							label="Nama"
-							placeholder="mis. Toko Kemang"
-							description="Nama yang ditampilkan di seluruh ruang kerja Anda."
+							label="Name"
+							placeholder="e.g. Kemang Store"
+							description="The name shown across your workspace."
 						/>
 					)}
 				</form.AppField>
@@ -104,18 +104,18 @@ export function LocationFormFields({ form }: { form: LocationForm }) {
 					<form.AppField name="code">
 						{(field) => (
 							<field.TextField
-								label="Kode"
-								placeholder="mis. LOC-001"
-								description="Referensi internal yang unik."
+								label="Code"
+								placeholder="e.g. LOC-001"
+								description="A unique internal reference."
 							/>
 						)}
 					</form.AppField>
 					<form.AppField name="type">
 						{(field) => (
 							<field.SelectField
-								label="Tipe"
+								label="Type"
 								options={[...LOCATION_TYPE_OPTIONS]}
-								description="Membantu tim mengenali penggunaan lokasi ini."
+								description="Helps your team see how this location is used."
 							/>
 						)}
 					</form.AppField>
@@ -123,17 +123,17 @@ export function LocationFormFields({ form }: { form: LocationForm }) {
 			</FormSection>
 
 			<FormSection
-				title="Detail kontak"
-				description="Opsional. Membantu tim menghubungi lokasi dengan cepat."
+				title="Contact details"
+				description="Optional. Helps your team reach this location quickly."
 				icon={<PhoneIcon />}
 			>
 				<form.AppField name="address">
-					{(field) => <field.TextField label="Alamat (opsional)" autoComplete="street-address" />}
+					{(field) => <field.TextField label="Address (optional)" autoComplete="street-address" />}
 				</form.AppField>
 				<form.AppField name="phone">
 					{(field) => (
 						<field.TextField
-							label="Telepon (opsional)"
+							label="Phone (optional)"
 							type="tel"
 							inputMode="tel"
 							autoComplete="tel"
@@ -147,8 +147,8 @@ export function LocationFormFields({ form }: { form: LocationForm }) {
 				<form.AppField name="isActive">
 					{(field) => (
 						<field.SwitchField
-							label="Tersedia untuk digunakan"
-							description="Lokasi nonaktif tetap tersimpan, tetapi tidak muncul di pilihan."
+							label="Available for use"
+							description="Inactive locations are kept, but do not appear in choices."
 						/>
 					)}
 				</form.AppField>
@@ -160,11 +160,11 @@ export function LocationFormFields({ form }: { form: LocationForm }) {
 export const locationFormAside = (
 	<FormAside
 		icon={<Building2Icon />}
-		title="Lokasi adalah tempat kerja"
-		description="Toko dan gudang menjaga stok, bahan, dan operasional harian tetap terorganisir per lokasi."
+		title="A location is a workplace"
+		description="Stores and warehouses keep stock, materials, and daily operations organized by location."
 		tips={[
-			'Jaga kode tetap singkat dan konsisten.',
-			'Nonaktifkan lokasi alih-alih menghapus riwayatnya.',
+			'Keep codes short and consistent.',
+			'Deactivate a location instead of deleting its history.',
 		]}
 	/>
 )

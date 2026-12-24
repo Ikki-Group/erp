@@ -14,9 +14,9 @@ export function useLocationReactivate({
 	const action = useWorkflowAction<LocationDto>({
 		availability: (location) => canUpdate && !location.isActive,
 		confirmation: (location) => ({
-			title: 'Aktifkan kembali lokasi?',
-			description: `Aktifkan "${location.name}" dan masukkan kembali ke pilihan lokasi?`,
-			confirmLabel: 'Aktifkan kembali',
+			title: 'Reactivate location?',
+			description: `Reactivate "${location.name}" and add it back to location choices?`,
+			confirmLabel: 'Reactivate',
 		}),
 		execute: async (location) => {
 			await locationResource.update.fetch({
@@ -25,7 +25,7 @@ export function useLocationReactivate({
 			})
 			await onReactivated?.()
 		},
-		successMessage: 'Lokasi berhasil diaktifkan kembali.',
+		successMessage: 'Location reactivated.',
 	})
 
 	return { ...action, canUpdate }

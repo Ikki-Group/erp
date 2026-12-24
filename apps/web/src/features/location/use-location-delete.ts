@@ -13,16 +13,16 @@ export function useLocationDelete({
 	const action = useWorkflowAction<LocationDto>({
 		availability: (location) => canDelete && location.isActive,
 		confirmation: (location) => ({
-			title: 'Nonaktifkan lokasi?',
-			description: `Nonaktifkan "${location.name}" dan keluarkan dari lokasi aktif? Riwayat dan data yang ada tetap disimpan.`,
-			confirmLabel: 'Nonaktifkan',
+			title: 'Deactivate location?',
+			description: `Deactivate "${location.name}" and remove it from active locations? Existing history and data are kept.`,
+			confirmLabel: 'Deactivate',
 			variant: 'destructive',
 		}),
 		execute: async (location) => {
 			await locationResource.remove.fetch({ id: location.id })
 			await onDeleted?.()
 		},
-		successMessage: 'Lokasi berhasil dinonaktifkan.',
+		successMessage: 'Location deactivated.',
 	})
 
 	return { ...action, canDelete }

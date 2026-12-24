@@ -8,13 +8,13 @@ export const LocationTypeEnum = z.enum(['store', 'warehouse'])
 export type LocationTypeEnum = z.infer<typeof LocationTypeEnum>
 
 export const LOCATION_TYPE_OPTIONS = [
-	{ label: 'Toko', value: 'store' },
-	{ label: 'Gudang', value: 'warehouse' },
+	{ label: 'Store', value: 'store' },
+	{ label: 'Warehouse', value: 'warehouse' },
 ] as const
 
 export const LOCATION_STATUS_OPTIONS = [
-	{ label: 'Aktif', value: '1' },
-	{ label: 'Nonaktif', value: '0' },
+	{ label: 'Active', value: '1' },
+	{ label: 'Inactive', value: '0' },
 ] as const
 
 export function parseLocationStatus(value: string | undefined): 0 | 1 | undefined {
