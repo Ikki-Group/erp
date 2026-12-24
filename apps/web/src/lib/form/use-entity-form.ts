@@ -95,7 +95,7 @@ export function useEntityForm<TValues>({
 					? error.friendlyMessage
 					: error instanceof Error
 						? error.message
-						: 'Terjadi kesalahan tak terduga.'
+						: 'Something unexpected happened.'
 				formApi.setErrorMap({ onSubmit: { form: message, fields: {} } })
 			}
 		},

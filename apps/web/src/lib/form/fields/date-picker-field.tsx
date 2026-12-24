@@ -29,7 +29,7 @@ export interface DatePickerFieldProps {
 export function DatePickerField({
 	id,
 	label,
-	placeholder = 'Pilih tanggal',
+	placeholder = 'Select date',
 	description,
 	disabled,
 	className,

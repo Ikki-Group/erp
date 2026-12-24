@@ -78,7 +78,7 @@ test.describe('POS Shifts - Open/Close', () => {
 		await expect(dialog(page).getByRole('heading', { name: 'Buka Shift' })).toBeVisible()
 		await expect(page.getByLabel('Kas Pembukaan')).toBeVisible()
 
-		await dialog(page).getByRole('button', { name: 'Batal' }).click()
+		await dialog(page).getByRole('button', { name: 'Cancel' }).click()
 	})
 
 	/** Open a shift end-to-end */

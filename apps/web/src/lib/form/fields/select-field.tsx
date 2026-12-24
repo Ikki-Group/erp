@@ -34,7 +34,7 @@ export function SelectField({
 	id,
 	label,
 	options,
-	placeholder = 'Pilih...',
+	placeholder = 'Select...',
 	description,
 	disabled,
 	className,

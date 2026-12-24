@@ -32,7 +32,9 @@ export function useEditorLocationScope(fixedLocationId?: number): EditorLocation
 
 	return {
 		location:
-			pinnedId === null ? null : (allowedLocation ?? { id: pinnedId, name: `Lokasi #${pinnedId}` }),
+			pinnedId === null
+				? null
+				: (allowedLocation ?? { id: pinnedId, name: `Location #${pinnedId}` }),
 		isCurrent: pinnedId !== null && activeLocation?.id === pinnedId,
 		canRestore: allowedLocation !== undefined,
 		restore: () => {

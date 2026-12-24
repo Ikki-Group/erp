@@ -23,8 +23,8 @@ export interface FormDialogFooterProps {
  */
 export function FormDialogFooter({
 	onCancel,
-	submitLabel = 'Simpan',
-	cancelLabel = 'Batal',
+	submitLabel = 'Save changes',
+	cancelLabel = 'Cancel',
 }: FormDialogFooterProps) {
 	const form = useFormContext()
 

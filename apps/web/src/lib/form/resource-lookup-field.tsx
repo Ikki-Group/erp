@@ -28,7 +28,7 @@ interface ResourceLookupFieldProps<TEntity extends { id: number }> extends Looku
 export function ResourceLookupField<TEntity extends { id: number }>({
 	adapter,
 	label,
-	placeholder = 'Cari...',
+	placeholder = 'Search...',
 	description,
 	disabled = false,
 	excludeIds,
@@ -73,7 +73,7 @@ export function ResourceLookupField<TEntity extends { id: number }>({
 						: lookup.options
 				}
 				isLoading={lookup.isLoading}
-				errorMessage={lookup.searchError ? 'Gagal memuat hasil. Coba lagi.' : undefined}
+				errorMessage={lookup.searchError ? 'Failed to load results. Try again.' : undefined}
 				onRetry={lookup.retrySearch}
 				hasMore={lookup.hasMore}
 				isLoadingMore={lookup.isLoadingMore}
@@ -91,13 +91,13 @@ export function ResourceLookupField<TEntity extends { id: number }>({
 			)}
 			{lookup.isResolvingSelection && (
 				<p id={`${id}-selection-loading`} role="status" className="text-xs text-muted-foreground">
-					Memuat data terpilih...
+					Loading selected data...
 				</p>
 			)}
 			{lookup.selectionError && (
 				<div className="space-y-1.5">
 					<p id={`${id}-selection-error`} role="alert" className="text-xs text-destructive">
-						Gagal memuat data terpilih. Pilihan Anda tidak berubah.
+						Failed to load selected data. Your selection has not changed.
 					</p>
 					<Button
 						type="button"
@@ -106,7 +106,7 @@ export function ResourceLookupField<TEntity extends { id: number }>({
 						disabled={lookup.isRetryingSelection}
 						onClick={lookup.retrySelection}
 					>
-						{lookup.isRetryingSelection ? 'Mencoba lagi...' : 'Muat ulang data terpilih'}
+						{lookup.isRetryingSelection ? 'Trying again...' : 'Reload selected data'}
 					</Button>
 				</div>
 			)}

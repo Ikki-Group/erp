@@ -65,7 +65,7 @@ export function TextField({
 						type="button"
 						className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
 						onClick={() => setShowPassword((v) => !v)}
-						aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+						aria-label={showPassword ? 'Hide password' : 'Show password'}
 						aria-pressed={showPassword}
 					>
 						{showPassword ? <EyeOffIcon className="size-4" /> : <EyeIcon className="size-4" />}

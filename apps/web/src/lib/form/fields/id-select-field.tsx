@@ -48,7 +48,7 @@ export function IdSelectField({
 	label,
 	options,
 	nullableLabel,
-	placeholder = 'Pilih...',
+	placeholder = 'Select...',
 	description,
 	disabled,
 	className,
