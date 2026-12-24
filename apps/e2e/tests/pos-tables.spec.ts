@@ -6,10 +6,10 @@ import { uniqueSuffix } from './helpers/test-data'
 /** Creates a table through the full-page form and waits for the list. */
 async function createTable(page: Page, number: string) {
 	await page.goto('/pos/tables/new')
-	await page.getByLabel('Nomor / Nama').fill(number)
-	await page.getByLabel('Kapasitas').fill('6')
-	await page.getByRole('button', { name: 'Buat meja' }).click()
-	await expect(page.getByText('Meja berhasil dibuat.')).toBeVisible()
+	await page.getByLabel('Number / name').fill(number)
+	await page.getByLabel('Capacity').fill('6')
+	await page.getByRole('button', { name: 'Create table' }).click()
+	await expect(page.getByText('Table created.')).toBeVisible()
 }
 
 test.describe('POS Tables - CRUD', () => {
@@ -18,27 +18,27 @@ test.describe('POS Tables - CRUD', () => {
 		await login()
 		await page.goto('/pos/tables')
 
-		await expect(page.getByRole('heading', { name: 'Meja' })).toBeVisible()
-		await expect(page.getByText('Kelola meja makan di tempat untuk lokasi ini.')).toBeVisible()
+		await expect(page.getByRole('heading', { name: 'Tables' })).toBeVisible()
+		await expect(page.getByText('Manage dine-in tables for this location.')).toBeVisible()
 	})
 
 	/** Add Table button is visible */
-	test('shows Tambah Meja button', async ({ page, login }) => {
+	test('shows Add table button', async ({ page, login }) => {
 		await login()
 		await page.goto('/pos/tables')
 
-		await expect(page.getByRole('button', { name: 'Tambah Meja' })).toBeVisible()
+		await expect(page.getByRole('button', { name: 'Add table' })).toBeVisible()
 	})
 
 	/** Opening the full-page create route */
-	test('navigates to the create page when clicking Tambah Meja', async ({ page, login }) => {
+	test('navigates to the create page when clicking Add table', async ({ page, login }) => {
 		await login()
 		await page.goto('/pos/tables')
 
-		await page.getByRole('button', { name: 'Tambah Meja' }).click()
+		await page.getByRole('button', { name: 'Add table' }).click()
 
 		await expect(page).toHaveURL(/\/pos\/tables\/new$/u)
-		await expect(page.getByRole('heading', { name: 'Tambah Meja' })).toBeVisible()
+		await expect(page.getByRole('heading', { name: 'Add table' })).toBeVisible()
 	})
 
 	/** Create a new table end-to-end */
@@ -66,18 +66,18 @@ test.describe('POS Tables - CRUD', () => {
 		const actionTrigger = page.getByRole('button', { name: 'Actions' }).first()
 		await actionTrigger.click()
 
-		await page.getByRole('menuitem', { name: 'Ubah' }).click()
+		await page.getByRole('menuitem', { name: 'Edit' }).click()
 
 		await expect(page).toHaveURL(/\/pos\/tables\/\d+$/u)
-		await expect(page.getByRole('heading', { name: 'Ubah Meja' })).toBeVisible()
+		await expect(page.getByRole('heading', { name: 'Edit table' })).toBeVisible()
 
-		const numberField = page.getByLabel('Nomor / Nama')
+		const numberField = page.getByLabel('Number / name')
 		await numberField.clear()
 		await numberField.fill(`T-UPD-${uniqueSuffix()}`)
 
-		await page.getByRole('button', { name: 'Simpan Perubahan' }).click()
+		await page.getByRole('button', { name: 'Save changes' }).click()
 
-		await expect(page.getByText('Meja berhasil diperbarui.')).toBeVisible()
+		await expect(page.getByText('Table updated.')).toBeVisible()
 	})
 
 	/** Delete a table via action menu */
@@ -93,11 +93,11 @@ test.describe('POS Tables - CRUD', () => {
 		const actionTrigger = page.getByRole('button', { name: 'Actions' }).first()
 		await actionTrigger.click()
 
-		await page.getByRole('menuitem', { name: 'Hapus' }).click()
+		await page.getByRole('menuitem', { name: 'Delete' }).click()
 
-		await expect(page.getByRole('dialog').getByText('Hapus meja?')).toBeVisible()
-		await page.getByRole('dialog').getByRole('button', { name: 'Hapus' }).click()
+		await expect(page.getByRole('dialog').getByText('Delete table?')).toBeVisible()
+		await page.getByRole('dialog').getByRole('button', { name: 'Delete table' }).click()
 
-		await expect(page.getByText('Meja berhasil dihapus.')).toBeVisible()
+		await expect(page.getByText('Table deleted.')).toBeVisible()
 	})
 })
