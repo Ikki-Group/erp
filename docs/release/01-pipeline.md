@@ -26,7 +26,7 @@ dev ──pull request──▶ main ──push──▶ CI ──success──�
 ## Web (Cloudflare Pages)
 
 - Project `ikki-erp`, deployed only when the branch is `main`. Build is `bunx --bun vite build` in `apps/web`, output `dist`, deployed with `wrangler pages deploy`. Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
-- **Open question:** the web build runs on the GitHub runner, and the workflow sets no `VITE_API_URL`. The code default is `http://localhost:4001` (`src/config/constant.ts`). Unless the value comes from somewhere not visible in the repo, the deployed bundle calls localhost. Check the live app before relying on it, and set `VITE_API_URL` in the build step when confirmed.
+- The build reads repository variable `VITE_API_URL` (Settings, Secrets and variables, Actions, Variables). It is public config, not a secret, and must be the server's public https URL. The build step fails when it is empty; without it the bundle would default to `http://localhost:4001` (`src/config/constant.ts`).
 
 ## Environment and secrets
 

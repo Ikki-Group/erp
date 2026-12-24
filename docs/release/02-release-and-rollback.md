@@ -20,7 +20,7 @@ Open a pull request `dev` to `main` and merge it once CI passes. Do not push dir
 
 - GitHub Actions: `Deploy server to Fly.io` and `Deploy web to Cloudflare Pages` succeeded for the merge commit.
 - Server: `GET /health` returns `ok`, `GET /ready` returns `ready`. The Fly release shows the new version.
-- Web: open the deployed app, log in, and load one list page. Confirm it calls the real API, not localhost (see the open question in `01-pipeline.md`).
+- Web: open the deployed app, log in, and load one list page. Confirm it calls the real API, not localhost (the URL comes from repository variable `VITE_API_URL`, see `01-pipeline.md`).
 - Record the release in `WORKLOG.md` with the merge commit.
 
 ## If it goes wrong

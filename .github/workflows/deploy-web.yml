@@ -40,7 +40,11 @@ jobs:
 
       # Build specifically for the web package
       - name: Build web app
+        env:
+          # Repository variable (public config, not a secret): the server's public https URL.
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
         run: |
+          test -n "$VITE_API_URL" || { echo "Repository variable VITE_API_URL is not set"; exit 1; }
           cd apps/web
           bun run build
 
