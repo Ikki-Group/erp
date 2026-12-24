@@ -23,6 +23,38 @@ export interface DeductionDeps {
 	materialService: MaterialApi['service']
 }
 
+// ─── Collaborator ───
+
+/** The one entry point OrderService uses for stock effects of completing and voiding an order. */
+export class StockDeductor {
+	constructor(private readonly deps: DeductionDeps) {}
+
+	deduct(
+		orderId: number,
+		locationId: number,
+		orderLines: OrderLineDto[],
+		actorId: number,
+		db?: DbContext,
+	): Promise<void> {
+		return deductStockForOrder(orderId, locationId, orderLines, actorId, this.deps, db)
+	}
+
+	reverse(
+		orderId: number,
+		locationId: number,
+		orderLines: OrderLineDto[],
+		actorId: number,
+		db?: DbContext,
+	): Promise<void> {
+		return reverseStockForOrder(orderId, locationId, orderLines, actorId, this.deps, db)
+	}
+
+	/** Drop cached stock balances after a committed completion or void. */
+	invalidateCache(): Promise<void> {
+		return this.deps.inventoryApi.invalidateCache()
+	}
+}
+
 // ─── Deduction Engine ───
 
 /**
@@ -35,7 +67,7 @@ export interface DeductionDeps {
  * order (the location is fixed), matching the canonical balance lock order so
  * concurrent orders touching the same materials cannot deadlock.
  */
-export async function deductStockForOrder(
+async function deductStockForOrder(
 	orderId: number,
 	locationId: number,
 	orderLines: OrderLineDto[],
@@ -68,7 +100,7 @@ export async function deductStockForOrder(
  * `deductStockForOrder` so the same recipe quantities are reversed; the
  * movement is typed `return_in` so reports can tell it apart from a purchase.
  */
-export async function reverseStockForOrder(
+async function reverseStockForOrder(
 	orderId: number,
 	locationId: number,
 	orderLines: OrderLineDto[],

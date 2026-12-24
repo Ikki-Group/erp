@@ -16,6 +16,7 @@ import type { UomApi } from '@/modules/uom/index.ts'
 import type { ShiftService } from '../shift/shift.service.ts'
 import type { TableService } from '../table/table.service.ts'
 import type { VoucherService } from '../voucher/voucher.service.ts'
+import { StockDeductor } from './order.deduction.ts'
 import { OrderRepo } from './order.repo.ts'
 import { createOrderRoute } from './order.route.ts'
 import { OrderService } from './order.service.ts'
@@ -43,7 +44,13 @@ export interface OrderModuleDeps {
 
 export function createOrderModule(db: DbContext, cacheClient: CacheClient, deps: OrderModuleDeps) {
 	const repo = new OrderRepo(db)
-	const service = new OrderService(repo, cacheClient, deps)
+	const stockDeductor = new StockDeductor({
+		recipeService: deps.recipeService,
+		inventoryApi: deps.inventoryApi,
+		uomService: deps.uomService,
+		materialService: deps.materialService,
+	})
+	const service = new OrderService(repo, cacheClient, { ...deps, stockDeductor })
 	const route = createOrderRoute(service)
 	return { route, service }
 }

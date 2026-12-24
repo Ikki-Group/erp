@@ -14,13 +14,9 @@ import type { UnitOfWork } from '@/shared/uow/uow.port.ts'
 import { assertFound } from '@/shared/utils/index.ts'
 
 import type { CompanyApi } from '@/modules/company/index.ts'
-import type { InventoryApi } from '@/modules/inventory/index.ts'
 import type { LocationApi } from '@/modules/location/index.ts'
-import type { MaterialApi } from '@/modules/material/index.ts'
 import type { MenuApi } from '@/modules/menu/index.ts'
 import type { PaymentMethodApi } from '@/modules/payment-method/index.ts'
-import type { RecipeApi } from '@/modules/recipe/index.ts'
-import type { UomApi } from '@/modules/uom/index.ts'
 
 import type { ShiftService } from '../shift/shift.service.ts'
 import type { TableService } from '../table/table.service.ts'
@@ -39,7 +35,7 @@ import type {
 	OrderRemoveVoucherDto,
 	OrderVoidDto,
 } from './order.contract.ts'
-import { deductStockForOrder, reverseStockForOrder } from './order.deduction.ts'
+import type { StockDeductor } from './order.deduction.ts'
 import { OrderError } from './order.internal.ts'
 import type { IOrderRepo } from './order.repo.ts'
 
@@ -59,10 +55,7 @@ export interface OrderServiceDeps {
 	companyApi: CompanyApi
 	menuItemDetail: MenuApi['itemDetail']
 	locationService: LocationApi['service']
-	recipeService: RecipeApi['service']
-	inventoryApi: InventoryApi['stock']
-	uomService: UomApi['service']
-	materialService: MaterialApi['service']
+	stockDeductor: StockDeductor
 }
 
 // ─── Service ───
@@ -534,19 +527,7 @@ export class OrderService {
 
 				if (current.voucherId) await this.deps.voucherService.incrementUsage(current.voucherId, tx)
 
-				await deductStockForOrder(
-					orderId,
-					current.locationId,
-					lines,
-					actor.id,
-					{
-						recipeService: this.deps.recipeService,
-						inventoryApi: this.deps.inventoryApi,
-						uomService: this.deps.uomService,
-						materialService: this.deps.materialService,
-					},
-					tx,
-				)
+				await this.deps.stockDeductor.deduct(orderId, current.locationId, lines, actor.id, tx)
 
 				await this.deps.audit.record(
 					{
@@ -567,7 +548,7 @@ export class OrderService {
 				return { updated, voucherId: current.voucherId }
 			})
 
-			await this.deps.inventoryApi.invalidateCache()
+			await this.deps.stockDeductor.invalidateCache()
 			if (voucherId) await this.deps.voucherService.invalidate(voucherId)
 			if (order.tableId) await this.deps.tableService.updateStatus(order.tableId, 'available')
 			await this.cache.invalidateStandard(orderId)
@@ -609,19 +590,7 @@ export class OrderService {
 
 			if (current.status === 'completed') {
 				const lines = await this.repo.findLinesByOrderId(orderId, tx)
-				await reverseStockForOrder(
-					orderId,
-					current.locationId,
-					lines,
-					actor.id,
-					{
-						recipeService: this.deps.recipeService,
-						inventoryApi: this.deps.inventoryApi,
-						uomService: this.deps.uomService,
-						materialService: this.deps.materialService,
-					},
-					tx,
-				)
+				await this.deps.stockDeductor.reverse(orderId, current.locationId, lines, actor.id, tx)
 			}
 
 			await this.deps.audit.record(
@@ -640,7 +609,7 @@ export class OrderService {
 		})
 
 		// 3. Update table status and invalidate cache after commit
-		if (order.status === 'completed') await this.deps.inventoryApi.invalidateCache()
+		if (order.status === 'completed') await this.deps.stockDeductor.invalidateCache()
 		if (order.tableId) {
 			await this.deps.tableService.updateStatus(order.tableId, 'available')
 		}
