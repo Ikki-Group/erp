@@ -64,7 +64,7 @@ export const Route = createFileRoute('/_authenticated/inventory/receiving/')({
 	component: ReceivingRoute,
 })
 
-const TITLE = 'Penerimaan Barang'
+const TITLE = 'Goods receipts'
 
 const STATUS_VARIANTS: Record<ReceivingStatusEnum, StatusBadgeVariant> = {
 	draft: 'warning',
@@ -80,17 +80,17 @@ const col = createEntityColumns<ReceivingDto>()
 
 function createReceivingColumns(onOpen: (id: number) => void) {
 	return [
-		col.code('receivingNo', { header: 'No. Penerimaan', size: 160, enableSorting: false }),
+		col.code('receivingNo', { header: 'Goods receipt no.', size: 160, enableSorting: false }),
 		col.status('status', STATUS_LABELS, { header: 'Status', size: 130, enableSorting: false }),
 		{
 			id: 'supplier',
-			header: 'Pemasok',
+			header: 'Supplier',
 			size: 180,
 			enableSorting: false,
 			cell: ({ row }) => <InventoryLineSupplier id={row.original.supplierId} />,
 		} satisfies ColumnDef<DataGridFeatures, ReceivingDto>,
-		col.text('notes', { header: 'Catatan', size: 200, enableSorting: false }),
-		col.date('createdAt', { header: 'Tanggal', size: 140, enableSorting: false }),
+		col.text('notes', { header: 'Notes', size: 200, enableSorting: false }),
+		col.date('createdAt', { header: 'Date', size: 140, enableSorting: false }),
 		{
 			id: 'actions',
 			size: 90,
@@ -99,10 +99,10 @@ function createReceivingColumns(onOpen: (id: number) => void) {
 				<Button
 					size="sm"
 					variant="ghost"
-					aria-label={`Detail ${row.original.receivingNo}`}
+					aria-label={`View ${row.original.receivingNo}`}
 					onClick={() => onOpen(row.original.id)}
 				>
-					Detail
+					View details
 				</Button>
 			),
 		} satisfies ColumnDef<DataGridFeatures, ReceivingDto>,
@@ -117,7 +117,7 @@ function ReceivingRoute() {
 		return (
 			<PageError
 				title="Akses ditolak"
-				message="Anda tidak memiliki izin untuk melihat penerimaan barang."
+				message="You do not have permission to view goods receipts."
 			/>
 		)
 	}
@@ -126,8 +126,8 @@ function ReceivingRoute() {
 		return (
 			<LocationRequiredPage
 				title={TITLE}
-				description="Catat penerimaan barang dari pemasok."
-				message="Pilih lokasi aktif untuk melihat data penerimaan."
+				description="Record goods received from suppliers."
+				message="Select an active location to view goods receipts."
 			/>
 		)
 	}
@@ -185,21 +185,21 @@ function ReceivingListPage({ location }: { location: AuthLocation }) {
 	const createAction = canCreate ? (
 		<Button onClick={() => navigate({ to: '/inventory/receiving/new' })}>
 			<PlusIcon />
-			Buat Penerimaan
+			Create goods receipt
 		</Button>
 	) : undefined
 
 	return (
 		<EntityListPage
 			title={TITLE}
-			description={`Penerimaan dari supplier ke ${location.name}`}
+			description={`Goods received from suppliers at ${location.name}`}
 			list={list}
 			createAction={createAction}
 			emptyState={{
-				title: 'Belum ada penerimaan',
-				description: 'Buat penerimaan pertama untuk mencatat barang masuk dari supplier.',
+				title: 'No goods receipts yet',
+				description: 'Create your first goods receipt to record stock received from a supplier.',
 			}}
-			emptyMessage="Tidak ada penerimaan ditemukan."
+			emptyMessage="No goods receipts found."
 			toolbar={
 				<TableToolbar
 					filters={[
@@ -213,19 +213,19 @@ function ReceivingListPage({ location }: { location: AuthLocation }) {
 								label,
 								value,
 							})),
-							allLabel: 'Semua status',
+							allLabel: 'All statuses',
 						},
 					]}
 					dateRange={{
 						key: 'createdAt',
-						label: 'Tanggal',
+						label: 'Date',
 						value: dateRange,
 						onChange: (range) =>
 							list.setFilters({
 								dateFrom: range?.from.toISOString(),
 								dateTo: range?.to.toISOString(),
 							}),
-						placeholder: 'Filter tanggal penerimaan',
+						placeholder: 'Filter by goods receipt date',
 					}}
 				/>
 			}
@@ -248,7 +248,7 @@ function ReceivingDetailPage({ id, location }: { id: number; location: AuthLocat
 
 	return (
 		<PageShell
-			title={receiving?.receivingNo ?? 'Detail Penerimaan'}
+			title={receiving?.receivingNo ?? 'Goods receipt details'}
 			description={receiving ? `Status: ${RECEIVING_STATUS_LABELS[receiving.status]}` : undefined}
 			actions={
 				receiving && inScope && receiving.status === 'draft' && confirmation.canConfirm ? (
@@ -270,14 +270,14 @@ function ReceivingDetailPage({ id, location }: { id: number; location: AuthLocat
 					onClick={() => navigate({ search: (prev) => ({ ...prev, id: undefined }) })}
 				>
 					<ArrowLeftIcon />
-					Kembali ke daftar
+					Back to list
 				</Button>
 				<DetailBoundary
 					query={detailQuery}
 					notFound={
 						<PageError
-							title="Tidak ditemukan"
-							message="Penerimaan tidak ditemukan di lokasi ini."
+							title="Not found"
+							message="This goods receipt was not found at this location."
 						/>
 					}
 				>
@@ -286,8 +286,8 @@ function ReceivingDetailPage({ id, location }: { id: number; location: AuthLocat
 							<ReceivingDetailContent receiving={data} />
 						) : (
 							<PageError
-								title="Lokasi tidak sesuai"
-								message="Penerimaan ini milik lokasi lain. Ganti lokasi aktif untuk melihatnya."
+								title="Wrong location"
+								message="This goods receipt belongs to another location. Change the active location to view it."
 							/>
 						)
 					}
@@ -307,8 +307,8 @@ function ReceivingDetailContent({ receiving }: { receiving: ReceivingDetailDto }
 		<div className="min-w-0 space-y-6">
 			<DetailList
 				items={[
-					{ label: 'Lokasi', value: <InventoryLineLocation id={receiving.locationId} /> },
-					{ label: 'Pemasok', value: <InventoryLineSupplier id={receiving.supplierId} /> },
+					{ label: 'Location', value: <InventoryLineLocation id={receiving.locationId} /> },
+					{ label: 'Supplier', value: <InventoryLineSupplier id={receiving.supplierId} /> },
 					{
 						label: 'Status',
 						value: (
@@ -318,25 +318,25 @@ function ReceivingDetailContent({ receiving }: { receiving: ReceivingDetailDto }
 						),
 					},
 					{
-						label: 'Tanggal',
-						value: new Date(receiving.createdAt).toLocaleDateString('id-ID'),
+						label: 'Date',
+						value: new Date(receiving.createdAt).toLocaleDateString('en-GB'),
 					},
-					{ label: 'Catatan', value: receiving.notes ?? '—' },
+					{ label: 'Notes', value: receiving.notes ?? '—' },
 				]}
 			/>
 
 			<div className="space-y-3">
 				<h3 className="font-heading text-sm font-semibold tracking-tight">
-					Item Penerimaan ({receiving.lines.length})
+					Receipt items ({receiving.lines.length})
 				</h3>
 				<div className="overflow-x-auto rounded-md border">
 					<table className="w-full min-w-[40rem] text-sm">
 						<thead className="bg-muted/50">
 							<tr>
-								<th className="px-3 py-2 text-left font-medium">Bahan</th>
-								<th className="px-3 py-2 text-right font-medium">Jumlah</th>
-								<th className="px-3 py-2 text-left font-medium">Satuan</th>
-								<th className="px-3 py-2 text-right font-medium">Harga Satuan</th>
+								<th className="px-3 py-2 text-left font-medium">Material</th>
+								<th className="px-3 py-2 text-right font-medium">Quantity</th>
+								<th className="px-3 py-2 text-left font-medium">UOM</th>
+								<th className="px-3 py-2 text-right font-medium">Unit cost</th>
 								<th className="px-3 py-2 text-right font-medium">Subtotal</th>
 							</tr>
 						</thead>
@@ -389,17 +389,17 @@ function ReceivingActivity({ receivingId }: { receivingId: number }) {
 	const entries = query.data?.data
 
 	return (
-		<PageSection title="Aktivitas" description="Riwayat perubahan pada penerimaan ini.">
+		<PageSection title="Activity" description="Changes made to this goods receipt.">
 			{query.isError && (
 				<InlineAlert
 					variant="warning"
-					title={entries ? 'Gagal memuat ulang aktivitas' : 'Gagal memuat aktivitas'}
+					title={entries ? 'Could not reload activity' : 'Could not load activity'}
 					className="mb-3"
 				>
 					<p>
 						{entries
-							? 'Menampilkan riwayat terakhir yang dimuat.'
-							: 'Riwayat tidak tersedia, bukan kosong.'}
+							? 'Showing the last loaded history.'
+							: 'History is unavailable, not empty.'}
 					</p>
 					<Button
 						type="button"
@@ -408,7 +408,7 @@ function ReceivingActivity({ receivingId }: { receivingId: number }) {
 						disabled={query.isFetching}
 						onClick={() => void query.refetch()}
 					>
-						Muat ulang
+						Reload
 					</Button>
 				</InlineAlert>
 			)}
@@ -416,7 +416,7 @@ function ReceivingActivity({ receivingId }: { receivingId: number }) {
 				<AuditTrail
 					entries={entries ?? []}
 					isLoading={query.isLoading}
-					emptyMessage="Belum ada perubahan yang tercatat untuk penerimaan ini."
+					emptyMessage="No changes recorded for this goods receipt yet."
 				/>
 			)}
 		</PageSection>

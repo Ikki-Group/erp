@@ -25,8 +25,8 @@ export const Route = createFileRoute('/_authenticated/inventory/stock')({
 // ─── Tabs ───
 
 const TABS: PageTab[] = [
-	{ id: 'balances', label: 'Saldo Stok', icon: <BoxesIcon className="size-3.5" /> },
-	{ id: 'movements', label: 'Riwayat Pergerakan', icon: <HistoryIcon className="size-3.5" /> },
+	{ id: 'balances', label: 'Stock balances', icon: <BoxesIcon className="size-3.5" /> },
+	{ id: 'movements', label: 'Movement history', icon: <HistoryIcon className="size-3.5" /> },
 ]
 
 // ─── Page ───
@@ -51,9 +51,9 @@ function StockPage() {
 	if (!activeLocation) {
 		return (
 			<LocationRequiredPage
-				title="Stok Inventori"
-				description="Lihat saldo stok dan riwayat pergerakan barang."
-				message="Pilih lokasi untuk melihat data stok."
+				title="Stock"
+				description="View stock balances and movement history."
+				message="Select a location to view stock."
 				icon={<PackageIcon />}
 			/>
 		)
@@ -61,7 +61,7 @@ function StockPage() {
 
 	return (
 		<div className="space-y-6">
-			<PageHeader title="Stok Inventori" description={`Saldo stok di ${activeLocation.name}`} />
+			<PageHeader title="Stock" description={`Stock balances at ${activeLocation.name}`} />
 
 			<PageTabs tabs={TABS} activeTab={activeTab} onTabChange={handleTabChange} />
 
@@ -75,10 +75,10 @@ function StockPage() {
 						<div className="flex items-center gap-3">
 							<Button size="sm" variant="ghost" onClick={() => handleTabChange('balances')}>
 								<ArrowLeftIcon />
-								Kembali
+								Back
 							</Button>
 							<p className="text-sm text-muted-foreground">
-								Riwayat pergerakan —{' '}
+								Movement history —{' '}
 								<span className="font-medium text-foreground">
 									{selectedMaterial.materialName}
 								</span>{' '}
@@ -94,8 +94,8 @@ function StockPage() {
 
 				{activeTab === 'movements' && !selectedMaterial && (
 					<EmptyState
-						title="Pilih bahan"
-						description="Klik baris di tabel saldo stok untuk melihat riwayat pergerakan."
+						title="Select a material"
+						description="Click a row in the stock table to view its movement history."
 						icon={<HistoryIcon className="size-5" />}
 					/>
 				)}

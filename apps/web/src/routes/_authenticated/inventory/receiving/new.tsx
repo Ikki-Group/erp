@@ -30,9 +30,9 @@ function NewReceivingPage() {
 	if (!activeLocation) {
 		return (
 			<LocationRequiredPage
-				title="Buat Penerimaan"
-				description="Catat penerimaan barang dari pemasok."
-				message="Pilih lokasi untuk membuat penerimaan."
+				title="Create goods receipt"
+				description="Record goods received from suppliers."
+				message="Select a location to create a goods receipt."
 			/>
 		)
 	}
@@ -57,7 +57,7 @@ function NewReceivingWizard({ locationId }: { locationId: number }) {
 					uomId: l.uomId!,
 				})),
 			})
-			toast.add({ title: 'Penerimaan berhasil dibuat.', type: 'success' })
+			toast.add({ title: 'Goods receipt created.', type: 'success' })
 			navigate({ to: '/inventory/receiving' })
 		},
 	})
@@ -69,19 +69,19 @@ function NewReceivingWizard({ locationId }: { locationId: number }) {
 	return (
 		<form.AppForm>
 			<WizardPage
-				title="Buat Penerimaan"
-				description="Catat penerimaan barang dari pemasok."
+				title="Create goods receipt"
+				description="Record goods received from suppliers."
 				form={form}
 				onCancel={() => navigate({ to: '/inventory/receiving' })}
-				submitLabel="Simpan Penerimaan"
+				submitLabel="Create goods receipt"
 				steps={[
 					{
-						title: 'Pemasok',
+						title: 'Supplier',
 						content: <ReceivingStepSupplier form={form} />,
 						isValid: isReceivingStepValid(1, values),
 					},
 					{
-						title: 'Item',
+						title: 'Items',
 						content: <ReceivingStepLines form={form} />,
 						isValid: isReceivingStepValid(2, values),
 					},

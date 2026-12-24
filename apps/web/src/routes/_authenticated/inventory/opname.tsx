@@ -57,16 +57,16 @@ function OpnameRoute() {
 	const { id } = Route.useSearch()
 	if (!canRead)
 		return (
-			<PageError title="Tidak ada akses" message="Anda tidak memiliki izin melihat stok opname." />
+			<PageError title="No access" message="You do not have permission to view stock counts." />
 		)
 	// An open record stays mounted through header changes, including All Locations.
 	if (id !== undefined) return <OpnameDetailPage key={id} id={id} />
 	if (!activeLocation)
 		return (
 			<LocationRequiredPage
-				title="Stok Opname"
-				description="Hitung fisik stok dan bandingkan dengan stok sistem."
-				message="Pilih lokasi aktif untuk memulai opname."
+				title="Stock count"
+				description="Count physical stock and compare it with system stock."
+				message="Select an active location to start a stock count."
 			/>
 		)
 	return <OpnameList key={activeLocation.id} location={activeLocation} />
@@ -93,15 +93,15 @@ function OpnameList({ location }: { location: AuthLocation }) {
 	const columns = useMemo(
 		() =>
 			[
-				col.code('opnameNo', { header: 'No. Opname', size: 160, enableSorting: false }),
+				col.code('opnameNo', { header: 'Stock count no.', size: 160, enableSorting: false }),
 				col.status('status', labels, { header: 'Status', size: 140, enableSorting: false }),
-				col.date('createdAt', { header: 'Tanggal', size: 150, enableSorting: false }),
+				col.date('createdAt', { header: 'Date', size: 150, enableSorting: false }),
 				col.date('completedAt', { header: 'Selesai', size: 150, enableSorting: false }),
 				col.actions({
 					// oxlint-disable-next-line react/no-unstable-nested-components -- action factory
 					getItems: (opname) => [
 						{
-							label: 'Detail',
+							label: 'View details',
 							onClick: () => navigate({ search: (prev) => ({ ...prev, id: opname.id }) }),
 						},
 					],
@@ -118,22 +118,22 @@ function OpnameList({ location }: { location: AuthLocation }) {
 	})
 	return (
 		<EntityListPage
-			title="Stok Opname"
-			description={`Hitung fisik stok di ${location.name}`}
+			title="Stock count"
+			description={`Count physical stock at ${location.name}`}
 			list={list}
 			createAction={
 				canCreate ? (
 					<Button disabled={actions.creating} onClick={() => actions.create(location)}>
 						<PlusIcon />
-						Buat Opname
+						Create stock count
 					</Button>
 				) : undefined
 			}
 			emptyState={{
-				title: 'Belum ada opname',
-				description: 'Buat opname untuk memulai penghitungan fisik stok.',
+				title: 'No stock counts yet',
+				description: 'Create a stock count to start counting physical stock.',
 			}}
-			emptyMessage="Tidak ada opname yang cocok."
+			emptyMessage="No stock counts match."
 			toolbar={
 				<TableToolbar
 					filters={[
@@ -147,12 +147,12 @@ function OpnameList({ location }: { location: AuthLocation }) {
 								value,
 								label,
 							})),
-							allLabel: 'Semua status',
+							allLabel: 'All statuses',
 						},
 					]}
 					dateRange={{
 						key: 'createdAt',
-						label: 'Tanggal',
+						label: 'Date',
 						value:
 							search.dateFrom && search.dateTo
 								? { from: new Date(search.dateFrom), to: new Date(search.dateTo) }
@@ -162,7 +162,7 @@ function OpnameList({ location }: { location: AuthLocation }) {
 								dateFrom: range?.from.toISOString(),
 								dateTo: range?.to.toISOString(),
 							}),
-						placeholder: 'Filter tanggal opname',
+						placeholder: 'Filter by stock count date',
 					}}
 				/>
 			}
@@ -181,7 +181,7 @@ function OpnameDetailPage({ id }: { id: number }) {
 				onClick={() => navigate({ search: (prev) => ({ ...prev, id: undefined }) })}
 			>
 				<ArrowLeftIcon />
-				Kembali ke daftar
+				Back to list
 			</Button>
 			<DetailBoundary query={query}>
 				{(response) => <OpnameSession key={response.data.id} opname={response.data} />}
@@ -223,16 +223,16 @@ function OpnameActivity({ id }: { id: number }) {
 	})
 	const entries = query.data?.data
 	return (
-		<PageSection title="Aktivitas" description="Riwayat perubahan pada hitungan stok ini.">
+		<PageSection title="Activity" description="Changes made to these stock counts.">
 			{query.isError && (
 				<InlineAlert
 					variant="warning"
-					title={entries ? 'Gagal memuat ulang aktivitas' : 'Gagal memuat aktivitas'}
+					title={entries ? 'Could not reload activity' : 'Could not load activity'}
 				>
 					<p>
 						{entries
-							? 'Menampilkan riwayat terakhir yang dimuat.'
-							: 'Riwayat tidak tersedia, bukan kosong.'}
+							? 'Showing the last loaded history.'
+							: 'History is unavailable, not empty.'}
 					</p>
 					<Button
 						size="sm"
@@ -240,7 +240,7 @@ function OpnameActivity({ id }: { id: number }) {
 						disabled={query.isFetching}
 						onClick={() => void query.refetch()}
 					>
-						Muat ulang
+						Reload
 					</Button>
 				</InlineAlert>
 			)}
@@ -248,7 +248,7 @@ function OpnameActivity({ id }: { id: number }) {
 				<AuditTrail
 					entries={entries ?? []}
 					isLoading={query.isLoading}
-					emptyMessage="Belum ada perubahan yang tercatat untuk opname ini."
+					emptyMessage="No changes recorded for this stock count yet."
 				/>
 			)}
 		</PageSection>

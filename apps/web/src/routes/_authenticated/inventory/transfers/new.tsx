@@ -31,9 +31,9 @@ function NewTransferPage() {
 	if (!activeLocation) {
 		return (
 			<LocationRequiredPage
-				title="Buat Transfer"
-				description="Buat permintaan transfer bahan antar lokasi."
-				message="Pilih lokasi untuk membuat transfer."
+				title="Create transfer"
+				description="Request a transfer of materials between locations."
+				message="Select a location to create a transfer."
 			/>
 		)
 	}
@@ -58,7 +58,7 @@ function NewTransferWizard({ fromLocationId }: { fromLocationId: number }) {
 					uomId: l.uomId!,
 				})),
 			})
-			toast.add({ title: 'Transfer berhasil dibuat.', type: 'success' })
+			toast.add({ title: 'Transfer created.', type: 'success' })
 			navigate({ to: '/inventory/transfers' })
 		},
 	})
@@ -70,19 +70,19 @@ function NewTransferWizard({ fromLocationId }: { fromLocationId: number }) {
 	return (
 		<form.AppForm>
 			<WizardPage
-				title="Buat Transfer"
-				description="Buat permintaan transfer bahan antar lokasi."
+				title="Create transfer"
+				description="Request a transfer of materials between locations."
 				form={form}
 				onCancel={() => navigate({ to: '/inventory/transfers' })}
-				submitLabel="Buat Transfer"
+				submitLabel="Create transfer"
 				steps={[
 					{
-						title: 'Lokasi',
+						title: 'Location',
 						content: <TransferStepLocations form={form} fromLocationLocked />,
 						isValid: isTransferStepValid(1, values),
 					},
 					{
-						title: 'Item',
+						title: 'Items',
 						content: <TransferStepLines form={form} />,
 						isValid: isTransferStepValid(2, values),
 					},

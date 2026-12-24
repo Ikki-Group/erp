@@ -75,7 +75,7 @@ const col = createEntityColumns<TransferDto>()
 
 const fromColumn: ColumnDef<DataGridFeatures, TransferDto> = {
 	accessorKey: 'fromLocationId',
-	header: 'Dari',
+	header: 'From',
 	size: 140,
 	enableSorting: false,
 	cell: ({ row }) => <InventoryLineLocation id={row.original.fromLocationId} />,
@@ -83,7 +83,7 @@ const fromColumn: ColumnDef<DataGridFeatures, TransferDto> = {
 
 const toColumn: ColumnDef<DataGridFeatures, TransferDto> = {
 	accessorKey: 'toLocationId',
-	header: 'Ke',
+	header: 'To',
 	size: 140,
 	enableSorting: false,
 	cell: ({ row }) => <InventoryLineLocation id={row.original.toLocationId} />,
@@ -97,17 +97,17 @@ function TransfersRoute() {
 	if (!canRead) {
 		return (
 			<PageError
-				title="Tidak ada akses"
-				message="Anda tidak memiliki izin untuk melihat transfer inventori."
+				title="No access"
+				message="You do not have permission to view stock transfers."
 			/>
 		)
 	}
 	if (!activeLocation) {
 		return (
 			<LocationRequiredPage
-				title="Transfer Inventori"
-				description="Transfer bahan baku antar lokasi."
-				message="Pilih lokasi aktif untuk melihat data transfer."
+				title="Stock transfers"
+				description="Move materials between locations."
+				message="Select an active location to view transfers."
 			/>
 		)
 	}
@@ -145,7 +145,7 @@ function TransfersPage({ location }: { location: AuthLocation }) {
 	const columns = useMemo(
 		() =>
 			[
-				col.code('transferNo', { header: 'No. Transfer', size: 140, enableSorting: false }),
+				col.code('transferNo', { header: 'Transfer no.', size: 140, enableSorting: false }),
 				col.status('status', STATUS_COLUMN_LABELS, {
 					header: 'Status',
 					size: 130,
@@ -153,24 +153,24 @@ function TransfersPage({ location }: { location: AuthLocation }) {
 				}),
 				fromColumn,
 				toColumn,
-				col.text('notes', { header: 'Catatan', size: 200, enableSorting: false }),
-				col.date('createdAt', { header: 'Tanggal', size: 140, enableSorting: false }),
+				col.text('notes', { header: 'Notes', size: 200, enableSorting: false }),
+				col.date('createdAt', { header: 'Date', size: 140, enableSorting: false }),
 				col.actions({
 					// oxlint-disable-next-line react/no-unstable-nested-components
 					getItems: (transfer) => [
 						{
-							label: 'Detail',
+							label: 'View details',
 							icon: <EyeIcon />,
 							onClick: () => navigate({ search: { ...search, id: transfer.id } }),
 						},
 						actions.canShipTransfer(transfer) && {
-							label: 'Kirim',
+							label: 'Ship transfer',
 							icon: <SendIcon />,
 							onClick: () => actions.ship(transfer),
 							disabled: actions.isPending,
 						},
 						actions.canReceiveTransfer(transfer) && {
-							label: 'Terima',
+							label: 'Receive transfer',
 							icon: <TruckIcon />,
 							onClick: () => actions.receive(transfer),
 							disabled: actions.isPending,
@@ -192,21 +192,21 @@ function TransfersPage({ location }: { location: AuthLocation }) {
 	const createAction = canCreate ? (
 		<Button onClick={() => navigate({ to: '/inventory/transfers/new' })}>
 			<PlusIcon />
-			Buat Transfer
+			Create transfer
 		</Button>
 	) : undefined
 
 	return (
 		<EntityListPage
-			title="Transfer Inventori"
-			description={`Transfer antar lokasi dari dan ke ${location.name}`}
+			title="Stock transfers"
+			description={`Stock transfers to and from ${location.name}`}
 			createAction={createAction}
 			list={list}
 			emptyState={{
-				title: 'Belum ada transfer',
-				description: 'Buat transfer pertama untuk memindahkan bahan antar lokasi.',
+				title: 'No transfers yet',
+				description: 'Create your first transfer to move materials between locations.',
 			}}
-			emptyMessage="Tidak ada transfer ditemukan."
+			emptyMessage="No transfers found."
 			toolbar={
 				<TableToolbar
 					filters={[
@@ -220,19 +220,19 @@ function TransfersPage({ location }: { location: AuthLocation }) {
 								label: TRANSFER_STATUS_LABELS[value],
 								value,
 							})),
-							allLabel: 'Semua status',
+							allLabel: 'All statuses',
 						},
 					]}
 					dateRange={{
 						key: 'createdAt',
-						label: 'Tanggal',
+						label: 'Date',
 						value: toDateRange(search),
 						onChange: (range) =>
 							list.setFilters({
 								dateFrom: range?.from.toISOString(),
 								dateTo: range?.to.toISOString(),
 							}),
-						placeholder: 'Filter tanggal transfer',
+						placeholder: 'Filter by transfer date',
 					}}
 				/>
 			}
@@ -254,7 +254,7 @@ function TransferDetailPage({ location, id }: { location: AuthLocation; id: numb
 			onClick={() => navigate({ search: (prev) => ({ ...prev, id: undefined }) })}
 		>
 			<ArrowLeftIcon />
-			Kembali ke daftar
+			Back to list
 		</Button>
 	)
 
@@ -262,18 +262,18 @@ function TransferDetailPage({ location, id }: { location: AuthLocation; id: numb
 		<DetailBoundary
 			query={query}
 			loading={
-				<PageShell title="Detail Transfer" description="Memuat..." actions={back}>
-					<span className="sr-only">Memuat transfer</span>
+				<PageShell title="Transfer details" description="Loading..." actions={back}>
+					<span className="sr-only">Loading transfer</span>
 				</PageShell>
 			}
 			notFound={
-				<PageShell title="Detail Transfer" actions={back}>
-					<PageError title="Transfer tidak ditemukan" />
+				<PageShell title="Transfer details" actions={back}>
+					<PageError title="Transfer not found" />
 				</PageShell>
 			}
 			error={
-				<PageShell title="Detail Transfer" actions={back}>
-					<PageError title="Tidak dapat memuat transfer" onRetry={() => void query.refetch()} />
+				<PageShell title="Transfer details" actions={back}>
+					<PageError title="Could not load transfer" onRetry={() => void query.refetch()} />
 				</PageShell>
 			}
 		>
@@ -311,7 +311,7 @@ function TransferDetail({
 					{actions.canShipTransfer(transfer) && (
 						<Button size="sm" disabled={actions.isPending} onClick={() => actions.ship(transfer)}>
 							<SendIcon />
-							Kirim
+							Ship transfer
 						</Button>
 					)}
 					{actions.canReceiveTransfer(transfer) && (
@@ -321,7 +321,7 @@ function TransferDetail({
 							onClick={() => actions.receive(transfer)}
 						>
 							<TruckIcon />
-							Terima
+							Receive transfer
 						</Button>
 					)}
 				</div>
@@ -329,18 +329,17 @@ function TransferDetail({
 		>
 			<div className="space-y-6">
 				{!inScope && (
-					<InlineAlert variant="warning" title="Transfer ini bukan milik lokasi aktif">
+					<InlineAlert variant="warning" title="This transfer does not belong to the active location">
 						<p>
-							Transfer ini tidak melibatkan {location.name}. Pindah ke lokasi asal atau tujuan untuk
-							mengirim atau menerimanya.
+							This transfer does not involve {location.name}. Switch to the source or destination location to ship or receive it.
 						</p>
 					</InlineAlert>
 				)}
 
 				<DetailList
 					items={[
-						{ label: 'Dari', value: <InventoryLineLocation id={transfer.fromLocationId} /> },
-						{ label: 'Ke', value: <InventoryLineLocation id={transfer.toLocationId} /> },
+						{ label: 'From', value: <InventoryLineLocation id={transfer.fromLocationId} /> },
+						{ label: 'To', value: <InventoryLineLocation id={transfer.toLocationId} /> },
 						{
 							label: 'Status',
 							value: (
@@ -349,24 +348,24 @@ function TransferDetail({
 								</StatusBadge>
 							),
 						},
-						{ label: 'Tanggal', value: new Date(transfer.createdAt).toLocaleDateString('id-ID') },
-						{ label: 'Catatan', value: transfer.notes ?? '—' },
+						{ label: 'Date', value: new Date(transfer.createdAt).toLocaleDateString('en-GB') },
+						{ label: 'Notes', value: transfer.notes ?? '—' },
 					]}
 				/>
 
 				<div className="space-y-3">
 					<h3 className="font-heading text-sm font-semibold tracking-tight">
-						Item Transfer ({transfer.lines.length})
+						Transfer items ({transfer.lines.length})
 					</h3>
 					<div className="overflow-x-auto rounded-md border">
 						<table className="w-full text-sm">
 							<thead className="bg-muted/50">
 								<tr>
-									<th className="px-3 py-2 text-left font-medium">Bahan</th>
-									<th className="px-3 py-2 text-right font-medium">Diminta</th>
-									<th className="px-3 py-2 text-right font-medium">Dikirim</th>
-									<th className="px-3 py-2 text-right font-medium">Diterima</th>
-									<th className="px-3 py-2 text-left font-medium">Satuan</th>
+									<th className="px-3 py-2 text-left font-medium">Material</th>
+									<th className="px-3 py-2 text-right font-medium">Requested</th>
+									<th className="px-3 py-2 text-right font-medium">Shipped</th>
+									<th className="px-3 py-2 text-right font-medium">Received</th>
+									<th className="px-3 py-2 text-left font-medium">UOM</th>
 								</tr>
 							</thead>
 							<tbody>
@@ -395,30 +394,30 @@ function TransferDetail({
 				</div>
 
 				<PermissionGate permission="audit.read">
-					<PageSection title="Aktivitas" description="Riwayat perubahan pada transfer ini.">
+					<PageSection title="Activity" description="Changes made to this transfer.">
 						{auditQuery.isError && auditQuery.data === undefined ? (
 							<PageError
-								title="Tidak dapat memuat riwayat"
+								title="Could not load history"
 								onRetry={() => void auditQuery.refetch()}
 							/>
 						) : (
 							<>
 								{auditQuery.isError && (
-									<InlineAlert variant="warning" title="Riwayat tidak dapat diperbarui">
+									<InlineAlert variant="warning" title="History could not be refreshed">
 										<Button
 											type="button"
 											variant="outline"
 											size="sm"
 											onClick={() => void auditQuery.refetch()}
 										>
-											Coba lagi
+											Try again
 										</Button>
 									</InlineAlert>
 								)}
 								<AuditTrail
 									entries={auditQuery.data?.data ?? []}
 									isLoading={auditQuery.isLoading}
-									emptyMessage="Belum ada perubahan yang tercatat untuk transfer ini."
+									emptyMessage="No changes recorded for this transfer yet."
 								/>
 							</>
 						)}
