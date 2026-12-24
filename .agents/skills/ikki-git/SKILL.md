@@ -7,7 +7,8 @@ description: "Use when writing a commit message, committing, creating or switchi
 ## Commits
 
 - One commit per completed unit of work. Keep it atomic: one logical change per commit.
-- Stage only the files you changed. Never sweep in others' changes. Check `git status` first.
+- Other agent sessions share this working tree and index. Never `git add -A` or `git add .`. Stage only your own paths, and commit with the same paths so a file someone else staged is not swept in: `git commit -m "..." -- <path> <path>`.
+- Check `git status` before and after. Changes you did not make stay as they are; do not revert, stage or commit them.
 - Format: `<type>(<scope>): <summary>`, e.g. `feat(web): ...`, `fix: ...`, `refactor: ...`, `docs: ...`, `test(e2e): ...`, `style: ...`. No emoji.
 - Summary is short, lowercase, imperative, English. No trailing period.
 - Add the `WORKLOG.md` line in the same commit as the work it describes.

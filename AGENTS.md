@@ -4,8 +4,9 @@ Ikki ERP: Bun monorepo. `apps/server` (Elysia + Drizzle), `apps/web` (React 19 +
 
 ## Start here
 
-1. Read the last ~20 lines of `WORKLOG.md`.
-2. Load the matching skill below before editing. Domain words: `CONTEXT.md`.
+1. Read the last ~10 lines of `WORKLOG.md` (`tail -n 10 WORKLOG.md`).
+2. Load the matching skill below before editing. Skills live in `.agents/skills/<name>/SKILL.md`. Domain words: `CONTEXT.md`.
+3. Other agent sessions may be working in the same tree. `git status` can show changes you did not make; leave them alone (see `ikki-git`).
 
 If code and docs disagree, the code wins; fix the doc. This file beats any skill and global rule.
 
@@ -22,17 +23,22 @@ If code and docs disagree, the code wins; fix the doc. This file beats any skill
 | Release, deploy, CI, rollback | `ikki-release` |
 | Secrets, env values, fnox     | `ikki-secrets` |
 
+Installed public skills (`tdd`, `diagnosing-bugs`, `triage`, `to-spec`, `to-tickets`, `domain-modeling`, `grill-with-docs`, `handoff`, `writing-for-agents`) are in the same folder; use one when its description fits.
+
 Rules live in `DESIGN.md`, `docs/web/`, `docs/server/`, `docs/e2e/`, `docs/release/` and `docs/secrets/`; the skills route to them.
 
 ## Hard rules
 
 - Bun only (`bun`, `bunx`), never npm/npx/yarn/pnpm. oxlint and oxfmt, never eslint/prettier/jest.
 - Money and quantities use `Money`/`Qty`, never JS `number`. Components use semantic tokens, no color literals.
+- Ask before anything destructive, remote or shared: production or deployed databases, deploys, pushes to `main`, secrets stores (Fly, GitHub, fnox production), force-pushes, deletes. Never print secret values.
+- Do not claim a check you did not run. Say what ran and what did not.
 
 ## Definition of done
 
 1. `bun run verify` passes in the app you changed (`apps/server` also needs `bun run test`).
-2. A line is appended to `WORKLOG.md`: `- YYYY-MM-DD <agent> [<area>]: what and why. Open: <follow-up>.` Append only; typos need no entry.
+2. `bun run check` passes at the root. This is the only check for docs, scripts and workflow changes.
+3. A line is appended to `WORKLOG.md`: `- YYYY-MM-DD <agent> [<area>]: what and why. Open: <follow-up>.` Append only; typos need no entry.
 
 ## Commands
 
@@ -44,8 +50,8 @@ Rules live in `DESIGN.md`, `docs/web/`, `docs/server/`, `docs/e2e/`, `docs/relea
 
 ## Deploy
 
-CI (`.github/workflows/ci.yml`) runs on PRs and pushes to `dev`/`main`. Pushes to `main` deploy the server to Fly.io after CI passes. Work on `dev`.
+CI (`.github/workflows/ci.yml`) runs on PRs and pushes to `dev`/`main`. A push to `main` deploys the server (Fly.io) and the web app (Cloudflare Pages) after CI passes. Work on `dev`; see `ikki-release`.
 
-## Agent skills config
+## Issue tracker and triage
 
 Issues: GitHub (`Ikki-Group/erp`) via `gh`, see `docs/agents/issue-tracker.md`. Triage labels: `docs/agents/triage-labels.md`. Domain docs: `docs/agents/domain.md`.
