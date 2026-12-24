@@ -28,15 +28,15 @@ Seed users, all with password `password123`:
 | `warehouse`      | Warehouse only                                                |
 | `multi-location` | Manager at the store, warehouse staff at the warehouse        |
 
-- `/login`: fields `username` and `password`, button "Masuk".
-- After login the header shows "Semua Lokasi" (consolidated view). Most pages need a concrete location, so open the header location switcher and pick "Kedai Kopi Nusantara" (store) or "Warehouse Pusat" (warehouse).
+- `/login`: fields `username` and `password`, button "Sign in".
+- After login the header shows "All locations" (consolidated view). Most pages need a concrete location, so open the header location switcher and pick "Kedai Kopi Nusantara" (store) or "Warehouse Pusat" (warehouse).
 - Use a restricted user to check permission and location scoping: the UI should hide or disable the action, and the server answers 403.
 - Use seed users only, never a real account. Never print the token (`localStorage` key `ikki-session-token`) or a password.
 
 ## 3. Viewports and themes
 
 - Desktop 1474x986 and phone 390x844.
-- Light and dark: header menu "Tema", or set `localStorage.theme` to `light` or `dark` and reload.
+- Light and dark: header menu "Theme", or set `localStorage.theme` to `light` or `dark` and reload.
 - Coarse pointer (44px targets): check only if the browser can emulate it. Otherwise report it as not checked.
 
 ## 4. What to check
@@ -45,7 +45,7 @@ Seed users, all with password `password123`:
 - States: loading, empty, filtered-empty, error with retry. Check error and empty states only if you can force them; otherwise say so.
 - Keyboard: Tab order, visible focus ring, Escape closes a dialog, Enter submits, focus returns to the trigger.
 - Awkward data: long text, zero, missing values, decimals as exact strings.
-- Copy is Indonesian and buttons name their verb.
+- Copy is English and buttons name their verb.
 - Browser console errors and failed network requests during the flow.
 - A dialog form cannot be closed while it is submitting.
 

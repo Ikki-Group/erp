@@ -38,14 +38,26 @@ Real-time, location-scoped stock visibility and recipe-driven costing (HPP), uni
 - Single business, not multi-tenant SaaS: one company settings record (single tax rate, single currency — IDR).
 - **Permissive stock principle:** sales/consumption never block on insufficient stock (a negative balance is a restock signal, not an error); transfer-out still requires sufficient stock.
 - Existing frontend stack (already answers "Stack"): React 19, Vite, TanStack Router/Query/Table/Form, shadcn/ui on Base UI primitives, Tailwind v4.
-- **Bahasa Indonesia** is the UI language and voice for all staff-facing copy (labels, buttons, toasts, empty states, errors). Code, comments and docs stay English (`AGENTS.md`).
+- **English** is the UI language for all staff-facing copy (labels, buttons, toasts, empty states, errors). The copy rules are in "UI copy and voice" below. Code, comments and docs stay English (`AGENTS.md`).
 - The user has stated they are open to replacing anything in the current implementation — the incumbent code is a starting point, not a constraint to preserve for its own sake.
 
 ## Brand Commitments
 
 - Name: **Ikki ERP** (short form "Ikki"). Business: **Ikki Group**.
 - **Logo:** `apps/web/public/logo.png` (plus `logo-light.png`, `logo-dark.png`), a gradient "ik" mark in blue tones, rendered by `components/brand`. Use these assets, not a placeholder icon. The blue mark and the forest-green UI theme (`DESIGN.md`) are separate: the logo does not drive UI colors.
-- Voice: Bahasa Indonesia, direct and warm (e.g., existing login copy: "Masuk untuk mengelola bisnis Anda", "Ruang kerja Anda, satu sumber kebenaran").
+- Voice: plain, direct and warm, in English (e.g., login copy: "Sign in to manage your business", "Your workspace, one source of truth").
+
+## UI copy and voice
+
+All staff-facing copy is English: labels, buttons, toasts, empty states, errors, and screen-reader and aria text. Translate idiomatically. Do not translate word for word.
+
+- Voice: plain, direct, second person ("you"). Short sentences. No jargon. No filler such as "successfully".
+- Buttons: verb plus object ("Save changes", "Create material", "Delete unit"). Never a bare "Submit", "OK", or "Yes" in a confirm button without the verb.
+- Casing: sentence case for labels, buttons and headings ("Stock transfers").
+- Errors: say what went wrong and how to fix it ("Enter at least 2 characters"). See `docs/web/08-form-design.md`, Rule 3.
+- Empty states: one line on what is missing, one line on the next step.
+- Confirm dialogs: title is the action as a question ("Delete this unit?"); body states the consequence; button repeats the verb.
+- Toasts: past tense and short ("Material created").
 
 ## Evidence on Hand
 

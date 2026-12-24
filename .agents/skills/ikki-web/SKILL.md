@@ -27,7 +27,7 @@ A new page usually reads `DESIGN.md`, 09, 03, 05, then 10. A style fix usually n
 ## Hard rules
 
 - Base UI uses the `render` prop, never `asChild`. Semantic tokens only, no color literals.
-- UI copy is Indonesian. Code, comments and docs are English.
+- UI copy is English. Code, comments and docs are English.
 - Never edit `*.gen.ts` (`routeTree.gen.ts` is generated).
 - Smallest correct diff. Pre-release: replace code, never add compat shims.
 - Do not claim checks you did not run. UI work is done when `bun run verify` passes in `apps/web` and the changed path ran in a real browser (`docs/web/10-checklist.md`).
