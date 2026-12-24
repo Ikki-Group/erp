@@ -13,7 +13,7 @@ import type { EntityRef } from '@/shared/types/utils.ts'
 import type { UnitOfWork } from '@/shared/uow/uow.port.ts'
 import { assertFound } from '@/shared/utils/index.ts'
 
-import type { LocationService } from '@/modules/location/location.service.ts'
+import type { LocationApi } from '@/modules/location/index.ts'
 
 import type {
 	PaymentMethodCreateDto,
@@ -50,7 +50,7 @@ export class PaymentMethodService {
 	constructor(
 		private readonly repo: IPaymentMethodRepo,
 		cacheClient: CacheClient,
-		private readonly locationService: LocationService,
+		private readonly locationService: LocationApi['service'],
 		deps: PaymentMethodServiceDeps,
 	) {
 		this.cache = CacheService.createWithDefaultKeys(cacheClient, 'payment-method')

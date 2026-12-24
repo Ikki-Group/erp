@@ -38,7 +38,7 @@ Choose the lowest layer that satisfies your `dependsOn`: one above the highest d
 
 - A module reaches another only through `deps[name].api` in `create(ctx, deps)`. It never imports the other module's repo, service file or schema internals.
 - `api` is a small object of bound service methods plus `service`. Export its type from the owning module's `index.ts` (`LocationApi`) and narrow `deps[...]?.api` with a type guard, as `material.module.ts` does.
-- Import another module only through its `index.ts` barrel (types and DTOs).
+- Import another module only through its `index.ts` barrel (types and DTOs). Type-only imports count too: depend on `XApi['service']`, not `x.service.ts`. `bun run check:rules` enforces it (`no-cross-module-deep-import`, empty allowlist).
 - Every cross-module dependency must be in `dependsOn`; otherwise `deps` will not contain it.
 - No import cycles. `bun run check-deps` (`dpdm`) and `import/no-cycle` enforce this.
 

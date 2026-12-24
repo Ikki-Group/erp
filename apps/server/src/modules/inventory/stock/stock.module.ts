@@ -1,7 +1,7 @@
 import type { CacheClient } from '@/infra/cache/index.ts'
 import type { DbContext } from '@/infra/database/index.ts'
 
-import type { AssignmentService } from '@/modules/material/assignment/assignment.service.ts'
+import type { MaterialApi } from '@/modules/material/index.ts'
 
 import { StockRepo } from './stock.repo.ts'
 import { createStockRoute } from './stock.route.ts'
@@ -10,7 +10,7 @@ import { StockService } from './stock.service.ts'
 // ─── Dependencies ───
 
 export interface StockModuleDeps {
-	assignmentService: AssignmentService
+	assignmentService: MaterialApi['assignmentService']
 }
 
 // ─── Module Factory ───

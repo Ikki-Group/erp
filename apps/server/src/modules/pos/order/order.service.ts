@@ -15,12 +15,12 @@ import { assertFound } from '@/shared/utils/index.ts'
 
 import type { CompanyApi } from '@/modules/company/index.ts'
 import type { InventoryApi } from '@/modules/inventory/index.ts'
-import type { LocationService } from '@/modules/location/location.service.ts'
-import type { MaterialService } from '@/modules/material/material.service.ts'
+import type { LocationApi } from '@/modules/location/index.ts'
+import type { MaterialApi } from '@/modules/material/index.ts'
 import type { MenuApi } from '@/modules/menu/index.ts'
-import type { PaymentMethodService } from '@/modules/payment-method/payment-method.service.ts'
-import type { RecipeService } from '@/modules/recipe/recipe.service.ts'
-import type { UomService } from '@/modules/uom/uom.service.ts'
+import type { PaymentMethodApi } from '@/modules/payment-method/index.ts'
+import type { RecipeApi } from '@/modules/recipe/index.ts'
+import type { UomApi } from '@/modules/uom/index.ts'
 
 import type { ShiftService } from '../shift/shift.service.ts'
 import type { TableService } from '../table/table.service.ts'
@@ -54,14 +54,14 @@ export interface OrderServiceDeps {
 	shiftService: ShiftService
 	tableService: TableService
 	voucherService: VoucherService
-	paymentMethodService: PaymentMethodService
+	paymentMethodService: PaymentMethodApi['service']
 	companyApi: CompanyApi
 	menuItemDetail: MenuApi['itemDetail']
-	locationService: LocationService
-	recipeService: RecipeService
+	locationService: LocationApi['service']
+	recipeService: RecipeApi['service']
 	inventoryApi: InventoryApi['stock']
-	uomService: UomService
-	materialService: MaterialService
+	uomService: UomApi['service']
+	materialService: MaterialApi['service']
 }
 
 // ─── Service ───

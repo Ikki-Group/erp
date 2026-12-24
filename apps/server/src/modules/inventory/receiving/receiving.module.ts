@@ -4,11 +4,10 @@ import type { AuditPort } from '@/shared/audit/audit.port.ts'
 import type { UnitOfWork } from '@/shared/uow/uow.port.ts'
 
 import type { StockService } from '@/modules/inventory/stock/stock.service.ts'
-import type { LocationService } from '@/modules/location/location.service.ts'
-import type { AssignmentService } from '@/modules/material/assignment/assignment.service.ts'
-import type { MaterialService } from '@/modules/material/material.service.ts'
-import type { SupplierService } from '@/modules/supplier/supplier.service.ts'
-import type { UomService } from '@/modules/uom/uom.service.ts'
+import type { LocationApi } from '@/modules/location/index.ts'
+import type { MaterialApi } from '@/modules/material/index.ts'
+import type { SupplierApi } from '@/modules/supplier/index.ts'
+import type { UomApi } from '@/modules/uom/index.ts'
 
 import { ReceivingRepo } from './receiving.repo.ts'
 import { createReceivingRoute } from './receiving.route.ts'
@@ -20,11 +19,11 @@ export interface ReceivingModuleDeps {
 	uow: UnitOfWork
 	audit: AuditPort
 	stockService: StockService
-	assignmentService: AssignmentService
-	locationService: LocationService
-	materialService: MaterialService
-	supplierService: SupplierService
-	uomService: UomService
+	assignmentService: MaterialApi['assignmentService']
+	locationService: LocationApi['service']
+	materialService: MaterialApi['service']
+	supplierService: SupplierApi['service']
+	uomService: UomApi['service']
 }
 
 // ─── Module Factory ───

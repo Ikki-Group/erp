@@ -15,8 +15,8 @@ import type { EntityRef } from '@/shared/types/utils.ts'
 import type { UnitOfWork } from '@/shared/uow/uow.port.ts'
 import { assertFound } from '@/shared/utils/index.ts'
 
-import { resolveConversion } from '@/modules/uom/domain/uom.resolver.ts'
-import type { UomService } from '@/modules/uom/uom.service.ts'
+import type { UomApi } from '@/modules/uom/index.ts'
+import { resolveConversion } from '@/modules/uom/index.ts'
 
 import type { CategoryService } from './category/category.service.ts'
 import type {
@@ -42,7 +42,7 @@ export class MaterialService {
 	constructor(
 		private readonly repo: IMaterialRepo,
 		cacheClient: CacheClient,
-		private readonly uomService: UomService,
+		private readonly uomService: UomApi['service'],
 		private readonly categoryService: CategoryService,
 		deps: MaterialServiceDeps,
 	) {

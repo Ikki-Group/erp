@@ -12,8 +12,8 @@ import type { UnitOfWork } from '@/shared/uow/uow.port.ts'
 import { assertFound } from '@/shared/utils/index.ts'
 
 import type { StockService } from '@/modules/inventory/stock/stock.service.ts'
-import type { LocationService } from '@/modules/location/location.service.ts'
-import type { AssignmentService } from '@/modules/material/assignment/assignment.service.ts'
+import type { LocationApi } from '@/modules/location/index.ts'
+import type { MaterialApi } from '@/modules/material/index.ts'
 
 import type {
 	OpnameCompleteDto,
@@ -32,8 +32,8 @@ export interface OpnameServiceDeps {
 	uow: UnitOfWork
 	audit: AuditPort
 	stockService: StockService
-	assignmentService: AssignmentService
-	locationService: LocationService
+	assignmentService: MaterialApi['assignmentService']
+	locationService: LocationApi['service']
 }
 
 // ─── Service ───

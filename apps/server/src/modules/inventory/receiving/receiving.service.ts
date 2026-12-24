@@ -14,11 +14,10 @@ import type { UnitOfWork } from '@/shared/uow/uow.port.ts'
 import { assertFound } from '@/shared/utils/index.ts'
 
 import type { StockService } from '@/modules/inventory/stock/stock.service.ts'
-import type { LocationService } from '@/modules/location/location.service.ts'
-import type { AssignmentService } from '@/modules/material/assignment/assignment.service.ts'
-import type { MaterialService } from '@/modules/material/material.service.ts'
-import type { SupplierService } from '@/modules/supplier/supplier.service.ts'
-import type { UomService } from '@/modules/uom/uom.service.ts'
+import type { LocationApi } from '@/modules/location/index.ts'
+import type { MaterialApi } from '@/modules/material/index.ts'
+import type { SupplierApi } from '@/modules/supplier/index.ts'
+import type { UomApi } from '@/modules/uom/index.ts'
 
 import type {
 	ReceivingConfirmDto,
@@ -37,11 +36,11 @@ export interface ReceivingServiceDeps {
 	uow: UnitOfWork
 	audit: AuditPort
 	stockService: StockService
-	assignmentService: AssignmentService
-	locationService: LocationService
-	materialService: MaterialService
-	supplierService: SupplierService
-	uomService: UomService
+	assignmentService: MaterialApi['assignmentService']
+	locationService: LocationApi['service']
+	materialService: MaterialApi['service']
+	supplierService: SupplierApi['service']
+	uomService: UomApi['service']
 }
 
 // ─── Service ───
@@ -324,7 +323,7 @@ export class ReceivingService {
 		if (fromUomId === toUomId) return // Same UoM, no conversion needed
 
 		const conversions = await this.deps.uomService.getAllConversions()
-		const { resolveConversion } = await import('@/modules/uom/domain/uom.resolver.ts')
+		const { resolveConversion } = await import('@/modules/uom/index.ts')
 		const resolved = resolveConversion(fromUomId, toUomId, Qty.of('1'), conversions)
 		if (!resolved) {
 			throw ReceivingError.uomNotConvertible(materialId, fromUomId, toUomId)
@@ -339,7 +338,7 @@ export class ReceivingService {
 		if (fromUomId === toUomId) return { result: quantity } // Identity
 
 		const conversions = await this.deps.uomService.getAllConversions()
-		const { resolveConversion } = await import('@/modules/uom/domain/uom.resolver.ts')
+		const { resolveConversion } = await import('@/modules/uom/index.ts')
 		const resolved = resolveConversion(fromUomId, toUomId, quantity, conversions)
 		if (!resolved) {
 			throw ReceivingError.uomNotConvertible(0, fromUomId, toUomId)

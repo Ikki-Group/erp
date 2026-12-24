@@ -4,11 +4,11 @@ import { record } from '@/infra/otel/otel.ts'
 import { Qty } from '@/shared/domain/qty.ts'
 
 import type { InventoryApi } from '@/modules/inventory/index.ts'
-import type { MaterialService } from '@/modules/material/material.service.ts'
-import type { RecipeService } from '@/modules/recipe/recipe.service.ts'
-import { resolveConversion } from '@/modules/uom/domain/uom.resolver.ts'
-import type { UomConversionDto } from '@/modules/uom/uom.contract.ts'
-import type { UomService } from '@/modules/uom/uom.service.ts'
+import type { MaterialApi } from '@/modules/material/index.ts'
+import type { RecipeApi } from '@/modules/recipe/index.ts'
+import type { UomApi } from '@/modules/uom/index.ts'
+import { resolveConversion } from '@/modules/uom/index.ts'
+import type { UomConversionDto } from '@/modules/uom/index.ts'
 
 import type { OrderLineDto } from './order.contract.ts'
 
@@ -17,10 +17,10 @@ const logger = getLogger(['pos', 'deduction'])
 // ─── Dependencies ───
 
 export interface DeductionDeps {
-	recipeService: RecipeService
+	recipeService: RecipeApi['service']
 	inventoryApi: InventoryApi['stock']
-	uomService: UomService
-	materialService: MaterialService
+	uomService: UomApi['service']
+	materialService: MaterialApi['service']
 }
 
 // ─── Deduction Engine ───
@@ -125,8 +125,8 @@ interface PlannedDeduction {
 }
 
 interface PlanCtx {
-	recipeService: RecipeService
-	materialService: MaterialService
+	recipeService: RecipeApi['service']
+	materialService: MaterialApi['service']
 	conversions: UomConversionDto[]
 	db: DbContext | undefined
 }

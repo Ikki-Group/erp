@@ -7,10 +7,13 @@ import type { SessionStore } from '@/shared/auth/session.port.ts'
 import { SESSION_TTL_DAYS } from '@/shared/config/index.ts'
 import { verifyPassword } from '@/shared/utils/index.ts'
 
-import type { AssignmentService, ComposedService, UserChangePasswordDto } from '@/modules/iam'
-import type { IUserRepo } from '@/modules/iam/user/user.repo.ts'
-import type { UserService } from '@/modules/iam/user/user.service.ts'
-import type { LocationService } from '@/modules/location/location.service.ts'
+import type {
+	AssignmentService,
+	ComposedService,
+	IamApi,
+	UserChangePasswordDto,
+} from '@/modules/iam'
+import type { LocationApi } from '@/modules/location/index.ts'
 
 import type {
 	LoginDto,
@@ -25,11 +28,11 @@ import type { ISessionRepo, SessionRow } from './session/session.repo.ts'
 // ─── Dependencies ───
 
 export interface AuthServiceDeps {
-	userRepo: IUserRepo
+	userRepo: IamApi['userRepo']
 	assignmentService: AssignmentService
-	userService: UserService
+	userService: IamApi['userService']
 	composedService: ComposedService
-	locationService: LocationService
+	locationService: LocationApi['service']
 	sessionStore: SessionStore
 	sessionRepo: ISessionRepo
 }

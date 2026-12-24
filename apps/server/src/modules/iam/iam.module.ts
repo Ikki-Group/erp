@@ -6,7 +6,6 @@ import type { ModuleDescriptor } from '@/shared/module/registry.ts'
 import type { UnitOfWork } from '@/shared/uow/uow.port.ts'
 
 import type { LocationApi } from '@/modules/location/index.ts'
-import type { LocationService } from '@/modules/location/location.service.ts'
 
 import { AssignmentRepo } from './assignment/assignment.repo.ts'
 import { AssignmentService } from './assignment/assignment.service.ts'
@@ -26,7 +25,7 @@ function isLocationApi(api: Record<string, unknown> | undefined): api is Locatio
 // ─── Dependencies ───
 
 interface IamModuleDeps {
-	locationService: LocationService
+	locationService: LocationApi['service']
 	uow: UnitOfWork
 	audit: AuditPort
 	sessionStore: SessionStore

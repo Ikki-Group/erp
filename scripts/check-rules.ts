@@ -10,6 +10,8 @@ interface Rule {
 	why: string
 	globs: string[]
 	pattern: RegExp
+	/** Optional extra filter: the line only counts as a violation when this returns true. */
+	when?: (file: string, line: string) => boolean
 	/** Files exempt from this rule, each with the reason. */
 	allow?: Record<string, string>
 }
@@ -20,6 +22,13 @@ const SERVER = 'apps/server/src/**/*.ts'
 const VENDORED =
 	/(^|\/)(components\/(ui|reui)\/|[^/]*\.test\.tsx?$|styles\.css$|routeTree\.gen\.ts$)/u
 
+/** True when `line` imports another module's internals (anything but its barrel) from inside `file`'s module. */
+function importsOtherModuleInternals(file: string, line: string): boolean {
+	const own = /^apps\/server\/src\/modules\/([^/]+)\//u.exec(file)?.[1]
+	const target = /'@\/modules\/([^/']+)\/([^']+)'/u.exec(line)
+	if (!own || !target || file.endsWith('.test.ts')) return false
+	return target[1] !== own && target[2] !== 'index.ts'
+}
 const RULES: Rule[] = [
 	{
 		id: 'no-aschild',
@@ -54,6 +63,15 @@ const RULES: Rule[] = [
 		globs: [SERVER],
 		pattern: /@sinclair\/typebox|import\s*\{[^}]*\bt\b[^}]*\}\s*from\s*'elysia'/u,
 	},
+	{
+		id: 'no-cross-module-deep-import',
+		why: 'A module reaches another only through its index.ts barrel (docs/server/01-architecture.md). Export an XApi type or the value from the barrel.',
+		globs: [SERVER],
+		pattern: /'@\/modules\//u,
+		when: importsOtherModuleInternals,
+		// Legacy deep imports, file-level. The list may only shrink.
+		allow: {},
+	},
 ]
 
 async function filesFor(rule: Rule): Promise<string[]> {
@@ -71,7 +89,7 @@ for (const rule of RULES) {
 		if (rule.allow && file in rule.allow) continue
 		const lines = (await Bun.file(file).text()).split('\n')
 		for (const [index, line] of lines.entries()) {
-			if (!rule.pattern.test(line)) continue
+			if (!rule.pattern.test(line) || (rule.when && !rule.when(file, line))) continue
 			failures += 1
 			console.error(`${file}:${index + 1}  [${rule.id}] ${rule.why}`)
 		}

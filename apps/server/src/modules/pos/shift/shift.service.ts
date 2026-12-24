@@ -9,7 +9,7 @@ import type { EntityRef } from '@/shared/types/utils.ts'
 import type { UnitOfWork } from '@/shared/uow/uow.port.ts'
 import { assertFound } from '@/shared/utils/index.ts'
 
-import type { LocationService } from '@/modules/location/location.service.ts'
+import type { LocationApi } from '@/modules/location/index.ts'
 
 import type {
 	ShiftCloseDto,
@@ -29,7 +29,7 @@ export class ShiftService {
 	constructor(
 		private readonly repo: IShiftRepo,
 		cacheClient: CacheClient,
-		private readonly locationService: LocationService,
+		private readonly locationService: LocationApi['service'],
 		private readonly uow: UnitOfWork,
 		private readonly audit: AuditPort,
 	) {

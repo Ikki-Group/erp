@@ -14,9 +14,9 @@ import type { UnitOfWork } from '@/shared/uow/uow.port.ts'
 import { assertFound } from '@/shared/utils/index.ts'
 
 import type { InventoryApi } from '@/modules/inventory/index.ts'
-import type { LocationService } from '@/modules/location/location.service.ts'
-import type { MaterialService } from '@/modules/material/material.service.ts'
-import type { UomService } from '@/modules/uom/uom.service.ts'
+import type { LocationApi } from '@/modules/location/index.ts'
+import type { MaterialApi } from '@/modules/material/index.ts'
+import type { UomApi } from '@/modules/uom/index.ts'
 
 import type {
 	ProductionOrderConfirmDto,
@@ -39,9 +39,9 @@ export interface ProductionServiceDeps {
 	uow: UnitOfWork
 	audit: AuditPort
 	inventoryApi: InventoryApi['stock']
-	locationService: LocationService
-	materialService: MaterialService
-	uomService: UomService
+	locationService: LocationApi['service']
+	materialService: MaterialApi['service']
+	uomService: UomApi['service']
 }
 
 // ─── Service ───
@@ -476,7 +476,7 @@ export class ProductionService {
 		if (fromUomId === toUomId) return
 
 		const conversions = await this.deps.uomService.getAllConversions()
-		const { resolveConversion } = await import('@/modules/uom/domain/uom.resolver.ts')
+		const { resolveConversion } = await import('@/modules/uom/index.ts')
 		const resolved = resolveConversion(fromUomId, toUomId, Qty.of('1'), conversions)
 		if (!resolved) {
 			throw ProductionError.uomNotConvertible(materialId, fromUomId, toUomId)
@@ -491,7 +491,7 @@ export class ProductionService {
 		if (fromUomId === toUomId) return { result: quantity }
 
 		const conversions = await this.deps.uomService.getAllConversions()
-		const { resolveConversion } = await import('@/modules/uom/domain/uom.resolver.ts')
+		const { resolveConversion } = await import('@/modules/uom/index.ts')
 		const resolved = resolveConversion(fromUomId, toUomId, quantity, conversions)
 		if (!resolved) {
 			throw ProductionError.uomNotConvertible(0, fromUomId, toUomId)

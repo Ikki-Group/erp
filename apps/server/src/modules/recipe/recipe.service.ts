@@ -16,10 +16,10 @@ import type { EntityRef } from '@/shared/types/utils.ts'
 import type { UnitOfWork } from '@/shared/uow/uow.port.ts'
 import { assertFound } from '@/shared/utils/index.ts'
 
-import type { MaterialService } from '@/modules/material/material.service.ts'
-import type { MenuItemDto } from '@/modules/menu/item/item.contract.ts'
-import { resolveConversion } from '@/modules/uom/domain/uom.resolver.ts'
-import type { UomService } from '@/modules/uom/uom.service.ts'
+import type { MaterialApi } from '@/modules/material/index.ts'
+import type { MenuItemDto } from '@/modules/menu/index.ts'
+import type { UomApi } from '@/modules/uom/index.ts'
+import { resolveConversion } from '@/modules/uom/index.ts'
 
 import type {
 	HppResponseDto,
@@ -41,8 +41,8 @@ export class RecipeService {
 	constructor(
 		private readonly repo: IRecipeRepo,
 		cacheClient: CacheClient,
-		private readonly materialService: MaterialService,
-		private readonly uomService: UomService,
+		private readonly materialService: MaterialApi['service'],
+		private readonly uomService: UomApi['service'],
 		private readonly itemGetById: (id: number, actor: Actor) => Promise<MenuItemDto>,
 		private readonly uow: UnitOfWork,
 		private readonly audit: AuditPort,

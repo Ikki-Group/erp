@@ -13,8 +13,8 @@ import type { EntityRef } from '@/shared/types/utils.ts'
 import type { UnitOfWork } from '@/shared/uow/uow.port.ts'
 import { assertFound } from '@/shared/utils/index.ts'
 
-import type { MaterialService } from '@/modules/material/material.service.ts'
-import type { UomService } from '@/modules/uom/uom.service.ts'
+import type { MaterialApi } from '@/modules/material/index.ts'
+import type { UomApi } from '@/modules/uom/index.ts'
 
 import type {
 	SupplierCreateDto,
@@ -44,8 +44,8 @@ export class SupplierService {
 	constructor(
 		private readonly repo: ISupplierRepo,
 		cacheClient: CacheClient,
-		private readonly materialService: MaterialService,
-		private readonly uomService: UomService,
+		private readonly materialService: MaterialApi['service'],
+		private readonly uomService: UomApi['service'],
 		deps: SupplierServiceDeps,
 	) {
 		this.cache = CacheService.createWithDefaultKeys(cacheClient, 'supplier')

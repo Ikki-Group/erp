@@ -7,7 +7,7 @@ import { Qty } from '@/shared/domain/qty.ts'
 import type { WithCursorResult, WithPaginationResult } from '@/shared/types/pagination.ts'
 import type { EntityRef } from '@/shared/types/utils.ts'
 
-import type { AssignmentService } from '@/modules/material/assignment/assignment.service.ts'
+import type { MaterialApi } from '@/modules/material/index.ts'
 
 import type {
 	BalanceKey,
@@ -46,7 +46,7 @@ export class StockService {
 	constructor(
 		private readonly repo: IStockRepo,
 		private readonly cache: CacheClient,
-		private readonly assignmentService: AssignmentService,
+		private readonly assignmentService: MaterialApi['assignmentService'],
 	) {}
 
 	// ─── Core Engine (called by other modules) ───

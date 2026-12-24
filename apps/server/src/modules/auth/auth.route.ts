@@ -9,7 +9,7 @@ import { res } from '@/shared/http/response.ts'
 import { EntityRefDto, z } from '@/shared/schema/index.ts'
 
 import { UserChangePasswordDto, UserProfileUpdateDto } from '@/modules/iam'
-import type { UserService } from '@/modules/iam/user/user.service.ts'
+import type { IamApi } from '@/modules/iam/index.ts'
 
 import {
 	LoginDto,
@@ -28,7 +28,7 @@ import {
 
 // ─── Route Factory ───
 
-export function createAuthRoute(service: AuthService, userService: UserService) {
+export function createAuthRoute(service: AuthService, userService: IamApi['userService']) {
 	return (
 		new Elysia({ prefix: '/auth', tags: ['Auth'] })
 			.use(rateLimitPlugin({ name: 'auth-login' }))

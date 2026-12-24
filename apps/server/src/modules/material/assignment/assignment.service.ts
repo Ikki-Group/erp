@@ -9,7 +9,7 @@ import type { MutationScope } from '@/shared/service/mutate.ts'
 import type { EntityRef } from '@/shared/types/utils.ts'
 import type { UnitOfWork } from '@/shared/uow/uow.port.ts'
 
-import type { LocationService } from '@/modules/location/location.service.ts'
+import type { LocationApi } from '@/modules/location/index.ts'
 
 import type { MaterialService } from '../material.service.ts'
 import type { MaterialAssignDto, MaterialLocationDto } from './assignment.contract.ts'
@@ -31,7 +31,7 @@ export class AssignmentService {
 		private readonly repo: IAssignmentRepo,
 		cacheClient: CacheClient,
 		private readonly materialService: MaterialService,
-		private readonly locationService: LocationService,
+		private readonly locationService: LocationApi['service'],
 		deps: AssignmentServiceDeps,
 	) {
 		this.cache = CacheService.createWithDefaultKeys(cacheClient, 'material-assignment')

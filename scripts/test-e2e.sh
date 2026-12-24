@@ -3,7 +3,7 @@
 # Single-command E2E test runner.
 # Usage: ./scripts/test-e2e.sh [playwright args...]
 #
-# 1. Resets + seeds the test database (.env.test)
+# 1. Resets + seeds the test database (fnox profile `test`, see docs/secrets/)
 # 2. Starts server (port 4101) and web (port 4102) in background
 # 3. Runs Playwright tests
 # 4. Cleans up background processes on exit
@@ -38,7 +38,7 @@ trap cleanup EXIT
 
 echo "🗄️  Resetting and seeding test database..."
 cd "$SERVER_DIR"
-NODE_ENV=test bun run scripts/db-scripts-helper.ts all
+NODE_ENV=test "$ROOT_DIR/scripts/with-secrets.sh" --profile test -- bun run scripts/db-scripts-helper.ts all
 echo ""
 
 # ─── Step 2: Start Server ───
@@ -46,7 +46,8 @@ echo ""
 echo "🚀 Starting server on port $TEST_SERVER_PORT..."
 cd "$SERVER_DIR"
 NODE_ENV=test PORT="$TEST_SERVER_PORT" CORS_ORIGINS="http://localhost:$TEST_WEB_PORT" \
-	bun run --env-file .env.test src/server.ts &
+	OTEL_LOGS_ENABLED=false LOG_LEVEL=error AUTH_RATE_LIMIT_ENABLED=false \
+	"$ROOT_DIR/scripts/with-secrets.sh" --profile test -- bun run src/server.ts &
 SERVER_PID=$!
 
 # ─── Step 3: Start Web ───

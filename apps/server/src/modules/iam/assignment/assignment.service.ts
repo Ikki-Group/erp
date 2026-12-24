@@ -14,7 +14,7 @@ import type { WithPaginationResult } from '@/shared/types/pagination.ts'
 import type { EntityRef } from '@/shared/types/utils.ts'
 import type { UnitOfWork } from '@/shared/uow/uow.port.ts'
 
-import type { LocationService } from '@/modules/location/location.service.ts'
+import type { LocationApi } from '@/modules/location/index.ts'
 
 import type {
 	AssignmentCreateDto,
@@ -27,7 +27,7 @@ import type { IAssignmentRepo } from './assignment.repo.ts'
 // ─── Dependencies ───
 
 export interface AssignmentDeps {
-	locationService: LocationService
+	locationService: LocationApi['service']
 	uow: UnitOfWork
 	audit: AuditPort
 }
