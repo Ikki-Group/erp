@@ -16,18 +16,18 @@ export interface PricingFormValues {
 export const PricingFormSchema = z.object({
 	materialId: SupplierMaterialCreateDto.shape.materialId
 		.nullable()
-		.refine((value) => value !== null, { error: 'Bahan wajib dipilih' }),
+		.refine((value) => value !== null, { error: 'Select a material' }),
 	unitPrice: SupplierMaterialCreateDto.shape.unitPrice,
 	uomId: SupplierMaterialCreateDto.shape.uomId
 		.nullable()
-		.refine((value) => value !== null, { error: 'Satuan wajib dipilih' }),
+		.refine((value) => value !== null, { error: 'Select a unit of measure' }),
 	minOrderQty: z
 		.string()
 		.trim()
 		.refine(
 			(value) =>
 				value === '' || SupplierMaterialCreateDto.shape.minOrderQty.safeParse(value).success,
-			{ error: 'Gunakan desimal seperti 0.5, atau kosongkan' },
+			{ error: 'Enter a decimal such as 0.5, or leave empty' },
 		),
 })
 

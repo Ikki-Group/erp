@@ -83,12 +83,12 @@ export type SupplierMaterialFilterDto = z.infer<typeof SupplierMaterialFilterDto
 export const SupplierMaterialCreateDto = z.object({
 	supplierId: zp.id,
 	materialId: zp.id,
-	unitPrice: zc.strTrim.regex(/^\d+(\.\d+)?$/u, 'Harus berupa angka desimal positif'),
+	unitPrice: zc.strTrim.regex(/^\d+(\.\d+)?$/u, 'Enter a positive decimal number'),
 	uomId: zp.id,
 	minOrderQty: z
 		.string()
 		.trim()
-		.regex(/^\d+(\.\d+)?$/u, 'Harus berupa angka desimal positif')
+		.regex(/^\d+(\.\d+)?$/u, 'Enter a positive decimal number')
 		.nullable()
 		.default(null),
 })
@@ -98,12 +98,12 @@ export type SupplierMaterialCreateDto = z.infer<typeof SupplierMaterialCreateDto
 
 export const SupplierMaterialUpdateDto = z.object({
 	id: zp.id,
-	unitPrice: zc.strTrim.regex(/^\d+(\.\d+)?$/u, 'Harus berupa angka desimal positif'),
+	unitPrice: zc.strTrim.regex(/^\d+(\.\d+)?$/u, 'Enter a positive decimal number'),
 	uomId: zp.id,
 	minOrderQty: z
 		.string()
 		.trim()
-		.regex(/^\d+(\.\d+)?$/u, 'Harus berupa angka desimal positif')
+		.regex(/^\d+(\.\d+)?$/u, 'Enter a positive decimal number')
 		.nullable()
 		.default(null),
 })

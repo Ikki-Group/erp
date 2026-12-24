@@ -25,7 +25,7 @@ export function SupplierLookupField({ activeOnly = true, ...props }: SupplierLoo
 	return (
 		<ResourceLookupField
 			adapter={activeOnly ? activeSupplierLookup : supplierLookup}
-			placeholder="Cari pemasok..."
+			placeholder="Search suppliers..."
 			{...props}
 		/>
 	)

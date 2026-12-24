@@ -23,8 +23,8 @@ export interface SupplierFormValues {
 
 /** Form-shape schema — see `docs/web/06-ui-patterns.md` for why this isn't `SupplierCreateDto` directly. */
 const SupplierFormSchema = z.object({
-	code: z.string().trim().min(1, 'Kode wajib diisi').max(50),
-	name: z.string().trim().min(2, 'Nama minimal 2 karakter').max(255),
+	code: z.string().trim().min(1, 'Enter a code').max(50),
+	name: z.string().trim().min(2, 'Enter at least 2 characters').max(255),
 	contactPerson: z.string().trim().max(255).default(''),
 	phone: z.string().trim().max(50).default(''),
 	email: z
@@ -32,11 +32,11 @@ const SupplierFormSchema = z.object({
 		.trim()
 		.max(255)
 		.refine((v) => v === '' || z.email().safeParse(v).success, {
-			error: 'Alamat email tidak valid',
+			error: 'Enter a valid email address',
 		})
 		.default(''),
 	address: z.string().trim().max(500).default(''),
-	paymentTerms: z.string().trim().regex(/^\d*$/u, 'Harus bilangan bulat hari').default(''),
+	paymentTerms: z.string().trim().regex(/^\d*$/u, 'Enter a whole number of days').default(''),
 	isActive: z.boolean(),
 })
 
@@ -77,7 +77,7 @@ export function toSupplierInput(values: SupplierFormValues): SupplierCreateDto {
 
 function supplierSaveError(error: unknown): unknown {
 	return isApiError(error) && error.status === 409
-		? new Error('Kode pemasok sudah ada. Gunakan kode lain.', { cause: error })
+		? new Error('This supplier code is already in use. Use another code.', { cause: error })
 		: error
 }
 
@@ -98,7 +98,7 @@ export function useSupplierForm({
 					: supplierResource.create.fetch(input),
 		},
 		toPayload: toSupplierInput,
-		successMessage: supplier ? 'Pemasok berhasil diperbarui.' : 'Pemasok berhasil dibuat.',
+		successMessage: supplier ? 'Supplier updated.' : 'Supplier created.',
 		mapError: supplierSaveError,
 		onSaved,
 	})
@@ -110,16 +110,16 @@ export type SupplierForm = ReturnType<typeof useSupplierForm>
 export function SupplierFormFields({ form }: { form: SupplierForm }) {
 	return (
 		<>
-			<FormSection title="Identitas" icon={<TruckIcon />}>
+			<FormSection title="Details" icon={<TruckIcon />}>
 				<div className="grid gap-5 sm:grid-cols-[12rem_minmax(0,1fr)]">
 					<form.AppField name="code">
-						{(field) => <field.TextField label="Kode" placeholder="mis. SUP-001" />}
+						{(field) => <field.TextField label="Code" placeholder="e.g. SUP-001" />}
 					</form.AppField>
 					<form.AppField name="name">
 						{(field) => (
 							<field.TextField
-								label="Nama"
-								placeholder="mis. PT Sumber Makmur"
+								label="Name"
+								placeholder="e.g. Prime Supply Co."
 								autoComplete="organization"
 							/>
 						)}
@@ -128,18 +128,18 @@ export function SupplierFormFields({ form }: { form: SupplierForm }) {
 			</FormSection>
 
 			<FormSection
-				title="Kontak"
-				description="Opsional. Dipakai tim pembelian untuk menghubungi pemasok."
+				title="Contact"
+				description="Optional. Your purchasing team uses these details to reach the supplier."
 				icon={<PhoneIcon />}
 			>
 				<div className="grid gap-5 sm:grid-cols-2">
 					<form.AppField name="contactPerson">
-						{(field) => <field.TextField label="Narahubung (opsional)" autoComplete="name" />}
+						{(field) => <field.TextField label="Contact person (optional)" autoComplete="name" />}
 					</form.AppField>
 					<form.AppField name="phone">
 						{(field) => (
 							<field.TextField
-								label="Telepon (opsional)"
+								label="Phone (optional)"
 								type="tel"
 								inputMode="tel"
 								autoComplete="tel"
@@ -150,7 +150,7 @@ export function SupplierFormFields({ form }: { form: SupplierForm }) {
 				<form.AppField name="email">
 					{(field) => (
 						<field.TextField
-							label="Email (opsional)"
+							label="Email (optional)"
 							type="email"
 							inputMode="email"
 							autoComplete="email"
@@ -158,17 +158,17 @@ export function SupplierFormFields({ form }: { form: SupplierForm }) {
 					)}
 				</form.AppField>
 				<form.AppField name="address">
-					{(field) => <field.TextField label="Alamat (opsional)" autoComplete="street-address" />}
+					{(field) => <field.TextField label="Address (optional)" autoComplete="street-address" />}
 				</form.AppField>
 			</FormSection>
 
-			<FormSection title="Pembayaran & status" icon={<WalletIcon />}>
+			<FormSection title="Payment and status" icon={<WalletIcon />}>
 				<form.AppField name="paymentTerms">
 					{(field) => (
 						<field.TextField
-							label="Termin pembayaran (opsional)"
-							description="Jumlah hari sampai tagihan jatuh tempo."
-							placeholder="mis. 30"
+							label="Payment terms (optional)"
+							description="Number of days until the invoice is due."
+							placeholder="e.g. 30"
 							inputMode="numeric"
 							className="text-right font-mono tabular-nums sm:max-w-32"
 						/>
@@ -177,8 +177,8 @@ export function SupplierFormFields({ form }: { form: SupplierForm }) {
 				<form.AppField name="isActive">
 					{(field) => (
 						<field.SwitchField
-							label="Aktif"
-							description="Pemasok nonaktif tidak muncul di pilihan pembelian."
+							label="Active"
+							description="Inactive suppliers do not appear in purchasing choices."
 						/>
 					)}
 				</form.AppField>

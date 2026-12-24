@@ -34,7 +34,7 @@ export function PricingForm({ supplierId, pricing, canSave, onSaved, onCancel }:
 		schema: PricingFormSchema,
 		mutation: {
 			mutationFn: (input: SupplierMaterialCreateDto | SupplierMaterialUpdateDto) => {
-				if (!canSave) throw new Error('Anda tidak memiliki izin untuk menyimpan harga pemasok.')
+				if (!canSave) throw new Error('You do not have permission to save supplier prices.')
 				return 'id' in input
 					? pricingResource.update.fetch(input)
 					: pricingResource.create.fetch(input)
@@ -42,7 +42,7 @@ export function PricingForm({ supplierId, pricing, canSave, onSaved, onCancel }:
 		},
 		toPayload: (values) =>
 			pricing ? toPricingUpdateInput(pricing.id, values) : toPricingCreateInput(supplierId, values),
-		successMessage: pricing ? 'Harga berhasil diperbarui.' : 'Harga berhasil ditambahkan.',
+		successMessage: pricing ? 'Price updated.' : 'Price added.',
 		onSaved,
 	})
 
@@ -55,27 +55,27 @@ export function PricingForm({ supplierId, pricing, canSave, onSaved, onCancel }:
 							<form.AppField name="materialId">
 								{() => (
 									<MaterialLookupField
-										label="Bahan"
+										label="Material"
 										disabled={!!pricing || !canSave || isSubmitting}
 										description={
-											pricing ? 'Bahan tidak dapat diubah untuk harga yang sudah ada.' : undefined
+											pricing ? 'Material cannot be changed for an existing price.' : undefined
 										}
 									/>
 								)}
 							</form.AppField>
 							<div className="grid min-w-0 gap-4 sm:grid-cols-2">
 								<form.AppField name="unitPrice">
-									{(field) => <field.CurrencyField label="Harga Satuan" />}
+									{(field) => <field.CurrencyField label="Unit price" />}
 								</form.AppField>
 								<form.AppField name="uomId">
-									{() => <UomLookupField label="Satuan" disabled={!canSave || isSubmitting} />}
+									{() => <UomLookupField label="Unit of measure" disabled={!canSave || isSubmitting} />}
 								</form.AppField>
 							</div>
 							<form.AppField name="minOrderQty">
 								{(field) => (
 									<field.TextField
-										label="Min. Jumlah Pesanan"
-										placeholder="Opsional"
+										label="Min. order quantity"
+										placeholder="Optional"
 										inputMode="decimal"
 										className="text-right font-mono tabular-nums"
 									/>
@@ -84,17 +84,17 @@ export function PricingForm({ supplierId, pricing, canSave, onSaved, onCancel }:
 						</fieldset>
 					)}
 				</form.Subscribe>
-				{!canSave && <p role="alert">Anda tidak memiliki izin untuk menyimpan harga pemasok.</p>}
+				{!canSave && <p role="alert">You do not have permission to save supplier prices.</p>}
 				<form.FormError />
 				{canSave ? (
 					<FormDialogFooter
 						onCancel={onCancel}
-						submitLabel={pricing ? 'Simpan Perubahan' : 'Tambah'}
+						submitLabel={pricing ? 'Save changes' : 'Add price'}
 					/>
 				) : (
 					<DialogFooter>
 						<Button type="button" variant="outline" onClick={onCancel}>
-							Batal
+							Cancel
 						</Button>
 					</DialogFooter>
 				)}

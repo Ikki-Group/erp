@@ -38,8 +38,8 @@ interface PricingLabelProps {
 }
 
 const KIND_LABELS: Record<PricingLabelProps['kind'], string> = {
-	Material: 'Bahan',
-	UoM: 'Satuan',
+	Material: 'Material',
+	UoM: 'Unit of measure',
 }
 
 function PricingLabel({ id, kind, record, isError, isFetching, retry }: PricingLabelProps) {
@@ -52,7 +52,7 @@ function PricingLabel({ id, kind, record, isError, isFetching, retry }: PricingL
 				</>
 			) : (
 				<TextCell
-					value={`${KIND_LABELS[kind]} #${id} — ${isError ? 'tidak tersedia' : 'memuat…'}`}
+					value={`${KIND_LABELS[kind]} #${id} — ${isError ? 'unavailable' : 'loading...'}`}
 					muted
 				/>
 			)}
@@ -62,10 +62,10 @@ function PricingLabel({ id, kind, record, isError, isFetching, retry }: PricingL
 					size="sm"
 					variant="outline"
 					disabled={isFetching}
-					aria-label={`Coba lagi ${KIND_LABELS[kind].toLowerCase()} #${id}`}
+					aria-label={`Retry ${KIND_LABELS[kind].toLowerCase()} #${id}`}
 					onClick={retry}
 				>
-					Muat ulang label
+					Reload label
 				</Button>
 			)}
 		</div>
@@ -109,13 +109,13 @@ function PricingUom({ id }: { id: number }) {
 const col = createEntityColumns<SupplierMaterialDto>()
 const baseColumns = [
 	col.text('materialId', {
-		header: 'Bahan',
+		header: 'Material',
 		size: 240,
 		enableSorting: false,
 		cell: ({ row }) => <PricingMaterial id={row.original.materialId} />,
 	}),
 	col.text('unitPrice', {
-		header: rightAlignedHeader('Harga Satuan'),
+		header: rightAlignedHeader('Unit price'),
 		size: 170,
 		enableSorting: false,
 		cell: ({ row }) => (
@@ -127,13 +127,13 @@ const baseColumns = [
 		),
 	}),
 	col.text('uomId', {
-		header: 'Satuan',
+		header: 'Unit of measure',
 		size: 100,
 		enableSorting: false,
 		cell: ({ row }) => <PricingUom id={row.original.uomId} />,
 	}),
 	col.text('minOrderQty', {
-		header: rightAlignedHeader('Min. Jumlah Pesanan'),
+		header: rightAlignedHeader('Min. order quantity'),
 		size: 140,
 		enableSorting: false,
 		cell: ({ row }) =>
@@ -165,7 +165,7 @@ interface PricingTableProps {
 /** Each supplier opens a new local pagination session; no dialog state enters the route URL. */
 export function PricingTable({ supplierId, permissions }: PricingTableProps) {
 	if (!permissions.read)
-		return <p role="alert">Anda tidak memiliki izin untuk melihat harga pemasok.</p>
+		return <p role="alert">You do not have permission to view supplier prices.</p>
 	return <SupplierPricingList key={supplierId} supplierId={supplierId} permissions={permissions} />
 }
 
@@ -194,10 +194,10 @@ function SupplierPricingList({ supplierId, permissions }: PricingTableProps) {
 			setEditing(true)
 			try {
 				await formDialog({
-					title: pricing ? 'Ubah Harga' : 'Tambah Harga Bahan',
+					title: pricing ? 'Edit price' : 'Add material price',
 					description: pricing
-						? 'Perbarui harga dan satuan pemesanan untuk bahan ini.'
-						: 'Tetapkan harga bahan dari pemasok ini.',
+						? 'Update the price and order unit for this material.'
+						: 'Set the material price for this supplier.',
 					className: 'max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg',
 					// oxlint-disable-next-line react/no-unstable-nested-components
 					content: ({ close }) => (
@@ -222,9 +222,9 @@ function SupplierPricingList({ supplierId, permissions }: PricingTableProps) {
 	const { run: handleRemove, isPending: removing } = useWorkflowAction<SupplierMaterialDto>({
 		availability: () => permissions.read && canDelete && !editorOpen.current,
 		confirmation: (pricing) => ({
-			title: 'Hapus harga?',
-			description: `Hapus harga untuk bahan #${pricing.materialId}? Tindakan ini tidak dapat dibatalkan.`,
-			confirmLabel: 'Hapus',
+			title: 'Delete price?',
+			description: `Delete the price for material #${pricing.materialId}? This action cannot be undone.`,
+			confirmLabel: 'Delete',
 			variant: 'destructive',
 		}),
 		execute: async (pricing) => {
@@ -235,7 +235,7 @@ function SupplierPricingList({ supplierId, permissions }: PricingTableProps) {
 				)
 			}
 		},
-		successMessage: 'Harga berhasil dihapus.',
+		successMessage: 'Price deleted.',
 	})
 
 	const columns = useMemo(
@@ -243,17 +243,17 @@ function SupplierPricingList({ supplierId, permissions }: PricingTableProps) {
 			[
 				...baseColumns,
 				col.actions({
-					label: 'Tindakan harga',
+					label: 'Price actions',
 					// oxlint-disable-next-line react/no-unstable-nested-components
 					getItems: (pricing) => [
 						canUpdate && {
-							label: 'Ubah',
+							label: 'Edit',
 							icon: <EditIcon />,
 							onClick: () => handleEdit(pricing),
 							disabled: editing || removing,
 						},
 						canDelete && {
-							label: 'Hapus',
+							label: 'Delete',
 							icon: <TrashIcon />,
 							onClick: () => handleRemove(pricing),
 							variant: 'destructive' as const,
@@ -274,19 +274,19 @@ function SupplierPricingList({ supplierId, permissions }: PricingTableProps) {
 	return (
 		<div className="min-w-0 space-y-3" aria-busy={list.isRefreshing}>
 			<div className="flex flex-wrap items-center justify-between gap-2">
-				<p className="text-xs text-muted-foreground">Harga dan jumlah minimum per bahan.</p>
+				<p className="text-xs text-muted-foreground">Prices and minimum order quantities per material.</p>
 				{canCreate && (
 					<Button size="sm" onClick={() => handleEdit()} disabled={editing || removing}>
 						<PlusIcon />
-						Tambah Harga
+						Add price
 					</Button>
 				)}
 			</div>
 			{list.state === 'refresh-error' && (
 				<div role="alert" className="flex flex-wrap items-center justify-between gap-2 text-sm">
-					<p>Gagal memuat ulang harga. Menampilkan hasil terakhir yang dimuat.</p>
+					<p>Could not reload prices. Showing the last loaded results.</p>
 					<Button size="sm" variant="outline" disabled={list.isRefreshing} onClick={list.retry}>
-						Coba lagi
+						Try again
 					</Button>
 				</div>
 			)}
@@ -300,10 +300,10 @@ function SupplierPricingList({ supplierId, permissions }: PricingTableProps) {
 				recordCount={list.recordCount}
 				isLoading={list.state === 'initial-loading'}
 				isError={list.state === 'initial-error'}
-				errorTitle="Gagal memuat harga"
-				errorMessage="Coba lagi untuk memuat harga bahan pemasok ini."
+				errorTitle="Could not load prices"
+				errorMessage="Try again to load prices for this supplier."
 				onRetry={list.retry}
-				emptyMessage="Belum ada data harga untuk pemasok ini."
+				emptyMessage="No prices yet for this supplier."
 				showPagination={false}
 			/>
 			<div className="flex flex-wrap items-center justify-end gap-2">
@@ -313,10 +313,10 @@ function SupplierPricingList({ supplierId, permissions }: PricingTableProps) {
 					disabled={search.page <= 1}
 					onClick={() => setSearch((current) => ({ ...current, page: current.page - 1 }))}
 				>
-					Sebelumnya
+					Previous
 				</Button>
 				<span className="text-xs text-muted-foreground">
-					Halaman {search.page} dari {totalPages}
+					Page {search.page} of {totalPages}
 				</span>
 				<Button
 					size="sm"
@@ -324,7 +324,7 @@ function SupplierPricingList({ supplierId, permissions }: PricingTableProps) {
 					disabled={search.page >= totalPages}
 					onClick={() => setSearch((current) => ({ ...current, page: current.page + 1 }))}
 				>
-					Berikutnya
+					Next
 				</Button>
 			</div>
 		</div>
