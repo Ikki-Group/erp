@@ -144,7 +144,7 @@ export const Confirm = createCallable<ConfirmProps, ConfirmResponse>(
 								onClick={() => close(true)}
 								className="w-full animate-in fade-in-0 zoom-in-95 duration-200 sm:w-auto"
 							>
-								Selesai
+								Done
 							</Button>
 						</DialogFooter>
 					)}

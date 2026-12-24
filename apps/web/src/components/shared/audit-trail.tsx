@@ -31,16 +31,16 @@ export interface AuditTrailProps {
 type StatusBadgeVariant = 'default' | 'info' | 'warning' | 'success' | 'destructive' | 'outline'
 
 const ACTION_LABELS: Record<string, string> = {
-	create: 'Dibuat',
-	update: 'Diperbarui',
-	delete: 'Dihapus',
-	confirm: 'Dikonfirmasi',
-	complete: 'Selesai',
-	ship: 'Dikirim',
-	receive: 'Diterima',
+	create: 'Created',
+	update: 'Updated',
+	delete: 'Deleted',
+	confirm: 'Confirmed',
+	complete: 'Completed',
+	ship: 'Shipped',
+	receive: 'Received',
 	void: 'Cancelled',
 	'close-other': 'Closed (by manager)',
-	'reset-password': 'Reset kata sandi',
+	'reset-password': 'Reset password',
 }
 
 const ACTION_VARIANTS: Record<string, StatusBadgeVariant> = {
