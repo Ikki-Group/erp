@@ -32,7 +32,7 @@ Tick through the one that matches. Details live in the numbered docs.
 
 ## Done
 
-- [ ] `bun run verify` and `bun run test` pass in `apps/server`.
+- [ ] `bun run verify` and `bun run test` pass in `apps/server`, and `bun run check:rules` at the root (bans TypeBox).
 - [ ] The changed path was called once for real.
 - [ ] One line appended to `WORKLOG.md`.
 - [ ] Committed per the `ikki-git` skill.

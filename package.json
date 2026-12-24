@@ -23,7 +23,8 @@
 		"format:check": "oxfmt --check .",
 		"knip": "bunx --bun knip",
 		"check-deps": "bun --filter @ikki/server check-deps",
-		"check": "bun run lint && bun run format:check && bun run knip",
+		"check:rules": "bun run scripts/check-rules.ts",
+		"check": "bun run lint && bun run format:check && bun run check:rules && bun run knip",
 		"clean": "rm -rf node_modules apps/web/node_modules apps/server/node_modules"
 	},
 	"devDependencies": {

@@ -43,7 +43,7 @@ Rules live in `DESIGN.md`, `docs/web/`, `docs/server/` and `docs/e2e/`; the skil
 
 `verify`, `build`, `db:*` exist per app, not at the root.
 
-- Root: `bun run dev:server`, `bun run dev:web`, `bun run lint`, `bun run check`, `bun run test:e2e` (resets the test DB and starts its own server and web).
+- Root: `bun run dev:server`, `bun run dev:web`, `bun run lint`, `bun run check` (lint, format, `check:rules`, knip), `bun run test:e2e` (resets the test DB and starts its own server and web).
 - Server: `bun run verify`, `bun run test`, `bun test <file>`, `bun run test:db:reset`.
 - Web: `bun run verify`.
 

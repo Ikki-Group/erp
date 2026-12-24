@@ -41,6 +41,6 @@ Load skill `ego-browser`. Start the apps with `bun run dev:server` and `bun run 
 
 ## Done
 
-- [ ] `bun run verify` passes in `apps/web`.
+- [ ] `bun run verify` passes in `apps/web`, and `bun run check:rules` at the root (bans `asChild`, `font-bold`, `rounded-2xl` and up, color literals in components).
 - [ ] A line is appended to `WORKLOG.md`.
 - [ ] Committed per skill `ikki-git`.
