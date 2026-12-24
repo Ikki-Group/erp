@@ -1,7 +1,5 @@
 import { API_URL, IS_MOCK_API } from '@/config/constant.ts'
 
-import { createMockClient } from '@/lib/mock/client.ts'
-
 import { getActiveLocationId } from './active-location.ts'
 
 export const TOKEN_STORAGE_KEY = 'ikki-session-token'
@@ -57,4 +55,17 @@ function createClient(baseUrl: string): ApiClient {
  * see `IS_MOCK_API` in `@/config/constant.ts`. Feature/route code never
  * branches on the mode; it only ever calls `httpClient`.
  */
-export const httpClient: ApiClient = IS_MOCK_API ? createMockClient() : createClient(API_URL)
+export const httpClient: ApiClient = IS_MOCK_API ? createLazyMockClient() : createClient(API_URL)
+// Dynamic import keeps the mock module and its fixtures out of the live bundle. The client
+// is already async, so loading the mock on first call changes nothing for callers.
+function createLazyMockClient(): ApiClient {
+	let mock: Promise<ApiClient> | undefined
+	const client = async (url: string, init?: RequestInit): Promise<Response> => {
+		// Inline env check so the bundler folds it and drops the mock chunk from live builds.
+		if (import.meta.env.VITE_API_MODE !== 'mock') throw new Error('mock client disabled')
+		mock ??= import('@/lib/mock/client.ts').then((m) => m.createMockClient())
+		return (await mock)(url, init)
+	}
+	Object.defineProperty(client, 'baseUrl', { value: 'mock://api', writable: false })
+	return client as ApiClient
+}
