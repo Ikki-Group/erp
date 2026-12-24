@@ -6,6 +6,8 @@
 bun run test:e2e                 # from the repo root
 bun run test:e2e login           # extra args go to Playwright (file filter, --grep, --headed)
 bun run test:e2e:headed          # same script, visible browser
+bun run test:e2e:ui              # same script, Playwright UI mode
+bun run test:e2e:debug           # same script, inspector
 ```
 
 `scripts/test-e2e.sh` does it all. You do **not** start the dev servers yourself.
@@ -21,7 +23,7 @@ Rate limiting is off in this setup (`AUTH_RATE_LIMIT_ENABLED=false`, and `NODE_E
 
 ## Run against the dev stack
 
-`bun run test:e2e:ui`, `test:e2e:debug` and `bun --filter e2e test` call Playwright directly. They skip the script, so they use the config default `http://localhost:4002` and expect `bun run dev:server` and `bun run dev:web` to be running. That is your **dev database**: the tests create real rows there and assume the seed users exist. Use this only when you accept that. Prefer the script.
+`bun --filter e2e <script>` (for example `test`, `test:headed`, `test:trace`) calls Playwright directly. It skips the script, so it uses the config default `http://localhost:4002` and expects `bun run dev:server` and `bun run dev:web` to be running. That is your **dev database**: the tests create real rows there and assume the seed users exist. Use it only when you accept that. Prefer the root `test:e2e*` scripts.
 
 ## Config (`apps/e2e/playwright.config.ts`)
 
