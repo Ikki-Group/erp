@@ -107,7 +107,7 @@ export function ModifierDialog({ open, onOpenChange, menuItem, onConfirm }: Modi
 		<Dialog open={open} onOpenChange={handleClose}>
 			<DialogContent className="sm:max-w-md">
 				<DialogHeader>
-					<DialogTitle>{menuItem?.name ?? 'Modifier'}</DialogTitle>
+					<DialogTitle>{menuItem?.name ?? 'Modifiers'}</DialogTitle>
 				</DialogHeader>
 
 				{detailQuery.isLoading ? (
@@ -117,16 +117,16 @@ export function ModifierDialog({ open, onOpenChange, menuItem, onConfirm }: Modi
 						<Skeleton className="h-8 w-full" />
 					</div>
 				) : modifierGroups.length === 0 ? (
-					<p className="text-xs text-muted-foreground">Tidak ada modifier untuk item ini.</p>
+					<p className="text-xs text-muted-foreground">This item has no modifiers.</p>
 				) : (
 					<div className="max-h-[60vh] space-y-4 overflow-y-auto">
 						{modifierGroups.map((group) => (
 							<div key={group.id} className="space-y-2">
 								<div className="flex items-center gap-2">
 									<Label className="text-xs font-semibold">{group.name}</Label>
-									{group.isRequired && <span className="text-xs text-destructive">Wajib</span>}
+									{group.isRequired && <span className="text-xs text-destructive">Required</span>}
 									{group.selectionType === 'multiple' && group.maxSelect && (
-										<span className="text-xs text-muted-foreground">(maks. {group.maxSelect})</span>
+										<span className="text-xs text-muted-foreground">(max. {group.maxSelect})</span>
 									)}
 								</div>
 
@@ -193,10 +193,10 @@ export function ModifierDialog({ open, onOpenChange, menuItem, onConfirm }: Modi
 
 				<DialogFooter>
 					<Button variant="outline" size="sm" onClick={handleClose}>
-						Batal
+						Cancel
 					</Button>
 					<Button size="sm" onClick={handleConfirm} disabled={!isValid || detailQuery.isLoading}>
-						Tambahkan
+						Add to order
 					</Button>
 				</DialogFooter>
 			</DialogContent>

@@ -54,13 +54,13 @@ export function OrderCart({
 	return (
 		<div className="flex h-full flex-col rounded-lg border bg-card">
 			<div className="border-b px-4 py-3">
-				<h3 className="font-heading text-sm font-semibold tracking-tight">Pesanan</h3>
+				<h3 className="font-heading text-sm font-semibold tracking-tight">Order</h3>
 			</div>
 
 			<ScrollArea className="flex-1 px-4">
 				{lines.length === 0 ? (
 					<div className="flex h-32 items-center justify-center text-muted-foreground">
-						Belum ada item
+						No items yet. Pick a menu item.
 					</div>
 				) : (
 					<div className="divide-y">
@@ -88,7 +88,7 @@ export function OrderCart({
 										<Button
 											variant="outline"
 											size="icon-sm"
-											aria-label={`Kurangi jumlah ${line.menuItemName}`}
+											aria-label={`Decrease quantity of ${line.menuItemName}`}
 											onClick={() => onUpdateQty(line.menuItemId, key, line.qty - 1)}
 											disabled={disabled}
 										>
@@ -100,7 +100,7 @@ export function OrderCart({
 										<Button
 											variant="outline"
 											size="icon-sm"
-											aria-label={`Tambah jumlah ${line.menuItemName}`}
+											aria-label={`Increase quantity of ${line.menuItemName}`}
 											onClick={() => onUpdateQty(line.menuItemId, key, line.qty + 1)}
 											disabled={disabled}
 										>
@@ -109,7 +109,7 @@ export function OrderCart({
 										<Button
 											variant="ghost"
 											size="icon-sm"
-											aria-label={`Hapus ${line.menuItemName}`}
+											aria-label={`Delete ${line.menuItemName}`}
 											onClick={() => onRemoveLine(line.menuItemId, key)}
 											disabled={disabled}
 										>
@@ -131,23 +131,23 @@ export function OrderCart({
 					<div className="flex justify-between">
 						<span className="font-sans text-muted-foreground">Subtotal</span>
 						<span className={subtotal === null ? 'text-muted-foreground' : undefined}>
-							{subtotal === null ? 'Dihitung saat bayar' : `Rp ${subtotal.toLocaleString('id-ID')}`}
+							{subtotal === null ? 'Calculated at payment' : `Rp ${subtotal.toLocaleString('id-ID')}`}
 						</span>
 					</div>
 					{discountAmount > 0 && (
 						<div className="flex justify-between text-success">
 							<span className="flex items-center gap-1 font-sans">
-								Diskon
+								Discount
 								{voucherCode && <span className="text-xs">({voucherCode})</span>}
 							</span>
 							<span>-Rp {discountAmount.toLocaleString('id-ID')}</span>
 						</div>
 					)}
 					<div className="flex justify-between">
-						<span className="font-sans text-muted-foreground">Pajak</span>
+						<span className="font-sans text-muted-foreground">Tax</span>
 						<span className={taxAmount === null ? 'text-muted-foreground' : undefined}>
 							{taxAmount === null
-								? 'Dihitung saat bayar'
+								? 'Calculated at payment'
 								: `Rp ${taxAmount.toLocaleString('id-ID')}`}
 						</span>
 					</div>
@@ -155,7 +155,7 @@ export function OrderCart({
 					<div className="flex justify-between text-sm font-semibold">
 						<span className="font-sans">Total</span>
 						<span className={total === null ? 'text-muted-foreground' : undefined}>
-							{total === null ? 'Dihitung saat bayar' : `Rp ${total.toLocaleString('id-ID')}`}
+							{total === null ? 'Calculated at payment' : `Rp ${total.toLocaleString('id-ID')}`}
 						</span>
 					</div>
 				</div>
@@ -168,11 +168,11 @@ export function OrderCart({
 						onClick={onOpenVoucher}
 						disabled={disabled || lines.length === 0}
 					>
-						{voucherCode ? 'Ganti Voucher' : 'Voucher'}
+						{voucherCode ? 'Change voucher' : 'Voucher'}
 					</Button>
 					{voucherCode && (
 						<Button variant="ghost" size="sm" onClick={onRemoveVoucher} disabled={disabled}>
-							Hapus
+							Remove
 						</Button>
 					)}
 				</div>
@@ -183,7 +183,7 @@ export function OrderCart({
 					onClick={onOpenPayment}
 					disabled={disabled || lines.length === 0}
 				>
-					Bayar
+					Pay
 				</Button>
 			</div>
 		</div>

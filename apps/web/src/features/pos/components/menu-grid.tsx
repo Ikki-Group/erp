@@ -55,7 +55,7 @@ export function MenuGrid({ onSelectItem }: MenuGridProps) {
 			<div className="relative">
 				<SearchIcon className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
 				<Input
-					placeholder="Cari menu..."
+					placeholder="Search menu..."
 					value={search}
 					onChange={(e) => setSearch(e.target.value)}
 					className="pl-9"
@@ -74,7 +74,7 @@ export function MenuGrid({ onSelectItem }: MenuGridProps) {
 						/>
 					}
 				>
-					Semua
+					All
 				</Badge>
 				{categories.map((cat) => (
 					<Badge
@@ -102,7 +102,7 @@ export function MenuGrid({ onSelectItem }: MenuGridProps) {
 						))}
 					</div>
 				) : items.length === 0 ? (
-					<EmptyState title="Tidak ada menu ditemukan" />
+					<EmptyState title="No menu items found" />
 				) : (
 					<div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
 						{items.map((item) => (

@@ -107,12 +107,12 @@ export function PaymentDialog({ open, onOpenChange, orderTotal, onConfirm }: Pay
 		<Dialog open={open} onOpenChange={handleClose}>
 			<DialogContent className="sm:max-w-md">
 				<DialogHeader>
-					<DialogTitle>Pembayaran</DialogTitle>
+					<DialogTitle>Payment</DialogTitle>
 				</DialogHeader>
 
 				<div className="space-y-4">
 					<div className="flex items-center justify-between rounded-lg bg-muted/50 p-3">
-						<span className="text-xs text-muted-foreground">Total Tagihan</span>
+						<span className="text-xs text-muted-foreground">Amount due</span>
 						<span className="text-sm font-semibold">Rp {orderTotal.toLocaleString('id-ID')}</span>
 					</div>
 
@@ -125,15 +125,15 @@ export function PaymentDialog({ open, onOpenChange, orderTotal, onConfirm }: Pay
 										<CurrencyInput
 											value={entry.amount || undefined}
 											onValueChange={(amount) => updateAmount(index, amount)}
-											placeholder="Jumlah"
-											aria-label={`Jumlah pembayaran ${entry.paymentMethodName}`}
+											placeholder="Amount"
+											aria-label={`Amount for ${entry.paymentMethodName}`}
 											className="h-ctl text-ui"
 										/>
 										{methods.find((m) => m.id === entry.paymentMethodId)?.type === 'digital' && (
 											<Input
 												value={entry.reference ?? ''}
 												onChange={(e) => updateReference(index, e.target.value)}
-												placeholder="Referensi (opsional)"
+												placeholder="Reference (optional)"
 												className="h-ctl text-ui"
 											/>
 										)}
@@ -141,7 +141,7 @@ export function PaymentDialog({ open, onOpenChange, orderTotal, onConfirm }: Pay
 									<Button
 										variant="ghost"
 										size="icon-sm"
-										aria-label={`Hapus pembayaran ${entry.paymentMethodName}`}
+										aria-label={`Remove payment ${entry.paymentMethodName}`}
 										onClick={() => removeEntry(index)}
 									>
 										<Trash2Icon className="text-destructive" />
@@ -152,7 +152,7 @@ export function PaymentDialog({ open, onOpenChange, orderTotal, onConfirm }: Pay
 					)}
 
 					<div>
-						<Label className="text-xs text-muted-foreground">Tambah Metode Pembayaran</Label>
+						<Label className="text-xs text-muted-foreground">Add payment method</Label>
 						<div className="mt-1.5 flex flex-wrap gap-1.5">
 							{methods
 								.filter((m) => m.isActive)
@@ -174,18 +174,18 @@ export function PaymentDialog({ open, onOpenChange, orderTotal, onConfirm }: Pay
 
 					<div className="space-y-1 text-xs">
 						<div className="flex justify-between">
-							<span className="text-muted-foreground">Dibayar</span>
+							<span className="text-muted-foreground">Paid</span>
 							<span>Rp {totalPaid.toLocaleString('id-ID')}</span>
 						</div>
 						{remaining > 0 && (
 							<div className="flex justify-between text-destructive">
-								<span>Kurang</span>
+								<span>Remaining</span>
 								<span>Rp {remaining.toLocaleString('id-ID')}</span>
 							</div>
 						)}
 						{change > 0 && (
 							<div className="flex justify-between font-medium text-success">
-								<span>Kembalian</span>
+								<span>Change</span>
 								<span>Rp {change.toLocaleString('id-ID')}</span>
 							</div>
 						)}
@@ -194,10 +194,10 @@ export function PaymentDialog({ open, onOpenChange, orderTotal, onConfirm }: Pay
 
 				<DialogFooter>
 					<Button variant="outline" size="sm" onClick={handleClose}>
-						Batal
+						Cancel
 					</Button>
 					<Button size="sm" onClick={handleConfirm} disabled={!canComplete}>
-						Selesaikan Pembayaran
+						Complete payment
 					</Button>
 				</DialogFooter>
 			</DialogContent>
