@@ -126,7 +126,7 @@ test.describe('Vouchers - CRUD', () => {
 	/** Search/filter vouchers */
 	test('can search vouchers', async ({ page, login }) => {
 		await login()
-		const code = `CARI-E2E-${uniqueSuffix()}`
+		const code = `SEARCH-E2E-${uniqueSuffix()}`
 		await createVoucher(page, { code, name: `Search Voucher E2E ${uniqueSuffix()}` })
 
 		await searchVoucher(page, code)
@@ -152,7 +152,7 @@ test.describe('Vouchers - CRUD', () => {
 	/** Edit an existing voucher */
 	test('can edit a voucher via action menu', async ({ page, login }) => {
 		await login()
-		const code = `UBAH-E2E-${uniqueSuffix()}`
+		const code = `EDIT-E2E-${uniqueSuffix()}`
 		await createVoucher(page, { code, name: `Edit Voucher E2E ${uniqueSuffix()}` })
 
 		const row = await searchVoucher(page, code)
@@ -170,7 +170,7 @@ test.describe('Vouchers - CRUD', () => {
 	/** Delete a voucher via action menu */
 	test('can delete a voucher via action menu', async ({ page, login }) => {
 		await login()
-		const code = `HAPUS-E2E-${uniqueSuffix()}`
+		const code = `DELETE-E2E-${uniqueSuffix()}`
 		await createVoucher(page, { code, name: `Delete Voucher E2E ${uniqueSuffix()}` })
 
 		const row = await searchVoucher(page, code)
