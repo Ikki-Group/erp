@@ -322,7 +322,7 @@ function TablesPage() {
 			<PageSection
 				id="simple-table"
 				title="Simple Table"
-				description="Plain HTML table primitives (Table/TableHeader/TableRow/TableCell) — for small static or editable-row tables that don't need DataTable's sorting/filtering/pagination (e.g. the stock-count entry grid in Opname). Reach for DataTable above for anything query-backed."
+				description="Plain HTML table primitives (Table/TableHeader/TableRow/TableCell) — for small static or editable-row tables that don't need DataTable's sorting/filtering/pagination (e.g. the entry grid for a stock count). Reach for DataTable above for anything query-backed."
 			>
 				<SimpleTableDemo />
 			</PageSection>
