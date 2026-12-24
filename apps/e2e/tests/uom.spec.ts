@@ -6,10 +6,10 @@ import { uniqueSuffix } from './helpers/test-data'
 /** Creates a unit through the full-page form and waits for the list. */
 async function createUnit(page: Page, code: string, name: string) {
 	await page.goto('/master/uom/new')
-	await page.getByLabel('Kode').fill(code)
-	await page.getByLabel('Nama').fill(name)
-	await page.getByRole('button', { name: 'Buat satuan', exact: true }).click()
-	await expect(page.getByText('Satuan berhasil dibuat.')).toBeVisible()
+	await page.getByLabel('Code').fill(code)
+	await page.getByLabel('Name').fill(name)
+	await page.getByRole('button', { name: 'Create UOM', exact: true }).click()
+	await expect(page.getByText('UOM created.')).toBeVisible()
 }
 
 test.describe('UoM - Unit CRUD', () => {
@@ -18,27 +18,27 @@ test.describe('UoM - Unit CRUD', () => {
 		await login()
 		await page.goto('/master/uom')
 
-		await expect(page.getByRole('heading', { name: 'Satuan' })).toBeVisible()
-		await expect(page.getByText('Kelola satuan dan faktor konversi.')).toBeVisible()
+		await expect(page.getByRole('heading', { name: 'UOM' })).toBeVisible()
+		await expect(page.getByText('Manage UOMs and conversion factors.')).toBeVisible()
 	})
 
 	/** Add Unit button is visible for authorized users */
-	test('shows Tambah Satuan button', async ({ page, login }) => {
+	test('shows Add UOM button', async ({ page, login }) => {
 		await login()
 		await page.goto('/master/uom')
 
-		await expect(page.getByRole('button', { name: 'Tambah Satuan' })).toBeVisible()
+		await expect(page.getByRole('button', { name: 'Add UOM' })).toBeVisible()
 	})
 
 	/** Add Unit navigates to the full-page create route */
-	test('navigates to the create page when clicking Tambah Satuan', async ({ page, login }) => {
+	test('navigates to the create page when clicking Add UOM', async ({ page, login }) => {
 		await login()
 		await page.goto('/master/uom')
 
-		await page.getByRole('button', { name: 'Tambah Satuan' }).click()
+		await page.getByRole('button', { name: 'Add UOM' }).click()
 
 		await expect(page).toHaveURL(/\/master\/uom\/new$/u)
-		await expect(page.getByRole('heading', { name: 'Tambah Satuan' })).toBeVisible()
+		await expect(page.getByRole('heading', { name: 'Add UOM' })).toBeVisible()
 	})
 
 	/** Create a new unit end-to-end via the full-page form */
@@ -47,7 +47,7 @@ test.describe('UoM - Unit CRUD', () => {
 
 		const suffix = uniqueSuffix()
 		const code = `uom-e2e-${suffix}`
-		await createUnit(page, code, `Satuan E2E ${suffix}`)
+		await createUnit(page, code, `UOM E2E ${suffix}`)
 
 		await expect(page).toHaveURL(/\/master\/uom(\?.*)?$/u)
 	})
@@ -58,10 +58,10 @@ test.describe('UoM - Unit CRUD', () => {
 
 		const suffix = uniqueSuffix()
 		const code = `uom-e2e-${suffix}`
-		await createUnit(page, code, `Satuan E2E ${suffix}`)
+		await createUnit(page, code, `UOM E2E ${suffix}`)
 
 		await page.goto('/master/uom')
-		await page.getByPlaceholder('Cari satuan...').fill(suffix)
+		await page.getByPlaceholder('Search UOMs...').fill(suffix)
 
 		await expect(page.getByRole('row', { name: new RegExp(code, 'u') })).toBeVisible()
 	})
@@ -72,24 +72,24 @@ test.describe('UoM - Unit CRUD', () => {
 
 		const suffix = uniqueSuffix()
 		const code = `uom-e2e-${suffix}`
-		await createUnit(page, code, `Satuan E2E ${suffix}`)
+		await createUnit(page, code, `UOM E2E ${suffix}`)
 
 		await page.goto(`/master/uom?q=${code}`)
 		await expect(page.getByRole('row', { name: new RegExp(code, 'u') })).toBeVisible()
 
 		await page.getByRole('button', { name: 'Actions' }).first().click()
-		await page.getByRole('menuitem', { name: 'Ubah' }).click()
+		await page.getByRole('menuitem', { name: 'Edit' }).click()
 
 		await expect(page).toHaveURL(/\/master\/uom\/\d+$/u)
-		await expect(page.getByRole('heading', { name: 'Ubah Satuan' })).toBeVisible()
+		await expect(page.getByRole('heading', { name: 'Edit UOM' })).toBeVisible()
 
-		const nameField = page.getByLabel('Nama')
+		const nameField = page.getByLabel('Name')
 		await nameField.clear()
-		await nameField.fill(`Satuan Ubah ${suffix}`)
+		await nameField.fill(`UOM Edited ${suffix}`)
 
-		await page.getByRole('button', { name: 'Simpan Perubahan' }).click()
+		await page.getByRole('button', { name: 'Save changes' }).click()
 
-		await expect(page.getByText('Satuan berhasil diperbarui.')).toBeVisible()
+		await expect(page.getByText('UOM updated.')).toBeVisible()
 	})
 
 	/** Delete a unit via action menu */
@@ -98,29 +98,29 @@ test.describe('UoM - Unit CRUD', () => {
 
 		const suffix = uniqueSuffix()
 		const code = `uom-e2e-${suffix}`
-		await createUnit(page, code, `Satuan E2E ${suffix}`)
+		await createUnit(page, code, `UOM E2E ${suffix}`)
 
 		await page.goto(`/master/uom?q=${code}`)
 		await expect(page.getByRole('row', { name: new RegExp(code, 'u') })).toBeVisible()
 
 		await page.getByRole('button', { name: 'Actions' }).first().click()
-		await page.getByRole('menuitem', { name: 'Hapus' }).click()
+		await page.getByRole('menuitem', { name: 'Delete' }).click()
 
-		await expect(page.getByText('Hapus satuan?')).toBeVisible()
-		await page.getByRole('dialog').getByRole('button', { name: 'Hapus' }).click()
+		await expect(page.getByText('Delete UOM?')).toBeVisible()
+		await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
 
-		await expect(page.getByText('Satuan berhasil dihapus.')).toBeVisible()
+		await expect(page.getByText('UOM deleted.')).toBeVisible()
 	})
 })
 
 test.describe('UoM - Conversions', () => {
 	/** Add Conversion button is visible */
-	test('shows Tambah Konversi button', async ({ page, login }) => {
+	test('shows Add conversion button', async ({ page, login }) => {
 		await login()
 		await page.goto('/master/uom')
 
-		await expect(page.getByRole('button', { name: 'Tambah Konversi' })).toBeVisible()
-		await expect(page.getByText('Konversi', { exact: true })).toBeVisible()
+		await expect(page.getByRole('button', { name: 'Add conversion' })).toBeVisible()
+		await expect(page.getByText('Conversions', { exact: true })).toBeVisible()
 	})
 
 	/** Create a conversion between two units */
@@ -130,27 +130,27 @@ test.describe('UoM - Conversions', () => {
 		// Seed conversions already cover every same-category pair of the seeded
 		// units, so create a fresh quantity unit first (the form defaults to it).
 		const suffix = uniqueSuffix()
-		const unitName = `Satuan Konversi ${suffix}`
+		const unitName = `UOM Conversion ${suffix}`
 		await createUnit(page, `uom-konv-${suffix}`, unitName)
 
 		await page.goto('/master/uom')
 
-		await page.getByRole('button', { name: 'Tambah Konversi' }).click()
-		await expect(page.getByRole('heading', { name: 'Tambah Konversi' })).toBeVisible()
+		await page.getByRole('button', { name: 'Add conversion' }).click()
+		await expect(page.getByRole('heading', { name: 'Add conversion' })).toBeVisible()
 
-		await page.getByRole('combobox', { name: 'Dari Satuan' }).fill('Pieces')
+		await page.getByRole('combobox', { name: 'From UOM' }).fill('Pieces')
 		await page.getByRole('option', { name: /Pieces/u }).click()
 
-		await page.getByRole('combobox', { name: 'Ke Satuan' }).fill(unitName)
+		await page.getByRole('combobox', { name: 'To UOM' }).fill(unitName)
 		await page.getByRole('option', { name: new RegExp(unitName, 'u') }).click()
 
-		await page.getByLabel('Faktor').fill('12')
+		await page.getByLabel('Factor').fill('12')
 		await page
 			.getByRole('dialog')
-			.getByRole('button', { name: 'Buat konversi', exact: true })
+			.getByRole('button', { name: 'Create conversion', exact: true })
 			.click()
 
-		await expect(page.getByText('Konversi berhasil dibuat.')).toBeVisible()
+		await expect(page.getByText('Conversion created.')).toBeVisible()
 	})
 
 	/** Delete a conversion */
@@ -158,13 +158,13 @@ test.describe('UoM - Conversions', () => {
 		await login()
 		await page.goto('/master/uom')
 
-		const deleteButton = page.getByRole('button', { name: 'Hapus konversi' }).first()
+		const deleteButton = page.getByRole('button', { name: 'Delete conversion' }).first()
 		await expect(deleteButton).toBeVisible()
 		await deleteButton.click()
 
-		await expect(page.getByText('Hapus konversi?')).toBeVisible()
-		await page.getByRole('dialog').getByRole('button', { name: 'Hapus' }).click()
+		await expect(page.getByText('Delete conversion?')).toBeVisible()
+		await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
 
-		await expect(page.getByText('Konversi berhasil dihapus.')).toBeVisible()
+		await expect(page.getByText('Conversion deleted.')).toBeVisible()
 	})
 })
