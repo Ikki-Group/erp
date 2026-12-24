@@ -11,16 +11,18 @@ If code and docs disagree, the code wins; fix the doc. This file beats any skill
 
 ## Skills
 
-| Task                      | Skill             |
-| ------------------------- | ----------------- |
-| Anything in `apps/web`    | `ikki-web`        |
-| Anything in `apps/server` | `ikki-server`     |
-| Commit, branch, push      | `ikki-git`        |
-| Browser automation, UI QA | `ego-browser`     |
-| Playwright, `apps/e2e`    | `ikki-e2e`        |
-| Hard bug or regression    | `diagnosing-bugs` |
+| Task                          | Skill             |
+| ----------------------------- | ----------------- |
+| Anything in `apps/web`        | `ikki-web`        |
+| Anything in `apps/server`     | `ikki-server`     |
+| Commit, branch, push          | `ikki-git`        |
+| Browser automation, UI QA     | `ego-browser`     |
+| Playwright, `apps/e2e`        | `ikki-e2e`        |
+| Review a diff, branch or PR   | `ikki-review`     |
+| Release, deploy, CI, rollback | `ikki-release`    |
+| Hard bug or regression        | `diagnosing-bugs` |
 
-Rules live in `DESIGN.md`, `docs/web/`, `docs/server/` and `docs/e2e/`; the skills route to them.
+Rules live in `DESIGN.md`, `docs/web/`, `docs/server/`, `docs/e2e/` and `docs/release/`; the skills route to them.
 
 ## Hard rules
 

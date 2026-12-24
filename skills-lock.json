@@ -1,12 +1,5 @@
 {
   "skills": {
-    "code-review": {
-      "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
-      "computedHash": "1bcd7a01fbe7aac807def8ae9248b2c30ee8ccf0c4b66971de1b2f44eb8fcd9f",
-      "skillPath": "skills/engineering/code-review/SKILL.md",
-      "source": "mattpocock/skills",
-      "sourceType": "github"
-    },
     "diagnosing-bugs": {
       "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
       "computedHash": "87c78ae966e591f9ceb177789cc5cc9de69277cd26679ffd36ca5300f430d513",
