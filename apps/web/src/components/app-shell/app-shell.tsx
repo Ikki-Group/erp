@@ -20,7 +20,7 @@ export function AppShell({ children }: AppShellProps) {
 				href="#main-content"
 				className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:shadow-md focus:ring-1 focus:ring-ring"
 			>
-				Lewati ke konten
+				Skip to content
 			</a>
 			<SidebarNav onOpenCommand={() => setCommandOpen(true)} />
 			<SidebarInset className="min-h-0 overflow-hidden contain-inline-size">

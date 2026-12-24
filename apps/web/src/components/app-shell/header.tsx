@@ -43,7 +43,9 @@ export function AppHeader() {
 				.toUpperCase()
 		: '??'
 
-	const displayLocation = isConsolidated ? 'Semua Lokasi' : (activeLocation?.name ?? 'Semua Lokasi')
+	const displayLocation = isConsolidated
+		? 'All locations'
+		: (activeLocation?.name ?? 'All locations')
 
 	return (
 		<header className="z-10 flex h-14 min-w-0 shrink-0 items-center gap-2 border-b bg-background px-3 sm:px-4">
@@ -59,7 +61,7 @@ export function AppHeader() {
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="start" sideOffset={8}>
 					<DropdownMenuItem onClick={() => switchLocation(null)}>
-						<span className="flex-1">Semua Lokasi</span>
+						<span className="flex-1">All locations</span>
 						{isConsolidated && <CheckIcon className="ml-2" />}
 					</DropdownMenuItem>
 					{locations.length > 0 && <DropdownMenuSeparator />}
@@ -74,7 +76,7 @@ export function AppHeader() {
 
 			{/* Screen reader announcement for location changes */}
 			<div className="sr-only" aria-live="polite" aria-atomic="true">
-				Lokasi aktif: {displayLocation}
+				Active location: {displayLocation}
 			</div>
 
 			<div className="flex-1" />
@@ -83,41 +85,41 @@ export function AppHeader() {
 			<DropdownMenu>
 				<DropdownMenuTrigger
 					className="flex min-h-9 min-w-9 items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none hover:bg-accent"
-					aria-label={`Buka menu pengguna untuk ${user?.name ?? 'Pengguna'}`}
+					aria-label={`Open user menu for ${user?.name ?? 'User'}`}
 				>
 					<Avatar size="sm">
 						<AvatarFallback>{initials}</AvatarFallback>
 					</Avatar>
-					<span className="hidden md:inline">{user?.name ?? 'Pengguna'}</span>
+					<span className="hidden md:inline">{user?.name ?? 'User'}</span>
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="end" sideOffset={8}>
 					<DropdownMenuRadioGroup
 						value={theme ?? 'system'}
 						onValueChange={(value) => setTheme(value)}
 					>
-						<DropdownMenuLabel>Tema</DropdownMenuLabel>
+						<DropdownMenuLabel>Theme</DropdownMenuLabel>
 						<DropdownMenuRadioItem value="light">
 							<SunIcon />
-							Terang
+							Light
 						</DropdownMenuRadioItem>
 						<DropdownMenuRadioItem value="dark">
 							<MoonIcon />
-							Gelap
+							Dark
 						</DropdownMenuRadioItem>
 						<DropdownMenuRadioItem value="system">
 							<MonitorIcon />
-							Sistem
+							System
 						</DropdownMenuRadioItem>
 					</DropdownMenuRadioGroup>
 					<DropdownMenuSeparator />
 					<DropdownMenuItem render={<Link to="/account" />}>
 						<UserIcon />
-						Profil
+						Profile
 					</DropdownMenuItem>
 					<DropdownMenuSeparator />
 					<DropdownMenuItem onClick={() => logout()}>
 						<LogOutIcon />
-						Keluar
+						Sign out
 					</DropdownMenuItem>
 				</DropdownMenuContent>
 			</DropdownMenu>

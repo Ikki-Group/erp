@@ -37,7 +37,7 @@ export function CommandMenu({ open, onOpenChange }: CommandMenuProps) {
 			open={open}
 			onOpenChange={onOpenChange}
 			actions={actions}
-			placeholder="Cari halaman…"
+			placeholder="Search pages…"
 		/>
 	)
 }

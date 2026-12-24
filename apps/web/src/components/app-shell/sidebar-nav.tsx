@@ -56,47 +56,47 @@ export type NavGroup = {
 
 const navGroups: readonly NavGroup[] = [
 	{
-		label: 'Ringkasan',
-		items: [{ title: 'Dasbor', icon: GaugeIcon, href: '/' }],
+		label: 'Overview',
+		items: [{ title: 'Dashboard', icon: GaugeIcon, href: '/' }],
 	},
 	{
-		label: 'Kasir',
+		label: 'POS',
 		items: [
 			{
-				title: 'Pesanan Baru',
+				title: 'New order',
 				icon: ShoppingCartIcon,
 				href: '/pos/new-order',
 				anyOf: ['order.create', 'order.read'],
 			},
 			{
-				title: 'Riwayat Pesanan',
+				title: 'Order history',
 				icon: ReceiptTextIcon,
 				href: '/pos/orders',
 				anyOf: ['order.read'],
 			},
 			{ title: 'Shift', icon: ClockIcon, href: '/pos/shifts', anyOf: ['shift.read', 'shift.open'] },
-			{ title: 'Meja', icon: ArmchairIcon, href: '/pos/tables', anyOf: ['table.manage'] },
+			{ title: 'Tables', icon: ArmchairIcon, href: '/pos/tables', anyOf: ['table.manage'] },
 			{ title: 'Voucher', icon: TicketIcon, href: '/pos/vouchers', anyOf: ['voucher.manage'] },
 		],
 	},
 	{
-		label: 'Inventori',
+		label: 'Inventory',
 		items: [
-			{ title: 'Stok', icon: PackageIcon, href: '/inventory/stock', anyOf: ['stock.read'] },
+			{ title: 'Stock', icon: PackageIcon, href: '/inventory/stock', anyOf: ['stock.read'] },
 			{
-				title: 'Penerimaan Barang',
+				title: 'Goods receipts',
 				icon: TruckIcon,
 				href: '/inventory/receiving',
 				anyOf: ['receiving.read'],
 			},
 			{
-				title: 'Transfer Stok',
+				title: 'Stock transfers',
 				icon: ClipboardListIcon,
 				href: '/inventory/transfers',
 				anyOf: ['transfer.read'],
 			},
 			{
-				title: 'Stok Opname',
+				title: 'Stock count',
 				icon: ClipboardCheckIcon,
 				href: '/inventory/opname',
 				anyOf: ['opname.read', 'opname.create'],
@@ -104,20 +104,20 @@ const navGroups: readonly NavGroup[] = [
 		],
 	},
 	{
-		label: 'Data Master',
+		label: 'Master data',
 		items: [
-			{ title: 'Bahan', icon: BoxesIcon, href: '/master/materials', anyOf: ['material.read'] },
-			{ title: 'Pemasok', icon: TruckIcon, href: '/master/suppliers', anyOf: ['supplier.read'] },
-			{ title: 'Satuan', icon: RulerIcon, href: '/master/uom', anyOf: ['uom.read'] },
+			{ title: 'Materials', icon: BoxesIcon, href: '/master/materials', anyOf: ['material.read'] },
+			{ title: 'Suppliers', icon: TruckIcon, href: '/master/suppliers', anyOf: ['supplier.read'] },
+			{ title: 'UOM', icon: RulerIcon, href: '/master/uom', anyOf: ['uom.read'] },
 			{
 				title: 'Menu',
 				icon: UtensilsCrossedIcon,
 				href: '/master/menu',
 				anyOf: ['item.read', 'category.read', 'modifier.read'],
 			},
-			{ title: 'Resep', icon: ChefHatIcon, href: '/master/recipes', anyOf: ['recipe.read'] },
+			{ title: 'Recipes', icon: ChefHatIcon, href: '/master/recipes', anyOf: ['recipe.read'] },
 			{
-				title: 'Metode Pembayaran',
+				title: 'Payment methods',
 				icon: WalletIcon,
 				href: '/master/payment-methods',
 				anyOf: ['payment-method.read'],
@@ -125,17 +125,22 @@ const navGroups: readonly NavGroup[] = [
 		],
 	},
 	{
-		label: 'Administrasi',
+		label: 'Administration',
 		items: [
-			{ title: 'Perusahaan', icon: StoreIcon, href: '/settings/company', anyOf: ['company.read'] },
-			{ title: 'Lokasi', icon: MapPinIcon, href: '/settings/locations', anyOf: ['location.read'] },
+			{ title: 'Company', icon: StoreIcon, href: '/settings/company', anyOf: ['company.read'] },
 			{
-				title: 'Kontrol Akses',
+				title: 'Locations',
+				icon: MapPinIcon,
+				href: '/settings/locations',
+				anyOf: ['location.read'],
+			},
+			{
+				title: 'Access control',
 				icon: ShieldCheckIcon,
 				href: '/settings/access-control',
 				anyOf: ['iam.read'],
 			},
-			{ title: 'Log Audit', icon: HistoryIcon, href: '/settings/audit', anyOf: ['audit.read'] },
+			{ title: 'Audit log', icon: HistoryIcon, href: '/settings/audit', anyOf: ['audit.read'] },
 		],
 	},
 ]
@@ -189,11 +194,11 @@ export function SidebarNav({ onOpenCommand }: { onOpenCommand: () => void }) {
 						<SidebarMenuButton
 							onClick={onOpenCommand}
 							aria-keyshortcuts="Meta+K Control+K"
-							tooltip="Cari (⌘K)"
+							tooltip="Search (⌘K)"
 							className="h-10 bg-sidebar-accent/50 text-sm text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground md:h-8 md:text-xs"
 						>
 							<SearchIcon />
-							<span>Cari…</span>
+							<span>Search…</span>
 							<KbdGroup className="ml-auto hidden group-data-[collapsible=icon]:hidden md:inline-flex">
 								<Kbd className="bg-sidebar-accent text-sidebar-foreground/70">⌘</Kbd>
 								<Kbd className="bg-sidebar-accent text-sidebar-foreground/70">K</Kbd>
