@@ -30,7 +30,7 @@ export interface ActionMenuProps {
 
 export function ActionMenu({
 	items,
-	label = 'Tindakan',
+	label = 'Actions',
 	align = 'end',
 	className,
 }: ActionMenuProps) {

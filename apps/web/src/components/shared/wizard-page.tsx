@@ -58,7 +58,7 @@ export interface WizardPageProps {
  * const form = useReceivingWizard({ onSubmit: ... })
  * <form.AppForm>
  *   <WizardPage
- *     title="Buat Penerimaan"
+ *     title="Create goods receipt"
  *     form={form}
  *     steps={[
  *       { title: 'Supplier', content: <ReceivingStepSupplier form={form} />, isValid: ... },
@@ -76,8 +76,8 @@ export function WizardPage({
 	form,
 	steps,
 	onCancel,
-	submitLabel = 'Simpan',
-	cancelLabel = 'Batal',
+	submitLabel = 'Save changes',
+	cancelLabel = 'Cancel',
 	className,
 }: WizardPageProps) {
 	const router = useRouter()
@@ -152,11 +152,11 @@ export function WizardPage({
 
 				<div className="sticky bottom-0 -mx-2 flex items-center justify-end gap-2 border-t bg-background/95 px-2 py-4 backdrop-blur">
 					<Button type="button" variant="outline" onClick={handleBack} disabled={isSubmitting}>
-						{activeStep === 1 ? cancelLabel : 'Kembali'}
+						{activeStep === 1 ? cancelLabel : 'Back'}
 					</Button>
 					<Button type="button" onClick={handleNext} disabled={isSubmitting || !canAdvance}>
 						{isSubmitting && <Spinner className="size-3.5" />}
-						{isLastStep ? submitLabel : 'Lanjut'}
+						{isLastStep ? submitLabel : 'Next'}
 					</Button>
 				</div>
 			</form>

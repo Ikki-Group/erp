@@ -18,7 +18,7 @@ function Body({ gate }: { gate: Promise<void> }) {
 	})
 	return (
 		<FormRoot form={form}>
-			<button type="submit">Kirim</button>
+			<button type="submit">Send</button>
 		</FormRoot>
 	)
 }
@@ -32,7 +32,7 @@ describe('FormDialog with render-prop content', () => {
 		let result: boolean | undefined
 		const closed = formDialog({ title: 'Dialog uji', content: () => <Body gate={gate} /> })
 		void closed.then((value) => (result = value))
-		const submit = await screen.findByRole('button', { name: 'Kirim' })
+		const submit = await screen.findByRole('button', { name: 'Send' })
 		fireEvent.click(submit)
 		await new Promise((resolve) => setTimeout(resolve, 20))
 		fireEvent.keyDown(document.body, { key: 'Escape' })
@@ -43,7 +43,7 @@ describe('FormDialog with render-prop content', () => {
 			release()
 			await gate
 		})
-		await waitFor(() => expect(screen.getByRole('button', { name: 'Kirim' })).toBeTruthy())
+		await waitFor(() => expect(screen.getByRole('button', { name: 'Send' })).toBeTruthy())
 		fireEvent.keyDown(document.body, { key: 'Escape' })
 		await waitFor(() => expect(result).toBe(false))
 	})

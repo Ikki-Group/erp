@@ -19,7 +19,7 @@ export function MasterDetailPage({
 	detail,
 	selectedId,
 	onSelectedIdChange,
-	backLabel = 'Kembali ke daftar',
+	backLabel = 'Back to list',
 	className,
 }: MasterDetailPageProps) {
 	return (

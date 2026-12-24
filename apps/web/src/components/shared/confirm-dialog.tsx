@@ -26,8 +26,8 @@ interface ConfirmDialogProps {
 export function ConfirmDialog({
 	title,
 	description,
-	confirmLabel = 'Konfirmasi',
-	cancelLabel = 'Batal',
+	confirmLabel = 'Confirm',
+	cancelLabel = 'Cancel',
 	variant = 'default',
 	onConfirm,
 	disabled,

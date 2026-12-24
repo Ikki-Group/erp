@@ -41,7 +41,7 @@ export function LocationChoices() {
 export function LocationRequiredPage({
 	title,
 	description,
-	message = 'Pilih lokasi aktif untuk melanjutkan.',
+	message = 'Select an active location to continue.',
 	icon,
 	children,
 }: LocationRequiredPageProps) {
@@ -49,7 +49,7 @@ export function LocationRequiredPage({
 		<PageShell title={title} description={description}>
 			{children ?? (
 				<EmptyState
-					title="Pilih lokasi"
+					title="Select a location"
 					description={message}
 					icon={icon ?? <MapPinIcon />}
 					action={<LocationChoices />}

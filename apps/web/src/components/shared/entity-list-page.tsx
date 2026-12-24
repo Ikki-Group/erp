@@ -69,15 +69,15 @@ export function EntityListPage<TFeatures extends TableFeatures, TData extends ob
 						role="alert"
 						className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-destructive/20 bg-destructive/5 p-3 text-sm"
 					>
-						<p>Gagal memuat ulang daftar ini. Menampilkan hasil terakhir yang dimuat.</p>
+						<p>Could not reload this list. Showing the last results that loaded.</p>
 						<Button size="sm" variant="outline" disabled={list.isRefreshing} onClick={list.retry}>
-							Coba lagi
+							Try again
 						</Button>
 					</div>
 				)}
 				{list.isRefreshing && (
 					<p role="status" className="text-xs text-muted-foreground">
-						Memuat ulang…
+						Reloading…
 					</p>
 				)}
 				{showRecordEmpty || list.state === 'initial-error' ? (

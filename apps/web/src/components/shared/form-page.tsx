@@ -39,8 +39,8 @@ export function FormPage({
 	actions,
 	children,
 	onCancel,
-	submitLabel = 'Simpan',
-	cancelLabel = 'Batal',
+	submitLabel = 'Save changes',
+	cancelLabel = 'Cancel',
 	readOnly = false,
 	aside,
 	className,
@@ -67,7 +67,7 @@ export function FormPage({
 		>
 			{children}
 
-			{/* Read-only pages have no footer: the top "Kembali" is the only way out.
+			{/* Read-only pages have no footer: the top "Back" is the only way out.
 			    Negative bottom offset cancels <main>'s padding (p-4 sm:p-6) so the bar sits flush with the viewport edge. */}
 			{(!readOnly || actions) && (
 				<div className="sticky -bottom-4 z-10 flex flex-wrap items-center justify-end gap-2 border-t bg-background pt-4 pb-4 max-sm:*:flex-1 sm:-bottom-6 sm:pb-6">
@@ -97,7 +97,7 @@ export function FormPage({
 			<div className="space-y-1">
 				<Button variant="ghost" size="sm" className="-ml-2 gap-1.5" onClick={handleCancel}>
 					<ArrowLeftIcon />
-					Kembali
+					Back
 				</Button>
 				<h1 className="font-heading text-lg font-semibold tracking-tight">{title}</h1>
 				{description && <p className="text-xs text-muted-foreground">{description}</p>}

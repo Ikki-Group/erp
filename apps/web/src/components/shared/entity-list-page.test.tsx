@@ -56,7 +56,7 @@ it('keeps header actions and search available for initial failures without an em
 	expect(screen.getByRole('button', { name: 'Add Material' })).toBeTruthy()
 	expect(screen.getByRole('textbox', { name: 'Search materials' })).toBeTruthy()
 	expect(screen.queryByText('No materials yet')).toBeNull()
-	fireEvent.click(screen.getByRole('button', { name: /coba lagi|muat ulang/iu }))
+	fireEvent.click(screen.getByRole('button', { name: /try again|reloading/iu }))
 	expect(retries).toBe(1)
 })
 
@@ -78,8 +78,8 @@ it('renders retained rows with an inline retry after a refresh failure', () => {
 		/>,
 	)
 	expect(screen.getByText('Coffee beans')).toBeTruthy()
-	expect(screen.getByRole('alert').textContent).toContain('hasil terakhir yang dimuat')
-	fireEvent.click(screen.getByRole('button', { name: 'Coba lagi' }))
+	expect(screen.getByRole('alert').textContent).toContain('last results that loaded')
+	fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
 	expect(retries).toBe(1)
 })
 

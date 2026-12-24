@@ -109,7 +109,7 @@ export function FileUpload({
 					<UploadIcon />
 				</IconTile>
 				<p className="text-sm font-medium">
-					<span className="text-primary">Klik untuk mengunggah</span> atau seret ke sini
+					<span className="text-primary">Click to upload</span> or drag and drop here
 				</p>
 				{description && <p className="text-xs text-muted-foreground">{description}</p>}
 				<input
@@ -148,7 +148,7 @@ export function FileUpload({
 								{onRemove && (
 									<AttachmentActions>
 										<AttachmentAction
-											aria-label={`Hapus ${item.name}`}
+											aria-label={`Delete ${item.name}`}
 											onClick={() => onRemove(item.id)}
 										>
 											<XIcon />

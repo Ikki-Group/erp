@@ -43,7 +43,7 @@ export function PageTabs({ tabs, activeTab, onTabChange, className }: PageTabsPr
 
 	return (
 		<div className={cn('border-b', className)}>
-			<nav role="tablist" className="-mb-px flex gap-4 overflow-x-auto" aria-label="Bagian halaman">
+			<nav role="tablist" className="-mb-px flex gap-4 overflow-x-auto" aria-label="Page sections">
 				{tabs.map((tab, index) => {
 					const isActive = tab.id === activeTab
 					return (

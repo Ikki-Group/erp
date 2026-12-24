@@ -42,8 +42,8 @@ export const Confirm = createCallable<ConfirmProps, ConfirmResponse>(
 		call,
 		title,
 		description,
-		confirmLabel = 'Konfirmasi',
-		cancelLabel = 'Batal',
+		confirmLabel = 'Confirm',
+		cancelLabel = 'Cancel',
 		variant = 'default',
 		onConfirm,
 	}) => {
@@ -74,7 +74,7 @@ export const Confirm = createCallable<ConfirmProps, ConfirmResponse>(
 				setLoading(false)
 				setTimeout(() => close(true), SUCCESS_DISPLAY_DURATION)
 			} catch (e) {
-				setError(e instanceof Error ? e.message : 'Terjadi kesalahan. Silakan coba lagi.')
+				setError(e instanceof Error ? e.message : 'Something went wrong. Try again.')
 				setLoading(false)
 			}
 		}, [onConfirm, close])
@@ -133,7 +133,7 @@ export const Confirm = createCallable<ConfirmProps, ConfirmResponse>(
 								loading={loading}
 								onClick={handleConfirm}
 							>
-								{error ? 'Coba lagi' : confirmLabel}
+								{error ? 'Try again' : confirmLabel}
 							</LoadingButton>
 						</DialogFooter>
 					)}

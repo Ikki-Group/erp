@@ -10,7 +10,7 @@ import { PageSkeleton } from './page-skeleton'
 
 const DEFAULT_LOADING = <PageSkeleton />
 const DEFAULT_NOT_FOUND = (
-	<PageError title="Tidak ditemukan" message="Data yang diminta tidak ditemukan." />
+	<PageError title="Not found" message="The requested data could not be found." />
 )
 
 export interface DetailBoundaryProps<TData> {
@@ -33,10 +33,10 @@ export function DetailBoundary<TData>({
 		return (
 			<>
 				{query.isError && (
-					<InlineAlert variant="warning" title="Gagal memperbarui data ini">
-						<p>Pekerjaan Anda masih tersimpan. Coba muat ulang data ini.</p>
+					<InlineAlert variant="warning" title="Could not update this data">
+						<p>Your work is still saved. Try reloading this data.</p>
 						<Button type="button" variant="outline" size="sm" onClick={() => void query.refetch()}>
-							Coba lagi
+							Try again
 						</Button>
 					</InlineAlert>
 				)}
@@ -57,5 +57,5 @@ export function DetailBoundary<TData>({
 }
 
 function normalizeError(error: unknown): Error {
-	return error instanceof Error ? error : new Error('Terjadi kesalahan tak terduga.')
+	return error instanceof Error ? error : new Error('Something unexpected happened.')
 }

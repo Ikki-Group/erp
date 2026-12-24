@@ -97,7 +97,7 @@ export const FormDialog = createCallable<FormDialogProps, FormDialogResponse>(
 				await onSubmit()
 				close(true)
 			} catch (e) {
-				setError(e instanceof Error ? e.message : 'Terjadi kesalahan.')
+				setError(e instanceof Error ? e.message : 'Something went wrong.')
 				setLoading(false)
 			}
 		}
@@ -139,11 +139,11 @@ export const FormDialog = createCallable<FormDialogProps, FormDialogResponse>(
 							)}
 							<DialogFooter>
 								<Button variant="outline" onClick={handleCancel} disabled={loading}>
-									{cancelLabel ?? 'Batal'}
+									{cancelLabel ?? 'Cancel'}
 								</Button>
 								<Button onClick={handleLegacySubmit} disabled={loading}>
 									{loading && <Spinner className="size-3.5" />}
-									{submitLabel ?? 'Simpan'}
+									{submitLabel ?? 'Save changes'}
 								</Button>
 							</DialogFooter>
 						</>

@@ -14,8 +14,8 @@ interface PageErrorProps {
 }
 
 export function PageError({
-	title = 'Terjadi kesalahan',
-	message = 'Terjadi kesalahan tak terduga. Silakan coba lagi.',
+	title = 'Something went wrong',
+	message = 'Something unexpected happened. Try again.',
 	onRetry,
 	className,
 }: PageErrorProps) {
@@ -29,7 +29,7 @@ export function PageError({
 			{onRetry && (
 				<Button variant="outline" size="sm" className="mt-4 gap-1.5" onClick={onRetry}>
 					<RefreshCwIcon />
-					Coba lagi
+					Try again
 				</Button>
 			)}
 		</div>

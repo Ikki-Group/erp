@@ -42,8 +42,8 @@ export const ConfirmInput = createCallable<ConfirmInputProps, ConfirmInputRespon
 		title,
 		description,
 		confirmWord,
-		confirmLabel = 'Konfirmasi',
-		cancelLabel = 'Batal',
+		confirmLabel = 'Confirm',
+		cancelLabel = 'Cancel',
 		inputLabel,
 		inputPlaceholder,
 		onConfirm,
@@ -75,7 +75,7 @@ export const ConfirmInput = createCallable<ConfirmInputProps, ConfirmInputRespon
 				await onConfirm()
 				close(true)
 			} catch (e) {
-				setError(e instanceof Error ? e.message : 'Terjadi kesalahan. Silakan coba lagi.')
+				setError(e instanceof Error ? e.message : 'Something went wrong. Try again.')
 				setLoading(false)
 			}
 		}
@@ -109,8 +109,8 @@ export const ConfirmInput = createCallable<ConfirmInputProps, ConfirmInputRespon
 						<Label htmlFor={inputId}>
 							{inputLabel ?? (
 								<>
-									Ketik <span className="font-semibold text-foreground">{confirmWord}</span> untuk
-									konfirmasi
+									Type <span className="font-semibold text-foreground">{confirmWord}</span> to
+									confirm
 								</>
 							)}
 						</Label>

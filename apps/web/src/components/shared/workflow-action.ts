@@ -48,7 +48,9 @@ export function createWorkflowAction<TEntity>(
 								const available = options.availability(entity)
 								if (available !== true) {
 									throw new Error(
-										typeof available === 'string' ? available : 'Tindakan ini tidak lagi tersedia.',
+										typeof available === 'string'
+											? available
+											: 'This action is no longer available.',
 									)
 								}
 								await options.execute(entity)

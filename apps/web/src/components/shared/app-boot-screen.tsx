@@ -20,7 +20,7 @@ export interface AppBootScreenProps {
  */
 export function AppBootScreen({
 	className,
-	label = 'Menyiapkan ruang kerja Anda…',
+	label = 'Setting up your workspace…',
 }: AppBootScreenProps) {
 	return (
 		<div
