@@ -147,17 +147,6 @@ jobs:
         working-directory: apps/e2e
         run: bunx playwright install --with-deps chromium
 
-      # scripts/test-e2e.sh reads apps/server/.env.test, which is gitignored.
-      - name: Write server test env
-        run: |
-          cat > apps/server/.env.test <<'EOF'
-          NODE_ENV=test
-          DATABASE_URL=${{ env.DATABASE_URL }}
-          OTEL_LOGS_ENABLED=false
-          LOG_LEVEL=error
-          AUTH_RATE_LIMIT_ENABLED=false
-          EOF
-
       - name: Run E2E
         run: ./scripts/test-e2e.sh
 

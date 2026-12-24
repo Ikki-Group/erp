@@ -17,6 +17,7 @@
 		".vscode/**",
 		"docs/**",
 		"skills-lock.json",
+		"fnox.toml",
 		"apps/server/src/db/migrations/**",
 		"apps/web/src/routeTree.gen.ts",
 		"**/*.lock"
