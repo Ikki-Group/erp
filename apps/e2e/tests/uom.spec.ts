@@ -19,7 +19,7 @@ test.describe('UoM - Unit CRUD', () => {
 		await page.goto('/master/uom')
 
 		await expect(page.getByRole('heading', { name: 'UOM' })).toBeVisible()
-		await expect(page.getByText('Manage UOMs and conversion factors.')).toBeVisible()
+		await expect(page.getByText('Manage units of measure and conversion factors.')).toBeVisible()
 	})
 
 	/** Add Unit button is visible for authorized users */
