@@ -49,7 +49,7 @@ Order is fixed: **label → hint (`description`) → control → error.** Everyt
 
 ## Rule 4 — actions
 
-- **One primary, labelled with its verb.** "Simpan"/"Create material", not "Submit" (Carbon — Forms pattern; Atlassian — Form usage). Secondary (Cancel) is visually quieter and never the primary colour.
+- **One primary, labelled with its verb.** "Save changes"/"Create material", not "Submit" (Carbon — Forms pattern; Atlassian — Form usage). Secondary (Cancel) is visually quieter and never the primary colour.
 - **Placement is consistent, not copied per screen.** Full-page: Cancel then primary, both right-aligned in a sticky footer (`FormPage`). Dialog/sheet: primary at the trailing edge, Cancel to its left (`FormDialogFooter`). Keeping the primary trailing everywhere is the system's one deviation from Carbon's left-primary in-page rule, and is deliberate — one convention beats two.
 - **No Reset / Clear.** It costs data and is almost never what the user wants (NN/g — Website Forms Usability). Use Cancel.
 - **Destructive actions are not the primary.** They get a confirmation (`useWorkflowAction` / `confirm`) and the soft-wash destructive treatment (see `DESIGN.md`) (Carbon — Modal usage; Atlassian — Form usage).
@@ -67,7 +67,7 @@ Order is fixed: **label → hint (`description`) → control → error.** Everyt
 Primary-source coverage is thin (Carbon has none on purpose; Atlassian's *inline edit* is the only real spec), so these rules are ours, modelled on Atlassian:
 
 - **Read and edit views share layout, type, and spacing** — only the values become controls. A layout jump on toggle reads as a different page (Atlassian — Inline edit usage).
-- **A visible Edit affordance sits with the section heading** (or a "Ubah" link per group), and the section gives a hover/focus cue that it is editable.
+- **A visible Edit affordance sits with the section heading** (or an "Edit" link per group), and the section gives a hover/focus cue that it is editable.
 - **Save and Cancel stay visible while editing.** Cancel reverts to the committed baseline (`form.reset()`), never to empty.
 - **Esc cancels; Enter saves** where the form is unambiguous. Warn before discarding pending edits.
 - **Large text areas don't save or discard on blur** — a stray click must not lose or commit a draft (Atlassian — Inline edit usage).

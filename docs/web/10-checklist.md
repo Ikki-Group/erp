@@ -25,7 +25,7 @@ Tick through the one that matches. Details live in the numbered docs.
 - [ ] Reused an existing component (`components/ui`, `components/reui`, `components/shared`, `components/data-table`) before writing a new one.
 - [ ] Semantic tokens only; no hex, rgb or oklch literals; no `rounded-2xl` and up; no `font-bold`.
 - [ ] Numbers right-aligned with `font-mono tabular-nums`; codes in `font-mono`.
-- [ ] User-facing copy is Indonesian; code, comments and docs are English. Verbs on buttons.
+- [ ] User-facing copy is English; code, comments and docs are English. Verbs on buttons.
 - [ ] Base UI `render` prop, never `asChild`.
 
 ## Browser check (mandatory before calling UI work done)

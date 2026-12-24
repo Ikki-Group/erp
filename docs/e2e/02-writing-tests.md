@@ -13,10 +13,10 @@ test.describe('Locations - CRUD', () => {
 		await login()
 		const suffix = uniqueSuffix()
 		await page.goto('/settings/locations/new')
-		await page.getByLabel('Nama').fill(`E2E Warehouse ${suffix}`)
-		await page.getByLabel('Kode').fill(`LOC-${suffix}`)
-		await page.getByRole('button', { name: 'Buat Lokasi' }).click()
-		await expect(page.getByText('Lokasi berhasil dibuat.')).toBeVisible()
+		await page.getByLabel('Name').fill(`E2E Warehouse ${suffix}`)
+		await page.getByLabel('Code').fill(`LOC-${suffix}`)
+		await page.getByRole('button', { name: 'Create location' }).click()
+		await expect(page.getByText('Location created.')).toBeVisible()
 	})
 })
 ```
@@ -27,7 +27,7 @@ test.describe('Locations - CRUD', () => {
 
 ## Login and location
 
-`login(username?, password?)` signs in through the real login form (owner by default), waits for the redirect, then switches the header to the seed store. The default view, "Semua Lokasi", renders empty states, so most pages need a concrete location. `selectLocation(name)` switches again, for example to the warehouse for transfers.
+`login(username?, password?)` signs in through the real login form (owner by default), waits for the redirect, then switches the header to the seed store. The default view, "All locations", renders empty states, so most pages need a concrete location. `selectLocation(name)` switches again, for example to the warehouse for transfers.
 
 Seed users and locations are in `helpers/test-data.ts` and mirror `apps/server/scripts/seed.ts`:
 
@@ -54,8 +54,8 @@ Tests run in parallel against one database. Therefore:
 
 The suite uses no `data-testid` and no fixed sleeps. Keep it that way.
 
-- Prefer roles and accessible names: `getByRole('button', { name: 'Tambah Lokasi' })`, `getByLabel('Nama')`, `getByRole('heading', { name })`, `getByPlaceholder('Cari lokasi...')`.
-- Match Indonesian UI copy exactly, as the app renders it. If a label changes, the test changes with it.
+- Prefer roles and accessible names: `getByRole('button', { name: 'Create location' })`, `getByLabel('Name')`, `getByRole('heading', { name })`, `getByPlaceholder('Search locations...')`.
+- Match the English UI copy exactly, as the app renders it. If a label changes, the test changes with it.
 - For a dialog, scope with `page.locator('[data-slot="dialog-content"]')`. For a list row, use `getByRole('row').filter({ hasText })`.
 - If no accessible name exists, fix the component (add a label) rather than adding a test id.
 
@@ -64,7 +64,7 @@ The suite uses no `data-testid` and no fixed sleeps. Keep it that way.
 - Use web-first assertions that retry: `await expect(locator).toBeVisible()`, `toHaveURL`, `toHaveValue`.
 - To wait for data, wait for the response (`page.waitForResponse`) or for the element that proves it loaded (as `gotoShifts` does for `/pos/shift/active`). Never `waitForTimeout`.
 - After closing a dialog, assert it is hidden before the next click, so the overlay cannot swallow it.
-- Success feedback is a toast: assert its text (`'Lokasi berhasil dibuat.'`).
+- Success feedback is a toast: assert its text (`'Location created.'`).
 - To branch on "table or empty state", assert the union: `await expect(table.or(emptyState)).toBeVisible()`.
 
 ## What to cover per page
