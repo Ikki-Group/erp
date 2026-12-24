@@ -58,20 +58,20 @@ function EditMaterialForm({ material, onDone }: EditMaterialFormProps) {
 
 	return (
 		<EntityEditorPage
-			title="Ubah Bahan"
-			description={`Perbarui data ${material.name}.`}
+			title="Edit material"
+			description={`Update the details for ${material.name}.`}
 			form={form}
-			submitLabel="Simpan Perubahan"
+			submitLabel="Save changes"
 			onCancel={onDone}
 		>
 			<MaterialFormFields form={form} />
 
 			{canReadAudit && (
-				<PageSection title="Aktivitas" description="Perubahan terbaru pada bahan ini.">
+				<PageSection title="Activity" description="Recent changes to this material.">
 					<AuditTrail
 						entries={auditQuery.data?.data ?? []}
 						isLoading={auditQuery.isLoading}
-						emptyMessage="Belum ada perubahan yang tercatat untuk bahan ini."
+						emptyMessage="No changes recorded for this material yet."
 					/>
 				</PageSection>
 			)}

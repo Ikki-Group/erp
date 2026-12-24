@@ -6,12 +6,12 @@ import { uniqueSuffix } from './helpers/test-data'
 /** Creates a material through the full-page form and waits for the list. */
 async function createMaterial(page: Page, code: string, name: string) {
 	await page.goto('/master/materials/new')
-	await page.getByLabel('Kode').fill(code)
-	await page.getByLabel('Nama').fill(name)
-	await page.getByRole('combobox', { name: 'Satuan Dasar' }).fill('Kilogram')
+	await page.getByLabel('Code').fill(code)
+	await page.getByLabel('Name').fill(name)
+	await page.getByRole('combobox', { name: 'Base unit' }).fill('Kilogram')
 	await page.getByRole('option', { name: /Kilogram/u }).click()
-	await page.getByRole('button', { name: 'Buat bahan', exact: true }).click()
-	await expect(page.getByText('Bahan berhasil dibuat.')).toBeVisible()
+	await page.getByRole('button', { name: 'Create material', exact: true }).click()
+	await expect(page.getByText('Material created.')).toBeVisible()
 }
 
 test.describe('Materials - Material CRUD', () => {
@@ -20,27 +20,27 @@ test.describe('Materials - Material CRUD', () => {
 		await login()
 		await page.goto('/master/materials')
 
-		await expect(page.getByRole('heading', { name: 'Bahan' })).toBeVisible()
-		await expect(page.getByText('Kelola bahan, kategori, dan penugasan lokasi.')).toBeVisible()
+		await expect(page.getByRole('heading', { name: 'Materials' })).toBeVisible()
+		await expect(page.getByText('Manage materials, categories, and location assignments.')).toBeVisible()
 	})
 
 	/** Add Material button is visible */
-	test('shows Tambah Bahan button', async ({ page, login }) => {
+	test('shows Create material button', async ({ page, login }) => {
 		await login()
 		await page.goto('/master/materials')
 
-		await expect(page.getByRole('button', { name: 'Tambah Bahan' })).toBeVisible()
+		await expect(page.getByRole('button', { name: 'Create material' })).toBeVisible()
 	})
 
 	/** Add Material navigates to the full-page create route */
-	test('navigates to the create page when clicking Tambah Bahan', async ({ page, login }) => {
+	test('navigates to the create page when clicking Create material', async ({ page, login }) => {
 		await login()
 		await page.goto('/master/materials')
 
-		await page.getByRole('button', { name: 'Tambah Bahan' }).click()
+		await page.getByRole('button', { name: 'Create material' }).click()
 
 		await expect(page).toHaveURL(/\/master\/materials\/new$/u)
-		await expect(page.getByRole('heading', { name: 'Tambah Bahan' })).toBeVisible()
+		await expect(page.getByRole('heading', { name: 'Create material' })).toBeVisible()
 	})
 
 	/** Create a new material end-to-end via the full-page form */
@@ -49,7 +49,7 @@ test.describe('Materials - Material CRUD', () => {
 
 		const suffix = uniqueSuffix()
 		const code = `MAT-E2E-${suffix}`
-		await createMaterial(page, code, `Bahan E2E ${suffix}`)
+		await createMaterial(page, code, `Material E2E ${suffix}`)
 
 		await expect(page).toHaveURL(/\/master\/materials(\?.*)?$/u)
 	})
@@ -60,10 +60,10 @@ test.describe('Materials - Material CRUD', () => {
 
 		const suffix = uniqueSuffix()
 		const code = `MAT-E2E-${suffix}`
-		await createMaterial(page, code, `Bahan E2E ${suffix}`)
+		await createMaterial(page, code, `Material E2E ${suffix}`)
 
 		await page.goto('/master/materials')
-		await page.getByPlaceholder('Cari bahan...').fill(suffix)
+		await page.getByPlaceholder('Search materials...').fill(suffix)
 
 		await expect(page).toHaveURL(/[?&]q=/u)
 		await expect(page.getByRole('row', { name: new RegExp(code, 'u') })).toBeVisible()
@@ -75,24 +75,24 @@ test.describe('Materials - Material CRUD', () => {
 
 		const suffix = uniqueSuffix()
 		const code = `MAT-E2E-${suffix}`
-		await createMaterial(page, code, `Bahan E2E ${suffix}`)
+		await createMaterial(page, code, `Material E2E ${suffix}`)
 
 		await page.goto(`/master/materials?q=${code}`)
 		await expect(page.getByRole('row', { name: new RegExp(code, 'u') })).toBeVisible()
 
 		await page.getByRole('button', { name: 'Actions' }).first().click()
-		await page.getByRole('menuitem', { name: 'Ubah' }).click()
+		await page.getByRole('menuitem', { name: 'Edit' }).click()
 
 		await expect(page).toHaveURL(/\/master\/materials\/\d+$/u)
-		await expect(page.getByRole('heading', { name: 'Ubah Bahan' })).toBeVisible()
+		await expect(page.getByRole('heading', { name: 'Edit material' })).toBeVisible()
 
-		const nameField = page.getByLabel('Nama')
+		const nameField = page.getByLabel('Name')
 		await nameField.clear()
-		await nameField.fill(`Bahan Ubah ${suffix}`)
+		await nameField.fill(`Material edited ${suffix}`)
 
-		await page.getByRole('button', { name: 'Simpan Perubahan' }).click()
+		await page.getByRole('button', { name: 'Save changes' }).click()
 
-		await expect(page.getByText('Bahan berhasil diperbarui.')).toBeVisible()
+		await expect(page.getByText('Material updated.')).toBeVisible()
 	})
 
 	/** Delete a material via action menu */
@@ -101,28 +101,28 @@ test.describe('Materials - Material CRUD', () => {
 
 		const suffix = uniqueSuffix()
 		const code = `MAT-E2E-${suffix}`
-		await createMaterial(page, code, `Bahan E2E ${suffix}`)
+		await createMaterial(page, code, `Material E2E ${suffix}`)
 
 		await page.goto(`/master/materials?q=${code}`)
 		await expect(page.getByRole('row', { name: new RegExp(code, 'u') })).toBeVisible()
 
 		await page.getByRole('button', { name: 'Actions' }).first().click()
-		await page.getByRole('menuitem', { name: 'Hapus' }).click()
+		await page.getByRole('menuitem', { name: 'Delete' }).click()
 
-		await expect(page.getByText('Hapus bahan?')).toBeVisible()
-		await page.getByRole('dialog').getByRole('button', { name: 'Hapus' }).click()
+		await expect(page.getByText('Delete material?')).toBeVisible()
+		await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
 
-		await expect(page.getByText('Bahan berhasil dihapus.')).toBeVisible()
+		await expect(page.getByText('Material deleted.')).toBeVisible()
 	})
 })
 
 test.describe('Materials - Category CRUD', () => {
 	/** Add Category button is visible */
-	test('shows Tambah Kategori button', async ({ page, login }) => {
+	test('shows Create category button', async ({ page, login }) => {
 		await login()
 		await page.goto('/master/materials')
 
-		await expect(page.getByRole('button', { name: 'Tambah Kategori' })).toBeVisible()
+		await expect(page.getByRole('button', { name: 'Create category' })).toBeVisible()
 	})
 
 	/** Create a new category through the quick-add dialog */
@@ -130,18 +130,18 @@ test.describe('Materials - Category CRUD', () => {
 		await login()
 		await page.goto('/master/materials')
 
-		const name = `Kategori E2E ${uniqueSuffix()}`
+		const name = `Category E2E ${uniqueSuffix()}`
 
-		await page.getByRole('button', { name: 'Tambah Kategori' }).click()
-		await expect(page.getByRole('heading', { name: 'Tambah Kategori' })).toBeVisible()
+		await page.getByRole('button', { name: 'Create category' }).click()
+		await expect(page.getByRole('heading', { name: 'Create category' })).toBeVisible()
 
-		await page.getByLabel('Nama').fill(name)
+		await page.getByLabel('Name').fill(name)
 		await page
 			.getByRole('dialog')
-			.getByRole('button', { name: 'Buat kategori', exact: true })
+			.getByRole('button', { name: 'Create category', exact: true })
 			.click()
 
-		await expect(page.getByText('Kategori berhasil dibuat.')).toBeVisible()
+		await expect(page.getByText('Category created.')).toBeVisible()
 		await expect(page.getByText(name, { exact: true })).toBeVisible()
 	})
 
@@ -150,7 +150,7 @@ test.describe('Materials - Category CRUD', () => {
 		await login()
 		await page.goto('/master/materials')
 
-		await expect(page.getByRole('combobox', { name: 'Kategori' })).toBeVisible()
+		await expect(page.getByRole('combobox', { name: 'Category' })).toBeVisible()
 	})
 
 	/** Edit a category inline from the list */
@@ -159,29 +159,29 @@ test.describe('Materials - Category CRUD', () => {
 		await page.goto('/master/materials')
 
 		const suffix = uniqueSuffix()
-		const name = `Kategori E2E ${suffix}`
+		const name = `Category E2E ${suffix}`
 
 		// Create a category so the inline edit button has a target.
-		await page.getByRole('button', { name: 'Tambah Kategori' }).click()
-		await page.getByLabel('Nama').fill(name)
+		await page.getByRole('button', { name: 'Create category' }).click()
+		await page.getByLabel('Name').fill(name)
 		await page
 			.getByRole('dialog')
-			.getByRole('button', { name: 'Buat kategori', exact: true })
+			.getByRole('button', { name: 'Create category', exact: true })
 			.click()
-		await expect(page.getByText('Kategori berhasil dibuat.')).toBeVisible()
+		await expect(page.getByText('Category created.')).toBeVisible()
 
 		const categoryRow = page.getByText(name, { exact: true }).locator('..')
 		await categoryRow.getByRole('button').first().click()
 
-		await expect(page.getByRole('heading', { name: 'Ubah Kategori' })).toBeVisible()
+		await expect(page.getByRole('heading', { name: 'Edit category' })).toBeVisible()
 
-		const nameField = page.getByLabel('Nama')
+		const nameField = page.getByLabel('Name')
 		await nameField.clear()
-		await nameField.fill(`Kategori Ubah ${suffix}`)
+		await nameField.fill(`Category edited ${suffix}`)
 
-		await page.getByRole('dialog').getByRole('button', { name: 'Simpan Perubahan' }).click()
+		await page.getByRole('dialog').getByRole('button', { name: 'Save changes' }).click()
 
-		await expect(page.getByText('Kategori berhasil diperbarui.')).toBeVisible()
+		await expect(page.getByText('Category updated.')).toBeVisible()
 	})
 })
 
@@ -192,15 +192,15 @@ test.describe('Materials - Location Assignment', () => {
 
 		const suffix = uniqueSuffix()
 		const code = `MAT-E2E-${suffix}`
-		await createMaterial(page, code, `Bahan E2E ${suffix}`)
+		await createMaterial(page, code, `Material E2E ${suffix}`)
 
 		await page.goto(`/master/materials?q=${code}`)
 		await expect(page.getByRole('row', { name: new RegExp(code, 'u') })).toBeVisible()
 
 		await page.getByRole('button', { name: 'Actions' }).first().click()
-		await page.getByRole('menuitem', { name: 'Lokasi' }).click()
+		await page.getByRole('menuitem', { name: 'Locations' }).click()
 
-		await expect(page.getByRole('heading', { name: 'Penugasan Lokasi' })).toBeVisible()
-		await expect(page.getByRole('list', { name: 'Penugasan lokasi' })).toBeVisible()
+		await expect(page.getByRole('heading', { name: 'Location assignments' })).toBeVisible()
+		await expect(page.getByRole('list', { name: 'Location assignments' })).toBeVisible()
 	})
 })

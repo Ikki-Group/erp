@@ -35,10 +35,10 @@ export const Route = createFileRoute('/_authenticated/master/suppliers/')({
 const col = createEntityColumns<SupplierDto>()
 
 const baseColumns = [
-	col.code('code', { header: 'Kode', size: 100 }),
-	col.text('name', { header: 'Nama', size: 200 }),
-	col.text('contactPerson', { header: 'Kontak', size: 150 }),
-	col.text('phone', { header: 'Telepon', size: 120 }),
+	col.code('code', { header: 'Code', size: 100 }),
+	col.text('name', { header: 'Name', size: 200 }),
+	col.text('contactPerson', { header: 'Contact', size: 150 }),
+	col.text('phone', { header: 'Phone', size: 120 }),
 	col.booleanStatus('isActive', { header: 'Status', size: 80 }),
 ]
 
@@ -66,20 +66,20 @@ function SuppliersPage() {
 	const { run: handleDelete, isPending: deletingSupplier } = useWorkflowAction<SupplierDto>({
 		availability: () => canDelete,
 		confirmation: (supplier) => ({
-			title: 'Hapus pemasok?',
-			description: `Hapus "${supplier.name}" (${supplier.code}) dari daftar pemasok? Data yang sudah ada tetap disimpan.`,
-			confirmLabel: 'Hapus',
+			title: 'Delete supplier?',
+			description: `Delete "${supplier.name}" (${supplier.code}) from the supplier list? Existing records stay saved.`,
+			confirmLabel: 'Delete',
 			variant: 'destructive',
 		}),
 		execute: (supplier) => removeMut.mutateAsync({ id: supplier.id }),
-		successMessage: 'Pemasok berhasil dihapus.',
+		successMessage: 'Supplier deleted.',
 	})
 
 	const handlePricing = useCallback(
 		async (supplier: SupplierDto) => {
 			if (!canRead) return
 			await formDialog({
-				title: 'Harga Bahan',
+				title: 'Material prices',
 				description: `Manage material pricing for ${supplier.name}.`,
 				className: 'max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-4xl',
 				// oxlint-disable-next-line react/no-unstable-nested-components
@@ -91,7 +91,7 @@ function SuppliersPage() {
 						/>
 						<div className="flex justify-end">
 							<Button size="sm" onClick={() => close(true)}>
-								Selesai
+								Done
 							</Button>
 						</div>
 					</div>
@@ -109,7 +109,7 @@ function SuppliersPage() {
 				// oxlint-disable-next-line react/no-unstable-nested-components
 				getItems: (supplier) => [
 					canEdit && {
-						label: 'Ubah',
+						label: 'Edit',
 						icon: <EditIcon />,
 						onClick: () =>
 							navigate({
@@ -118,12 +118,12 @@ function SuppliersPage() {
 							}),
 					},
 					canRead && {
-						label: 'Harga',
+						label: 'Prices',
 						icon: <PackageIcon />,
 						onClick: () => handlePricing(supplier),
 					},
 					canDelete && {
-						label: 'Hapus',
+						label: 'Delete',
 						icon: <TrashIcon />,
 						onClick: () => handleDelete(supplier),
 						variant: 'destructive' as const,
@@ -149,27 +149,27 @@ function SuppliersPage() {
 
 	return (
 		<EntityListPage
-			title="Pemasok"
-			description="Kelola pemasok dan harga bahannya."
+			title="Suppliers"
+			description="Manage suppliers and their material prices."
 			createAction={
 				<PermissionGate permission="supplier.create">
 					<Button onClick={() => navigate({ to: '/master/suppliers/new' })}>
 						<PlusIcon />
-						Tambah Pemasok
+						Create supplier
 					</Button>
 				</PermissionGate>
 			}
 			list={list}
 			emptyState={{
-				title: 'Belum ada pemasok',
-				description: 'Mulai dengan membuat pemasok pertama Anda.',
+				title: 'No suppliers yet',
+				description: 'Create your first supplier to get started.',
 			}}
-			emptyMessage="Tidak ada pemasok yang cocok dengan filter Anda."
+			emptyMessage="No suppliers match your filters."
 			toolbar={
 				<TableToolbar
 					searchValue={list.globalFilter}
 					onSearchChange={(q) => list.setFilters({ q: q.trim() || undefined })}
-					searchPlaceholder="Cari pemasok..."
+					searchPlaceholder="Search suppliers..."
 					filters={[
 						{
 							key: 'isActive',
@@ -178,10 +178,10 @@ function SuppliersPage() {
 							onChange: (value) =>
 								list.setFilters({ isActive: value !== undefined ? Number(value) : undefined }),
 							options: [
-								{ label: 'Aktif', value: '1' },
-								{ label: 'Nonaktif', value: '0' },
+								{ label: 'Active', value: '1' },
+								{ label: 'Inactive', value: '0' },
 							],
-							allLabel: 'Semua status',
+							allLabel: 'All statuses',
 						},
 					]}
 				/>

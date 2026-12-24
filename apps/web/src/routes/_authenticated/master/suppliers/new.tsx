@@ -15,10 +15,10 @@ function NewSupplierPage() {
 
 	return (
 		<EntityEditorPage
-			title="Tambah Pemasok"
-			description="Buat pemasok baru."
+			title="Create supplier"
+			description="Create a new supplier."
 			form={form}
-			submitLabel="Buat pemasok"
+			submitLabel="Create supplier"
 			onCancel={onDone}
 		>
 			<SupplierFormFields form={form} />

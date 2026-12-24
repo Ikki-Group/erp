@@ -15,10 +15,10 @@ function NewMaterialPage() {
 
 	return (
 		<EntityEditorPage
-			title="Tambah Bahan"
-			description="Buat bahan baru."
+			title="Create material"
+			description="Create a new material."
 			form={form}
-			submitLabel="Buat bahan"
+			submitLabel="Create material"
 			onCancel={onDone}
 		>
 			<MaterialFormFields form={form} />

@@ -46,10 +46,10 @@ export const Route = createFileRoute('/_authenticated/master/materials/')({
 const col = createEntityColumns<MaterialDto>()
 
 const baseColumns = [
-	col.code('code', { header: 'Kode', size: 100 }),
-	col.text('name', { header: 'Nama', size: 200 }),
+	col.code('code', { header: 'Code', size: 100 }),
+	col.text('name', { header: 'Name', size: 200 }),
 	col.text('type', {
-		header: 'Tipe',
+		header: 'Type',
 		size: 120,
 		cell: ({ getValue }) => {
 			const type = getValue()
@@ -99,7 +99,7 @@ function CategoryDialogBody({
 				<CategoryFormFields form={form} />
 				<FormDialogFooter
 					onCancel={() => close(false)}
-					submitLabel={defaultValues ? 'Simpan Perubahan' : 'Buat kategori'}
+					submitLabel={defaultValues ? 'Save changes' : 'Create category'}
 				/>
 			</form>
 		</form.AppForm>
@@ -143,19 +143,19 @@ function MaterialsPage() {
 	const { run: handleDelete, isPending: deletingMaterial } = useWorkflowAction<MaterialDto>({
 		availability: () => canDelete,
 		confirmation: (material) => ({
-			title: 'Hapus bahan?',
-			description: `Hapus "${material.name}" (${material.code}) dari daftar bahan? Data yang sudah ada tetap disimpan.`,
-			confirmLabel: 'Hapus',
+			title: 'Delete material?',
+			description: `Delete "${material.name}" (${material.code}) from the material list? Existing records stay saved.`,
+			confirmLabel: 'Delete',
 			variant: 'destructive',
 		}),
 		execute: (material) => removeMut.mutateAsync({ id: material.id }),
-		successMessage: 'Bahan berhasil dihapus.',
+		successMessage: 'Material deleted.',
 	})
 
 	const handleLocations = useCallback(
 		async (material: MaterialDto) => {
 			await formDialog({
-				title: 'Penugasan Lokasi',
+				title: 'Location assignments',
 				description: `Locations stocking ${material.name}.`,
 				className: 'sm:max-w-2xl max-h-[90dvh] flex flex-col',
 				// oxlint-disable-next-line react/no-unstable-nested-components
@@ -173,7 +173,7 @@ function MaterialsPage() {
 						</div>
 						<DialogFooter>
 							<Button size="sm" onClick={() => close(true)}>
-								Selesai
+								Done
 							</Button>
 						</DialogFooter>
 					</>
@@ -187,35 +187,35 @@ function MaterialsPage() {
 
 	const handleCreateCategory = useCallback(async () => {
 		const saved = await formDialog({
-			title: 'Tambah Kategori',
-			description: 'Buat kategori bahan baru.',
+			title: 'Create category',
+			description: 'Create a new material category.',
 			// oxlint-disable-next-line react/no-unstable-nested-components
 			content: ({ close }) => <CategoryDialogBody close={close} />,
 		})
-		if (saved) toast.add({ title: 'Kategori berhasil dibuat.', type: 'success' })
+		if (saved) toast.add({ title: 'Category created.', type: 'success' })
 	}, [])
 
 	const handleEditCategory = useCallback(async (category: MaterialCategoryDto) => {
 		const saved = await formDialog({
-			title: 'Ubah Kategori',
-			description: `Perbarui "${category.name}".`,
+			title: 'Edit category',
+			description: `Update "${category.name}".`,
 			// oxlint-disable-next-line react/no-unstable-nested-components
 			content: ({ close }) => <CategoryDialogBody close={close} defaultValues={category} />,
 		})
-		if (saved) toast.add({ title: 'Kategori berhasil diperbarui.', type: 'success' })
+		if (saved) toast.add({ title: 'Category updated.', type: 'success' })
 	}, [])
 
 	const { run: handleDeleteCategory, isPending: deletingCategory } =
 		useWorkflowAction<MaterialCategoryDto>({
 			availability: () => canDelete,
 			confirmation: (category) => ({
-				title: 'Hapus kategori?',
-				description: `Hapus "${category.name}" secara permanen? Bahan dalam kategori ini akan menjadi tanpa kategori. Tindakan ini tidak dapat dibatalkan.`,
-				confirmLabel: 'Hapus',
+				title: 'Delete category?',
+				description: `Delete "${category.name}" permanently? Materials in this category will have no category. This action cannot be undone.`,
+				confirmLabel: 'Delete',
 				variant: 'destructive',
 			}),
 			execute: (category) => catRemoveMut.mutateAsync({ id: category.id }),
-			successMessage: 'Kategori berhasil dihapus.',
+			successMessage: 'Category deleted.',
 		})
 
 	// ─── Columns with actions ───
@@ -226,7 +226,7 @@ function MaterialsPage() {
 				// oxlint-disable-next-line react/no-unstable-nested-components
 				getItems: (material) => [
 					canEdit && {
-						label: 'Ubah',
+						label: 'Edit',
 						icon: <EditIcon />,
 						onClick: () =>
 							navigate({
@@ -235,12 +235,12 @@ function MaterialsPage() {
 							}),
 					},
 					canRead && {
-						label: 'Lokasi',
+						label: 'Locations',
 						icon: <MapPinIcon />,
 						onClick: () => handleLocations(material),
 					},
 					canDelete && {
-						label: 'Hapus',
+						label: 'Delete',
 						icon: <TrashIcon />,
 						onClick: () => handleDelete(material),
 						variant: 'destructive' as const,
@@ -267,14 +267,14 @@ function MaterialsPage() {
 	return (
 		<>
 			<EntityListPage
-				title="Bahan"
-				description="Kelola bahan, kategori, dan penugasan lokasi."
+				title="Materials"
+				description="Manage materials, categories, and location assignments."
 				list={list}
 				actions={
 					<PermissionGate permission="material.create">
 						<Button size="sm" variant="outline" onClick={handleCreateCategory}>
 							<TagIcon />
-							Tambah Kategori
+							Create category
 						</Button>
 					</PermissionGate>
 				}
@@ -282,15 +282,15 @@ function MaterialsPage() {
 					<PermissionGate permission="material.create">
 						<Button onClick={() => navigate({ to: '/master/materials/new' })}>
 							<PlusIcon />
-							Tambah Bahan
+							Create material
 						</Button>
 					</PermissionGate>
 				}
 				emptyState={{
-					title: 'Belum ada bahan',
-					description: 'Mulai dengan membuat bahan pertama Anda.',
+					title: 'No materials yet',
+					description: 'Create your first material to get started.',
 				}}
-				emptyMessage="Tidak ada bahan yang cocok dengan filter Anda."
+				emptyMessage="No materials match your filters."
 				onRowClick={(row) =>
 					navigate({
 						to: '/master/materials/$materialId',
@@ -301,11 +301,11 @@ function MaterialsPage() {
 					<TableToolbar
 						searchValue={list.globalFilter}
 						onSearchChange={(q) => list.setFilters({ q: q.trim() || undefined })}
-						searchPlaceholder="Cari bahan..."
+						searchPlaceholder="Search materials..."
 						filters={[
 							{
 								key: 'categoryId',
-								label: 'Kategori',
+								label: 'Category',
 								value: search.categoryId?.toString(),
 								onChange: (value) =>
 									list.setFilters({ categoryId: value ? Number(value) : undefined }),
@@ -313,7 +313,7 @@ function MaterialsPage() {
 									label: cat.name,
 									value: cat.id.toString(),
 								})),
-								allLabel: 'Semua kategori',
+								allLabel: 'All categories',
 							},
 						]}
 					/>
@@ -326,18 +326,18 @@ function MaterialsPage() {
 					className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-destructive/20 p-3 text-sm"
 				>
 					<p>
-						Gagal memuat kategori.{' '}
+						Could not load categories.{' '}
 						{categoriesQuery.data
-							? 'Menampilkan kategori terakhir yang dimuat.'
-							: 'Coba lagi untuk memulihkan filter kategori.'}
+							? 'Showing the last loaded categories.'
+							: 'Try again to restore the category filter.'}
 					</p>
 					<Button size="sm" variant="outline" onClick={() => void categoriesQuery.refetch()}>
-						Coba lagi
+						Try again
 					</Button>
 				</div>
 			)}
 			{categories.length > 0 && (
-				<PageSection title="Kategori" className="mt-6">
+				<PageSection title="Categories" className="mt-6">
 					<div className="divide-y rounded-md border">
 						{categories.map((cat) => (
 							<div key={cat.id} className="flex items-center justify-between px-4 py-3">
@@ -349,7 +349,7 @@ function MaterialsPage() {
 												size="icon"
 												variant="ghost"
 												className="size-7"
-												aria-label={`Edit kategori ${cat.name}`}
+												aria-label={`Edit category ${cat.name}`}
 												onClick={() => handleEditCategory(cat)}
 											>
 												<EditIcon />
@@ -360,7 +360,7 @@ function MaterialsPage() {
 												size="icon"
 												variant="ghost"
 												className="size-7"
-												aria-label={`Hapus kategori ${cat.name}`}
+												aria-label={`Delete category ${cat.name}`}
 												onClick={() => handleDeleteCategory(cat)}
 												disabled={deletingCategory}
 											>

@@ -47,10 +47,10 @@ function EditSupplierForm({ supplier, onDone }: EditSupplierFormProps) {
 
 	return (
 		<EntityEditorPage
-			title="Ubah Pemasok"
-			description={`Perbarui data ${supplier.name}.`}
+			title="Edit supplier"
+			description={`Update the details for ${supplier.name}.`}
 			form={form}
-			submitLabel="Simpan Perubahan"
+			submitLabel="Save changes"
 			onCancel={onDone}
 		>
 			<SupplierFormFields form={form} />
