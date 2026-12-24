@@ -1,6 +1,8 @@
 {
 	"$schema": "https://unpkg.com/knip@6/schema.json",
 	"ignore": [".agents/**", ".local/**"],
+	// `bun --filter <pkg> verify` in ci.yml is a script, not a binary.
+	"ignoreBinaries": ["verify"],
 	"workspaces": {
 		"apps/server": {
 			// Mirrors apps/server/knip.jsonc (root `knip` does not pick up
