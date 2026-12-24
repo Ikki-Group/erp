@@ -14,7 +14,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
  * re-write `() => <div className="text-right">{label}</div>` by hand.
  *
  * @example
- * col.accessor('quantity', { header: rightAlignedHeader('Stok'), cell: ... })
+ * col.accessor('quantity', { header: rightAlignedHeader('Stock'), cell: ... })
  */
 export function rightAlignedHeader(label: ReactNode) {
 	return function RightAlignedHeader() {
@@ -175,8 +175,8 @@ interface DateCellProps {
 	className?: string
 }
 
-/** Formatted date/datetime cell — `id-ID` medium date style by default, matching the rest of the app. */
-export function DateCell({ value, withTime = false, locale = 'id-ID', className }: DateCellProps) {
+/** Formatted date/datetime cell — `en-GB` medium date style by default, matching the rest of the app. */
+export function DateCell({ value, withTime = false, locale = 'en-GB', className }: DateCellProps) {
 	if (value === null || value === undefined) {
 		return <EmptyCell className={className} />
 	}

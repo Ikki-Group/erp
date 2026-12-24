@@ -186,7 +186,7 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
 					onClick={() => column.pin(isPinned === 'start' ? false : 'start')}
 				>
 					<ArrowLeftToLineIcon className="size-3.5!" aria-hidden="true" />
-					<span className="grow">Sematkan ke kiri</span>
+					<span className="grow">Pin to left</span>
 					{isPinned === 'start' && <CheckIcon className="text-primary opacity-100!" />}
 				</DropdownMenuItem>,
 				<DropdownMenuItem
@@ -194,7 +194,7 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
 					onClick={() => column.pin(isPinned === 'end' ? false : 'end')}
 				>
 					<ArrowRightToLineIcon className="size-3.5!" aria-hidden="true" />
-					<span className="grow">Sematkan ke kanan</span>
+					<span className="grow">Pin to right</span>
 					{isPinned === 'end' && <CheckIcon className="text-primary opacity-100!" />}
 				</DropdownMenuItem>,
 			)
@@ -222,7 +222,7 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
 					disabled={!canMoveLeft || isPinned !== false}
 				>
 					<ArrowLeftIcon className="size-3.5!" aria-hidden="true" />
-					<span>Pindahkan ke kiri</span>
+					<span>Move left</span>
 				</DropdownMenuItem>,
 				<DropdownMenuItem
 					key="move-right"
@@ -239,7 +239,7 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
 					disabled={!canMoveRight || isPinned !== false}
 				>
 					<ArrowRightIcon className="size-3.5!" aria-hidden="true" />
-					<span>Pindahkan ke kanan</span>
+					<span>Move right</span>
 				</DropdownMenuItem>,
 			)
 			hasPreviousSection = true
@@ -254,7 +254,7 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
 				<DropdownMenuSub key="visibility">
 					<DropdownMenuSubTrigger>
 						<Settings2Icon className="size-3.5!" />
-						<span>Kolom</span>
+						<span>Column</span>
 					</DropdownMenuSubTrigger>
 					<DropdownMenuSubContent side="right">
 						{table

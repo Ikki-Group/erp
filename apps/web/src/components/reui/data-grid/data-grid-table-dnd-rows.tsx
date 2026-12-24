@@ -107,7 +107,7 @@ type DataGridTableDndRowDecoration<TData extends object> = (context: {
 function DataGridTableDndRowHandle({
 	className,
 	disabled,
-	disabledLabel = 'Pengurutan ulang tidak tersedia',
+	disabledLabel = 'Reordering is not available',
 }: {
 	className?: string
 	/**
@@ -135,7 +135,7 @@ function DataGridTableDndRowHandle({
 					disabled && 'cursor-not-allowed',
 					className,
 				)}
-				aria-label={disabled ? disabledLabel : 'Seret untuk mengubah urutan baris'}
+				aria-label={disabled ? disabledLabel : 'Drag to reorder row'}
 				title={disabled ? disabledLabel : undefined}
 				disabled
 			>
@@ -152,7 +152,7 @@ function DataGridTableDndRowHandle({
 				'size-7 cursor-grab opacity-70 hover:bg-transparent hover:opacity-100 active:cursor-grabbing',
 				className,
 			)}
-			aria-label="Seret untuk mengurutkan baris"
+			aria-label="Drag to reorder rows"
 			{...context.attributes}
 			{...context.listeners}
 		>

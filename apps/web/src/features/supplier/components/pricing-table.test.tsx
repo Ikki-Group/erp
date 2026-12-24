@@ -113,7 +113,7 @@ it('shows initial failure rather than an empty list and keeps Add and retry avai
 	expect(screen.queryByText('Belum ada data harga untuk pemasok ini.')).toBeNull()
 	expect(screen.getByRole('button', { name: 'Tambah Harga' })).toBeTruthy()
 	fixture.failList = false
-	fireEvent.click(screen.getByRole('button', { name: /coba lagi|muat ulang/iu }))
+	fireEvent.click(screen.getByRole('button', { name: /try again|coba lagi|muat ulang/iu }))
 	await screen.findByText('Rp 82.340,500125')
 	await screen.findByText('MAT-225')
 	await screen.findByText('UOM-125')

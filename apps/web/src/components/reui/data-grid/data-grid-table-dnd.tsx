@@ -87,7 +87,7 @@ function DataGridTableDndHeader<TData extends object>({
 						className={`-ms-2 size-6 ${isDragging ? 'cursor-grabbing' : 'cursor-grab active:cursor-grabbing'}`}
 						{...attributes}
 						{...listeners}
-						aria-label="Seret untuk mengurutkan"
+						aria-label="Drag to reorder"
 					>
 						<GripVerticalIcon className="opacity-60 hover:opacity-100" aria-hidden="true" />
 					</Button>
