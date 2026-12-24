@@ -6,7 +6,7 @@ import { uniqueSuffix } from './helpers/test-data'
 /** Creates a location through the full-page form and waits for the list. */
 async function createLocation(page: Page, code: string, name: string) {
 	await page.goto('/settings/locations/new')
-	await page.getByLabel('Name').fill(name)
+	await page.getByLabel('Name', { exact: true }).fill(name)
 	await page.getByLabel('Code').fill(code)
 	await page.getByRole('button', { name: 'Create location' }).click()
 	await expect(page.getByText('Location created.')).toBeVisible()
@@ -98,7 +98,7 @@ test.describe('Locations - CRUD', () => {
 		await expect(page).toHaveURL(/\/settings\/locations\/\d+\/edit$/u)
 		await expect(page.getByRole('heading', { name: 'Edit location' })).toBeVisible()
 
-		const nameField = page.getByLabel('Name')
+		const nameField = page.getByLabel('Name', { exact: true })
 		await nameField.clear()
 		await nameField.fill(`E2E Updated ${suffix}`)
 

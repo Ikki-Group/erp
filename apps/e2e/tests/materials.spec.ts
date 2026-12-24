@@ -7,7 +7,7 @@ import { uniqueSuffix } from './helpers/test-data'
 async function createMaterial(page: Page, code: string, name: string) {
 	await page.goto('/master/materials/new')
 	await page.getByLabel('Code').fill(code)
-	await page.getByLabel('Name').fill(name)
+	await page.getByLabel('Name', { exact: true }).fill(name)
 	await page.getByRole('combobox', { name: 'Base unit' }).fill('Kilogram')
 	await page.getByRole('option', { name: /Kilogram/u }).click()
 	await page.getByRole('button', { name: 'Create material', exact: true }).click()
@@ -88,7 +88,7 @@ test.describe('Materials - Material CRUD', () => {
 		await expect(page).toHaveURL(/\/master\/materials\/\d+$/u)
 		await expect(page.getByRole('heading', { name: 'Edit material' })).toBeVisible()
 
-		const nameField = page.getByLabel('Name')
+		const nameField = page.getByLabel('Name', { exact: true })
 		await nameField.clear()
 		await nameField.fill(`Material edited ${suffix}`)
 
@@ -137,7 +137,7 @@ test.describe('Materials - Category CRUD', () => {
 		await page.getByRole('button', { name: 'Create category' }).click()
 		await expect(page.getByRole('heading', { name: 'Create category' })).toBeVisible()
 
-		await page.getByLabel('Name').fill(name)
+		await page.getByLabel('Name', { exact: true }).fill(name)
 		await page
 			.getByRole('dialog')
 			.getByRole('button', { name: 'Create category', exact: true })
@@ -165,7 +165,7 @@ test.describe('Materials - Category CRUD', () => {
 
 		// Create a category so the inline edit button has a target.
 		await page.getByRole('button', { name: 'Create category' }).click()
-		await page.getByLabel('Name').fill(name)
+		await page.getByLabel('Name', { exact: true }).fill(name)
 		await page
 			.getByRole('dialog')
 			.getByRole('button', { name: 'Create category', exact: true })
@@ -177,7 +177,7 @@ test.describe('Materials - Category CRUD', () => {
 
 		await expect(page.getByRole('heading', { name: 'Edit category' })).toBeVisible()
 
-		const nameField = page.getByLabel('Name')
+		const nameField = page.getByLabel('Name', { exact: true })
 		await nameField.clear()
 		await nameField.fill(`Category edited ${suffix}`)
 

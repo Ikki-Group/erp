@@ -4,7 +4,7 @@ import { test, expect } from './fixtures/auth.fixture'
 
 /** Wizard step 1: pick a seeded supplier so the Item step unlocks. */
 async function chooseSupplier(page: Page) {
-	await page.getByLabel('Supplier').click()
+	await page.getByLabel('Supplier', { exact: true }).click()
 	await page.getByRole('option', { name: /PT Kopi Nusantara/ }).click()
 }
 
@@ -60,7 +60,7 @@ test.describe('Inventory Receiving - Create Wizard', () => {
 
 		await expect(page).toHaveURL(/\/inventory\/receiving\/new/)
 		await expect(page.getByRole('heading', { name: 'Create goods receipt' })).toBeVisible()
-		await expect(page.getByLabel('Supplier')).toBeVisible()
+		await expect(page.getByLabel('Supplier', { exact: true })).toBeVisible()
 	})
 
 	/** Item step shows the line editor with its add-row button */

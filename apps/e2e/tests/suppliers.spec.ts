@@ -7,7 +7,7 @@ import { uniqueSuffix } from './helpers/test-data'
 async function createSupplier(page: Page, code: string, name: string) {
 	await page.goto('/master/suppliers/new')
 	await page.getByLabel('Code').fill(code)
-	await page.getByLabel('Name').fill(name)
+	await page.getByLabel('Name', { exact: true }).fill(name)
 	await page.getByRole('button', { name: 'Create supplier', exact: true }).click()
 	await expect(page.getByText('Supplier created.')).toBeVisible()
 }
@@ -82,7 +82,7 @@ test.describe('Suppliers - CRUD', () => {
 		await expect(page).toHaveURL(/\/master\/suppliers\/\d+$/u)
 		await expect(page.getByRole('heading', { name: 'Edit supplier' })).toBeVisible()
 
-		const nameField = page.getByLabel('Name')
+		const nameField = page.getByLabel('Name', { exact: true })
 		await nameField.clear()
 		await nameField.fill(`Supplier edited ${suffix}`)
 

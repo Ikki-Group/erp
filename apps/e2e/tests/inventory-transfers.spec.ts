@@ -5,7 +5,7 @@ import { test, expect } from './fixtures/auth.fixture'
 /** Wizard step 1: destination must differ from the locked source location. */
 async function chooseDestination(page: Page) {
 	await page.getByLabel('Destination location').click()
-	await page.getByRole('option', { name: /warehouse pusat/i }).click()
+	await page.getByRole('option', { name: /central warehouse/i }).click()
 }
 
 test.describe('Inventory Transfers - Page Load', () => {

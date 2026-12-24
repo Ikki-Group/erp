@@ -54,8 +54,9 @@ Tests run in parallel against one database. Therefore:
 
 The suite uses no `data-testid` and no fixed sleeps. Keep it that way.
 
-- Prefer roles and accessible names: `getByRole('button', { name: 'Create location' })`, `getByLabel('Name')`, `getByRole('heading', { name })`, `getByPlaceholder('Search locations...')`.
+- Prefer roles and accessible names: `getByRole('button', { name: 'Create location' })`, `getByLabel('Name', { exact: true })`, `getByRole('heading', { name })`, `getByPlaceholder('Search locations...')`.
 - Match the English UI copy exactly, as the app renders it. If a label changes, the test changes with it.
+- Use `{ exact: true }` on short labels. Label matching is substring by default, and the dev-only TanStack router devtools rows carry route paths in their aria-labels (for example `.../opname`), so `getByLabel('Name')` matches them too.
 - For a dialog, scope with `page.locator('[data-slot="dialog-content"]')`. For a list row, use `getByRole('row').filter({ hasText })`.
 - If no accessible name exists, fix the component (add a label) rather than adding a test id.
 

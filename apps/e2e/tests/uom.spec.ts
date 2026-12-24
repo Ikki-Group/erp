@@ -7,7 +7,7 @@ import { uniqueSuffix } from './helpers/test-data'
 async function createUnit(page: Page, code: string, name: string) {
 	await page.goto('/master/uom/new')
 	await page.getByLabel('Code').fill(code)
-	await page.getByLabel('Name').fill(name)
+	await page.getByLabel('Name', { exact: true }).fill(name)
 	await page.getByRole('button', { name: 'Create UOM', exact: true }).click()
 	await expect(page.getByText('UOM created.')).toBeVisible()
 }
@@ -83,7 +83,7 @@ test.describe('UoM - Unit CRUD', () => {
 		await expect(page).toHaveURL(/\/master\/uom\/\d+$/u)
 		await expect(page.getByRole('heading', { name: 'Edit UOM' })).toBeVisible()
 
-		const nameField = page.getByLabel('Name')
+		const nameField = page.getByLabel('Name', { exact: true })
 		await nameField.clear()
 		await nameField.fill(`UOM Edited ${suffix}`)
 
