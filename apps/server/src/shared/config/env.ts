@@ -42,7 +42,7 @@ const envSchema = z.object({
 	/** Defaults to enabled outside NODE_ENV=test. */
 	AUTH_RATE_LIMIT_ENABLED: z.stringbool().optional(),
 
-	// Redis (optional — session store and BentoCache L2 layer; memory-only when unset)
+	// Redis (optional — session store and BentoCache L2 layer; memory-only when unset; required in production)
 	REDIS_URL: z.string().optional(),
 
 	// Axiom / OTel (optional — no traces exported if missing)
@@ -53,7 +53,16 @@ const envSchema = z.object({
 
 const DEV_CORS_ORIGINS = ['http://localhost:4002']
 
-const resolvedEnvSchema = envSchema.transform((e, ctx) => {
+export const resolvedEnvSchema = envSchema.transform((e, ctx) => {
+	// Memory rate limiter and L1-only cache diverge across Fly machines without Redis.
+	if (e.NODE_ENV === 'production' && !e.REDIS_URL) {
+		ctx.addIssue({
+			code: 'custom',
+			path: ['REDIS_URL'],
+			message: 'REDIS_URL is required in production',
+		})
+		return z.NEVER
+	}
 	if (e.CORS_ORIGINS?.length) return { ...e, CORS_ORIGINS: e.CORS_ORIGINS }
 	if (e.NODE_ENV === 'production') {
 		ctx.addIssue({
