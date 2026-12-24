@@ -19,7 +19,7 @@ Names only (values are ciphertext in `fnox.toml`):
 
 - `dev`: `DATABASE_URL`, `AXIOM_URL`, `AXIOM_TOKEN`, `AXIOM_DATASET`, `REDIS_URL`.
 - `test`: `DATABASE_URL`.
-- `production`: none yet.
+- `production`: `DATABASE_URL` (required) and the optional `REDIS_URL`, `AXIOM_*`, all declared without values.
 
 Non-secret settings (`NODE_ENV`, `PORT`, `CORS_ORIGINS`, log level) stay in code defaults or in the command line. See `apps/server/.env.example` for the full list of server variables.
 
