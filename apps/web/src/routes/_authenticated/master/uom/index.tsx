@@ -86,7 +86,7 @@ function UomPage() {
 	const handleAddConversion = useCallback(async () => {
 		await formDialog({
 			title: 'Add conversion',
-			description: 'Set the conversion factor between two UOMs.',
+			description: 'Set the conversion factor between two units of measure.',
 			// oxlint-disable-next-line react/no-unstable-nested-components
 			content: ({ close }) => (
 				<ConversionFormBody onSaved={() => close(true)} onCancel={() => close(false)} />
@@ -152,7 +152,7 @@ function UomPage() {
 		<>
 			<EntityListPage
 				title="UOM"
-				description="Manage UOMs and conversion factors."
+				description="Manage units of measure and conversion factors."
 				list={list}
 				actions={
 					<PermissionGate permission="uom.create">
@@ -217,7 +217,7 @@ function UomPage() {
 					</div>
 				) : conversionsQuery.isError && !conversionsQuery.data ? null : conversions.length === 0 ? (
 					<p className="py-4 text-sm text-muted-foreground">
-						No conversions yet. Add at least two UOMs, then create a conversion.
+						No conversions yet. Add at least two units of measure, then create a conversion.
 					</p>
 				) : (
 					<div className="divide-y rounded-md border">

@@ -16,7 +16,7 @@ function NewUomPage() {
 	return (
 		<EntityEditorPage
 			title="Add UOM"
-			description="Create a new UOM."
+			description="Create a new unit of measure."
 			form={form}
 			submitLabel="Create UOM"
 			onCancel={onDone}
