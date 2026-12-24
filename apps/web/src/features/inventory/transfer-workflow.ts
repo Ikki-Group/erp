@@ -24,9 +24,9 @@ function serializeQty({ units, scale }: DecimalQty): string {
 
 /** `requested - received` as an exact non-negative decimal; a missing receipt counts as zero. */
 export function remainingTransferQty(requestedQty: string, receivedQty: string | null): string {
-	const requested = parseQty(requestedQty, 'diminta')
+	const requested = parseQty(requestedQty, 'requested')
 	const received =
-		receivedQty === null ? { units: 0n, scale: 0 } : parseQty(receivedQty, 'diterima')
+		receivedQty === null ? { units: 0n, scale: 0 } : parseQty(receivedQty, 'received')
 	const scale = Math.max(requested.scale, received.scale)
 	const remaining =
 		requested.units * 10n ** BigInt(scale - requested.scale) -
@@ -43,7 +43,7 @@ export function calculateRemainingReceiptLines(
 ): { materialId: number; receivedQty: string }[] {
 	return lines.flatMap((line) => {
 		const receivedQty = remainingTransferQty(line.requestedQty, line.receivedQty)
-		return parseQty(receivedQty, 'sisa').units > 0n
+		return parseQty(receivedQty, 'remaining').units > 0n
 			? [{ materialId: line.materialId, receivedQty }]
 			: []
 	})
