@@ -46,9 +46,11 @@ Key settings:
 ```
 routes/
 ├── __root.tsx                        ← providers, devtools, global head
-├── login.tsx                         ← public
-├── _authenticated.tsx                ← layout: auth guard + app shell
+├── _auth/
+│   ├── route.tsx                     ← pathless layout: public auth shell
+│   └── login.tsx                     ← /login
 └── _authenticated/
+    ├── route.tsx                     ← layout: auth guard + app shell
     ├── index.tsx                     ← dashboard
     ├── settings/
     │   ├── company.tsx
@@ -112,7 +114,7 @@ function RootComponent() {
 }
 ```
 
-## Authentication Guard (`_authenticated.tsx`)
+## Authentication Guard (`_authenticated/route.tsx`)
 
 The `_authenticated` layout route protects all child routes. It checks auth state in `beforeLoad` and renders the app shell.
 
@@ -281,7 +283,7 @@ notFoundComponent: () => (
 
 | Convention                | Example                                  |
 | ------------------------- | ---------------------------------------- |
-| Layout route (no URL)     | `_authenticated.tsx` (underscore prefix) |
+| Layout route (no URL)     | `_authenticated/route.tsx` (underscore prefix) |
 | Index route               | `index.tsx` in folder                    |
 | Feature route             | `materials.tsx`, `orders.tsx`            |
 | Nested with params        | `$orderId.tsx`                           |

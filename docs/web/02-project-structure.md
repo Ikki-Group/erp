@@ -67,9 +67,11 @@ Routes use TanStack Router's file-based convention. Route files are **thin** —
 ```
 routes/
 ├── __root.tsx                       ← root layout (providers, devtools)
-├── login.tsx                        ← public login page
-├── _authenticated.tsx               ← layout: auth guard + app shell
+├── _auth/
+│   ├── route.tsx                     ← pathless layout: public auth shell
+│   └── login.tsx                     ← /login
 └── _authenticated/
+    ├── route.tsx                     ← layout: auth guard + app shell
     ├── index.tsx                    ← dashboard
     ├── settings/
     │   ├── company.tsx

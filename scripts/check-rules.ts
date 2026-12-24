@@ -54,7 +54,8 @@ const RULES: Rule[] = [
 		globs: ['apps/web/src/**/*.tsx'],
 		pattern: /(?:#[\da-fA-F]{3,8}\b|\b(?:oklch|rgba?|hsla?)\()/u,
 		allow: {
-			'apps/web/src/routes/login.tsx': 'decorative grid on the login hero panel',
+			'apps/web/src/features/auth/components/auth-layout.tsx':
+				'decorative grid on the login hero panel',
 		},
 	},
 	{
