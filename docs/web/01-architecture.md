@@ -47,7 +47,7 @@ High-level architecture and technology decisions for the Ikki ERP web frontend.
 ┌────────────────────────▼────────────────────────────────┐
 │                   HTTP Layer                              │
 │  Native fetch wrapper (src/lib/api/)                      │
-│  Responsible for: base URL, credentials, error normalize  │
+│  Responsible for: base URL, auth + location headers, errors  │
 └────────────────────────┬────────────────────────────────┘
                          │
                     ── network ──
@@ -59,25 +59,25 @@ High-level architecture and technology decisions for the Ikki ERP web frontend.
 
 ## Key Architectural Decisions
 
-### Authentication: Session Cookies
+### Authentication: Bearer token
 
-The server sets an HttpOnly session cookie on login. The frontend includes it automatically via `credentials: 'include'` on every request. No token management in frontend code.
+The web app and API are cross-origin, so auth uses a bearer token, not cookies (ADR-0018 keeps the session in the DB with a cache in front).
 
-- `POST /auth/login` → server sets cookie, returns user + locations
-- `GET /auth/me` → returns current user, active location, permissions
-- `POST /auth/switch-location` → updates session's active location
-- `POST /auth/logout` → clears cookie
+- `POST /auth/login` returns `{ token, user, locations }`. The token is stored in `localStorage` (`ikki-session-token`, `lib/api/client.ts`).
+- Every request sends `Authorization: Bearer <token>` and `X-Platform: web`.
+- `GET /auth/me` returns the current user, permissions and accessible locations.
+- `POST /auth/logout` revokes the session server-side. A 401 on any request clears the token and redirects to `/login` (see `04-state-management.md`).
 
-### Location Scoping: Server-Side via Session
+### Location scoping: header plus key partitioning
 
-Location is the operational unit. The server tracks the active location in the session. The frontend:
+Location is the operational unit. The server does not keep an active location in the session; each request carries it.
 
-1. Stores active location in React Context (+ localStorage for persistence across refreshes).
-2. Calls `POST /auth/switch-location` on switch (awaited).
-3. Invalidates all active queries after switch completes.
-4. Passes `?loc=` query param in URL for shareable links (location-sensitive pages only).
+1. The active location lives in React context (`providers/location-provider.tsx`) and `localStorage` (`ikki-active-location-id`). `null` means the consolidated "all my locations" view.
+2. `lib/api/client.ts` adds `X-Location-ID: <id>` to every request when a location is active. Requests that name a `locationId` in the query or body override it (server rule: `docs/server/05-authz-rbac.md`).
+3. Location-scoped queries fold the active location into their query key (`{ loc }` segment), so a switch is a natural cache miss. There is no blanket invalidation (ADR-0015).
+4. There is no `?loc=` URL parameter and no `switch-location` endpoint.
 
-`activeLocationId: null` means "all user's accessible locations" — server filters by the user's assignments, not all system locations.
+`activeLocationId: null` means "all the user's accessible locations": the server filters by the user's assignments, not all system locations.
 
 ### Data Fetching: TanStack Query as Server State
 
@@ -96,19 +96,11 @@ Core abstractions in `src/lib/api/`:
 - `defineResource` — CRUD sugar (list/detail/create/update/remove); non-CRUD resources compose extra endpoints on the resource's exported `keys`.
 - `createResourceKeys(feature, resource, { locationScoped })` — the single canonical query-key factory, producing structured `[feature, resource, kind, params]` keys (with a `{ loc }` segment when location-scoped).
 
-> Migration state: the two pilots (`location`, POS `order`/`shift`) run on `createResourceKeys` + `locationScoped`. The remaining features still use their pre-redesign hand-rolled key objects (and `createQueryKeys`); those are migrated onto the canonical factory in follow-up work and are not dead code.
+> Migration state: some features use `createResourceKeys` (the canonical factory) and others still use `createQueryKeys` with hand-rolled key objects. Use `createResourceKeys` for new resources and when touching an old one. Both are live code.
 
 ### Component Strategy: ReUI Primary
 
 ReUI registry is the primary source for complex components (data grids, forms, navigation). Shadcn/base-ui primitives (already installed: button, dialog, table, sidebar, etc.) serve as the fallback for anything ReUI doesn't cover.
-
-### Build Order (Phase 1)
-
-```
-Auth → App Shell → Master Data → Menu → Inventory → POS
-```
-
-Matches server layer dependencies: operations depend on master data existing in the UI first.
 
 ## Key Libraries (installed)
 

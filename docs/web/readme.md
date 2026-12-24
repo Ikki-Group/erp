@@ -2,7 +2,7 @@
 
 Architecture, patterns, and conventions for `apps/web` — the Ikki ERP frontend built with React 19, TanStack Router, and TanStack Query.
 
-> **Status:** These are **design blueprints** — the target architecture for implementation. The current `apps/web` is a fresh scaffold (routes placeholder, shadcn primitives only). Use these docs as the spec to build toward, following the build order in `01-architecture.md`.
+> **Status:** These docs describe the implemented `apps/web`. When code and a doc disagree, the code wins; fix the doc.
 
 ## Layout
 
@@ -12,9 +12,12 @@ Architecture, patterns, and conventions for `apps/web` — the Ikki ERP frontend
 | [02-project-structure.md](./02-project-structure.md) | Folder conventions, feature modules, route files                |
 | [03-api-layer.md](./03-api-layer.md)                 | HTTP client, endpoint registry, query/mutation factories        |
 | [04-state-management.md](./04-state-management.md)   | Auth context, location context, server state via TanStack Query |
-| [05-routing.md](./05-routing.md)                     | Router setup, layout routes, auth guards, location params       |
+| [05-routing.md](./05-routing.md)                     | Router setup, layout routes, auth guards, search params         |
 | [06-ui-patterns.md](./06-ui-patterns.md)             | Component sources, forms, tables, error/loading states          |
-| [07-design-system.md](./07-design-system.md)         | Color tokens, status-color convention, radius/spacing, numeric table conventions |
+| [07-design-system.md](./07-design-system.md)         | `/design-system` catalog, numeric and table conventions, stat cards |
+| [08-form-design.md](./08-form-design.md)             | Form rules with cited sources                                   |
+| [09-component-guide.md](./09-component-guide.md)     | Which component to use for which task                           |
+| [10-checklist.md](./10-checklist.md)                 | New page, new form, UI change, browser check, done              |
 
 ## Quick Reference
 
@@ -26,7 +29,9 @@ Architecture, patterns, and conventions for `apps/web` — the Ikki ERP frontend
 | Auth or location context           | `04-state-management.md`            |
 | Adding routes or pages             | `05-routing.md`                     |
 | Building UI (forms, tables, etc.)  | `06-ui-patterns.md`                 |
-| Colors, tokens, visual conventions | `07-design-system.md`               |
+| Colors, tokens, visual conventions | `DESIGN.md` (repo root)             |
+| Picking a component                | `09-component-guide.md`             |
+| Finishing UI work                  | `10-checklist.md`                   |
 | Product requirements               | `docs/product/01-vision.md`         |
 
 ## Principles

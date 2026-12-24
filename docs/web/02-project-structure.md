@@ -2,51 +2,31 @@
 
 Folder conventions, feature module layout, and route file organization for `apps/web`.
 
-> **Status:** Blueprint. Only `src/components/ui/`, `src/hooks/`, `src/lib/utils.ts`, and `src/routes/` (placeholder) exist today. The `features/`, `providers/`, `config/`, and full route tree described below are the target structure.
+> **Status:** Matches the current `apps/web`. The tree below shows the main folders, not every file.
 
 ## Top-Level Layout
 
 ```
-apps/web/
-├── src/
-│   ├── components/          ← shared UI components
-│   │   └── ui/             ← shadcn/base-ui primitives (generated)
-│   ├── config/              ← app-wide config
-│   │   └── endpoint.ts     ← all API endpoint URLs (manual, later generated)
-│   ├── features/            ← business logic per module
-│   │   ├── auth/
-│   │   ├── location/
-│   │   ├── material/
-│   │   ├── menu/
-│   │   ├── pos/
-│   │   ├── inventory/
-│   │   └── ...
-│   ├── hooks/               ← shared hooks (non-feature-specific)
-│   ├── lib/                 ← framework utilities
-│   │   ├── api/            ← HTTP client, endpoint factories, errors
-│   │   ├── validation/     ← shared Zod schemas, response wrappers
-│   │   └── utils.ts        ← cn() and general utilities
-│   ├── providers/           ← React context providers
-│   │   ├── auth-provider.tsx
-│   │   └── location-provider.tsx
-│   ├── routes/              ← TanStack Router file-based routes
-│   │   ├── __root.tsx
-│   │   ├── login.tsx
-│   │   ├── _authenticated.tsx
-│   │   └── _authenticated/
-│   │       ├── index.tsx
-│   │       ├── settings/
-│   │       ├── master/
-│   │       ├── pos/
-│   │       └── inventory/
-│   ├── main.tsx             ← React entrypoint
-│   ├── router.tsx           ← Router creation + context injection
-│   ├── routeTree.gen.ts     ← auto-generated (never edit)
-│   └── styles.css           ← Tailwind entry
-├── components.json          ← shadcn/ReUI registry config
-├── package.json
-├── tsconfig.json
-└── vite.config.ts
+apps/web/src/
+├── components/
+│   ├── ui/            shadcn/Base UI primitives (owned, ~50)
+│   ├── reui/          ReUI composites (data-grid, filters, stepper, timeline)
+│   ├── shared/        app-level building blocks (EntityListPage, EntityEditorPage, DataCard, EmptyState, confirm, …)
+│   ├── data-table/    cell renderers and table helpers
+│   ├── app-shell/     sidebar, header, location switcher
+│   ├── charts/  brand/
+├── config/            endpoint.ts (all API URLs), constant.ts (API_URL, IS_MOCK_API)
+├── features/<module>/ business UI and API per module (see below)
+├── hooks/             shared hooks (use-mobile, use-page-tabs)
+├── lib/
+│   ├── api/           fetch client, defineQuery/defineMutation/defineResource, keys, freshness, errors
+│   ├── form/          useAppForm, field adapters, useEntityForm, useEntityEditor, lookup fields
+│   ├── validation/    shared Zod schemas and response wrappers
+│   ├── mock/          in-memory API for VITE_API_MODE=mock
+│   └── utils.ts       cn()
+├── providers/         auth-provider, location-provider, theme-provider
+├── routes/            TanStack Router file routes (+ design-system catalog)
+├── main.tsx  router.tsx  routeTree.gen.ts (generated, never edit)  styles.css
 ```
 
 ## Feature Module Structure
@@ -55,26 +35,20 @@ Each feature module lives in `src/features/{module}/` and follows this internal 
 
 ```
 features/location/
-├── dto/                     ← TypeScript types (from server contracts)
-│   ├── location.dto.ts
-│   └── index.ts
-├── api.ts                   ← endpoint definitions (defineQuery/defineMutation)
-├── queries.ts               ← TanStack Query hooks (if needed beyond api.ts)
-├── components/              ← module-specific UI components
-│   ├── location-form.tsx
-│   ├── location-table.tsx
-│   └── location-switcher.tsx
-└── lib/                     ← module-specific utilities, transforms
-    └── format-location.ts
+├── dto/index.ts             ← Zod schemas and types for the server contract (hand-written)
+├── api.ts                   ← endpoint definitions (defineResource / defineQuery / defineMutation)
+├── use-location-delete.ts   ← feature hooks (use-*.ts) that compose endpoints and workflows
+├── components/              ← module-specific UI (location-form.tsx, location-table.tsx, …) and their tests
+└── *.ts                     ← pure helpers next to the hook that uses them (e.g. receiving-amounts.ts)
 ```
 
 ### Rules
 
-1. **dto/** contains types copied or derived from server contracts. When codegen is ready, these are generated. Until then, manually maintained.
+1. **dto/** holds the web copy of server contracts. There is no codegen; keep them in step with `apps/server` by hand (`docs/server/99-checklist.md`, "Changed endpoint").
 2. **api.ts** defines all endpoints for the module using `defineQuery`/`defineMutation`/`defineResource`. This is the single file that knows the HTTP details.
-3. **queries.ts** is optional — only needed if you build custom hooks on top of the raw endpoint definitions (e.g., composing multiple queries).
+3. Custom hooks (`use-*.ts`) sit beside `api.ts` when they compose several endpoints or a workflow.
 4. **components/** holds UI specific to this module. Shared UI goes in `src/components/`.
-5. **lib/** holds transforms, formatters, or constants specific to this module.
+5. Module-specific transforms and formatters are plain `.ts` files in the feature folder, with a `*.test.ts` next to them.
 
 ### Naming
 
@@ -163,51 +137,16 @@ Routes are organized by whether they are global or location-sensitive:
 | `pos/*`                  | **Yes**             | All POS ops are per-location    |
 | `inventory/*`            | **Yes**             | Stock is per-location           |
 
-Location-sensitive pages read from the location context and include `?loc=` in the URL for shareability.
+Location-sensitive pages read the active location from `useLocationContext()`. The header `X-Location-ID` and the `{ loc }` query-key segment do the scoping; the URL carries no location parameter.
 
 ## Shared Directories
 
-### `src/components/`
+See the tree above. Rules:
 
-Shared, non-feature-specific UI components:
-
-```
-components/
-├── ui/              ← shadcn/ReUI generated primitives (button, dialog, etc.)
-├── app-shell/       ← sidebar, header, location-switcher
-├── data-table/      ← reusable DataTable built on TanStack Table + ReUI
-└── form/            ← shared form field components (form-input, form-select, etc.)
-```
-
-### `src/lib/`
-
-Framework-level utilities:
-
-```
-lib/
-├── api/             ← HTTP client, endpoint factories, error types
-│   ├── client.ts   ← fetch wrapper (base URL, credentials, error handling)
-│   ├── endpoint.ts ← defineQuery, defineMutation, defineResource
-│   ├── resource.ts ← CRUD sugar
-│   ├── errors.ts   ← ApiError class
-│   ├── http.ts     ← low-level request function
-│   ├── types.ts    ← shared type utilities
-│   └── validate.ts ← Zod parse-or-throw with dev logging
-├── validation/      ← shared Zod schemas
-│   ├── index.ts    ← zc (common schemas), zq (query helpers), response wrappers
-│   └── response.ts ← createSuccessResponseSchema, createPaginatedResponseSchema
-└── utils.ts         ← cn(), general utilities
-```
-
-### `src/config/`
-
-App-wide configuration:
-
-```
-config/
-├── endpoint.ts      ← all API endpoint URLs (single registry)
-└── constant.ts      ← API_URL, app-wide constants
-```
+- `components/ui` and `components/reui` are primitives and composites. Extend them in place; do not fork one into a route file.
+- `components/shared` holds app-level templates and building blocks used by several features.
+- Feature-specific UI stays in `features/<module>/components/`.
+- `config/endpoint.ts` is the only place API URLs are written. Features reference it.
 
 ## Import Aliases
 

@@ -228,73 +228,22 @@ TanStack Router's search param validation. Uses Zod schemas to parse and validat
 // validateSearch parses → { page: 2, search: 'kopi', limit: 20 }
 ```
 
-## Location Query Param (`?loc=`)
+## Location in routes
 
-Location-sensitive pages include the active location ID in URL search params for shareability.
+Routes do not carry the active location in the URL. Location-sensitive pages read it from `useLocationContext()` and show `LocationRequiredPage` when none is selected. The client sends it as `X-Location-ID`, and location-scoped query keys include it, so a location switch refetches on its own.
 
-### Defining Location-Aware Search Params
-
-```tsx
-import { z } from 'zod'
-
-const LocationSensitiveSearch = z.object({
-	loc: z.coerce.number().optional(), // location ID from URL
-})
-
-export const Route = createFileRoute('/_authenticated/inventory/stock')({
-	validateSearch: (search) => StockFilterDto.merge(LocationSensitiveSearch).parse(search),
-	component: StockPage,
-})
-```
-
-### Reading Location in Components
-
-```tsx
-function StockPage() {
-	const { loc } = Route.useSearch()
-	const { activeLocation } = useLocation()
-
-	// URL param takes priority over context
-	const effectiveLocationId = loc ?? activeLocation?.id ?? null
-	// ...
-}
-```
-
-### Updating Location in URL
-
-When the user switches location on a location-sensitive page:
-
-```tsx
-const navigate = useNavigate()
-
-function onLocationSwitch(newLocationId: number | null) {
-	// Update URL search param
-	navigate({
-		search: (prev) => ({
-			...prev,
-			loc: newLocationId ?? undefined, // remove param if null (consolidated)
-		}),
-	})
-}
-```
-
-## Pages That DON'T Use `?loc=`
-
-Global pages have no location concept in their URL:
-
-| Route                     | Location param?  |
-| ------------------------- | ---------------- |
-| `/settings/*`             | No               |
-| `/master/locations`       | No               |
-| `/master/uom`             | No               |
-| `/master/suppliers`       | No               |
-| `/master/materials`       | No (global list) |
-| `/master/menu`            | Yes              |
-| `/master/recipes`         | Yes              |
-| `/master/payment-methods` | Yes              |
-| `/pos/*`                  | Yes              |
-| `/inventory/*`            | Yes              |
-| `/` (dashboard)           | Yes (optional)   |
+| Route                     | Needs an active location? |
+| ------------------------- | ------------------------- |
+| `/settings/*`             | No                        |
+| `/master/uom`             | No                        |
+| `/master/suppliers`       | No                        |
+| `/master/materials`       | No (global list)          |
+| `/master/menu`            | Yes                       |
+| `/master/recipes`         | Yes                       |
+| `/master/payment-methods` | Yes                       |
+| `/pos/*`                  | Yes                       |
+| `/inventory/*`            | Yes                       |
+| `/` (dashboard)           | Optional                  |
 
 ## Pending and Error Components
 

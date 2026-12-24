@@ -24,39 +24,32 @@ HTTP client, endpoint registry, and the `defineQuery`/`defineMutation`/`defineRe
                          │ uses
 ┌────────────────────────▼─────────────────────────────────┐
 │  lib/api/client.ts                                        │
-│  Configured fetch instance (base URL, credentials, etc.)  │
+│  Configured fetch instance (base URL, auth + location headers)  │
 └──────────────────────────────────────────────────────────┘
 ```
 
 ## HTTP Client (`lib/api/client.ts`)
 
-A thin wrapper around native `fetch` that handles base URL, credentials, and default headers.
+A thin wrapper around native `fetch` that handles the base URL and default headers. In mock mode (`VITE_API_MODE=mock`) `httpClient` is the in-memory client from `lib/mock`; feature code never branches on the mode.
 
 ```ts
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4001'
-
-export async function apiClient(url: string, init?: RequestInit): Promise<Response> {
-	const fullUrl = `${API_URL}/${url}`
-
-	const response = await fetch(fullUrl, {
-		...init,
-		credentials: 'include', // session cookie auto-sent
-		headers: {
-			'Content-Type': 'application/json',
-			'X-Platform': 'web',
-			...init?.headers,
-		},
-	})
-
-	return response
+// lib/api/client.ts (shape)
+const client = (url: string, init?: RequestInit) => {
+	const headers = new Headers(init?.headers)
+	headers.set('X-Platform', 'web')
+	const token = getStoredToken() // localStorage 'ikki-session-token'
+	if (token) headers.set('Authorization', `Bearer ${token}`)
+	const locationId = getActiveLocationId()
+	if (locationId !== null) headers.set('X-Location-ID', String(locationId))
+	return fetch(`${baseUrl}/${url}`, { ...init, headers })
 }
 ```
 
 Key behaviors:
 
-- `credentials: 'include'` — session cookie sent on every request.
-- `X-Platform: web` — identifies the client to the server.
-- No token management — auth is entirely cookie-based.
+- `Authorization: Bearer <token>` from `localStorage`; no cookies, no `credentials: 'include'` (web and API are cross-origin).
+- `X-Location-ID` carries the active location; `null` (consolidated view) sends no header.
+- `X-Platform: web` identifies the client to the server.
 - `signal` forwarded for React Query abort-on-unmount.
 
 ## Request Function (`lib/api/http.ts`)
@@ -109,7 +102,6 @@ export const endpoint = {
 		login: 'auth/login',
 		logout: 'auth/logout',
 		me: 'auth/me',
-		switchLocation: 'auth/switch-location',
 	},
 	location: {
 		list: 'locations',

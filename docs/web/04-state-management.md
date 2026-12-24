@@ -115,79 +115,37 @@ const { hasPermission, isOwner } = useAuth()
 interface LocationState {
 	activeLocation: AuthLocation | null // null = "all locations" (consolidated)
 	isConsolidated: boolean // derived: activeLocation === null
+	locations: AuthLocation[] // locations the user may access
 }
 
 interface LocationActions {
-	switchLocation: (locationId: number | null) => Promise<void>
+	switchLocation: (locationId: number | null) => void
 }
 
 type LocationContextValue = LocationState & LocationActions
 ```
 
-### Location Sources
+### Location source
 
-The active location is determined from multiple sources with this priority:
+The active location is context state, persisted in `localStorage` (`ikki-active-location-id`). `null` is the consolidated view. A persisted id that is no longer in the user's access list is dropped on mount. There is no URL parameter.
 
-```
-1. URL query param (?loc=123)     ← highest (shareable link override)
-2. Context state                  ← user's current selection
-3. localStorage persisted value   ← survives page refresh
-4. null (consolidated)            ← default fallback
-```
+`LocationProvider` also wires `setActiveLocationAccessor` once, synchronously during render, so non-React code (the HTTP client and the query-key factories) reads the live value through `getActiveLocationId()` without hooks.
 
-### Switch Flow
+### Switch flow
 
 ```
-User clicks location in switcher
-  → await POST /auth/switch-location { locationId }
-  → setCurrentLocation(...) ← context re-renders every consumer
-  → location-scoped keys now carry a different { loc } (and every other
-    location-dependent query has a different locationId param) → the new
-    location is a natural cache-miss that refetches; the previous location
-    stays cached for instant switch-back. NO blanket invalidateQueries.
+User clicks a location in the switcher
+  → switchLocation(id): validates id is in the user's locations, sets state,
+    writes localStorage. No network call.
+  → the HTTP client now sends X-Location-ID: <id>
+  → location-scoped keys carry a different { loc } segment, so the new location
+    is a natural cache miss that refetches; the previous location stays cached
+    for an instant switch-back. NO blanket invalidateQueries.
 ```
 
-For "All locations":
-
-```
-User clicks "All (N)" in switcher
-  → setCurrentLocation(null) ← consolidated view; { loc: null } partition
-```
+For "All locations", `switchLocation(null)` clears state and storage; keys carry `{ loc: null }` and no header is sent.
 
 Global reference data (roles, UoM, company, `/auth/me`) keeps its keys and is untouched by a switch. See ADR-0015.
-
-### localStorage Persistence
-
-```ts
-const LOCATION_STORAGE_KEY = 'ikki:active-location-id'
-
-// On switch: save to localStorage
-localStorage.setItem(LOCATION_STORAGE_KEY, String(locationId ?? ''))
-
-// On mount: read from localStorage (if no URL override)
-const stored = localStorage.getItem(LOCATION_STORAGE_KEY)
-```
-
-### URL Sync (`?loc=` Query Param)
-
-Only location-sensitive pages include the query param. Global pages (settings, UoM, suppliers) do not.
-
-```tsx
-// In a location-sensitive route:
-import { useLocationParam } from '@/hooks/use-location-param'
-
-function StockPage() {
-	const { locationId } = useLocationParam() // reads from URL or context
-	// locationId is used for display, context drives the actual server scoping
-}
-```
-
-The `useLocationParam` hook:
-
-1. Reads `?loc=` from URL search params
-2. If present, syncs to location context (override)
-3. If absent, reads from context
-4. Returns current effective `locationId`
 
 ### Consolidated View Scoping
 
