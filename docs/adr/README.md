@@ -35,6 +35,11 @@ Scope: **foundation + core operations** (Core, Master Data, Costing, Menu, POS, 
 | [0015](./0015-web-query-keys-location-cache.md) | Web query-key convention & location-scoped cache partitioning |
 | [0016](./0016-web-error-boundary-policy.md)     | Web error-boundary & query freshness policy (tiers, Suspense) |
 
+## Operations
+| ADR                                           | Decision                                                            |
+| --------------------------------------------- | ------------------------------------------------------------------- |
+| [0019](./0019-post-commit-side-effects.md)    | Post-commit side effects (best-effort invalidation, no outbox; proposed) |
+
 ## Cross-cutting threads
 
 - **Permissive / non-blocking** (0006): sales, production consume, void reversal, opname, and min-stock never block the user; the deliberate exceptions are transfer-out, location deactivation, warehouse assignment, and payment (which is financial truth).
