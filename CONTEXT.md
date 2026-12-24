@@ -1,6 +1,6 @@
 # Context
 
-Domain and structural glossary for the Ikki ERP backend redesign. This file is a **glossary only** — no implementation details, no specs. When a term is sharpened during design, it is recorded here.
+Domain and structural glossary for Ikki ERP. This file is a **glossary only** — no implementation details, no specs. When a term is sharpened during design, it is recorded here.
 
 Decisions (the reasoning behind a choice) live in `docs/adr/`, not here.
 
