@@ -29,7 +29,7 @@ Seed users, all with password `password123`:
 | `multi-location` | Manager at the store, warehouse staff at the warehouse        |
 
 - `/login`: fields `username` and `password`, button "Sign in".
-- After login the header shows "All locations" (consolidated view). Most pages need a concrete location, so open the header location switcher and pick "Kedai Kopi Nusantara" (store) or "Warehouse Pusat" (warehouse).
+- After login the header shows "All locations" (consolidated view). Most pages need a concrete location, so open the header location switcher and pick "Kedai Kopi Nusantara" (store) or "Central Warehouse" (warehouse).
 - Use a restricted user to check permission and location scoping: the UI should hide or disable the action, and the server answers 403.
 - Use seed users only, never a real account. Never print the token (`localStorage` key `ikki-session-token`) or a password.
 

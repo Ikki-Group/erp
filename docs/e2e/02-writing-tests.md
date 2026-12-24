@@ -36,7 +36,7 @@ Seed users and locations are in `helpers/test-data.ts` and mirror `apps/server/s
 | `TEST_CREDENTIALS.owner`    | `owner` / `password123` (global access)                     |
 | `TEST_CREDENTIALS.cashier`  | `cashier` / `password123` (store only, for non-owner paths) |
 | `SEED.storeName`            | `Kedai Kopi Nusantara`                                      |
-| `SEED.warehouseName`        | `Warehouse Pusat`                                           |
+| `SEED.warehouseName`        | `Central Warehouse`                                         |
 
 If a seed value changes, update `test-data.ts` in the same change.
 
