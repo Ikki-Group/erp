@@ -146,6 +146,6 @@ export class AssignmentRepo implements IAssignmentRepo {
 			.innerJoin(roles, eq(userAssignments.roleId, roles.id))
 			.where(eq(roles.code, 'owner'))
 
-		return Number(result?.count ?? 0)
+		return Number(result?.count ?? 0) // integer row count, not Money/Qty
 	}
 }

@@ -48,7 +48,7 @@ export function allowedLocations(auth: AuthContext, permission: string): number[
 	if (can(auth, permission, null)) return null
 	return Object.entries(auth.access)
 		.filter(([, permissions]) => permissions.includes(permission))
-		.map(([locationId]) => Number(locationId))
+		.map(([locationId]) => Number(locationId)) // integer id from object key, not Money/Qty
 }
 
 // ─── Assertions ───
