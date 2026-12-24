@@ -37,9 +37,9 @@ export const Route = createFileRoute('/_authenticated/master/uom/')({
 const col = createEntityColumns<UomDto>()
 
 const baseColumns = [
-	col.code('code', { header: 'Kode', size: 100 }),
-	col.text('name', { header: 'Nama', size: 180 }),
-	col.text('category', { header: 'Kategori', size: 120, cellProps: { className: 'capitalize' } }),
+	col.code('code', { header: 'Code', size: 100 }),
+	col.text('name', { header: 'Name', size: 180 }),
+	col.text('category', { header: 'Category', size: 120, cellProps: { className: 'capitalize' } }),
 ]
 
 // ─── Page Component ───
@@ -74,19 +74,19 @@ function UomPage() {
 	const { run: handleDelete, isPending: deletingUnit } = useWorkflowAction<UomDto>({
 		availability: () => canDelete,
 		confirmation: (unit) => ({
-			title: 'Hapus satuan?',
-			description: `Satuan "${unit.name}" (${unit.code}) akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.`,
-			confirmLabel: 'Hapus',
+			title: 'Delete UOM?',
+			description: `"${unit.name}" (${unit.code}) will be permanently deleted. This can't be undone.`,
+			confirmLabel: 'Delete',
 			variant: 'destructive',
 		}),
 		execute: (unit) => removeMut.mutateAsync({ id: unit.id }),
-		successMessage: 'Satuan berhasil dihapus.',
+		successMessage: 'UOM deleted.',
 	})
 
 	const handleAddConversion = useCallback(async () => {
 		await formDialog({
-			title: 'Tambah Konversi',
-			description: 'Tentukan faktor konversi antara dua satuan.',
+			title: 'Add conversion',
+			description: 'Set the conversion factor between two UOMs.',
 			// oxlint-disable-next-line react/no-unstable-nested-components
 			content: ({ close }) => (
 				<ConversionFormBody onSaved={() => close(true)} onCancel={() => close(false)} />
@@ -98,13 +98,13 @@ function UomPage() {
 		useWorkflowAction<UomConversionDto>({
 			availability: () => canDelete,
 			confirmation: () => ({
-				title: 'Hapus konversi?',
-				description: 'Hapus konversi ini secara permanen? Tindakan ini tidak dapat dibatalkan.',
-				confirmLabel: 'Hapus',
+				title: 'Delete conversion?',
+				description: "This conversion will be permanently deleted. This can't be undone.",
+				confirmLabel: 'Delete',
 				variant: 'destructive',
 			}),
 			execute: (conversion) => convRemoveMut.mutateAsync({ id: conversion.id }),
-			successMessage: 'Konversi berhasil dihapus.',
+			successMessage: 'Conversion deleted.',
 		})
 
 	// ─── Columns with actions ───
@@ -115,7 +115,7 @@ function UomPage() {
 				// oxlint-disable-next-line react/no-unstable-nested-components
 				getItems: (unit) => [
 					canEdit && {
-						label: 'Ubah',
+						label: 'Edit',
 						icon: <EditIcon />,
 						onClick: () =>
 							navigate({
@@ -124,7 +124,7 @@ function UomPage() {
 							}),
 					},
 					canDelete && {
-						label: 'Hapus',
+						label: 'Delete',
 						icon: <TrashIcon />,
 						onClick: () => handleDelete(unit),
 						variant: 'destructive' as const,
@@ -151,14 +151,14 @@ function UomPage() {
 	return (
 		<>
 			<EntityListPage
-				title="Satuan"
-				description="Kelola satuan dan faktor konversi."
+				title="UOM"
+				description="Manage UOMs and conversion factors."
 				list={list}
 				actions={
 					<PermissionGate permission="uom.create">
 						<Button size="sm" variant="outline" onClick={handleAddConversion}>
 							<ArrowRightIcon />
-							Tambah Konversi
+							Add conversion
 						</Button>
 					</PermissionGate>
 				}
@@ -166,58 +166,58 @@ function UomPage() {
 					<PermissionGate permission="uom.create">
 						<Button onClick={() => navigate({ to: '/master/uom/new' })}>
 							<PlusIcon />
-							Tambah Satuan
+							Add UOM
 						</Button>
 					</PermissionGate>
 				}
 				emptyState={{
-					title: 'Belum ada satuan',
-					description: 'Mulai dengan membuat satuan pertama Anda.',
+					title: 'No UOMs yet',
+					description: 'Create your first UOM to get started.',
 				}}
-				emptyMessage="Tidak ada satuan yang cocok dengan pencarian Anda."
+				emptyMessage="No UOMs match your search."
 				toolbar={
 					<TableToolbar
 						searchValue={list.globalFilter}
 						onSearchChange={(value) => list.table.setGlobalFilter(value)}
-						searchPlaceholder="Cari satuan..."
+						searchPlaceholder="Search UOMs..."
 						filters={[
 							{
 								key: 'category',
-								label: 'Kategori',
+								label: 'Category',
 								value: search.category,
 								onChange: (value) =>
 									list.setFilters({ category: value as UomCategoryEnum | undefined }),
 								options: UOM_CATEGORY_OPTIONS,
-								allLabel: 'Semua kategori',
+								allLabel: 'All categories',
 							},
 						]}
 					/>
 				}
 			/>
 
-			<PageSection title="Konversi" className="mt-6">
+			<PageSection title="Conversions" className="mt-6">
 				{conversionsQuery.isError && (
 					<div
 						role="alert"
 						className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-destructive/20 p-3 text-sm"
 					>
 						<p>
-							Gagal memuat konversi.{' '}
-							{conversionsQuery.data ? 'Menampilkan konversi terakhir yang dimuat.' : ''}
+							Could not load conversions.{' '}
+							{conversionsQuery.data ? 'Showing the last loaded conversions.' : ''}
 						</p>
 						<Button size="sm" variant="outline" onClick={() => void conversionsQuery.refetch()}>
-							Coba lagi
+							Try again
 						</Button>
 					</div>
 				)}
 				{conversionsQuery.isLoading ? (
 					<div className="flex items-center gap-2 py-4 text-sm text-muted-foreground">
 						<LoaderIcon className="size-4 animate-spin" />
-						Memuat konversi...
+						Loading conversions...
 					</div>
 				) : conversionsQuery.isError && !conversionsQuery.data ? null : conversions.length === 0 ? (
 					<p className="py-4 text-sm text-muted-foreground">
-						Belum ada konversi. Tambahkan minimal dua satuan, lalu buat konversi.
+						No conversions yet. Add at least two UOMs, then create a conversion.
 					</p>
 				) : (
 					<div className="divide-y rounded-md border">
@@ -239,7 +239,7 @@ function UomPage() {
 										size="icon"
 										variant="ghost"
 										className="shrink-0"
-										aria-label="Hapus konversi"
+										aria-label="Delete conversion"
 										disabled={deletingConversion}
 										onClick={() => handleDeleteConversion(conv)}
 									>

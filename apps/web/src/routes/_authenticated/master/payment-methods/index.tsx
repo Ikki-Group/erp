@@ -38,10 +38,10 @@ export const Route = createFileRoute('/_authenticated/master/payment-methods/')(
 const col = createEntityColumns<PaymentMethodDto>()
 
 const baseColumns = [
-	col.code('code', { header: 'Kode', size: 120, enableSorting: false }),
-	col.text('name', { header: 'Nama', size: 200, enableSorting: false }),
+	col.code('code', { header: 'Code', size: 120, enableSorting: false }),
+	col.text('name', { header: 'Name', size: 200, enableSorting: false }),
 	col.text('type', {
-		header: 'Tipe',
+		header: 'Type',
 		size: 120,
 		enableSorting: false,
 		// oxlint-disable-next-line react/no-unstable-nested-components
@@ -76,13 +76,13 @@ function PaymentMethodsPage() {
 	const { run: handleDelete, isPending: deleting } = useWorkflowAction<PaymentMethodDto>({
 		availability: () => canDelete,
 		confirmation: (item) => ({
-			title: 'Hapus metode pembayaran?',
-			description: `Metode pembayaran "${item.name}" (${item.code}) akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.`,
-			confirmLabel: 'Hapus',
+			title: 'Delete payment method?',
+			description: `"${item.name}" (${item.code}) will be permanently deleted. This can't be undone.`,
+			confirmLabel: 'Delete',
 			variant: 'destructive',
 		}),
 		execute: (item) => removeMut.mutateAsync({ id: item.id }),
-		successMessage: 'Metode pembayaran berhasil dihapus.',
+		successMessage: 'Payment method deleted.',
 	})
 
 	// ─── Columns with actions ───
@@ -93,7 +93,7 @@ function PaymentMethodsPage() {
 				// oxlint-disable-next-line react/no-unstable-nested-components
 				getItems: (item) => [
 					canEdit && {
-						label: 'Ubah',
+						label: 'Edit',
 						icon: <EditIcon />,
 						onClick: () =>
 							navigate({
@@ -102,7 +102,7 @@ function PaymentMethodsPage() {
 							}),
 					},
 					canDelete && {
-						label: 'Hapus',
+						label: 'Delete',
 						icon: <TrashIcon />,
 						onClick: () => handleDelete(item),
 						variant: 'destructive' as const,
@@ -128,36 +128,36 @@ function PaymentMethodsPage() {
 
 	return (
 		<EntityListPage
-			title="Metode Pembayaran"
-			description="Kelola metode pembayaran yang tersedia untuk pembayaran POS."
+			title="Payment methods"
+			description="Manage the payment methods available at POS checkout."
 			createAction={
 				<PermissionGate permission="payment-method.create">
 					<Button onClick={() => navigate({ to: '/master/payment-methods/new' })}>
 						<PlusIcon />
-						Tambah Metode Pembayaran
+						Add payment method
 					</Button>
 				</PermissionGate>
 			}
 			list={list}
 			emptyState={{
-				title: 'Belum ada metode pembayaran',
-				description: 'Mulai dengan membuat metode pembayaran pertama Anda.',
+				title: 'No payment methods yet',
+				description: 'Create your first payment method to get started.',
 			}}
-			emptyMessage="Tidak ada metode pembayaran yang cocok dengan pencarian Anda."
+			emptyMessage="No payment methods match your search."
 			toolbar={
 				<TableToolbar
 					searchValue={list.globalFilter}
 					onSearchChange={(q) => list.setFilters({ q: q.trim() || undefined })}
-					searchPlaceholder="Cari metode pembayaran..."
+					searchPlaceholder="Search payment methods..."
 					filters={[
 						{
 							key: 'type',
-							label: 'Tipe',
+							label: 'Type',
 							value: search.type,
 							onChange: (value) =>
 								list.setFilters({ type: value as PaymentMethodTypeEnum | undefined }),
 							options: PAYMENT_METHOD_TYPE_OPTIONS,
-							allLabel: 'Semua Tipe',
+							allLabel: 'All types',
 						},
 					]}
 				/>

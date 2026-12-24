@@ -15,10 +15,10 @@ function NewUomPage() {
 
 	return (
 		<EntityEditorPage
-			title="Tambah Satuan"
-			description="Buat satuan baru."
+			title="Add UOM"
+			description="Create a new UOM."
 			form={form}
-			submitLabel="Buat satuan"
+			submitLabel="Create UOM"
 			onCancel={onDone}
 		>
 			<UomFormFields form={form} />
