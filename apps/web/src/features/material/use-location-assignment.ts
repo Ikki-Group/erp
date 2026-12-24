@@ -105,13 +105,13 @@ export function useLocationAssignment(materialId: number, permissions: Assignmen
 				// The previous response may have been lost after the server committed the change.
 				const result = await assignmentsQuery.refetch()
 				if (!result.isSuccess) {
-					throw result.error ?? new Error('Gagal memverifikasi penugasan saat ini.')
+					throw result.error ?? new Error('Could not verify the current assignments.')
 				}
 				assignments = result.data
 				uncertainRef.current = false
 				setUncertain(false)
 			}
-			if (!assignments) throw new Error('Muat penugasan sebelum melakukan perubahan.')
+			if (!assignments) throw new Error('Load assignments before you make a change.')
 
 			const isAssigned = assignments.data.some(
 				(assignment) => assignment.locationId === action.locationId,
@@ -127,7 +127,7 @@ export function useLocationAssignment(materialId: number, permissions: Assignmen
 				return next
 			})
 			toast.add({
-				title: action.assigned ? 'Lokasi ditugaskan.' : 'Penugasan lokasi dilepas.',
+				title: action.assigned ? 'Location assigned.' : 'Location unassigned.',
 				type: 'success',
 			})
 		} catch (error) {
@@ -137,7 +137,7 @@ export function useLocationAssignment(materialId: number, permissions: Assignmen
 				...previous,
 				[action.locationId]: {
 					...action,
-					message: error instanceof Error ? error.message : 'Penugasan tidak dapat disimpan.',
+					message: error instanceof Error ? error.message : 'The assignment could not be saved.',
 				},
 			}))
 		} finally {

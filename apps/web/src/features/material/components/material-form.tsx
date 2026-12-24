@@ -27,8 +27,8 @@ export interface MaterialFormValues {
 
 /** Form state remains separate from the wire DTO so incomplete inputs have helpful errors. */
 const MaterialFormSchema = z.object({
-	code: z.string().trim().min(1, 'Kode wajib diisi').max(50),
-	name: z.string().trim().min(2, 'Nama minimal 2 karakter').max(255),
+	code: z.string().trim().min(1, 'Enter a code').max(50),
+	name: z.string().trim().min(2, 'Enter at least 2 characters').max(255),
 	type: MaterialTypeEnum,
 	categoryId: z.number().int().positive().nullable(),
 	baseUomId: z
@@ -36,14 +36,14 @@ const MaterialFormSchema = z.object({
 		.int()
 		.positive()
 		.nullable()
-		.refine((v) => v !== null, { error: 'Satuan dasar wajib diisi' }),
+		.refine((v) => v !== null, { error: 'Select a base unit' }),
 	defaultPurchaseUomId: z.number().int().positive().nullable(),
 	defaultStockUomId: z.number().int().positive().nullable(),
 	defaultRecipeUomId: z.number().int().positive().nullable(),
 	minStock: z
 		.string()
 		.trim()
-		.regex(/^\d+(\.\d+)?$/u, 'Harus berupa angka desimal positif')
+		.regex(/^\d+(\.\d+)?$/u, 'Enter a positive decimal number')
 		.or(z.literal(''))
 		.default(''),
 	isActive: z.boolean(),
@@ -98,7 +98,7 @@ export function useMaterialForm({
 					: materialResource.create.fetch(input),
 		},
 		toPayload: toMaterialInput,
-		successMessage: material ? 'Bahan berhasil diperbarui.' : 'Bahan berhasil dibuat.',
+		successMessage: material ? 'Material updated.' : 'Material created.',
 		onSaved,
 	})
 }
@@ -114,60 +114,60 @@ export function MaterialFormFields({ form }: MaterialFormFieldsProps) {
 	return (
 		<>
 			<FormSection
-				title="Identitas"
-				description="Kode dan nama yang dipakai di stok, resep, dan pembelian."
+				title="Details"
+				description="The code and name used in stock, recipes, and purchasing."
 				icon={<PackageIcon />}
 			>
 				<div className="grid gap-5 sm:grid-cols-2">
 					<form.AppField name="code">
-						{(field) => <field.TextField label="Kode" placeholder="mis. MAT-001" />}
+						{(field) => <field.TextField label="Code" placeholder="e.g. MAT-001" />}
 					</form.AppField>
 					<form.AppField name="type">
-						{(field) => <field.SelectField label="Tipe" options={[...MATERIAL_TYPE_OPTIONS]} />}
+						{(field) => <field.SelectField label="Type" options={[...MATERIAL_TYPE_OPTIONS]} />}
 					</form.AppField>
 				</div>
 				<form.AppField name="name">
-					{(field) => <field.TextField label="Nama" placeholder="mis. Tepung Terigu" />}
+					{(field) => <field.TextField label="Name" placeholder="e.g. Wheat flour" />}
 				</form.AppField>
 				<form.AppField name="categoryId">
 					{() => (
 						<CategoryLookupField
-							label="Kategori (opsional)"
-							placeholder="Pilih kategori..."
-							description="Kosongkan untuk tanpa kategori."
+							label="Category (optional)"
+							placeholder="Select category..."
+							description="Leave empty for no category."
 						/>
 					)}
 				</form.AppField>
 			</FormSection>
 
 			<FormSection
-				title="Satuan"
-				description="Satuan pembelian, stok, dan resep mengikuti satuan dasar bila dikosongkan."
+				title="Unit of measure"
+				description="Purchasing, stock, and recipe units use the base unit when left empty."
 				icon={<RulerIcon />}
 			>
 				<form.AppField name="baseUomId">
-					{() => <UomLookupField label="Satuan dasar" placeholder="Pilih satuan..." />}
+					{() => <UomLookupField label="Base unit" placeholder="Select unit..." />}
 				</form.AppField>
 				<div className="grid gap-5 sm:grid-cols-3">
 					<form.AppField name="defaultPurchaseUomId">
-						{() => <UomLookupField label="Pembelian (opsional)" placeholder="Sama dengan dasar" />}
+						{() => <UomLookupField label="Purchasing (optional)" placeholder="Same as base" />}
 					</form.AppField>
 					<form.AppField name="defaultStockUomId">
-						{() => <UomLookupField label="Stok (opsional)" placeholder="Sama dengan dasar" />}
+						{() => <UomLookupField label="Stock (optional)" placeholder="Same as base" />}
 					</form.AppField>
 					<form.AppField name="defaultRecipeUomId">
-						{() => <UomLookupField label="Resep (opsional)" placeholder="Sama dengan dasar" />}
+						{() => <UomLookupField label="Recipe (optional)" placeholder="Same as base" />}
 					</form.AppField>
 				</div>
 			</FormSection>
 
-			<FormSection title="Stok & status" icon={<BoxesIcon />}>
+			<FormSection title="Stock and status" icon={<BoxesIcon />}>
 				<form.AppField name="minStock">
 					{(field) => (
 						<field.TextField
-							label="Stok minimum (opsional)"
-							description="Bahan masuk daftar stok menipis di bawah angka ini."
-							placeholder="mis. 10.5"
+							label="Minimum stock (optional)"
+							description="Materials below this quantity appear in the low-stock list."
+							placeholder="e.g. 10.5"
 							inputMode="decimal"
 							className="text-right font-mono tabular-nums sm:max-w-48"
 						/>
@@ -176,8 +176,8 @@ export function MaterialFormFields({ form }: MaterialFormFieldsProps) {
 				<form.AppField name="isActive">
 					{(field) => (
 						<field.SwitchField
-							label="Aktif"
-							description="Bahan nonaktif tidak muncul di pilihan."
+							label="Active"
+							description="Inactive materials do not appear in choices."
 						/>
 					)}
 				</form.AppField>

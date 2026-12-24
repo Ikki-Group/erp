@@ -16,7 +16,7 @@ export function LocationAssignment({ materialId, permissions }: LocationAssignme
 	if (!permissions.canRead) {
 		return (
 			<p className="py-4 text-sm text-muted-foreground">
-				Anda memerlukan akses baca bahan dan lokasi untuk melihat penugasan lokasi.
+				You need read access to materials and locations to view location assignments.
 			</p>
 		)
 	}
@@ -39,13 +39,13 @@ function LocationAssignmentBody({ materialId, permissions }: LocationAssignmentP
 		<div className="space-y-3 py-4">
 			<p className="text-sm text-muted-foreground">
 				{canAssign || canUnassign
-					? 'Kelola lokasi aktif yang menyimpan bahan ini.'
-					: 'Lihat lokasi aktif yang menyimpan bahan ini. Anda hanya memiliki akses baca.'}
+					? 'Manage the active locations that stock this material.'
+					: 'View the active locations that stock this material. You have read-only access.'}
 			</p>
 			<TableToolbar
 				searchValue={workflow.search}
 				onSearchChange={workflow.setSearch}
-				searchPlaceholder="Cari lokasi..."
+				searchPlaceholder="Search locations..."
 				actions={
 					<Button
 						size="sm"
@@ -57,7 +57,7 @@ function LocationAssignmentBody({ materialId, permissions }: LocationAssignmentP
 						}}
 					>
 						{refreshing ? <Spinner /> : <RefreshCwIcon />}
-						Muat ulang
+						Reload
 					</Button>
 				}
 			/>
@@ -69,8 +69,8 @@ function LocationAssignmentBody({ materialId, permissions }: LocationAssignmentP
 				>
 					<p>
 						{assignmentsKnown
-							? 'Gagal memuat ulang penugasan. Menampilkan status terakhir yang dimuat; perubahan dinonaktifkan.'
-							: 'Gagal memuat penugasan. Status tidak tersedia dan perubahan dinonaktifkan.'}
+							? 'Could not reload assignments. Showing the last loaded status. Changes are turned off.'
+							: 'Could not load assignments. Status is unavailable and changes are turned off.'}
 					</p>
 					<Button
 						size="sm"
@@ -78,17 +78,17 @@ function LocationAssignmentBody({ materialId, permissions }: LocationAssignmentP
 						disabled={workflow.isBusy || assignmentsQuery.isFetching}
 						onClick={() => void workflow.refreshAssignments()}
 					>
-						Coba lagi penugasan
+						Retry assignments
 					</Button>
 				</div>
 			) : !assignmentsKnown ? (
 				<div role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
-					<Spinner /> Memuat penugasan...
+					<Spinner /> Loading assignments...
 				</div>
 			) : workflow.isUncertain ? (
 				<p role="status" className="text-sm text-muted-foreground">
-					Perubahan terakhir tidak dapat dikonfirmasi. Coba lagi tindakan itu atau muat ulang
-					penugasan sebelum melakukan perubahan lain.
+					The last change could not be confirmed. Retry that action or reload
+					assignments before you make another change.
 				</p>
 			) : undefined}
 
@@ -99,8 +99,8 @@ function LocationAssignmentBody({ materialId, permissions }: LocationAssignmentP
 				>
 					<p>
 						{locationsQuery.data
-							? 'Gagal memuat ulang lokasi. Menampilkan lokasi terakhir yang dimuat.'
-							: 'Gagal memuat lokasi. Coba lagi atau ubah pencarian Anda.'}
+							? 'Could not reload locations. Showing the last loaded locations.'
+							: 'Could not load locations. Try again or change your search.'}
 					</p>
 					<Button
 						size="sm"
@@ -108,7 +108,7 @@ function LocationAssignmentBody({ materialId, permissions }: LocationAssignmentP
 						disabled={locationsQuery.isFetching}
 						onClick={() => void locationsQuery.refetch()}
 					>
-						Coba lagi lokasi
+						Retry locations
 					</Button>
 				</div>
 			)}
@@ -118,16 +118,16 @@ function LocationAssignmentBody({ materialId, permissions }: LocationAssignmentP
 					role="status"
 					className="flex items-center justify-center gap-2 py-6 text-sm text-muted-foreground"
 				>
-					<Spinner /> Memuat lokasi...
+					<Spinner /> Loading locations...
 				</div>
 			) : !locationsQuery.isError && locationsQuery.data && locations.length === 0 ? (
 				<p className="py-6 text-sm text-muted-foreground">
 					{workflow.search
-						? 'Tidak ada lokasi yang cocok dengan pencarian Anda. Coba nama atau kode lain.'
-						: 'Tidak ada lokasi aktif.'}
+						? 'No locations match your search. Try another name or code.'
+						: 'No active locations.'}
 				</p>
 			) : locations.length > 0 ? (
-				<ul aria-label="Penugasan lokasi" className="divide-y rounded-md border">
+				<ul aria-label="Location assignments" className="divide-y rounded-md border">
 					{locations.map((location) => {
 						const assigned = workflow.assignedLocationIds.has(location.id)
 						const canAct = assigned ? canUnassign : canAssign
@@ -145,10 +145,10 @@ function LocationAssignmentBody({ materialId, permissions }: LocationAssignmentP
 										<p className="flex items-center gap-1 text-xs text-muted-foreground">
 											{assignmentsKnown && assigned && <CheckIcon className="size-3" />}
 											{!assignmentsKnown
-												? 'Status tidak tersedia'
+												? 'Status unavailable'
 												: assigned
-													? 'Ditugaskan'
-													: 'Belum ditugaskan'}
+													? 'Assigned'
+													: 'Not assigned'}
 										</p>
 									</div>
 									{assignmentsKnown && canAct && !failure && (
@@ -156,7 +156,7 @@ function LocationAssignmentBody({ materialId, permissions }: LocationAssignmentP
 											size="sm"
 											variant="outline"
 											disabled={!workflow.canChange}
-											aria-label={`${assigned ? 'Lepas' : 'Tugaskan'} ${location.name}`}
+											aria-label={`${assigned ? 'Unassign' : 'Assign'} ${location.name}`}
 											onClick={() =>
 												void workflow.run({
 													locationId: location.id,
@@ -166,14 +166,14 @@ function LocationAssignmentBody({ materialId, permissions }: LocationAssignmentP
 											}
 										>
 											{pending && <Spinner />}
-											{pending ? 'Menyimpan...' : assigned ? 'Lepas' : 'Tugaskan'}
+											{pending ? 'Saving...' : assigned ? 'Unassign' : 'Assign'}
 										</Button>
 									)}
 								</div>
 								{failure && (
 									<div role="alert" className="space-y-2 text-sm text-destructive">
 										<p className="wrap-anywhere">
-											Gagal {failure.assigned ? 'menugaskan' : 'melepas'} {failure.locationName}.{' '}
+											{failure.assigned ? 'Could not assign' : 'Could not unassign'} {failure.locationName}.{' '}
 											{failure.message}
 										</p>
 										{canRetry && (
@@ -181,11 +181,11 @@ function LocationAssignmentBody({ materialId, permissions }: LocationAssignmentP
 												size="sm"
 												variant="outline"
 												disabled={workflow.isBusy || assignmentsQuery.isFetching}
-												aria-label={`Coba lagi ${failure.assigned ? 'menugaskan' : 'melepas'} ${failure.locationName}`}
+												aria-label={`Retry ${failure.assigned ? 'assigning' : 'unassigning'} ${failure.locationName}`}
 												onClick={() => void workflow.run(failure, true)}
 											>
 												{pending && <Spinner />}
-												{pending ? 'Mencoba lagi...' : 'Coba lagi'}
+												{pending ? 'Retrying...' : 'Try again'}
 											</Button>
 										)}
 									</div>
@@ -200,32 +200,32 @@ function LocationAssignmentBody({ materialId, permissions }: LocationAssignmentP
 				<p aria-live="polite" className="text-xs text-muted-foreground">
 					{meta ? (
 						<>
-							<span className="font-mono tabular-nums">{meta.total}</span> lokasi · Halaman{' '}
-							<span className="font-mono tabular-nums">{workflow.page}</span> dari{' '}
+							<span className="font-mono tabular-nums">{meta.total}</span> locations · Page{' '}
+							<span className="font-mono tabular-nums">{workflow.page}</span> of{' '}
 							<span className="font-mono tabular-nums">{Math.max(1, meta.totalPages)}</span>
 						</>
 					) : (
-						`Halaman ${workflow.page}`
+						`Page ${workflow.page}`
 					)}
 				</p>
 				<div className="flex items-center gap-1">
 					<Button
 						size="sm"
 						variant="outline"
-						aria-label="Halaman lokasi sebelumnya"
+						aria-label="Previous location page"
 						disabled={workflow.page <= 1}
 						onClick={() => workflow.setPage(workflow.page - 1)}
 					>
-						<ChevronLeftIcon /> Sebelumnya
+						<ChevronLeftIcon /> Previous
 					</Button>
 					<Button
 						size="sm"
 						variant="outline"
-						aria-label="Halaman lokasi berikutnya"
+						aria-label="Next location page"
 						disabled={!meta || workflow.page >= meta.totalPages}
 						onClick={() => workflow.setPage(workflow.page + 1)}
 					>
-						Berikutnya <ChevronRightIcon />
+						Next <ChevronRightIcon />
 					</Button>
 				</div>
 			</div>
