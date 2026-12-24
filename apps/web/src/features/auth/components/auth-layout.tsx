@@ -37,15 +37,14 @@ function AuthHero() {
 						<StoreIcon aria-hidden="true" className="size-6 text-accent-warm" />
 					</div>
 					<h2 className="max-w-md text-4xl font-semibold leading-[1.08] tracking-tighter xl:text-5xl">
-						Buat setiap hari operasional terasa lebih ringan.
+						Make every operating day feel lighter.
 					</h2>
 					<p className="mt-6 max-w-sm text-sm leading-6 text-invert-foreground/65">
-						Dari satu toko hingga banyak lokasi, Ikki membantu tim Anda tetap selaras dan bergerak
-						maju.
+						From one store to many locations, Ikki keeps your team aligned and moving forward.
 					</p>
 				</div>
 				<div className="flex items-center justify-between border-t border-invert-foreground/15 pt-5 text-xs text-invert-foreground/45">
-					<span>Ruang kerja Anda, satu sumber kebenaran.</span>
+					<span>Your workspace, one source of truth.</span>
 					<span className="hidden sm:inline">© Ikki</span>
 				</div>
 			</div>

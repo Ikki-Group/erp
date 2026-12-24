@@ -13,18 +13,18 @@ function LoginPage() {
 	return (
 		<>
 			<div className="mb-9">
-				<p className="mb-3 text-sm font-medium text-primary">Selamat datang kembali</p>
+				<p className="mb-3 text-sm font-medium text-primary">Welcome back</p>
 				<h1 className="text-foreground text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">
-					Masuk untuk mengelola bisnis Anda.
+					Sign in to manage your business.
 				</h1>
 				<p className="mt-3 max-w-sm text-sm leading-6 text-muted-foreground">
-					Satu ruang kerja untuk operasional, penjualan, dan tim Anda.
+					One workspace for operations, sales, and your team.
 				</p>
 			</div>
 			<LoginForm redirectTo={redirect} />
 			<div className="mt-8 flex items-start gap-2.5 border-t border-border/70 pt-5 text-xs leading-5 text-muted-foreground">
 				<ShieldCheckIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
-				<p>Akses Anda dilindungi dan hanya dapat digunakan oleh anggota tim yang terdaftar.</p>
+				<p>Your access is protected and only available to registered team members.</p>
 			</div>
 		</>
 	)

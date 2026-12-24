@@ -26,7 +26,7 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
 			} catch (error) {
 				const message = isApiError(error)
 					? error.friendlyMessage
-					: 'Terjadi kesalahan yang tidak terduga.'
+					: 'Something unexpected happened.'
 				formApi.setErrorMap({ onSubmit: { form: message, fields: {} } })
 			}
 		},
@@ -41,9 +41,9 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
 			<form.AppField name="username">
 				{(field) => (
 					<field.TextField
-						label="Nama pengguna"
+						label="Username"
 						autoComplete="username"
-						placeholder="Masukkan nama pengguna"
+						placeholder="Enter your username"
 						disabled={isSubmitting}
 					/>
 				)}
@@ -51,10 +51,10 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
 			<form.AppField name="password">
 				{(field) => (
 					<field.TextField
-						label="Kata sandi"
+						label="Password"
 						type="password"
 						autoComplete="current-password"
-						placeholder="Masukkan kata sandi"
+						placeholder="Enter your password"
 						disabled={isSubmitting}
 					/>
 				)}
@@ -65,7 +65,7 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
 				) : (
 					<ArrowRightIcon aria-hidden="true" />
 				)}
-				{isSubmitting ? 'Memproses...' : 'Masuk ke ruang kerja'}
+				{isSubmitting ? 'Signing in...' : 'Sign in'}
 			</Button>
 		</FormRoot>
 	)
