@@ -28,7 +28,7 @@ function NewTablePage() {
 				capacity: Number(values.capacity),
 				isActive: values.isActive,
 			})
-			toast.add({ title: 'Meja berhasil dibuat.', type: 'success' })
+			toast.add({ title: 'Table created.', type: 'success' })
 			navigate({ to: '/pos/tables' })
 		},
 	})
@@ -36,19 +36,19 @@ function NewTablePage() {
 	if (!activeLocation) {
 		return (
 			<LocationRequiredPage
-				title="Tambah Meja"
-				description="Buat meja baru untuk lokasi ini."
-				message="Pilih lokasi untuk mengelola meja."
+				title="Add table"
+				description="Create a new table for this location."
+				message="Select a location to manage tables."
 			/>
 		)
 	}
 
 	return (
 		<EntityEditorPage
-			title="Tambah Meja"
-			description="Buat meja baru untuk lokasi ini."
+			title="Add table"
+			description="Create a new table for this location."
 			form={form}
-			submitLabel="Buat meja"
+			submitLabel="Create table"
 			onCancel={() => navigate({ to: '/pos/tables' })}
 		>
 			<TableFormFields form={form} />

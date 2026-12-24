@@ -54,17 +54,17 @@ function EditTableForm({ table, onDone }: EditTableFormProps) {
 				capacity: Number(values.capacity),
 				isActive: values.isActive,
 			})
-			toast.add({ title: 'Meja berhasil diperbarui.', type: 'success' })
+			toast.add({ title: 'Table updated.', type: 'success' })
 			onDone()
 		},
 	})
 
 	return (
 		<EntityEditorPage
-			title="Ubah Meja"
-			description={`Perbarui data meja ${table.number}.`}
+			title="Edit table"
+			description={`Update table ${table.number}.`}
 			form={form}
-			submitLabel="Simpan Perubahan"
+			submitLabel="Save changes"
 			onCancel={onDone}
 		>
 			<TableFormFields form={form} />

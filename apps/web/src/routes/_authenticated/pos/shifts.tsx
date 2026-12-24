@@ -64,35 +64,35 @@ const baseColumns = [
 			const status = getValue()
 			return (
 				<StatusBadge variant={status === 'open' ? 'success' : 'default'}>
-					{status === 'open' ? 'Buka' : 'Ditutup'}
+					{status === 'open' ? 'Open' : 'Closed'}
 				</StatusBadge>
 			)
 		},
 	}),
 	col.accessor('openingCash', {
-		header: rightAlignedHeader('Kas Pembukaan'),
+		header: rightAlignedHeader('Opening cash'),
 		size: 140,
 		// oxlint-disable-next-line react/no-unstable-nested-components
 		cell: ({ getValue }) => <CurrencyCell value={getValue()} />,
 	}),
 	col.accessor('closingCash', {
-		header: rightAlignedHeader('Kas Penutupan'),
+		header: rightAlignedHeader('Closing cash'),
 		size: 140,
 		// oxlint-disable-next-line react/no-unstable-nested-components
 		cell: ({ getValue }) => <CurrencyCell value={getValue()} />,
 	}),
 	col.accessor('openedAt', {
-		header: 'Dibuka',
+		header: 'Opened',
 		size: 160,
-		cell: ({ getValue }) => new Date(getValue()).toLocaleString('id-ID'),
+		cell: ({ getValue }) => new Date(getValue()).toLocaleString('en-GB'),
 	}),
 	col.accessor('closedAt', {
-		header: 'Ditutup',
+		header: 'Closed',
 		size: 160,
 		cell: ({ getValue }) => {
 			const val = getValue()
 			return val ? (
-				new Date(val).toLocaleString('id-ID')
+				new Date(val).toLocaleString('en-GB')
 			) : (
 				<span className="text-muted-foreground">—</span>
 			)
@@ -137,8 +137,8 @@ function ShiftsPage() {
 		if (!locationId) return
 
 		const saved = await formDialog({
-			title: 'Buka Shift',
-			description: 'Mulai shift kasir baru. Hitung kas pembukaan Anda.',
+			title: 'Open shift',
+			description: 'Start a new cashier shift. Count your opening cash.',
 			// oxlint-disable-next-line react/no-unstable-nested-components
 			content: ({ close }) => (
 				<ShiftOpenFormBody
@@ -155,7 +155,7 @@ function ShiftsPage() {
 		})
 
 		if (saved) {
-			toast.add({ title: 'Shift berhasil dibuka.', type: 'success' })
+			toast.add({ title: 'Shift opened.', type: 'success' })
 		}
 	}, [openMut, locationId])
 
@@ -163,8 +163,8 @@ function ShiftsPage() {
 		if (!activeShift) return
 
 		const saved = await formDialog({
-			title: 'Tutup Shift',
-			description: 'Akhiri shift Anda saat ini. Hitung isi laci kas.',
+			title: 'Close shift',
+			description: 'End your current shift. Count the cash in the drawer.',
 			// oxlint-disable-next-line react/no-unstable-nested-components
 			content: ({ close }) => (
 				<ShiftCloseFormBody
@@ -183,7 +183,7 @@ function ShiftsPage() {
 		})
 
 		if (saved) {
-			toast.add({ title: 'Shift berhasil ditutup.', type: 'success' })
+			toast.add({ title: 'Shift closed.', type: 'success' })
 		}
 	}, [closeMut, activeShift])
 
@@ -203,8 +203,8 @@ function ShiftsPage() {
 		return (
 			<LocationRequiredPage
 				title="Shift"
-				description="Kelola shift kasir untuk lokasi ini."
-				message="Pilih lokasi untuk mengelola shift."
+				description="Manage cashier shifts for this location."
+				message="Select a location to manage shifts."
 			/>
 		)
 	}
@@ -213,26 +213,26 @@ function ShiftsPage() {
 		<div className="space-y-6">
 			<PageHeader
 				title="Shift"
-				description="Kelola shift kasir untuk lokasi ini."
+				description="Manage cashier shifts for this location."
 				actions={
 					<div className="flex items-center gap-3">
 						{activeShift && (
 							<Badge variant="outline" className="gap-1.5 px-3 py-1">
 								<span className="size-2 rounded-full bg-success" />
-								Shift aktif
+								Active shift
 							</Badge>
 						)}
 						{activeShift
 							? canClose && (
 									<Button size="sm" variant="outline" onClick={handleCloseShift}>
 										<LockIcon />
-										Tutup Shift
+										Close shift
 									</Button>
 								)
 							: canOpen && (
 									<Button size="sm" onClick={handleOpenShift}>
 										<UnlockIcon />
-										Buka Shift
+										Open shift
 									</Button>
 								)}
 					</div>
@@ -241,19 +241,19 @@ function ShiftsPage() {
 
 			{listQuery.isError ? (
 				<PageError
-					title="Gagal memuat shift"
-					message="Tidak dapat terhubung ke server. Periksa koneksi Anda dan coba lagi."
+					title="Failed to load shifts"
+					message="Cannot reach the server. Check your connection and try again."
 					onRetry={() => listQuery.refetch()}
 				/>
 			) : data.length === 0 && !listQuery.isLoading && !search.status ? (
 				<EmptyState
-					title="Belum ada shift"
-					description="Buka shift pertama Anda untuk mulai melacak kas."
+					title="No shifts yet"
+					description="Open your first shift to start tracking cash."
 					action={
 						!activeShift && canOpen ? (
 							<Button size="sm" onClick={handleOpenShift}>
 								<UnlockIcon />
-								Buka Shift
+								Open shift
 							</Button>
 						) : undefined
 					}
@@ -263,7 +263,7 @@ function ShiftsPage() {
 					table={table}
 					recordCount={totalCount}
 					isLoading={listQuery.isFetching}
-					emptyMessage="Tidak ada shift ditemukan."
+					emptyMessage="No shifts found."
 					toolbar={
 						<TableToolbar
 							filters={[
@@ -276,10 +276,10 @@ function ShiftsPage() {
 											search: { ...search, page: 1, status: v as ShiftStatusEnum | undefined },
 										}),
 									options: [
-										{ label: 'Buka', value: 'open' },
-										{ label: 'Ditutup', value: 'closed' },
+										{ label: 'Open', value: 'open' },
+										{ label: 'Closed', value: 'closed' },
 									],
-									allLabel: 'Semua status',
+									allLabel: 'All statuses',
 								},
 							]}
 						/>

@@ -38,11 +38,11 @@ const col = createColumnHelper<DataGridFeatures, TableDto>()
 
 const baseColumns = [
 	col.accessor('number', {
-		header: 'Nomor',
+		header: 'Number',
 		size: 120,
 	}),
 	col.accessor('capacity', {
-		header: 'Kapasitas',
+		header: 'Capacity',
 		size: 100,
 		cell: ({ getValue }) => `${getValue()} seats`,
 	}),
@@ -57,11 +57,11 @@ const baseColumns = [
 		},
 	}),
 	col.accessor('isActive', {
-		header: 'Aktif',
+		header: 'Active',
 		size: 80,
 		cell: ({ getValue }) => (
 			<StatusBadge variant={getValue() ? 'success' : 'default'}>
-				{getValue() ? 'Aktif' : 'Nonaktif'}
+				{getValue() ? 'Active' : 'Inactive'}
 			</StatusBadge>
 		),
 	}),
@@ -94,13 +94,13 @@ function TablesPage() {
 	const handleDelete = useCallback(
 		async (table: TableDto) => {
 			await confirm({
-				title: 'Hapus meja?',
-				description: `Meja "${table.number}" akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.`,
-				confirmLabel: 'Hapus',
+				title: 'Delete table?',
+				description: `Table "${table.number}" will be permanently deleted. This action cannot be undone.`,
+				confirmLabel: 'Delete table',
 				variant: 'destructive',
 				onConfirm: async () => {
 					await removeMut.mutateAsync({ id: table.id })
-					toast.add({ title: 'Meja berhasil dihapus.', type: 'success' })
+					toast.add({ title: 'Table deleted.', type: 'success' })
 				},
 			})
 		},
@@ -120,7 +120,7 @@ function TablesPage() {
 					<ActionMenu
 						items={[
 							{
-								label: 'Ubah',
+								label: 'Edit',
 								icon: <EditIcon />,
 								onClick: () =>
 									navigate({
@@ -129,7 +129,7 @@ function TablesPage() {
 									}),
 							},
 							{
-								label: 'Hapus',
+								label: 'Delete',
 								icon: <TrashIcon />,
 								onClick: () => handleDelete(row.original),
 								variant: 'destructive' as const,
@@ -159,9 +159,9 @@ function TablesPage() {
 	if (!locationId) {
 		return (
 			<LocationRequiredPage
-				title="Meja"
-				description="Kelola meja makan di tempat untuk lokasi ini."
-				message="Pilih lokasi untuk mengelola meja."
+				title="Tables"
+				description="Manage dine-in tables for this location."
+				message="Select a location to manage tables."
 			/>
 		)
 	}
@@ -169,13 +169,13 @@ function TablesPage() {
 	return (
 		<div className="space-y-6">
 			<PageHeader
-				title="Meja"
-				description="Kelola meja makan di tempat untuk lokasi ini."
+				title="Tables"
+				description="Manage dine-in tables for this location."
 				actions={
 					canManage ? (
 						<Button onClick={() => navigate({ to: '/pos/tables/new' })}>
 							<PlusIcon />
-							Tambah Meja
+							Add table
 						</Button>
 					) : undefined
 				}
@@ -183,19 +183,19 @@ function TablesPage() {
 
 			{listQuery.isError ? (
 				<PageError
-					title="Gagal memuat meja"
-					message="Tidak dapat terhubung ke server. Periksa koneksi Anda dan coba lagi."
+					title="Failed to load tables"
+					message="Cannot reach the server. Check your connection and try again."
 					onRetry={() => listQuery.refetch()}
 				/>
 			) : isEmpty ? (
 				<EmptyState
-					title="Belum ada meja"
-					description="Mulai dengan membuat meja pertama Anda."
+					title="No tables yet"
+					description="Start by creating your first table."
 					action={
 						canManage ? (
 							<Button onClick={() => navigate({ to: '/pos/tables/new' })}>
 								<PlusIcon />
-								Tambah Meja
+								Add table
 							</Button>
 						) : undefined
 					}
@@ -205,12 +205,12 @@ function TablesPage() {
 					table={table}
 					recordCount={totalCount}
 					isLoading={listQuery.isFetching}
-					emptyMessage="Tidak ada meja yang cocok dengan pencarian Anda."
+					emptyMessage="No tables match your search."
 					toolbar={
 						<TableToolbar
 							searchValue={globalFilter}
 							onSearchChange={(value) => table.setGlobalFilter(value)}
-							searchPlaceholder="Cari meja..."
+							searchPlaceholder="Search tables..."
 						/>
 					}
 				/>

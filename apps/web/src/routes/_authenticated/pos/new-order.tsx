@@ -84,7 +84,7 @@ function NewOrderPage() {
 	// order is synced at payment time, when the authoritative total drives the
 	// payment dialog. Per-line catalog prices (rendered inside each cart row) are
 	// server-provided prices, which the ADR permits displaying.
-	// ponytail: sync-at-payment keeps the cart money summary pending until "Bayar".
+	// ponytail: sync-at-payment keeps the cart money summary pending until "Pay".
 	// Upgrade path is a debounced live lines/sync so the cart shows the server
 	// totals as the cart is edited — deferred to avoid a per-keystroke sync.
 
@@ -138,7 +138,7 @@ function NewOrderPage() {
 	// ─── Order lifecycle ───
 	const [currentOrderId, setCurrentOrderId] = useState<number | null>(null)
 	// Synchronous re-entrancy guard: React state (isBusy/currentOrderId) only
-	// updates on the next render, so two fast clicks on "Bayar" would both pass a
+	// updates on the next render, so two fast clicks on "Pay" would both pass a
 	// state-based check and create two orders. A ref flips synchronously.
 	const paymentInFlight = useRef(false)
 
@@ -154,7 +154,7 @@ function NewOrderPage() {
 			setCurrentOrderId(orderId)
 			return orderId
 		} catch {
-			toast.add({ title: 'Gagal membuat order', type: 'error' })
+			toast.add({ title: 'Failed to create order', type: 'error' })
 			return null
 		}
 	}, [currentOrderId, locationId, activeShift, createMut])
@@ -172,12 +172,12 @@ function NewOrderPage() {
 			if (result.data.applied) {
 				setVoucherCode(voucherInput.trim())
 				setDiscountAmount(result.data.discountAmount ?? 0)
-				toast.add({ title: 'Voucher berhasil diterapkan', type: 'success' })
+				toast.add({ title: 'Voucher applied', type: 'success' })
 			} else {
-				toast.add({ title: result.data.reason ?? 'Voucher tidak valid', type: 'error' })
+				toast.add({ title: result.data.reason ?? 'Voucher is not valid', type: 'error' })
 			}
 		} catch {
-			toast.add({ title: 'Gagal menerapkan voucher', type: 'error' })
+			toast.add({ title: 'Failed to apply voucher', type: 'error' })
 		}
 		setShowVoucherDialog(false)
 		setVoucherInput('')
@@ -189,9 +189,9 @@ function NewOrderPage() {
 			await voucherRemoveMut.mutateAsync({ orderId: currentOrderId })
 			setVoucherCode(null)
 			setDiscountAmount(0)
-			toast.add({ title: 'Voucher dihapus', type: 'success' })
+			toast.add({ title: 'Voucher removed', type: 'success' })
 		} catch {
-			toast.add({ title: 'Gagal menghapus voucher', type: 'error' })
+			toast.add({ title: 'Failed to remove voucher', type: 'error' })
 		}
 	}, [currentOrderId, voucherRemoveMut])
 
@@ -223,7 +223,7 @@ function NewOrderPage() {
 			setPaymentTotal(Number(detail.data.total))
 			setShowPaymentDialog(true)
 		} catch {
-			toast.add({ title: 'Gagal menyiapkan pembayaran', type: 'error' })
+			toast.add({ title: 'Failed to prepare payment', type: 'error' })
 		} finally {
 			paymentInFlight.current = false
 		}
@@ -262,9 +262,9 @@ function NewOrderPage() {
 				setCurrentOrderId(null)
 				setPaymentTotal(null)
 
-				toast.add({ title: 'Pembayaran berhasil!', type: 'success' })
+				toast.add({ title: 'Payment completed', type: 'success' })
 			} catch {
-				toast.add({ title: 'Gagal memproses pembayaran', type: 'error' })
+				toast.add({ title: 'Failed to process payment', type: 'error' })
 			}
 		},
 		[currentOrderId, paymentMut, completeMut, queryClient],
@@ -276,14 +276,14 @@ function NewOrderPage() {
 	// ─── No shift guard ───
 	if (!activeShift && !activeShiftQuery.isLoading) {
 		return (
-			<PageShell title="Pesanan Baru">
+			<PageShell title="New order">
 				<EmptyState
 					icon={<AlertTriangleIcon />}
-					title="Tidak ada shift aktif"
-					description="Buka shift terlebih dahulu sebelum membuat pesanan."
+					title="No active shift"
+					description="Open a shift before you create an order."
 					action={
 						<Button size="sm" variant="outline" onClick={() => navigate({ to: '/pos/shifts' })}>
-							Buka Shift
+							Open shift
 						</Button>
 					}
 				/>
@@ -293,7 +293,7 @@ function NewOrderPage() {
 
 	return (
 		<div className="flex h-[calc(100dvh-4rem)] flex-col gap-4 p-4 lg:flex-row">
-			<h1 className="sr-only">Pesanan Baru</h1>
+			<h1 className="sr-only">New order</h1>
 			{/* Left: Menu Grid */}
 			<div className="flex-1 overflow-hidden">
 				<MenuGrid onSelectItem={handleSelectItem} />
@@ -342,30 +342,30 @@ function NewOrderPage() {
 					<DialogHeader>
 						<DialogTitle>
 							<TicketIcon className="mr-1.5 inline-block size-4" />
-							Kode Voucher
+							Voucher code
 						</DialogTitle>
 					</DialogHeader>
 					<Input
 						value={voucherInput}
 						onChange={(e) => setVoucherInput(e.target.value)}
-						placeholder="Masukkan kode voucher"
+						placeholder="Enter voucher code"
 						onKeyDown={(e) => {
 							if (e.key === 'Enter') handleApplyVoucher()
 						}}
 					/>
 					{voucherApplyMut.isPending && (
-						<InlineAlert variant="info">Memvalidasi voucher...</InlineAlert>
+						<InlineAlert variant="info">Checking voucher...</InlineAlert>
 					)}
 					<DialogFooter>
 						<Button variant="outline" size="sm" onClick={() => setShowVoucherDialog(false)}>
-							Batal
+							Cancel
 						</Button>
 						<Button
 							size="sm"
 							onClick={handleApplyVoucher}
 							disabled={!voucherInput.trim() || voucherApplyMut.isPending}
 						>
-							Terapkan
+							Apply voucher
 						</Button>
 					</DialogFooter>
 				</DialogContent>

@@ -30,17 +30,17 @@ function NewVoucherPage() {
 				usageLimit: values.usageLimit ? Number(values.usageLimit) : null,
 				isActive: values.isActive,
 			})
-			toast.add({ title: 'Voucher berhasil dibuat.', type: 'success' })
+			toast.add({ title: 'Voucher created.', type: 'success' })
 			navigate({ to: '/pos/vouchers' })
 		},
 	})
 
 	return (
 		<EntityEditorPage
-			title="Tambah Voucher"
-			description="Buat voucher diskon baru."
+			title="Add voucher"
+			description="Create a new discount voucher."
 			form={form}
-			submitLabel="Buat voucher"
+			submitLabel="Create voucher"
 			onCancel={() => navigate({ to: '/pos/vouchers' })}
 		>
 			<VoucherFormFields form={form} />

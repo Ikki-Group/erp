@@ -44,22 +44,22 @@ export const Route = createFileRoute('/_authenticated/pos/vouchers/')({
 // ─── Helpers ───
 
 function getVoucherStatus(voucher: VoucherDto) {
-	if (!voucher.isActive) return { label: 'Nonaktif', variant: 'outline' as const }
+	if (!voucher.isActive) return { label: 'Inactive', variant: 'outline' as const }
 	if (isPast(new Date(voucher.validUntil)))
-		return { label: 'Kedaluwarsa', variant: 'destructive' as const }
+		return { label: 'Expired', variant: 'destructive' as const }
 	if (voucher.usageLimit && voucher.usageCount >= voucher.usageLimit)
-		return { label: 'Habis', variant: 'secondary' as const }
-	return { label: 'Aktif', variant: 'default' as const }
+		return { label: 'Used up', variant: 'secondary' as const }
+	return { label: 'Active', variant: 'default' as const }
 }
 
 function formatUsage(voucher: VoucherDto) {
-	if (voucher.usageLimit === null) return `${voucher.usageCount} / Tanpa Batas`
+	if (voucher.usageLimit === null) return `${voucher.usageCount} / Unlimited`
 	return `${voucher.usageCount} / ${voucher.usageLimit}`
 }
 
 const STATUS_FILTER_OPTIONS = [
-	{ label: 'Aktif', value: 'true' },
-	{ label: 'Nonaktif', value: 'false' },
+	{ label: 'Active', value: 'true' },
+	{ label: 'Inactive', value: 'false' },
 ] as const
 
 // ─── Table Columns ───
@@ -68,18 +68,18 @@ const col = createColumnHelper<DataGridFeatures, VoucherDto>()
 
 const baseColumns = [
 	col.accessor('code', {
-		header: 'Kode',
+		header: 'Code',
 		size: 140,
 		cell: ({ getValue }) => <TextCell value={getValue()} mono />,
 	}),
 	col.accessor('name', {
-		header: 'Nama',
+		header: 'Name',
 		size: 200,
 		// oxlint-disable-next-line react/no-unstable-nested-components
 		cell: ({ getValue }) => <TextCell value={getValue()} truncate />,
 	}),
 	col.accessor('type', {
-		header: 'Tipe',
+		header: 'Type',
 		size: 110,
 		cell: ({ getValue }) => (
 			<Badge variant="secondary" className="capitalize">
@@ -88,7 +88,7 @@ const baseColumns = [
 		),
 	}),
 	col.accessor('value', {
-		header: rightAlignedHeader('Nilai'),
+		header: rightAlignedHeader('Value'),
 		size: 100,
 		cell: ({ row }) => {
 			const v = row.original
@@ -103,7 +103,7 @@ const baseColumns = [
 	}),
 	col.display({
 		id: 'validity',
-		header: 'Masa Berlaku',
+		header: 'Valid period',
 		size: 180,
 		cell: ({ row }) => {
 			const v = row.original
@@ -117,7 +117,7 @@ const baseColumns = [
 	}),
 	col.display({
 		id: 'usage',
-		header: 'Pemakaian',
+		header: 'Usage',
 		size: 120,
 		cell: ({ row }) => <span className="text-xs">{formatUsage(row.original)}</span>,
 	}),
@@ -153,13 +153,13 @@ function VouchersPage() {
 	const handleDelete = useCallback(
 		async (item: VoucherDto) => {
 			await confirm({
-				title: 'Hapus voucher?',
-				description: `Voucher "${item.code}" (${item.name}) akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.`,
-				confirmLabel: 'Hapus',
+				title: 'Delete voucher?',
+				description: `Voucher "${item.code}" (${item.name}) will be permanently deleted. This action cannot be undone.`,
+				confirmLabel: 'Delete voucher',
 				variant: 'destructive',
 				onConfirm: async () => {
 					await removeMut.mutateAsync({ id: item.id })
-					toast.add({ title: 'Voucher berhasil dihapus.', type: 'success' })
+					toast.add({ title: 'Voucher deleted.', type: 'success' })
 				},
 			})
 		},
@@ -174,7 +174,7 @@ function VouchersPage() {
 				// oxlint-disable-next-line react/no-unstable-nested-components
 				getItems: (voucher) => [
 					canManage && {
-						label: 'Ubah',
+						label: 'Edit',
 						icon: <EditIcon />,
 						onClick: () =>
 							navigate({
@@ -183,7 +183,7 @@ function VouchersPage() {
 							}),
 					},
 					canManage && {
-						label: 'Hapus',
+						label: 'Delete',
 						icon: <TrashIcon />,
 						onClick: () => handleDelete(voucher),
 						variant: 'destructive' as const,
@@ -209,26 +209,26 @@ function VouchersPage() {
 	return (
 		<EntityListPage
 			title="Voucher"
-			description="Kelola voucher diskon untuk pembayaran POS."
+			description="Manage discount vouchers for POS payments."
 			createAction={
 				canManage ? (
 					<Button onClick={() => navigate({ to: '/pos/vouchers/new' })}>
 						<PlusIcon />
-						Tambah Voucher
+						Add voucher
 					</Button>
 				) : undefined
 			}
 			list={list}
 			emptyState={{
-				title: 'Belum ada voucher',
-				description: 'Mulai dengan membuat voucher diskon pertama Anda.',
+				title: 'No vouchers yet',
+				description: 'Start by creating your first discount voucher.',
 			}}
-			emptyMessage="Tidak ada voucher yang cocok dengan pencarian Anda."
+			emptyMessage="No vouchers match your search."
 			toolbar={
 				<TableToolbar
 					searchValue={list.globalFilter}
 					onSearchChange={(value) => list.setFilters({ q: value.trim() || undefined })}
-					searchPlaceholder="Cari voucher..."
+					searchPlaceholder="Search vouchers..."
 					filters={[
 						{
 							key: 'isActive',
@@ -237,7 +237,7 @@ function VouchersPage() {
 							onChange: (value) =>
 								list.setFilters({ isActive: value as 'true' | 'false' | undefined }),
 							options: STATUS_FILTER_OPTIONS,
-							allLabel: 'Semua',
+							allLabel: 'All',
 						},
 					]}
 				/>

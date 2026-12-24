@@ -58,7 +58,7 @@ const col = createColumnHelper<DataGridFeatures, OrderDto>()
 
 const baseColumns = [
 	col.accessor('orderNo', {
-		header: 'No. Pesanan',
+		header: 'Order no.',
 		size: 120,
 	}),
 	col.accessor('status', {
@@ -68,14 +68,14 @@ const baseColumns = [
 			const status = getValue()
 			const variant =
 				status === 'completed' ? 'success' : status === 'voided' ? 'destructive' : 'warning'
-			const label = status === 'completed' ? 'Selesai' : status === 'voided' ? 'Dibatalkan' : 'Buka'
+			const label = status === 'completed' ? 'Completed' : status === 'voided' ? 'Voided' : 'Open'
 			return <StatusBadge variant={variant}>{label}</StatusBadge>
 		},
 	}),
 	col.accessor('type', {
-		header: 'Tipe',
+		header: 'Type',
 		size: 90,
-		cell: ({ getValue }) => (getValue() === 'dine_in' ? 'Makan di Tempat' : 'Bawa Pulang'),
+		cell: ({ getValue }) => (getValue() === 'dine_in' ? 'Dine in' : 'Takeaway'),
 	}),
 	col.accessor('total', {
 		header: rightAlignedHeader('Total'),
@@ -84,9 +84,9 @@ const baseColumns = [
 		cell: ({ getValue }) => <CurrencyCell value={getValue()} />,
 	}),
 	col.accessor('orderedAt', {
-		header: 'Waktu',
+		header: 'Time',
 		size: 160,
-		cell: ({ getValue }) => new Date(getValue()).toLocaleString('id-ID'),
+		cell: ({ getValue }) => new Date(getValue()).toLocaleString('en-GB'),
 	}),
 ]
 
@@ -108,7 +108,7 @@ function OrderActions({
 			<Button
 				variant="ghost"
 				size="icon-sm"
-				aria-label={`Lihat pesanan ${order.orderNo}`}
+				aria-label={`View order ${order.orderNo}`}
 				onClick={() => onView(order)}
 			>
 				<EyeIcon />
@@ -117,7 +117,7 @@ function OrderActions({
 				<Button
 					variant="ghost"
 					size="icon-sm"
-					aria-label={`Batalkan pesanan ${order.orderNo}`}
+					aria-label={`Void order ${order.orderNo}`}
 					onClick={() => onVoid(order)}
 				>
 					<BanIcon className="text-destructive" />
@@ -174,7 +174,7 @@ function OrdersPage() {
 				setSelectedOrder(result.data as OrderDetailDto)
 				setShowReceipt(true)
 			} catch {
-				toast.add({ title: 'Gagal memuat detail order', type: 'error' })
+				toast.add({ title: 'Failed to load order details', type: 'error' })
 			}
 		},
 		[queryClient],
@@ -190,10 +190,10 @@ function OrdersPage() {
 		if (!voidOrderId || voidReason.trim().length < 3) return
 		try {
 			await voidMut.mutateAsync({ orderId: voidOrderId, reason: voidReason.trim() })
-			toast.add({ title: 'Pesanan berhasil dibatalkan', type: 'success' })
+			toast.add({ title: 'Order voided', type: 'success' })
 			setShowVoidDialog(false)
 		} catch {
-			toast.add({ title: 'Gagal membatalkan pesanan', type: 'error' })
+			toast.add({ title: 'Failed to void order', type: 'error' })
 		}
 	}, [voidOrderId, voidReason, voidMut])
 
@@ -230,36 +230,36 @@ function OrdersPage() {
 	if (!locationId) {
 		return (
 			<LocationRequiredPage
-				title="Riwayat Pesanan"
-				description="Daftar pesanan POS."
-				message="Pilih lokasi untuk melihat riwayat pesanan."
+				title="Order history"
+				description="POS orders."
+				message="Select a location to view order history."
 			/>
 		)
 	}
 
 	return (
 		<div className="space-y-6">
-			<PageHeader title="Riwayat Pesanan" description="Daftar pesanan POS untuk lokasi ini." />
+			<PageHeader title="Order history" description="POS orders for this location." />
 
 			{listQuery.isError ? (
 				<PageError
-					title="Gagal memuat riwayat pesanan"
-					message="Tidak dapat terhubung ke server. Periksa koneksi Anda dan coba lagi."
+					title="Failed to load order history"
+					message="Cannot reach the server. Check your connection and try again."
 					onRetry={() => listQuery.refetch()}
 				/>
 			) : data.length === 0 && !listQuery.isLoading && !globalFilter && !search.status ? (
-				<EmptyState title="Belum ada order" description="Order yang dibuat akan muncul di sini." />
+				<EmptyState title="No orders yet" description="Orders you create will appear here." />
 			) : (
 				<DataTable
 					table={table}
 					recordCount={totalCount}
 					isLoading={listQuery.isFetching}
-					emptyMessage="Tidak ada order ditemukan."
+					emptyMessage="No orders found."
 					toolbar={
 						<TableToolbar
 							searchValue={globalFilter}
 							onSearchChange={(value) => table.setGlobalFilter(value)}
-							searchPlaceholder="Cari no. pesanan..."
+							searchPlaceholder="Search order number..."
 							filters={[
 								{
 									key: 'status',
@@ -274,22 +274,22 @@ function OrdersPage() {
 											},
 										}),
 									options: [
-										{ label: 'Buka', value: 'open' },
-										{ label: 'Selesai', value: 'completed' },
-										{ label: 'Dibatalkan', value: 'voided' },
+										{ label: 'Open', value: 'open' },
+										{ label: 'Completed', value: 'completed' },
+										{ label: 'Voided', value: 'voided' },
 									],
-									allLabel: 'Semua status',
+									allLabel: 'All statuses',
 								},
 							]}
 							dateRange={{
 								key: 'orderedAt',
-								label: 'Tanggal',
+								label: 'Date',
 								value: dateRange,
 								onChange: (v) => {
 									setDateRange(v)
 									if (search.page !== 1) navigate({ search: { ...search, page: 1 } })
 								},
-								placeholder: 'Filter tanggal order',
+								placeholder: 'Filter by order date',
 							}}
 						/>
 					}
@@ -308,19 +308,19 @@ function OrdersPage() {
 			<Dialog open={showVoidDialog} onOpenChange={setShowVoidDialog}>
 				<DialogContent className="sm:max-w-xs">
 					<DialogHeader>
-						<DialogTitle>Batalkan Pesanan</DialogTitle>
+						<DialogTitle>Void this order?</DialogTitle>
 					</DialogHeader>
 					<div className="space-y-2">
-						<Label className="text-xs">Alasan pembatalan (min. 3 karakter)</Label>
+						<Label className="text-xs">Reason for voiding (at least 3 characters)</Label>
 						<Input
 							value={voidReason}
 							onChange={(e) => setVoidReason(e.target.value)}
-							placeholder="Masukkan alasan..."
+							placeholder="Enter a reason..."
 						/>
 					</div>
 					<DialogFooter>
 						<Button variant="outline" size="sm" onClick={() => setShowVoidDialog(false)}>
-							Batal
+							Cancel
 						</Button>
 						<Button
 							variant="destructive"
@@ -328,7 +328,7 @@ function OrdersPage() {
 							onClick={handleConfirmVoid}
 							disabled={voidReason.trim().length < 3 || voidMut.isPending}
 						>
-							Batalkan
+							Void order
 						</Button>
 					</DialogFooter>
 				</DialogContent>

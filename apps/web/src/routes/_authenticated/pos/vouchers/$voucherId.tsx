@@ -60,17 +60,17 @@ function EditVoucherForm({ voucher, onDone }: EditVoucherFormProps) {
 				usageLimit: values.usageLimit ? Number(values.usageLimit) : null,
 				isActive: values.isActive,
 			})
-			toast.add({ title: 'Voucher berhasil diperbarui.', type: 'success' })
+			toast.add({ title: 'Voucher updated.', type: 'success' })
 			onDone()
 		},
 	})
 
 	return (
 		<EntityEditorPage
-			title="Ubah Voucher"
-			description={`Perbarui data ${voucher.code}.`}
+			title="Edit voucher"
+			description={`Update ${voucher.code}.`}
 			form={form}
-			submitLabel="Simpan Perubahan"
+			submitLabel="Save changes"
 			onCancel={onDone}
 		>
 			<VoucherFormFields form={form} />
