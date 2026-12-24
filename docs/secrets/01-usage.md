@@ -35,6 +35,20 @@ Then `fnox check --profile dev` (resolves every secret without printing), and co
 
 Do not pass a value as a command argument: it lands in shell history and the process list.
 
+## Which key is used
+
+`fnox.toml` sets `key_file = ".local/age.key"` on the age provider (resolved relative to `fnox.toml`, so it works from any subdirectory). Every fnox command in the repo uses it with no environment variable. `FNOX_AGE_KEY` (inline key contents, used in CI) overrides it. `FNOX_AGE_KEY_FILE` does not, because a provider `key_file` has higher priority. The side effect: your global secrets (`GITHUB_TOKEN`) cannot be decrypted by fnox commands run inside this repo, because they use the same provider name.
+
+## See a value
+
+Prints the value to the terminal, so run it yourself, never in a shared transcript.
+
+```
+fnox get DATABASE_URL --profile dev          # one value
+fnox export --profile dev --format env       # every value of a profile
+fnox get DATABASE_URL --profile dev | pbcopy # to the clipboard, nothing on screen
+```
+
 ## Inspect without leaking
 
 ```
@@ -51,8 +65,8 @@ fnox doctor                                 # config, providers, environment
 
 ## Troubleshooting
 
-- **A command hangs.** fnox is waiting for a key prompt, for example a passphrase-protected or hardware-backed key from your global `~/.config/fnox/age.txt`. The wrapper uses `.local/age.key` when it exists, so create it. Agents cannot answer a prompt.
-- **`DATABASE_URL is required`.** The secret did not resolve. The wrapper hides fnox warnings (`RUST_LOG=error`), so run `fnox check --profile dev`. Common causes: no `.local/age.key`, wrong profile, key not in `recipients`.
+- **A command hangs.** fnox is waiting for a key prompt, for example a passphrase-protected or hardware-backed key. `fnox.toml` points the age provider at `.local/age.key`, so create that file. Agents cannot answer a prompt.
+- **`DATABASE_URL is required`.** The secret did not resolve. The wrapper hides fnox warnings (`RUST_LOG=error`), so run `fnox check --profile dev`. Common causes: no `.local/age.key` (fnox then reports `identity_read_failed`), wrong profile, key not in `recipients`.
 - **`No matching keys found`.** Your identity is not a recipient of that secret. Ask the owner to add your public key (`02-team-ci-production.md`).
 - **Warnings about `GITHUB_TOKEN` or other names you did not set.** They come from the owner's global `~/.config/fnox/config.toml`, merged into every project. They are unrelated and hidden by the wrapper.
 - **fnox is not installed.** The wrapper runs the command with whatever is in the environment. That is how CI works, and it fails fast if `DATABASE_URL` is missing.

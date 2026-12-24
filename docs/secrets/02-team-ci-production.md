@@ -13,7 +13,7 @@ Only when the owner asks. Commands marked "not run" were written from `fnox --he
    fnox reencrypt --force --profile test DATABASE_URL
    fnox reencrypt --force --profile production <names you have set>
    ```
-   Run it with an identity that can already decrypt (`FNOX_AGE_KEY_FILE=.local/age.key`).
+   Run it with an identity that can already decrypt; the default `.local/age.key` is enough.
 4. Commit `fnox.toml`.
 
 ## Remove a person or a key

@@ -5,6 +5,8 @@ default_provider = "age"
 
 [providers.age]
 type = "age"
+# Decrypt with the project key by default; FNOX_AGE_KEY (CI) still overrides it.
+key_file = ".local/age.key"
 recipients = [
   "age166whc6fz2734p955mzx0v2a2e4haj4dawtt2u558d2e6xl3kx4wsfzgz2d",       # owner recovery key
   "age12vd9z6p4ffrclgpemm4h6npn0wh528ujd4t85thv63xg95rmzanqz895jr",       # project key: .local/age.key, unattended runs (agents, scripts)
