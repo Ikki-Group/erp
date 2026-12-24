@@ -1,6 +1,6 @@
 ---
 name: ikki-release
-description: Use when the owner asks to release, deploy, merge dev into main, roll back, or change CI, Fly.io, Cloudflare Pages, Dockerfile or deploy secrets in the Ikki ERP repo.
+description: "Use when the owner asks to release, deploy, merge dev into main, roll back, or change CI, Fly.io, Cloudflare Pages, Dockerfile or deploy secrets in the Ikki ERP repo."
 ---
 
 # Ikki release

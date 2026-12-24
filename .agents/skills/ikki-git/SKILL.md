@@ -1,6 +1,6 @@
 ---
 name: ikki-git
-description: Use when writing a commit message, committing, creating or switching branches, or pushing in the Ikki ERP repo.
+description: "Use when writing a commit message, committing, creating or switching branches, or pushing in the Ikki ERP repo."
 ---
 # Ikki git
 

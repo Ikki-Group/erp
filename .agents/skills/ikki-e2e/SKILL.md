@@ -1,6 +1,6 @@
 ---
 name: ikki-e2e
-description: Use for any change in apps/e2e: running the Playwright suite, adding or fixing a spec, or debugging an e2e failure or CI e2e job.
+description: "Use for any change in apps/e2e: running the Playwright suite, adding or fixing a spec, or debugging an e2e failure or CI e2e job."
 ---
 
 # Ikki e2e

@@ -1,6 +1,6 @@
 ---
 name: ikki-server
-description: Use for any change in apps/server: a module, slice, route, service, repo, contract, permission, migration, seed, DB reset, cache, transaction or integration test.
+description: "Use for any change in apps/server: a module, slice, route, service, repo, contract, permission, migration, seed, DB reset, cache, transaction or integration test."
 ---
 
 # Ikki server

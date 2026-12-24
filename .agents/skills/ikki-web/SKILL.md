@@ -1,6 +1,6 @@
 ---
 name: ikki-web
-description: Use for any change in apps/web: a page, route, form, table, component, style, copy, or feature API hook. Includes the mandatory browser check before calling UI work done.
+description: "Use for any change in apps/web: a page, route, form, table, component, style, copy, or feature API hook. Includes the mandatory browser check before calling UI work done."
 ---
 
 # Ikki web
