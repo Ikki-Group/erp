@@ -68,7 +68,7 @@ export function DatePickerField({
 							disabled={disabled}
 							aria-invalid={!!error}
 							className={cn(
-								'w-full justify-start text-left font-normal',
+								'w-full justify-start border-input bg-input/10 text-left font-normal',
 								!value && 'text-muted-foreground',
 							)}
 						/>

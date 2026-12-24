@@ -25,7 +25,7 @@ Depth is nearly flat by construction: working surfaces (cards, panels) carry a s
 - Warm-neutral paper background instead of gray; pure-white working surfaces on top of it.
 - One brand accent (forest green), used sparingly — it marks action and active state, not decoration.
 - Flat by default; shadow is reserved for floating overlays only.
-- Small type (13px/12px body) paired with relaxed line-height, so dense tabular data stays legible instead of feeling cramped.
+- Small type (13px controls and cells, 12px captions) with a 1.25rem line-height, so dense tabular data stays legible instead of feeling cramped.
 - Document/reference identifiers (material codes, transfer/receiving/opname numbers) render in monospace — the precision-instrument cue for "this is an exact identifier."
 
 ## Colors
@@ -65,7 +65,7 @@ Built in OKLCH for perceptually-even lightness control across both themes. The p
 
 ## Typography
 
-**Display/Body/Label Font:** Geist Variable (variable weight sans-serif), with a system-sans fallback. One family for the whole product — `font-heading` is currently just an alias for `font-sans`, kept distinct in code so a future display face can be swapped centrally without touching components.
+**Display/Body/Label Font:** Geist Variable (variable weight sans-serif), with a system-sans fallback. Identifiers and numeric columns use Geist Mono Variable (`font-mono`); slashed zero and tabular figures apply only there and on `tabular-nums`. One sans family for the whole product — `font-heading` is currently just an alias for `font-sans`, kept distinct in code so a future display face can be swapped centrally without touching components.
 
 **Character:** Plain and quiet — the typographic voice carries almost no personality of its own, so the color and spacing system can do the work. The one firm rule is weight, not face: anything that _functions_ as a title is `font-semibold tracking-tight`, regardless of its HTML tag.
 
@@ -73,7 +73,8 @@ Built in OKLCH for perceptually-even lightness control across both themes. The p
 
 - **Page title** (`font-semibold`, `text-lg`/18px, `tracking-tight`): one per page — `PageHeader`, `FormPage`, `WizardPage`, `NotFound`.
 - **Section/panel title** (`font-semibold`, `text-sm`/14px, `tracking-tight`): `PageSection`, card/dialog/alert titles, and any ad-hoc grouping heading.
-- **Body** (`text-sm`/14px default, `text-xs`/12px in dense surfaces like buttons/inputs/cards, both with relaxed line-height): paragraph text, table cells, form controls.
+- **Body** (`text-sm`/14px prose; `text-ui`/13px for buttons, inputs, menu items and table cells): paragraph text, table cells, form controls.
+- **Micro** (`text-caption`/11px): kbd hints and chart ticks only. No arbitrary `text-[..]` sizes.
 - **Caption/meta** (`text-xs`, `text-muted-foreground`): descriptions under a title, field hints, timestamps.
 - **Field label** (`text-xs`–`text-sm`, `font-medium`): intentionally lighter than a title — never bumped to semibold.
 
@@ -81,11 +82,11 @@ Built in OKLCH for perceptually-even lightness control across both themes. The p
 
 **The Title-Weight Rule.** `font-semibold tracking-tight` is reserved for things functioning as titles. `font-medium` is reserved for labels, legends, and emphasized data (e.g. a detail list's value column) — a different tier that must not be confused with a title by matching its weight.
 
-**The Small-but-Breathing Rule.** Interactive and tabular surfaces default to small type (12–13px), always paired with a relaxed line-height (`/relaxed`) rather than the tight default — so dense, numbers-heavy screens stay legible instead of feeling cramped.
+**The Small-but-Breathing Rule.** Interactive and tabular surfaces default to small type (13px, `text-ui`) with its built-in 20px line-height rather than the tight default — so dense, numbers-heavy screens stay legible instead of feeling cramped.
 
 ## Layout
 
-Density-first: controls default to a compact height (buttons/inputs at 28px, `h-7`), and cards use a `--card-spacing` custom property (16px default, 12px in the `sm` card variant) that every card-adjacent part (header/content/footer) shares, so tightening a card's density is one variable change. Numeric table columns are right-aligned with `font-mono tabular-nums`; text columns stay left-aligned. The sidebar is a fixed 16rem (18rem on mobile, as an overlay sheet), collapsible to a 3rem icon rail. Dialogs cap at `sm` max-width (desktop) and go full-width minus a 2rem gutter below that — there is no wide/full-screen dialog variant in the current system.
+Density-first: controls default to a compact height (buttons/inputs at 32px, `h-ctl`; scale `h-ctl-xs` 24, `-sm` 28, `-lg` 36, defined as `--spacing-ctl-*` in `styles.css`, so density is one edit), and cards use a `--card-spacing` custom property (16px default, 12px in the `sm` card variant) that every card-adjacent part (header/content/footer) shares, so tightening a card's density is one variable change. Numeric table columns are right-aligned with `font-mono tabular-nums`; text columns stay left-aligned. The sidebar is a fixed 16rem (18rem on mobile, as an overlay sheet), collapsible to a 3rem icon rail. Dialogs cap at `sm` max-width (desktop) and go full-width minus a 2rem gutter below that — there is no wide/full-screen dialog variant in the current system.
 
 **Input-aware density:** compact sizes above apply to fine pointers. On `(pointer: coarse)`, shared buttons, input/select/combobox controls, numeric steppers, checkbox/radio/switch roots, and menu actions reserve at least 44px targets. Small visual indicators remain centered inside real layout space; invisible overlapping hit areas are not the density strategy. Toolbars wrap and tables scroll horizontally. Charts and their cards use shrinkable width boundaries rather than overflowing a narrow viewport.
 
@@ -128,7 +129,7 @@ One base radius (`--radius: 0.5rem` / 8px) drives the whole scale via `calc()` �
 
 ### Buttons
 
-- **Shape:** `rounded-md` (≈6.4px), `h-7` (28px) default desktop height; `xs`/`sm`/`lg`/icon-only sizes scale from `h-5` to `h-8`. Coarse pointers receive at least 44px targets across sizes.
+- **Shape:** `rounded-md` (≈6.4px), `h-ctl` (32px) default desktop height; `xs`/`sm`/`lg`/icon-only sizes scale from `h-ctl-xs` (24) to `h-ctl-lg` (36). Coarse pointers receive at least 44px targets across sizes.
 - **Primary:** solid `bg-primary`/`text-primary-foreground`, `hover:bg-primary/80` (a translucency fade, not a different hue).
 - **Secondary:** `bg-secondary` fill, hover blends 5% of the foreground into it via `color-mix` rather than jumping to a fixed darker swatch.
 - **Outline / Ghost:** border-only or borderless, filling to `bg-muted`/`bg-input` on hover and `aria-expanded`.
@@ -150,7 +151,7 @@ One base radius (`--radius: 0.5rem` / 8px) drives the whole scale via `calc()` �
 
 ### Inputs / Fields
 
-- **Style:** `rounded-md`, 1px `border-input`, a faint tint of the input color as background (`bg-input/20` in light mode, `bg-input/30` in dark mode), `h-7` to match button height. The opacity difference is intentional: dark backgrounds need slightly more contrast to maintain the recessed input affordance.
+- **Style:** `rounded-md`, 1px `border-input`, a faint tint of the input color as background (`bg-input/10` in light mode, `bg-input/15` in dark mode), `h-ctl` to match button height. The border (`--input`) holds 3:1 against the card (WCAG 1.4.11); the fill is only a tint of it. The opacity difference is intentional: dark backgrounds need slightly more contrast to maintain the recessed input affordance.
 - **Focus:** border shifts to `ring` color plus a 2px `ring-ring/30` halo — the same focus treatment as buttons, for a consistent "this is focused" signal across all controls.
 - **Error:** `aria-invalid` swaps the border to `destructive` and adds a `ring-destructive/20` halo — no separate error-only component.
 

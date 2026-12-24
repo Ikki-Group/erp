@@ -168,7 +168,7 @@ function PermissionsPicker({ value, onChange, readOnly }: PermissionsPickerProps
 						value={query}
 						onChange={(event) => setQuery(event.target.value)}
 						placeholder="Cari izin..."
-						className="h-7 pl-8 pr-8 text-xs"
+						className="h-ctl pl-8 pr-8 text-ui"
 						aria-label="Cari izin"
 					/>
 					{query && (

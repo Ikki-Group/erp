@@ -127,14 +127,14 @@ export function PaymentDialog({ open, onOpenChange, orderTotal, onConfirm }: Pay
 											onValueChange={(amount) => updateAmount(index, amount)}
 											placeholder="Jumlah"
 											aria-label={`Jumlah pembayaran ${entry.paymentMethodName}`}
-											className="h-7 text-xs"
+											className="h-ctl text-ui"
 										/>
 										{methods.find((m) => m.id === entry.paymentMethodId)?.type === 'digital' && (
 											<Input
 												value={entry.reference ?? ''}
 												onChange={(e) => updateReference(index, e.target.value)}
 												placeholder="Referensi (opsional)"
-												className="h-7 text-xs"
+												className="h-ctl text-ui"
 											/>
 										)}
 									</div>

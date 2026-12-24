@@ -33,12 +33,12 @@ const badgeVariants = cva(
 					'border-destructive/15 bg-destructive/10 text-destructive dark:border-destructive/25 dark:bg-destructive/15 dark:text-destructive',
 				'invert-light':
 					'border-invert/15 bg-invert/10 text-foreground dark:border-invert/45 dark:bg-invert/35 dark:text-invert-foreground',
-				'primary-outline': 'bg-background border-border text-primary dark:bg-input/30',
-				'warning-outline': 'bg-background border-border text-warning dark:bg-input/30',
-				'success-outline': 'bg-background border-border text-success dark:bg-input/30',
-				'info-outline': 'bg-background border-border text-info dark:bg-input/30',
-				'destructive-outline': 'bg-background border-border text-destructive dark:bg-input/30',
-				'invert-outline': 'bg-background border-border text-invert-foreground dark:bg-input/30',
+				'primary-outline': 'bg-background border-border text-primary dark:bg-input/15',
+				'warning-outline': 'bg-background border-border text-warning dark:bg-input/15',
+				'success-outline': 'bg-background border-border text-success dark:bg-input/15',
+				'info-outline': 'bg-background border-border text-info dark:bg-input/15',
+				'destructive-outline': 'bg-background border-border text-destructive dark:bg-input/15',
+				'invert-outline': 'bg-background border-border text-invert-foreground dark:bg-input/15',
 			},
 			size: {
 				xs: 'px-1 py-0.25 text-xs leading-none h-4 min-w-4 gap-1',

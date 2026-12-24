@@ -336,10 +336,10 @@ function FilterInput<T = unknown>({
 				'w-36',
 				// Height follows each style's own control ladder. `default` sets no
 				// height on purpose so the style's `.cn-input-group` applies (h-8 nova,
-				// h-9 maia/luma, h-7 mira, h-10 sera); sm/lg step down/up from it.
+				// h-9 maia/luma, h-ctl mira, h-10 sera); sm/lg step down/up from it.
 				// Base covers nova/lyra/rhea/vega; only deviating styles are listed.
-				context.size == 'sm' && 'h-6!',
-				context.size == 'lg' && 'h-8!',
+				context.size == 'sm' && 'h-ctl-sm!',
+				context.size == 'lg' && 'h-ctl-lg!',
 				// Sera's `.cn-input` is `px-0` (underline inputs sit flush); inside a
 				// segmented chip that collides with the neighbouring segment, so give
 				// the value input the same inline padding sera uses elsewhere.
@@ -360,7 +360,10 @@ function FilterInput<T = unknown>({
 				}
 				onBlur={handleBlur}
 				onKeyDown={handleKeyDown}
-				className={cn(context.size == 'sm' && 'h-7! text-xs', context.size == 'lg' && 'h-8!')}
+				className={cn(
+					context.size == 'sm' && 'h-ctl-sm! text-ui',
+					context.size == 'lg' && 'h-ctl-lg!',
+				)}
 				{...props}
 			/>
 			{!isValid && validationMessage && (
@@ -950,7 +953,7 @@ function SelectOptionsPopover<T = unknown>({
 						}
 						placeholder={context.i18n.placeholders.searchField(field.label || '')}
 						className={cn(
-							'border-input h-8 rounded-none border-0 bg-transparent! px-2 text-sm shadow-none',
+							'border-input h-ctl rounded-none border-0 bg-transparent! px-2 text-sm shadow-none',
 							'focus-visible:border-border focus-visible:ring-0 focus-visible:ring-offset-0',
 							open && 'placeholder:text-foreground',
 						)}
@@ -1126,7 +1129,7 @@ function FilterValueSelector<T = unknown>({
 
 	if (field.customRenderer) {
 		return (
-			<ButtonGroupText className="hover:bg-accent aria-expanded:bg-accent bg-background dark:bg-input/30 text-start whitespace-nowrap outline-hidden">
+			<ButtonGroupText className="hover:bg-accent aria-expanded:bg-accent bg-background dark:bg-input/15 text-start whitespace-nowrap outline-hidden">
 				{field.customRenderer({ field, values, onChange, operator })}
 			</ButtonGroupText>
 		)
@@ -1405,7 +1408,7 @@ function FilterSubmenuContent<T = unknown>({
 						}
 						placeholder={i18n.placeholders.searchField(field.label || '')}
 						className={cn(
-							'h-8 rounded-none border-0 bg-transparent! px-2 text-sm shadow-none',
+							'h-ctl rounded-none border-0 bg-transparent! px-2 text-sm shadow-none',
 							'focus-visible:border-border focus-visible:ring-0 focus-visible:ring-offset-0',
 							isActive && 'placeholder:text-foreground',
 						)}
@@ -1732,7 +1735,7 @@ export function Filters<T = unknown>({
 											}
 											placeholder={mergedI18n.searchFields}
 											className={cn(
-												'h-8 rounded-none border-0 bg-transparent! px-2 text-sm shadow-none',
+												'h-ctl rounded-none border-0 bg-transparent! px-2 text-sm shadow-none',
 												'focus-visible:border-border focus-visible:ring-0 focus-visible:ring-offset-0',
 												activeMenu === 'root' && 'placeholder:text-foreground',
 											)}
@@ -1975,7 +1978,7 @@ export function Filters<T = unknown>({
 							// one underlined group instead of mixing boxes and rules.
 							className=""
 						>
-							<ButtonGroupText className="bg-background dark:bg-input/30">
+							<ButtonGroupText className="bg-background dark:bg-input/15">
 								{field.icon && field.icon}
 								{field.label}
 							</ButtonGroupText>

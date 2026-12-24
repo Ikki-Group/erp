@@ -4,13 +4,13 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 const buttonVariants = cva(
-	"group/button inline-flex shrink-0 items-center justify-center rounded-md border border-transparent bg-clip-padding text-xs/relaxed font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-1 active:scale-95 active:translate-y-0.5 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 pointer-coarse:min-h-11 pointer-coarse:min-w-11 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--btn-icon)",
+	"group/button inline-flex shrink-0 items-center justify-center rounded-md border border-transparent bg-clip-padding text-ui font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-1 active:scale-95 active:translate-y-0.5 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 pointer-coarse:min-h-11 pointer-coarse:min-w-11 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-(--btn-icon)",
 	{
 		variants: {
 			variant: {
 				default: 'bg-primary text-primary-foreground hover:bg-primary/85 active:bg-primary/80',
 				outline:
-					'border-border hover:bg-input/50 hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:bg-input/30',
+					'border-border hover:bg-input/25 hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:bg-input/15',
 				secondary:
 					'bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground',
 				ghost:
@@ -21,14 +21,14 @@ const buttonVariants = cva(
 			},
 			size: {
 				default:
-					'h-7 gap-1.5 px-2.5 text-xs/relaxed has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [--btn-icon:--spacing(3.5)]',
-				xs: 'h-5 gap-1 rounded-sm px-2 text-xs has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [--btn-icon:--spacing(2.5)]',
-				sm: 'h-6 gap-1 px-2 text-xs/relaxed has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [--btn-icon:--spacing(3)]',
-				lg: 'h-8 gap-1.5 px-3 text-xs/relaxed has-data-[icon=inline-end]:pr-2.5 has-data-[icon=inline-start]:pl-2.5 [--btn-icon:--spacing(4)]',
-				icon: 'size-7 [--btn-icon:--spacing(3.5)]',
-				'icon-xs': 'size-5 rounded-sm [--btn-icon:--spacing(2.5)]',
-				'icon-sm': 'size-6 [--btn-icon:--spacing(3)]',
-				'icon-lg': 'size-8 [--btn-icon:--spacing(4)]',
+					'h-ctl gap-1.5 px-2.5 text-ui has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [--btn-icon:--spacing(3.5)]',
+				xs: 'h-ctl-xs gap-1 rounded-sm px-2 text-xs has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [--btn-icon:--spacing(2.5)]',
+				sm: 'h-ctl-sm gap-1 px-2 text-ui has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [--btn-icon:--spacing(3)]',
+				lg: 'h-ctl-lg gap-1.5 px-3 text-ui has-data-[icon=inline-end]:pr-2.5 has-data-[icon=inline-start]:pl-2.5 [--btn-icon:--spacing(4)]',
+				icon: 'size-ctl [--btn-icon:--spacing(3.5)]',
+				'icon-xs': 'size-ctl-xs rounded-sm [--btn-icon:--spacing(2.5)]',
+				'icon-sm': 'size-ctl-sm [--btn-icon:--spacing(3)]',
+				'icon-lg': 'size-ctl-lg [--btn-icon:--spacing(4)]',
 			},
 		},
 		defaultVariants: {

@@ -2,6 +2,7 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 @import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -32,7 +33,27 @@
 
 @theme inline {
 	--font-heading: var(--font-sans);
-	--font-sans: 'Geist Variable', sans-serif;
+	--font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+	--font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+	/*
+	 * Type scale (px): caption 11 / xs 12 / ui 13 / sm 14 / base 16 / lg 18.
+	 * `ui` is the control and table-cell size; `caption` is for micro labels
+	 * (kbd hints, chart ticks). Nothing else may use an arbitrary text size.
+	 */
+	--text-caption: 0.6875rem;
+	--text-caption--line-height: 1rem;
+	--text-ui: 0.8125rem;
+	--text-ui--line-height: 1.25rem;
+
+	/*
+	 * Control height scale. Density is one edit here: every button, input,
+	 * select, toggle and input-group reads these. 24 / 28 / 32 / 36 px.
+	 */
+	--spacing-ctl-xs: 1.5rem;
+	--spacing-ctl-sm: 1.75rem;
+	--spacing-ctl: 2rem;
+	--spacing-ctl-lg: 2.25rem;
 	--color-sidebar-ring: var(--sidebar-ring);
 	--color-sidebar-border: var(--sidebar-border);
 	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -136,7 +157,7 @@
 	--destructive: oklch(0.5 0.19 25);
 	--destructive-foreground: oklch(0.98 0.015 25);
 	--border: oklch(0.885 0.009 85);
-	--input: oklch(0.885 0.009 85);
+	--input: oklch(0.66 0.012 85); /* 3.1:1 on card (WCAG 1.4.11) */
 	--ring: oklch(0.55 0.09 148);
 	--chart-1: oklch(0.5 0.09 148);
 	--chart-2: oklch(0.72 0.13 75);
@@ -188,7 +209,7 @@
 	--destructive: oklch(0.68 0.19 25);
 	--destructive-foreground: oklch(0.16 0.02 25);
 	--border: oklch(1 0 0 / 10%);
-	--input: oklch(1 0 0 / 15%);
+	--input: oklch(0.54 0.012 85); /* 3.3:1 on card (WCAG 1.4.11) */
 	--ring: oklch(0.62 0.11 150);
 	--chart-1: oklch(0.62 0.11 150);
 	--chart-2: oklch(0.75 0.12 75);
@@ -239,13 +260,12 @@
 	}
 	html {
 		@apply font-sans;
-		/*
-		 * Precision-instrument digit rendering: slashed zero disambiguates
-		 * 0 from O in codes/amounts, tabular figures via feature settings as
-		 * a belt-and-suspenders complement to the `tabular-nums` utility
-		 * class already used on numeric cells. Harmless no-op if Geist
-		 * Variable's build doesn't carry these particular glyphs/features.
-		 */
+		-webkit-font-smoothing: antialiased;
+	}
+
+	/* Slashed zero and tabular figures only where digits must line up or be told apart. */
+	.font-mono,
+	.tabular-nums {
 		font-feature-settings:
 			'zero' 1,
 			'tnum' 1;

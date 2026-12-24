@@ -15,7 +15,7 @@ function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
 			)}
 			{...props}
 		>
-			<span className="pointer-events-none flex size-4 items-center justify-center rounded-lg border border-input transition-colors group-focus-visible/checkbox:border-ring group-aria-invalid/checkbox:border-destructive group-data-checked/checkbox:border-primary group-data-checked/checkbox:bg-primary group-data-checked/checkbox:text-primary-foreground dark:bg-input/30 dark:group-data-checked/checkbox:bg-primary">
+			<span className="pointer-events-none flex size-4 items-center justify-center rounded-lg border border-input transition-colors group-focus-visible/checkbox:border-ring group-aria-invalid/checkbox:border-destructive group-data-checked/checkbox:border-primary group-data-checked/checkbox:bg-primary group-data-checked/checkbox:text-primary-foreground dark:bg-input/15 dark:group-data-checked/checkbox:bg-primary">
 				<CheckboxPrimitive.Indicator
 					data-slot="checkbox-indicator"
 					className="grid place-content-center text-current transition-none [&>svg]:size-3.5"

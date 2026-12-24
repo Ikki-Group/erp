@@ -23,7 +23,7 @@ function RadioGroupItem({ className, ...props }: RadioPrimitive.Root.Props) {
 			)}
 			{...props}
 		>
-			<span className="pointer-events-none flex size-4 items-center justify-center rounded-full border border-input group-focus-visible/radio-group-item:border-ring group-aria-invalid/radio-group-item:border-destructive group-data-checked/radio-group-item:border-primary group-data-checked/radio-group-item:bg-primary dark:bg-input/30 dark:group-data-checked/radio-group-item:bg-primary">
+			<span className="pointer-events-none flex size-4 items-center justify-center rounded-full border border-input group-focus-visible/radio-group-item:border-ring group-aria-invalid/radio-group-item:border-destructive group-data-checked/radio-group-item:border-primary group-data-checked/radio-group-item:bg-primary dark:bg-input/15 dark:group-data-checked/radio-group-item:bg-primary">
 				<RadioPrimitive.Indicator
 					data-slot="radio-group-indicator"
 					className="flex items-center justify-center"

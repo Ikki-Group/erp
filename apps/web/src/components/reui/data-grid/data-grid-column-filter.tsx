@@ -80,7 +80,7 @@ function DataGridColumnFilter<TData extends object, TValue>({
 						placeholder={title}
 						value={searchQuery}
 						onChange={(e) => setSearchQuery(e.target.value)}
-						className="h-8"
+						className="h-ctl"
 					/>
 				</div>
 				<div className="max-h-75 overflow-y-auto">

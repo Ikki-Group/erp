@@ -17,12 +17,12 @@ const NumberFieldContext = createContext<{
 } | null>(null)
 
 const numberFieldGroupVariants = cva(
-	'relative flex w-full justify-between rounded-md border border-input bg-input/20 transition-colors pointer-coarse:min-h-11 data-disabled:pointer-events-none data-disabled:opacity-50 has-[:focus-visible]:border-ring has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/30 has-[[aria-invalid=true]]:border-destructive has-[[aria-invalid=true]]:ring-2 has-[[aria-invalid=true]]:ring-destructive/20 dark:bg-input/30 dark:has-[[aria-invalid=true]]:ring-destructive/40',
+	'relative flex w-full justify-between rounded-md border border-input bg-input/10 transition-colors pointer-coarse:min-h-11 data-disabled:pointer-events-none data-disabled:opacity-50 has-[:focus-visible]:border-ring has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/30 has-[[aria-invalid=true]]:border-destructive has-[[aria-invalid=true]]:ring-2 has-[[aria-invalid=true]]:ring-destructive/20 dark:bg-input/15 dark:has-[[aria-invalid=true]]:ring-destructive/40',
 	{
 		variants: {
 			size: {
-				sm: 'h-7 text-sm',
-				default: 'h-7 text-sm',
+				sm: 'h-ctl-sm text-ui',
+				default: 'h-ctl text-ui',
 				lg: 'h-9 text-sm',
 			},
 		},

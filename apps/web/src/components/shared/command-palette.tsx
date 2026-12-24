@@ -172,7 +172,7 @@ export function CommandPalette({
 												onMouseEnter={() => setActiveIndex(index)}
 												onClick={() => runAction(action)}
 												className={cn(
-													'flex min-h-8 w-full items-center gap-2 rounded-md px-2 py-1 text-left text-xs/relaxed outline-hidden select-none',
+													'flex min-h-ctl w-full items-center gap-2 rounded-md px-2 py-1 text-left text-ui outline-hidden select-none',
 													isActive && 'bg-accent text-accent-foreground',
 												)}
 											>

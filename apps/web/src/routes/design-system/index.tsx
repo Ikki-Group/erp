@@ -149,7 +149,7 @@ function OverviewPage() {
 					<div className="space-y-2">
 						<h3 className="text-sm font-semibold tracking-tight">Compact desktop</h3>
 						<p className="max-w-prose text-sm text-muted-foreground">
-							Keep dense tables and 28px default controls for precise mouse and keyboard use. Use
+							Keep dense tables and 32px default controls for precise mouse and keyboard use. Use
 							one primary action per task, with secondary actions quieter.
 						</p>
 					</div>
