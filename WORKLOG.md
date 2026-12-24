@@ -25,3 +25,4 @@ No sha: `git log -- WORKLOG.md` maps each entry to its commit. Past ~200 lines, 
 - 2026-12-23 kiro [tooling]: removed .omp config and its AGENTS.md section (omp no longer used). Open: .agents/rules/*.md are omp stream rules, still present; decide keep or remove.
 - 2026-12-23 kiro [tooling]: removed .agents/rules (omp stream rules), omp no longer used. Open: none.
 - 2026-12-24 kiro [docs]: removed skills ikki-web-ui, ikki-db-change, ikki-server-slice and their router rows; they will be rebuilt as on-demand docs. Open: design server skill set.
+- 2026-12-24 kiro [docs]: added docs/server (architecture, slice anatomy, coding standards, transactions/cache, RBAC, database, API docs, testing, checklist) and router skill ikki-server; AGENTS.md Server and Database sections now point to them. Open: location service does not stamp createdBy/updatedBy (see iam role service for the pattern).

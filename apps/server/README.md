@@ -123,7 +123,7 @@ Conventions, commands, and architecture rules live in [`AGENTS.md`](../../AGENTS
 
 > The backend module standard is being re-established from scratch via the aihero.dev planning workflow. The retired standard is archived at [`docs/_archive/server-redesign/`](../../docs/_archive/README.md) for historical reference only — do not follow it.
 
-**Project instructions:** See [/CLAUDE.md](../../CLAUDE.md) at repo root.
+**Project instructions:** See [/AGENTS.md](../../AGENTS.md) at repo root and [docs/server](../../docs/server/readme.md).
 
 ---
 
