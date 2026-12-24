@@ -28,19 +28,19 @@ export interface CompanyFormValues {
  * `string | null` at the submit boundary. See `docs/web/06-ui-patterns.md`.
  */
 const CompanyFormSchema = z.object({
-	name: z.string().trim().min(2, 'Nama minimal 2 karakter').max(255),
+	name: z.string().trim().min(2, 'Name must be at least 2 characters').max(255),
 	address: z.string().trim().max(500).default(''),
 	phone: z.string().trim().max(50).default(''),
 	email: z
-		.union([z.string().trim().max(255).email('Email tidak valid'), z.literal('')])
+		.union([z.string().trim().max(255).email('Enter a valid email address'), z.literal('')])
 		.default(''),
 	taxId: z.string().trim().max(50).default(''),
 	taxRate: z
 		.string()
 		.trim()
-		.regex(/^\d+(\.\d{1,2})?$/u, 'Harus berupa angka desimal positif (maks. 2 desimal)'),
-	currencyCode: z.string().trim().min(1, 'Wajib diisi').max(10),
-	currencySymbol: z.string().trim().min(1, 'Wajib diisi').max(10),
+		.regex(/^\d+(\.\d{1,2})?$/u, 'Enter a positive number with up to 2 decimals'),
+	currencyCode: z.string().trim().min(1, 'Enter a currency code').max(10),
+	currencySymbol: z.string().trim().min(1, 'Enter a currency symbol').max(10),
 	receiptFooter: z.string().trim().max(1000).default(''),
 })
 
@@ -83,7 +83,7 @@ export function toCompanyInput(
 }
 
 export const COMPANY_UPDATE_DENIED =
-	'Anda tidak memiliki izin untuk mengubah pengaturan perusahaan.'
+	'You need permission to change company settings.'
 
 export function useCompanyForm({
 	settings,
@@ -113,7 +113,7 @@ export function useCompanyForm({
 				taxId: payload.taxId ?? null,
 				receiptFooter: payload.receiptFooter ?? null,
 			}),
-		successMessage: 'Pengaturan perusahaan berhasil diperbarui.',
+		successMessage: 'Company settings updated.',
 		onSaved,
 	})
 }
@@ -124,12 +124,12 @@ export type CompanyForm = EntityForm<CompanyFormValues>
 export function CompanyFormFields({ form }: { form: CompanyForm }) {
 	return (
 		<>
-			<FormSection title="Info perusahaan" icon={<Building2Icon />}>
+			<FormSection title="Company info" icon={<Building2Icon />}>
 				<form.AppField name="name">
 					{(field) => (
 						<field.TextField
-							label="Nama Perusahaan"
-							placeholder="PT. Contoh"
+							label="Company name"
+							placeholder="PT. Example"
 							autoComplete="organization"
 						/>
 					)}
@@ -139,7 +139,7 @@ export function CompanyFormFields({ form }: { form: CompanyForm }) {
 						{(field) => (
 							<field.TextField
 								label="Email"
-								placeholder="info@perusahaan.com"
+								placeholder="info@company.com"
 								type="email"
 								inputMode="email"
 								autoComplete="email"
@@ -149,7 +149,7 @@ export function CompanyFormFields({ form }: { form: CompanyForm }) {
 					<form.AppField name="phone">
 						{(field) => (
 							<field.TextField
-								label="Telepon"
+								label="Phone"
 								placeholder="+62 812 3456 7890"
 								type="tel"
 								inputMode="tel"
@@ -161,8 +161,8 @@ export function CompanyFormFields({ form }: { form: CompanyForm }) {
 				<form.AppField name="address">
 					{(field) => (
 						<field.TextareaField
-							label="Alamat"
-							placeholder="Jl. Contoh No. 1, Jakarta"
+							label="Address"
+							placeholder="1 Example Street, Jakarta"
 							rows={3}
 							autoComplete="street-address"
 						/>
@@ -170,39 +170,39 @@ export function CompanyFormFields({ form }: { form: CompanyForm }) {
 				</form.AppField>
 			</FormSection>
 
-			<FormSection title="Pajak & mata uang" icon={<ReceiptIcon />}>
+			<FormSection title="Tax and currency" icon={<ReceiptIcon />}>
 				<div className="grid gap-5 sm:grid-cols-2">
 					<form.AppField name="taxId">
-						{(field) => <field.TextField label="NPWP" placeholder="00.000.000.0-000.000" />}
+						{(field) => <field.TextField label="Tax ID" placeholder="00.000.000.0-000.000" />}
 					</form.AppField>
 					<form.AppField name="taxRate">
 						{(field) => (
 							<field.TextField
-								label="Tarif Pajak (%)"
+								label="Tax rate (%)"
 								placeholder="11"
 								inputMode="decimal"
 								className="text-right font-mono tabular-nums"
-								description="Tarif pajak bawaan untuk transaksi."
+								description="Default tax rate for transactions."
 							/>
 						)}
 					</form.AppField>
 				</div>
 				<div className="grid gap-5 sm:grid-cols-2">
 					<form.AppField name="currencyCode">
-						{(field) => <field.TextField label="Kode Mata Uang" placeholder="IDR" />}
+						{(field) => <field.TextField label="Currency code" placeholder="IDR" />}
 					</form.AppField>
 					<form.AppField name="currencySymbol">
-						{(field) => <field.TextField label="Simbol Mata Uang" placeholder="Rp" />}
+						{(field) => <field.TextField label="Currency symbol" placeholder="Rp" />}
 					</form.AppField>
 				</div>
 			</FormSection>
 
-			<FormSection title="Struk" icon={<PrinterIcon />}>
+			<FormSection title="Receipt" icon={<PrinterIcon />}>
 				<form.AppField name="receiptFooter">
 					{(field) => (
 						<field.TextareaField
-							label="Footer Struk"
-							placeholder="Terima kasih atas pembelian Anda!"
+							label="Receipt footer"
+							placeholder="Thank you for your purchase!"
 							rows={3}
 						/>
 					)}

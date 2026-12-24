@@ -78,9 +78,9 @@ it('allows same-value retry after failure but ignores further clicks until that 
 			<RouterProvider router={router} />
 		</QueryClientProvider>,
 	)
-	const name = await screen.findByRole('textbox', { name: 'Nama Perusahaan' })
+	const name = await screen.findByRole('textbox', { name: 'Company name' })
 	fireEvent.change(name, { target: { value: 'Saved Company' } })
-	const submit = screen.getByRole<HTMLButtonElement>('button', { name: 'Simpan Perubahan' })
+	const submit = screen.getByRole<HTMLButtonElement>('button', { name: 'Save changes' })
 	fireEvent.click(submit)
 	await waitFor(() => expect(update).toHaveBeenCalledTimes(1))
 	await waitFor(() => expect(submit.disabled).toBe(false))
