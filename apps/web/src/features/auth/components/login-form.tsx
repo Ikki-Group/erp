@@ -18,7 +18,7 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
 	const { login } = useAuth()
 	const form = useAppForm({
 		defaultValues: { username: '', password: '' },
-		validators: { onSubmit: LoginDto } as never,
+		validators: { onSubmit: LoginDto },
 		onSubmit: async ({ value, formApi }) => {
 			try {
 				await login(value)

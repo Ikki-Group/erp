@@ -6,10 +6,11 @@ Live preview: **`/design-system`** — a multi-page catalog shell (its own left 
 
 ### Catalog structure — adding a new page
 
-`routes/design-system.tsx` is the shell layout (the left nav + `<Outlet />`); each category is its own child route under `routes/design-system/`:
+`routes/design-system/route.tsx` is the shell layout (the left nav + `<Outlet />`); each category is its own child route under `routes/design-system/`:
 
 | Route | Covers |
 | --- | --- |
+| `/design-system/foundations` | Type scale, control height, spacing, radius, elevation |
 | `/design-system` (index) | Component selection guide, ERP recipes, input-aware density, theme tokens, typography |
 | `/design-system/buttons` | Button variants/sizes, raw Badge, Loading Button, Action Menu, Dropdown Menu, Permission Gate |
 | `/design-system/forms` | Form-engine fields, raw Checkbox/Radio/Switch, Date Range Filter, Async Combobox, Currency Input, File Upload, Crud Form |
@@ -20,7 +21,7 @@ Live preview: **`/design-system`** — a multi-page catalog shell (its own left 
 | `/design-system/navigation` | Page Tabs, Breadcrumb |
 | `/design-system/charts` | Area/Line/Bar/stacked charts, Chart Switch |
 
-To add a page: create `routes/design-system/<name>.tsx` (own `PageHeader` + one or more `PageSection`s) and add one entry to the `NAV_GROUPS` array in `routes/design-system.tsx` — the shell itself never needs another change. Keep each page's mock data colocated in that file; don't thread shared mock data through the shell.
+To add a page: create `routes/design-system/<name>.tsx` (own `PageHeader` + one or more `PageSection`s) and add one entry to the `NAV_GROUPS` array in `routes/design-system/route.tsx` — the shell itself never needs another change. Keep each page's mock data colocated in that file; don't thread shared mock data through the shell.
 
 The catalog sidebar searches component names and task keywords. Foundation sections and ERP recipe links provide deep links to examples. Catalog data is illustrative. Interactive examples must demonstrate the behavior they claim: category filters affect rows, quantities and units remain independent, and chart-type switches preserve datasets.
 
@@ -54,7 +55,8 @@ Five deliberate text tiers covering structural headings down to field labels, ap
 | --- | --- | --- |
 | Page title | `font-heading text-lg font-semibold tracking-tight` | `PageHeader`/`FormPage`/`WizardPage`/`NotFound` h1 — one per page |
 | Section/panel title | `font-heading text-sm font-semibold tracking-tight` | `PageSection`, `CardTitle`, `DialogTitle`, `AlertDialogTitle`, `FrameTitle`, `AlertTitle`, `DataCard`, `EmptyState`/`PageError` titles, and any ad-hoc `<h2>`/`<h3>` grouping a form/panel |
-| Body | `text-sm` (default) | Paragraph text, table cells |
+| Body | `text-sm` prose, `text-ui` (13px) controls and cells | Paragraph text, table cells, form controls |
+| Micro | `text-caption` (11px) | kbd hints, chart ticks only |
 | Caption/meta | `text-xs text-muted-foreground` | Descriptions under a title, field hints, timestamps |
 | Field label/legend | `text-xs/sm font-medium` (via `Field`/`FieldLegend`) | Form field labels — intentionally lighter than a title; don't bump these to semibold |
 

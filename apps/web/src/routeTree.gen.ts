@@ -9,9 +9,10 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
-import { Route as DesignSystemRouteImport } from './routes/design-system'
-import { Route as LoginRouteImport } from './routes/login'
+import { Route as AuthRouteRouteImport } from './routes/_auth/route'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as DesignSystemRouteRouteImport } from './routes/design-system/route'
+import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedDemoRouteImport } from './routes/_authenticated/demo'
@@ -22,6 +23,7 @@ import { Route as DesignSystemChartsRouteImport } from './routes/design-system/c
 import { Route as DesignSystemDataDisplayRouteImport } from './routes/design-system/data-display'
 import { Route as DesignSystemFeedbackRouteImport } from './routes/design-system/feedback'
 import { Route as DesignSystemFormsRouteImport } from './routes/design-system/forms'
+import { Route as DesignSystemFoundationsRouteImport } from './routes/design-system/foundations'
 import { Route as DesignSystemNavigationRouteImport } from './routes/design-system/navigation'
 import { Route as DesignSystemOverlaysRouteImport } from './routes/design-system/overlays'
 import { Route as DesignSystemTablesRouteImport } from './routes/design-system/tables'
@@ -74,376 +76,385 @@ import { Route as AuthenticatedMasterMenuModifiersNewRouteImport } from './route
 import { Route as AuthenticatedSettingsLocationsLocationIdIndexRouteImport } from './routes/_authenticated/settings/locations/$locationId.index'
 import { Route as AuthenticatedSettingsLocationsLocationIdEditRouteImport } from './routes/_authenticated/settings/locations/$locationId.edit'
 
-const AuthenticatedRoute = AuthenticatedRouteImport.update({
+const AuthRouteRoute = AuthRouteRouteImport.update({
+  id: '/_auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DesignSystemRoute = DesignSystemRouteImport.update({
+const DesignSystemRouteRoute = DesignSystemRouteRouteImport.update({
   id: '/design-system',
   path: '/design-system',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LoginRoute = LoginRouteImport.update({
+const AuthLoginRoute = AuthLoginRouteImport.update({
   id: '/login',
   path: '/login',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthRouteRoute,
 } as any)
 const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AuthenticatedRoute,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
   id: '/account',
   path: '/account',
-  getParentRoute: () => AuthenticatedRoute,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedDemoRoute = AuthenticatedDemoRouteImport.update({
   id: '/demo',
   path: '/demo',
-  getParentRoute: () => AuthenticatedRoute,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const DesignSystemIndexRoute = DesignSystemIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => DesignSystemRoute,
+  getParentRoute: () => DesignSystemRouteRoute,
 } as any)
 const DesignSystemButtonsRoute = DesignSystemButtonsRouteImport.update({
   id: '/buttons',
   path: '/buttons',
-  getParentRoute: () => DesignSystemRoute,
+  getParentRoute: () => DesignSystemRouteRoute,
 } as any)
 const DesignSystemCardsRoute = DesignSystemCardsRouteImport.update({
   id: '/cards',
   path: '/cards',
-  getParentRoute: () => DesignSystemRoute,
+  getParentRoute: () => DesignSystemRouteRoute,
 } as any)
 const DesignSystemChartsRoute = DesignSystemChartsRouteImport.update({
   id: '/charts',
   path: '/charts',
-  getParentRoute: () => DesignSystemRoute,
+  getParentRoute: () => DesignSystemRouteRoute,
 } as any)
 const DesignSystemDataDisplayRoute = DesignSystemDataDisplayRouteImport.update({
   id: '/data-display',
   path: '/data-display',
-  getParentRoute: () => DesignSystemRoute,
+  getParentRoute: () => DesignSystemRouteRoute,
 } as any)
 const DesignSystemFeedbackRoute = DesignSystemFeedbackRouteImport.update({
   id: '/feedback',
   path: '/feedback',
-  getParentRoute: () => DesignSystemRoute,
+  getParentRoute: () => DesignSystemRouteRoute,
 } as any)
 const DesignSystemFormsRoute = DesignSystemFormsRouteImport.update({
   id: '/forms',
   path: '/forms',
-  getParentRoute: () => DesignSystemRoute,
+  getParentRoute: () => DesignSystemRouteRoute,
+} as any)
+const DesignSystemFoundationsRoute = DesignSystemFoundationsRouteImport.update({
+  id: '/foundations',
+  path: '/foundations',
+  getParentRoute: () => DesignSystemRouteRoute,
 } as any)
 const DesignSystemNavigationRoute = DesignSystemNavigationRouteImport.update({
   id: '/navigation',
   path: '/navigation',
-  getParentRoute: () => DesignSystemRoute,
+  getParentRoute: () => DesignSystemRouteRoute,
 } as any)
 const DesignSystemOverlaysRoute = DesignSystemOverlaysRouteImport.update({
   id: '/overlays',
   path: '/overlays',
-  getParentRoute: () => DesignSystemRoute,
+  getParentRoute: () => DesignSystemRouteRoute,
 } as any)
 const DesignSystemTablesRoute = DesignSystemTablesRouteImport.update({
   id: '/tables',
   path: '/tables',
-  getParentRoute: () => DesignSystemRoute,
+  getParentRoute: () => DesignSystemRouteRoute,
 } as any)
 const AuthenticatedInventoryOpnameRoute =
   AuthenticatedInventoryOpnameRouteImport.update({
     id: '/inventory/opname',
     path: '/inventory/opname',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedInventoryStockRoute =
   AuthenticatedInventoryStockRouteImport.update({
     id: '/inventory/stock',
     path: '/inventory/stock',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedPosNewOrderRoute =
   AuthenticatedPosNewOrderRouteImport.update({
     id: '/pos/new-order',
     path: '/pos/new-order',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedPosOrdersRoute = AuthenticatedPosOrdersRouteImport.update({
   id: '/pos/orders',
   path: '/pos/orders',
-  getParentRoute: () => AuthenticatedRoute,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedPosShiftsRoute = AuthenticatedPosShiftsRouteImport.update({
   id: '/pos/shifts',
   path: '/pos/shifts',
-  getParentRoute: () => AuthenticatedRoute,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedSettingsAccessControlRoute =
   AuthenticatedSettingsAccessControlRouteImport.update({
     id: '/settings/access-control',
     path: '/settings/access-control',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedSettingsAuditRoute =
   AuthenticatedSettingsAuditRouteImport.update({
     id: '/settings/audit',
     path: '/settings/audit',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedSettingsLocationStaffRoute =
   AuthenticatedSettingsLocationStaffRouteImport.update({
     id: '/settings/location-staff',
     path: '/settings/location-staff',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedInventoryReceivingIndexRoute =
   AuthenticatedInventoryReceivingIndexRouteImport.update({
     id: '/inventory/receiving/',
     path: '/inventory/receiving/',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedInventoryReceivingNewRoute =
   AuthenticatedInventoryReceivingNewRouteImport.update({
     id: '/inventory/receiving/new',
     path: '/inventory/receiving/new',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedInventoryTransfersIndexRoute =
   AuthenticatedInventoryTransfersIndexRouteImport.update({
     id: '/inventory/transfers/',
     path: '/inventory/transfers/',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedInventoryTransfersNewRoute =
   AuthenticatedInventoryTransfersNewRouteImport.update({
     id: '/inventory/transfers/new',
     path: '/inventory/transfers/new',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedMasterMaterialsIndexRoute =
   AuthenticatedMasterMaterialsIndexRouteImport.update({
     id: '/master/materials/',
     path: '/master/materials/',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedMasterMaterialsMaterialIdRoute =
   AuthenticatedMasterMaterialsMaterialIdRouteImport.update({
     id: '/master/materials/$materialId',
     path: '/master/materials/$materialId',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedMasterMaterialsNewRoute =
   AuthenticatedMasterMaterialsNewRouteImport.update({
     id: '/master/materials/new',
     path: '/master/materials/new',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedMasterMenuIndexRoute =
   AuthenticatedMasterMenuIndexRouteImport.update({
     id: '/master/menu/',
     path: '/master/menu/',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedMasterPaymentMethodsIndexRoute =
   AuthenticatedMasterPaymentMethodsIndexRouteImport.update({
     id: '/master/payment-methods/',
     path: '/master/payment-methods/',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedMasterPaymentMethodsPaymentMethodIdRoute =
   AuthenticatedMasterPaymentMethodsPaymentMethodIdRouteImport.update({
     id: '/master/payment-methods/$paymentMethodId',
     path: '/master/payment-methods/$paymentMethodId',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedMasterPaymentMethodsNewRoute =
   AuthenticatedMasterPaymentMethodsNewRouteImport.update({
     id: '/master/payment-methods/new',
     path: '/master/payment-methods/new',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedMasterRecipesIndexRoute =
   AuthenticatedMasterRecipesIndexRouteImport.update({
     id: '/master/recipes/',
     path: '/master/recipes/',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedMasterRecipesRecipeIdRoute =
   AuthenticatedMasterRecipesRecipeIdRouteImport.update({
     id: '/master/recipes/$recipeId',
     path: '/master/recipes/$recipeId',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedMasterRecipesNewRoute =
   AuthenticatedMasterRecipesNewRouteImport.update({
     id: '/master/recipes/new',
     path: '/master/recipes/new',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedMasterSuppliersIndexRoute =
   AuthenticatedMasterSuppliersIndexRouteImport.update({
     id: '/master/suppliers/',
     path: '/master/suppliers/',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedMasterSuppliersSupplierIdRoute =
   AuthenticatedMasterSuppliersSupplierIdRouteImport.update({
     id: '/master/suppliers/$supplierId',
     path: '/master/suppliers/$supplierId',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedMasterSuppliersNewRoute =
   AuthenticatedMasterSuppliersNewRouteImport.update({
     id: '/master/suppliers/new',
     path: '/master/suppliers/new',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedMasterUomIndexRoute =
   AuthenticatedMasterUomIndexRouteImport.update({
     id: '/master/uom/',
     path: '/master/uom/',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedMasterUomUomIdRoute =
   AuthenticatedMasterUomUomIdRouteImport.update({
     id: '/master/uom/$uomId',
     path: '/master/uom/$uomId',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedMasterUomNewRoute =
   AuthenticatedMasterUomNewRouteImport.update({
     id: '/master/uom/new',
     path: '/master/uom/new',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedPosTablesIndexRoute =
   AuthenticatedPosTablesIndexRouteImport.update({
     id: '/pos/tables/',
     path: '/pos/tables/',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedPosTablesTableIdRoute =
   AuthenticatedPosTablesTableIdRouteImport.update({
     id: '/pos/tables/$tableId',
     path: '/pos/tables/$tableId',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedPosTablesNewRoute =
   AuthenticatedPosTablesNewRouteImport.update({
     id: '/pos/tables/new',
     path: '/pos/tables/new',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedPosVouchersIndexRoute =
   AuthenticatedPosVouchersIndexRouteImport.update({
     id: '/pos/vouchers/',
     path: '/pos/vouchers/',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedPosVouchersVoucherIdRoute =
   AuthenticatedPosVouchersVoucherIdRouteImport.update({
     id: '/pos/vouchers/$voucherId',
     path: '/pos/vouchers/$voucherId',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedPosVouchersNewRoute =
   AuthenticatedPosVouchersNewRouteImport.update({
     id: '/pos/vouchers/new',
     path: '/pos/vouchers/new',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedSettingsCompanyIndexRoute =
   AuthenticatedSettingsCompanyIndexRouteImport.update({
     id: '/settings/company/',
     path: '/settings/company/',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedSettingsCompanyEditRoute =
   AuthenticatedSettingsCompanyEditRouteImport.update({
     id: '/settings/company/edit',
     path: '/settings/company/edit',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedSettingsLocationsIndexRoute =
   AuthenticatedSettingsLocationsIndexRouteImport.update({
     id: '/settings/locations/',
     path: '/settings/locations/',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedSettingsLocationsNewRoute =
   AuthenticatedSettingsLocationsNewRouteImport.update({
     id: '/settings/locations/new',
     path: '/settings/locations/new',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedSettingsRolesRoleIdRoute =
   AuthenticatedSettingsRolesRoleIdRouteImport.update({
     id: '/settings/roles/$roleId',
     path: '/settings/roles/$roleId',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedSettingsRolesNewRoute =
   AuthenticatedSettingsRolesNewRouteImport.update({
     id: '/settings/roles/new',
     path: '/settings/roles/new',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedSettingsUsersUserIdRoute =
   AuthenticatedSettingsUsersUserIdRouteImport.update({
     id: '/settings/users/$userId',
     path: '/settings/users/$userId',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedSettingsUsersNewRoute =
   AuthenticatedSettingsUsersNewRouteImport.update({
     id: '/settings/users/new',
     path: '/settings/users/new',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedMasterMenuItemsItemIdRoute =
   AuthenticatedMasterMenuItemsItemIdRouteImport.update({
     id: '/master/menu/items/$itemId',
     path: '/master/menu/items/$itemId',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedMasterMenuItemsNewRoute =
   AuthenticatedMasterMenuItemsNewRouteImport.update({
     id: '/master/menu/items/new',
     path: '/master/menu/items/new',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedMasterMenuModifiersGroupIdRoute =
   AuthenticatedMasterMenuModifiersGroupIdRouteImport.update({
     id: '/master/menu/modifiers/$groupId',
     path: '/master/menu/modifiers/$groupId',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedMasterMenuModifiersNewRoute =
   AuthenticatedMasterMenuModifiersNewRouteImport.update({
     id: '/master/menu/modifiers/new',
     path: '/master/menu/modifiers/new',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedSettingsLocationsLocationIdIndexRoute =
   AuthenticatedSettingsLocationsLocationIdIndexRouteImport.update({
     id: '/settings/locations/$locationId/',
     path: '/settings/locations/$locationId/',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedSettingsLocationsLocationIdEditRoute =
   AuthenticatedSettingsLocationsLocationIdEditRouteImport.update({
     id: '/settings/locations/$locationId/edit',
     path: '/settings/locations/$locationId/edit',
-    getParentRoute: () => AuthenticatedRoute,
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
-  '/design-system': typeof DesignSystemRouteWithChildren
-  '/login': typeof LoginRoute
+  '/design-system': typeof DesignSystemRouteRouteWithChildren
+  '/login': typeof AuthLoginRoute
   '/account': typeof AuthenticatedAccountRoute
   '/demo': typeof AuthenticatedDemoRoute
   '/design-system/buttons': typeof DesignSystemButtonsRoute
@@ -452,6 +463,7 @@ export interface FileRoutesByFullPath {
   '/design-system/data-display': typeof DesignSystemDataDisplayRoute
   '/design-system/feedback': typeof DesignSystemFeedbackRoute
   '/design-system/forms': typeof DesignSystemFormsRoute
+  '/design-system/foundations': typeof DesignSystemFoundationsRoute
   '/design-system/navigation': typeof DesignSystemNavigationRoute
   '/design-system/overlays': typeof DesignSystemOverlaysRoute
   '/design-system/tables': typeof DesignSystemTablesRoute
@@ -506,7 +518,8 @@ export interface FileRoutesByFullPath {
   '/settings/locations/$locationId/': typeof AuthenticatedSettingsLocationsLocationIdIndexRoute
 }
 export interface FileRoutesByTo {
-  '/login': typeof LoginRoute
+  '/': typeof AuthenticatedIndexRoute
+  '/login': typeof AuthLoginRoute
   '/account': typeof AuthenticatedAccountRoute
   '/demo': typeof AuthenticatedDemoRoute
   '/design-system/buttons': typeof DesignSystemButtonsRoute
@@ -515,10 +528,10 @@ export interface FileRoutesByTo {
   '/design-system/data-display': typeof DesignSystemDataDisplayRoute
   '/design-system/feedback': typeof DesignSystemFeedbackRoute
   '/design-system/forms': typeof DesignSystemFormsRoute
+  '/design-system/foundations': typeof DesignSystemFoundationsRoute
   '/design-system/navigation': typeof DesignSystemNavigationRoute
   '/design-system/overlays': typeof DesignSystemOverlaysRoute
   '/design-system/tables': typeof DesignSystemTablesRoute
-  '/': typeof AuthenticatedIndexRoute
   '/design-system': typeof DesignSystemIndexRoute
   '/inventory/opname': typeof AuthenticatedInventoryOpnameRoute
   '/inventory/stock': typeof AuthenticatedInventoryStockRoute
@@ -571,9 +584,10 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/_authenticated': typeof AuthenticatedRouteWithChildren
-  '/design-system': typeof DesignSystemRouteWithChildren
-  '/login': typeof LoginRoute
+  '/_auth': typeof AuthRouteRouteWithChildren
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/design-system': typeof DesignSystemRouteRouteWithChildren
+  '/_auth/login': typeof AuthLoginRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/demo': typeof AuthenticatedDemoRoute
   '/design-system/buttons': typeof DesignSystemButtonsRoute
@@ -582,6 +596,7 @@ export interface FileRoutesById {
   '/design-system/data-display': typeof DesignSystemDataDisplayRoute
   '/design-system/feedback': typeof DesignSystemFeedbackRoute
   '/design-system/forms': typeof DesignSystemFormsRoute
+  '/design-system/foundations': typeof DesignSystemFoundationsRoute
   '/design-system/navigation': typeof DesignSystemNavigationRoute
   '/design-system/overlays': typeof DesignSystemOverlaysRoute
   '/design-system/tables': typeof DesignSystemTablesRoute
@@ -650,6 +665,7 @@ export interface FileRouteTypes {
     | '/design-system/data-display'
     | '/design-system/feedback'
     | '/design-system/forms'
+    | '/design-system/foundations'
     | '/design-system/navigation'
     | '/design-system/overlays'
     | '/design-system/tables'
@@ -704,6 +720,7 @@ export interface FileRouteTypes {
     | '/settings/locations/$locationId/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/'
     | '/login'
     | '/account'
     | '/demo'
@@ -713,10 +730,10 @@ export interface FileRouteTypes {
     | '/design-system/data-display'
     | '/design-system/feedback'
     | '/design-system/forms'
+    | '/design-system/foundations'
     | '/design-system/navigation'
     | '/design-system/overlays'
     | '/design-system/tables'
-    | '/'
     | '/design-system'
     | '/inventory/opname'
     | '/inventory/stock'
@@ -768,9 +785,10 @@ export interface FileRouteTypes {
     | '/settings/locations/$locationId'
   id:
     | '__root__'
+    | '/_auth'
     | '/_authenticated'
     | '/design-system'
-    | '/login'
+    | '/_auth/login'
     | '/_authenticated/account'
     | '/_authenticated/demo'
     | '/design-system/buttons'
@@ -779,6 +797,7 @@ export interface FileRouteTypes {
     | '/design-system/data-display'
     | '/design-system/feedback'
     | '/design-system/forms'
+    | '/design-system/foundations'
     | '/design-system/navigation'
     | '/design-system/overlays'
     | '/design-system/tables'
@@ -835,465 +854,491 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
-  DesignSystemRoute: typeof DesignSystemRouteWithChildren
-  LoginRoute: typeof LoginRoute
+  AuthRouteRoute: typeof AuthRouteRouteWithChildren
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  DesignSystemRouteRoute: typeof DesignSystemRouteRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/_auth': {
+      id: '/_auth'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated': {
       id: '/_authenticated'
       path: ''
       fullPath: '/'
-      preLoaderRoute: typeof AuthenticatedRouteImport
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/design-system': {
       id: '/design-system'
       path: '/design-system'
       fullPath: '/design-system'
-      preLoaderRoute: typeof DesignSystemRouteImport
+      preLoaderRoute: typeof DesignSystemRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/login': {
-      id: '/login'
+    '/_auth/login': {
+      id: '/_auth/login'
       path: '/login'
       fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthLoginRouteImport
+      parentRoute: typeof AuthRouteRoute
     }
     '/_authenticated/': {
       id: '/_authenticated/'
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/account': {
       id: '/_authenticated/account'
       path: '/account'
       fullPath: '/account'
       preLoaderRoute: typeof AuthenticatedAccountRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/demo': {
       id: '/_authenticated/demo'
       path: '/demo'
       fullPath: '/demo'
       preLoaderRoute: typeof AuthenticatedDemoRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/design-system/': {
       id: '/design-system/'
       path: '/'
       fullPath: '/design-system/'
       preLoaderRoute: typeof DesignSystemIndexRouteImport
-      parentRoute: typeof DesignSystemRoute
+      parentRoute: typeof DesignSystemRouteRoute
     }
     '/design-system/buttons': {
       id: '/design-system/buttons'
       path: '/buttons'
       fullPath: '/design-system/buttons'
       preLoaderRoute: typeof DesignSystemButtonsRouteImport
-      parentRoute: typeof DesignSystemRoute
+      parentRoute: typeof DesignSystemRouteRoute
     }
     '/design-system/cards': {
       id: '/design-system/cards'
       path: '/cards'
       fullPath: '/design-system/cards'
       preLoaderRoute: typeof DesignSystemCardsRouteImport
-      parentRoute: typeof DesignSystemRoute
+      parentRoute: typeof DesignSystemRouteRoute
     }
     '/design-system/charts': {
       id: '/design-system/charts'
       path: '/charts'
       fullPath: '/design-system/charts'
       preLoaderRoute: typeof DesignSystemChartsRouteImport
-      parentRoute: typeof DesignSystemRoute
+      parentRoute: typeof DesignSystemRouteRoute
     }
     '/design-system/data-display': {
       id: '/design-system/data-display'
       path: '/data-display'
       fullPath: '/design-system/data-display'
       preLoaderRoute: typeof DesignSystemDataDisplayRouteImport
-      parentRoute: typeof DesignSystemRoute
+      parentRoute: typeof DesignSystemRouteRoute
     }
     '/design-system/feedback': {
       id: '/design-system/feedback'
       path: '/feedback'
       fullPath: '/design-system/feedback'
       preLoaderRoute: typeof DesignSystemFeedbackRouteImport
-      parentRoute: typeof DesignSystemRoute
+      parentRoute: typeof DesignSystemRouteRoute
     }
     '/design-system/forms': {
       id: '/design-system/forms'
       path: '/forms'
       fullPath: '/design-system/forms'
       preLoaderRoute: typeof DesignSystemFormsRouteImport
-      parentRoute: typeof DesignSystemRoute
+      parentRoute: typeof DesignSystemRouteRoute
+    }
+    '/design-system/foundations': {
+      id: '/design-system/foundations'
+      path: '/foundations'
+      fullPath: '/design-system/foundations'
+      preLoaderRoute: typeof DesignSystemFoundationsRouteImport
+      parentRoute: typeof DesignSystemRouteRoute
     }
     '/design-system/navigation': {
       id: '/design-system/navigation'
       path: '/navigation'
       fullPath: '/design-system/navigation'
       preLoaderRoute: typeof DesignSystemNavigationRouteImport
-      parentRoute: typeof DesignSystemRoute
+      parentRoute: typeof DesignSystemRouteRoute
     }
     '/design-system/overlays': {
       id: '/design-system/overlays'
       path: '/overlays'
       fullPath: '/design-system/overlays'
       preLoaderRoute: typeof DesignSystemOverlaysRouteImport
-      parentRoute: typeof DesignSystemRoute
+      parentRoute: typeof DesignSystemRouteRoute
     }
     '/design-system/tables': {
       id: '/design-system/tables'
       path: '/tables'
       fullPath: '/design-system/tables'
       preLoaderRoute: typeof DesignSystemTablesRouteImport
-      parentRoute: typeof DesignSystemRoute
+      parentRoute: typeof DesignSystemRouteRoute
     }
     '/_authenticated/inventory/opname': {
       id: '/_authenticated/inventory/opname'
       path: '/inventory/opname'
       fullPath: '/inventory/opname'
       preLoaderRoute: typeof AuthenticatedInventoryOpnameRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/inventory/stock': {
       id: '/_authenticated/inventory/stock'
       path: '/inventory/stock'
       fullPath: '/inventory/stock'
       preLoaderRoute: typeof AuthenticatedInventoryStockRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/pos/new-order': {
       id: '/_authenticated/pos/new-order'
       path: '/pos/new-order'
       fullPath: '/pos/new-order'
       preLoaderRoute: typeof AuthenticatedPosNewOrderRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/pos/orders': {
       id: '/_authenticated/pos/orders'
       path: '/pos/orders'
       fullPath: '/pos/orders'
       preLoaderRoute: typeof AuthenticatedPosOrdersRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/pos/shifts': {
       id: '/_authenticated/pos/shifts'
       path: '/pos/shifts'
       fullPath: '/pos/shifts'
       preLoaderRoute: typeof AuthenticatedPosShiftsRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/settings/access-control': {
       id: '/_authenticated/settings/access-control'
       path: '/settings/access-control'
       fullPath: '/settings/access-control'
       preLoaderRoute: typeof AuthenticatedSettingsAccessControlRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/settings/audit': {
       id: '/_authenticated/settings/audit'
       path: '/settings/audit'
       fullPath: '/settings/audit'
       preLoaderRoute: typeof AuthenticatedSettingsAuditRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/settings/location-staff': {
       id: '/_authenticated/settings/location-staff'
       path: '/settings/location-staff'
       fullPath: '/settings/location-staff'
       preLoaderRoute: typeof AuthenticatedSettingsLocationStaffRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/inventory/receiving/': {
       id: '/_authenticated/inventory/receiving/'
       path: '/inventory/receiving'
       fullPath: '/inventory/receiving/'
       preLoaderRoute: typeof AuthenticatedInventoryReceivingIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/inventory/receiving/new': {
       id: '/_authenticated/inventory/receiving/new'
       path: '/inventory/receiving/new'
       fullPath: '/inventory/receiving/new'
       preLoaderRoute: typeof AuthenticatedInventoryReceivingNewRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/inventory/transfers/': {
       id: '/_authenticated/inventory/transfers/'
       path: '/inventory/transfers'
       fullPath: '/inventory/transfers/'
       preLoaderRoute: typeof AuthenticatedInventoryTransfersIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/inventory/transfers/new': {
       id: '/_authenticated/inventory/transfers/new'
       path: '/inventory/transfers/new'
       fullPath: '/inventory/transfers/new'
       preLoaderRoute: typeof AuthenticatedInventoryTransfersNewRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/master/materials/': {
       id: '/_authenticated/master/materials/'
       path: '/master/materials'
       fullPath: '/master/materials/'
       preLoaderRoute: typeof AuthenticatedMasterMaterialsIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/master/materials/$materialId': {
       id: '/_authenticated/master/materials/$materialId'
       path: '/master/materials/$materialId'
       fullPath: '/master/materials/$materialId'
       preLoaderRoute: typeof AuthenticatedMasterMaterialsMaterialIdRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/master/materials/new': {
       id: '/_authenticated/master/materials/new'
       path: '/master/materials/new'
       fullPath: '/master/materials/new'
       preLoaderRoute: typeof AuthenticatedMasterMaterialsNewRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/master/menu/': {
       id: '/_authenticated/master/menu/'
       path: '/master/menu'
       fullPath: '/master/menu/'
       preLoaderRoute: typeof AuthenticatedMasterMenuIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/master/payment-methods/': {
       id: '/_authenticated/master/payment-methods/'
       path: '/master/payment-methods'
       fullPath: '/master/payment-methods/'
       preLoaderRoute: typeof AuthenticatedMasterPaymentMethodsIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/master/payment-methods/$paymentMethodId': {
       id: '/_authenticated/master/payment-methods/$paymentMethodId'
       path: '/master/payment-methods/$paymentMethodId'
       fullPath: '/master/payment-methods/$paymentMethodId'
       preLoaderRoute: typeof AuthenticatedMasterPaymentMethodsPaymentMethodIdRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/master/payment-methods/new': {
       id: '/_authenticated/master/payment-methods/new'
       path: '/master/payment-methods/new'
       fullPath: '/master/payment-methods/new'
       preLoaderRoute: typeof AuthenticatedMasterPaymentMethodsNewRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/master/recipes/': {
       id: '/_authenticated/master/recipes/'
       path: '/master/recipes'
       fullPath: '/master/recipes/'
       preLoaderRoute: typeof AuthenticatedMasterRecipesIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/master/recipes/$recipeId': {
       id: '/_authenticated/master/recipes/$recipeId'
       path: '/master/recipes/$recipeId'
       fullPath: '/master/recipes/$recipeId'
       preLoaderRoute: typeof AuthenticatedMasterRecipesRecipeIdRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/master/recipes/new': {
       id: '/_authenticated/master/recipes/new'
       path: '/master/recipes/new'
       fullPath: '/master/recipes/new'
       preLoaderRoute: typeof AuthenticatedMasterRecipesNewRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/master/suppliers/': {
       id: '/_authenticated/master/suppliers/'
       path: '/master/suppliers'
       fullPath: '/master/suppliers/'
       preLoaderRoute: typeof AuthenticatedMasterSuppliersIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/master/suppliers/$supplierId': {
       id: '/_authenticated/master/suppliers/$supplierId'
       path: '/master/suppliers/$supplierId'
       fullPath: '/master/suppliers/$supplierId'
       preLoaderRoute: typeof AuthenticatedMasterSuppliersSupplierIdRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/master/suppliers/new': {
       id: '/_authenticated/master/suppliers/new'
       path: '/master/suppliers/new'
       fullPath: '/master/suppliers/new'
       preLoaderRoute: typeof AuthenticatedMasterSuppliersNewRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/master/uom/': {
       id: '/_authenticated/master/uom/'
       path: '/master/uom'
       fullPath: '/master/uom/'
       preLoaderRoute: typeof AuthenticatedMasterUomIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/master/uom/$uomId': {
       id: '/_authenticated/master/uom/$uomId'
       path: '/master/uom/$uomId'
       fullPath: '/master/uom/$uomId'
       preLoaderRoute: typeof AuthenticatedMasterUomUomIdRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/master/uom/new': {
       id: '/_authenticated/master/uom/new'
       path: '/master/uom/new'
       fullPath: '/master/uom/new'
       preLoaderRoute: typeof AuthenticatedMasterUomNewRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/pos/tables/': {
       id: '/_authenticated/pos/tables/'
       path: '/pos/tables'
       fullPath: '/pos/tables/'
       preLoaderRoute: typeof AuthenticatedPosTablesIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/pos/tables/$tableId': {
       id: '/_authenticated/pos/tables/$tableId'
       path: '/pos/tables/$tableId'
       fullPath: '/pos/tables/$tableId'
       preLoaderRoute: typeof AuthenticatedPosTablesTableIdRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/pos/tables/new': {
       id: '/_authenticated/pos/tables/new'
       path: '/pos/tables/new'
       fullPath: '/pos/tables/new'
       preLoaderRoute: typeof AuthenticatedPosTablesNewRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/pos/vouchers/': {
       id: '/_authenticated/pos/vouchers/'
       path: '/pos/vouchers'
       fullPath: '/pos/vouchers/'
       preLoaderRoute: typeof AuthenticatedPosVouchersIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/pos/vouchers/$voucherId': {
       id: '/_authenticated/pos/vouchers/$voucherId'
       path: '/pos/vouchers/$voucherId'
       fullPath: '/pos/vouchers/$voucherId'
       preLoaderRoute: typeof AuthenticatedPosVouchersVoucherIdRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/pos/vouchers/new': {
       id: '/_authenticated/pos/vouchers/new'
       path: '/pos/vouchers/new'
       fullPath: '/pos/vouchers/new'
       preLoaderRoute: typeof AuthenticatedPosVouchersNewRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/settings/company/': {
       id: '/_authenticated/settings/company/'
       path: '/settings/company'
       fullPath: '/settings/company/'
       preLoaderRoute: typeof AuthenticatedSettingsCompanyIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/settings/company/edit': {
       id: '/_authenticated/settings/company/edit'
       path: '/settings/company/edit'
       fullPath: '/settings/company/edit'
       preLoaderRoute: typeof AuthenticatedSettingsCompanyEditRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/settings/locations/': {
       id: '/_authenticated/settings/locations/'
       path: '/settings/locations'
       fullPath: '/settings/locations/'
       preLoaderRoute: typeof AuthenticatedSettingsLocationsIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/settings/locations/new': {
       id: '/_authenticated/settings/locations/new'
       path: '/settings/locations/new'
       fullPath: '/settings/locations/new'
       preLoaderRoute: typeof AuthenticatedSettingsLocationsNewRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/settings/roles/$roleId': {
       id: '/_authenticated/settings/roles/$roleId'
       path: '/settings/roles/$roleId'
       fullPath: '/settings/roles/$roleId'
       preLoaderRoute: typeof AuthenticatedSettingsRolesRoleIdRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/settings/roles/new': {
       id: '/_authenticated/settings/roles/new'
       path: '/settings/roles/new'
       fullPath: '/settings/roles/new'
       preLoaderRoute: typeof AuthenticatedSettingsRolesNewRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/settings/users/$userId': {
       id: '/_authenticated/settings/users/$userId'
       path: '/settings/users/$userId'
       fullPath: '/settings/users/$userId'
       preLoaderRoute: typeof AuthenticatedSettingsUsersUserIdRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/settings/users/new': {
       id: '/_authenticated/settings/users/new'
       path: '/settings/users/new'
       fullPath: '/settings/users/new'
       preLoaderRoute: typeof AuthenticatedSettingsUsersNewRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/master/menu/items/$itemId': {
       id: '/_authenticated/master/menu/items/$itemId'
       path: '/master/menu/items/$itemId'
       fullPath: '/master/menu/items/$itemId'
       preLoaderRoute: typeof AuthenticatedMasterMenuItemsItemIdRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/master/menu/items/new': {
       id: '/_authenticated/master/menu/items/new'
       path: '/master/menu/items/new'
       fullPath: '/master/menu/items/new'
       preLoaderRoute: typeof AuthenticatedMasterMenuItemsNewRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/master/menu/modifiers/$groupId': {
       id: '/_authenticated/master/menu/modifiers/$groupId'
       path: '/master/menu/modifiers/$groupId'
       fullPath: '/master/menu/modifiers/$groupId'
       preLoaderRoute: typeof AuthenticatedMasterMenuModifiersGroupIdRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/master/menu/modifiers/new': {
       id: '/_authenticated/master/menu/modifiers/new'
       path: '/master/menu/modifiers/new'
       fullPath: '/master/menu/modifiers/new'
       preLoaderRoute: typeof AuthenticatedMasterMenuModifiersNewRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/settings/locations/$locationId/': {
       id: '/_authenticated/settings/locations/$locationId/'
       path: '/settings/locations/$locationId'
       fullPath: '/settings/locations/$locationId/'
       preLoaderRoute: typeof AuthenticatedSettingsLocationsLocationIdIndexRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/settings/locations/$locationId/edit': {
       id: '/_authenticated/settings/locations/$locationId/edit'
       path: '/settings/locations/$locationId/edit'
       fullPath: '/settings/locations/$locationId/edit'
       preLoaderRoute: typeof AuthenticatedSettingsLocationsLocationIdEditRouteImport
-      parentRoute: typeof AuthenticatedRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
   }
 }
 
-interface AuthenticatedRouteChildren {
+interface AuthRouteRouteChildren {
+  AuthLoginRoute: typeof AuthLoginRoute
+}
+
+const AuthRouteRouteChildren: AuthRouteRouteChildren = {
+  AuthLoginRoute: AuthLoginRoute,
+}
+
+const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
+  AuthRouteRouteChildren,
+)
+
+interface AuthenticatedRouteRouteChildren {
   AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
   AuthenticatedDemoRoute: typeof AuthenticatedDemoRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
@@ -1347,7 +1392,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedSettingsLocationsLocationIdIndexRoute: typeof AuthenticatedSettingsLocationsLocationIdIndexRoute
 }
 
-const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAccountRoute: AuthenticatedAccountRoute,
   AuthenticatedDemoRoute: AuthenticatedDemoRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
@@ -1424,44 +1469,44 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
     AuthenticatedSettingsLocationsLocationIdIndexRoute,
 }
 
-const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
-  AuthenticatedRouteChildren,
-)
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
-interface DesignSystemRouteChildren {
+interface DesignSystemRouteRouteChildren {
   DesignSystemButtonsRoute: typeof DesignSystemButtonsRoute
   DesignSystemCardsRoute: typeof DesignSystemCardsRoute
   DesignSystemChartsRoute: typeof DesignSystemChartsRoute
   DesignSystemDataDisplayRoute: typeof DesignSystemDataDisplayRoute
   DesignSystemFeedbackRoute: typeof DesignSystemFeedbackRoute
   DesignSystemFormsRoute: typeof DesignSystemFormsRoute
+  DesignSystemFoundationsRoute: typeof DesignSystemFoundationsRoute
   DesignSystemNavigationRoute: typeof DesignSystemNavigationRoute
   DesignSystemOverlaysRoute: typeof DesignSystemOverlaysRoute
   DesignSystemTablesRoute: typeof DesignSystemTablesRoute
   DesignSystemIndexRoute: typeof DesignSystemIndexRoute
 }
 
-const DesignSystemRouteChildren: DesignSystemRouteChildren = {
+const DesignSystemRouteRouteChildren: DesignSystemRouteRouteChildren = {
   DesignSystemButtonsRoute: DesignSystemButtonsRoute,
   DesignSystemCardsRoute: DesignSystemCardsRoute,
   DesignSystemChartsRoute: DesignSystemChartsRoute,
   DesignSystemDataDisplayRoute: DesignSystemDataDisplayRoute,
   DesignSystemFeedbackRoute: DesignSystemFeedbackRoute,
   DesignSystemFormsRoute: DesignSystemFormsRoute,
+  DesignSystemFoundationsRoute: DesignSystemFoundationsRoute,
   DesignSystemNavigationRoute: DesignSystemNavigationRoute,
   DesignSystemOverlaysRoute: DesignSystemOverlaysRoute,
   DesignSystemTablesRoute: DesignSystemTablesRoute,
   DesignSystemIndexRoute: DesignSystemIndexRoute,
 }
 
-const DesignSystemRouteWithChildren = DesignSystemRoute._addFileChildren(
-  DesignSystemRouteChildren,
-)
+const DesignSystemRouteRouteWithChildren =
+  DesignSystemRouteRoute._addFileChildren(DesignSystemRouteRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
-  AuthenticatedRoute: AuthenticatedRouteWithChildren,
-  DesignSystemRoute: DesignSystemRouteWithChildren,
-  LoginRoute: LoginRoute,
+  AuthRouteRoute: AuthRouteRouteWithChildren,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  DesignSystemRouteRoute: DesignSystemRouteRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

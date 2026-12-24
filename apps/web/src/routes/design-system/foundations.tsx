@@ -1,0 +1,165 @@
+import { createFileRoute } from '@tanstack/react-router'
+
+import { PageHeader, PageSection } from '@/components/shared'
+
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+
+export const Route = createFileRoute('/design-system/foundations')({
+	component: FoundationsPage,
+})
+
+const TYPE_SCALE = [
+	{
+		token: 'text-lg',
+		px: 18,
+		use: 'Page title (semibold, tracking-tight)',
+		cls: 'text-lg font-semibold tracking-tight',
+	},
+	{ token: 'text-sm', px: 14, use: 'Section title (semibold), body prose', cls: 'text-sm' },
+	{ token: 'text-ui', px: 13, use: 'Controls, menu items, table cells', cls: 'text-ui' },
+	{ token: 'text-xs', px: 12, use: 'Captions, hints, timestamps', cls: 'text-xs' },
+	{
+		token: 'text-caption',
+		px: 11,
+		use: 'Micro labels: kbd hints, chart ticks',
+		cls: 'text-caption',
+	},
+] as const
+
+const CONTROL_HEIGHTS = [
+	{ name: 'xs', token: 'h-ctl-xs', px: 24, button: 'xs', icon: 'icon-xs' },
+	{ name: 'sm', token: 'h-ctl-sm', px: 28, button: 'sm', icon: 'icon-sm' },
+	{ name: 'default', token: 'h-ctl', px: 32, button: 'default', icon: 'icon' },
+	{ name: 'lg', token: 'h-ctl-lg', px: 36, button: 'lg', icon: 'icon-lg' },
+] as const
+
+const SPACING = [1, 2, 3, 4, 6, 8, 12] as const
+
+const RADII = [
+	{ token: 'rounded-sm', use: 'Kbd, small chips' },
+	{ token: 'rounded-md', use: 'Buttons, inputs, chips' },
+	{ token: 'rounded-lg', use: 'Cards, panels' },
+	{ token: 'rounded-xl', use: 'Dialogs, sheets' },
+	{ token: 'rounded-full', use: 'Status pills, avatars' },
+] as const
+
+const SHADOWS = [
+	{ token: 'none', cls: '', use: 'Inline surfaces: one hairline border' },
+	{ token: 'shadow-sm', cls: 'shadow-sm ring-1 ring-foreground/10', use: 'Large chrome' },
+	{ token: 'shadow-md', cls: 'shadow-md ring-1 ring-foreground/10', use: 'Popovers, menus' },
+	{
+		token: 'shadow-lg',
+		cls: 'shadow-lg ring-1 ring-foreground/10',
+		use: 'Dialogs, sheets, toasts',
+	},
+] as const
+
+function FoundationsPage() {
+	return (
+		<div className="space-y-10">
+			<PageHeader
+				title="Foundations"
+				description="The scales every component draws from. Change a token in styles.css and every control follows."
+			/>
+
+			<PageSection
+				id="type-scale"
+				title="Type scale"
+				description="Geist for text, Geist Mono for identifiers and amounts. Weights stop at semibold."
+			>
+				<div className="divide-y rounded-lg border bg-card">
+					{TYPE_SCALE.map((row) => (
+						<div
+							key={row.token}
+							className="grid items-baseline gap-2 px-4 py-3 sm:grid-cols-[10rem_1fr_2fr]"
+						>
+							<code className="font-mono text-xs text-muted-foreground">
+								{row.token} · {row.px}px
+							</code>
+							<p className={row.cls}>Kopi Arabica 24,5 kg</p>
+							<p className="text-xs text-muted-foreground">{row.use}</p>
+						</div>
+					))}
+					<div className="grid items-baseline gap-2 px-4 py-3 sm:grid-cols-[10rem_1fr_2fr]">
+						<code className="font-mono text-xs text-muted-foreground">font-mono · tnum</code>
+						<p className="font-mono text-ui tabular-nums">MAT-0042 · 1.250,00</p>
+						<p className="text-xs text-muted-foreground">
+							Codes and numeric columns. Slashed zero and tabular figures apply only here.
+						</p>
+					</div>
+				</div>
+			</PageSection>
+
+			<PageSection
+				id="control-height"
+				title="Control height"
+				description="Four steps, defined once as --spacing-ctl-*. Coarse pointers lift every control to 44px."
+			>
+				<div className="divide-y rounded-lg border bg-card">
+					{CONTROL_HEIGHTS.map((row) => (
+						<div key={row.name} className="flex flex-wrap items-center gap-3 px-4 py-3">
+							<code className="w-40 font-mono text-xs text-muted-foreground">
+								{row.token} · {row.px}px
+							</code>
+							<Button size={row.button}>Simpan</Button>
+							<Button size={row.button} variant="outline">
+								Batal
+							</Button>
+							{row.name === 'default' && <Input className="w-48" placeholder="Cari bahan…" />}
+						</div>
+					))}
+				</div>
+			</PageSection>
+
+			<PageSection
+				id="spacing"
+				title="Spacing"
+				description="4px base. Use 1, 2, 3, 4, 6, 8 and 12; avoid half steps (1.5, 2.5) in new code."
+			>
+				<div className="space-y-2 rounded-lg border bg-card p-4">
+					{SPACING.map((n) => (
+						<div key={n} className="flex items-center gap-3">
+							<code className="w-24 font-mono text-xs text-muted-foreground">
+								{n} · {n * 4}px
+							</code>
+							<div className="h-3 rounded-sm bg-primary/70" style={{ width: `${n * 4}px` }} />
+						</div>
+					))}
+				</div>
+			</PageSection>
+
+			<PageSection
+				id="radius"
+				title="Radius"
+				description="Four derived steps plus full. 2xl and up are forbidden."
+			>
+				<div className="grid gap-3 sm:grid-cols-5">
+					{RADII.map((r) => (
+						<div key={r.token} className="space-y-2">
+							<div className={`h-16 border bg-card ${r.token}`} />
+							<code className="block font-mono text-xs">{r.token}</code>
+							<p className="text-xs text-muted-foreground">{r.use}</p>
+						</div>
+					))}
+				</div>
+			</PageSection>
+
+			<PageSection
+				id="elevation"
+				title="Elevation"
+				description="Shadow means temporarily on top. Always paired with a 10% ring."
+			>
+				<div className="grid gap-4 rounded-lg bg-background p-4 sm:grid-cols-4">
+					{SHADOWS.map((s) => (
+						<div key={s.token} className="space-y-2">
+							<div className={`h-16 rounded-lg bg-popover ${s.cls || 'border'}`} />
+							<code className="block font-mono text-xs">{s.token}</code>
+							<p className="text-xs text-muted-foreground">{s.use}</p>
+						</div>
+					))}
+				</div>
+			</PageSection>
+		</div>
+	)
+}

@@ -11,6 +11,7 @@ import {
 	MessageSquareWarningIcon,
 	MousePointerClickIcon,
 	PaletteIcon,
+	RulerIcon,
 	SlidersHorizontalIcon,
 	SquareStackIcon,
 	TableIcon,
@@ -49,7 +50,15 @@ interface NavGroup {
 const NAV_GROUPS: readonly NavGroup[] = [
 	{
 		label: 'Foundations',
-		items: [{ title: 'Overview', href: '/design-system', icon: LayoutGridIcon }],
+		items: [
+			{ title: 'Overview', href: '/design-system', icon: LayoutGridIcon },
+			{
+				title: 'Foundations',
+				href: '/design-system/foundations',
+				icon: RulerIcon,
+				keywords: 'type scale spacing radius height shadow elevation density',
+			},
+		],
 	},
 	{
 		label: 'Components',
@@ -152,7 +161,7 @@ function DesignSystemLayout() {
 								aria-current={isActive ? 'page' : undefined}
 								onClick={() => setMobileNavOpen(false)}
 								className={cn(
-									'flex items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-11',
+									'flex items-center gap-2 rounded-md px-2 py-1.5 text-ui transition-colors focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-11',
 									isActive
 										? 'bg-accent font-medium text-accent-foreground'
 										: 'text-muted-foreground hover:bg-muted hover:text-foreground',
