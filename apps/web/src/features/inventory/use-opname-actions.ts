@@ -43,7 +43,7 @@ const CREATE_DENIED = 'You do not have permission to create a stock count.'
 const COMPLETE_DENIED = 'You do not have permission to complete this stock count.'
 const NOT_DRAFT = 'This stock count is no longer a draft.'
 const SCOPE_CHANGED =
-	'The active location changed. Switch back to this stock count's location to continue.'
+	'The active location changed. Switch back to the location of this stock count to continue.'
 
 /**
  * Snapshot creation and completion for stock opname. Both writes are non-idempotent and are only

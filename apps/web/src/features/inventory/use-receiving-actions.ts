@@ -31,7 +31,7 @@ export function useReceivingConfirmation() {
 	const refusal = (receiving: ReceivingRef): string | undefined => {
 		if (!permissionRef.current) return DENIED
 		if (getActiveLocationId() !== receiving.locationId) {
-			return 'The active location changed. Switch back to this receipt's location to confirm it.'
+			return 'The active location changed. Switch back to the location of this receipt to confirm it.'
 		}
 		return undefined
 	}
