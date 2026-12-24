@@ -1,112 +1,55 @@
 # AGENTS.md
 
-Ikki ERP — Bun monorepo. Apps: `apps/server` (Elysia + Drizzle API), `apps/web` (React 19 + Vite + TanStack), `apps/e2e` (Playwright). No `packages/*` exist yet despite the workspace glob.
-
-This file is the single source of truth for conventions and commands. Load skill `ikki-server` before any `apps/server` work. Note: several commands (`bun run verify`, `bun run build`, `db:*`) do NOT exist at the repo root — they are per-app.
+Ikki ERP: Bun monorepo. `apps/server` (Elysia + Drizzle), `apps/web` (React 19 + Vite + TanStack), `apps/e2e` (Playwright). No `packages/*` yet.
 
 ## Start here
 
-1. Read the last ~20 entries of `WORKLOG.md`.
-2. Load the matching skill from **Skills router** before editing.
-3. Domain words: `CONTEXT.md`. Load skill `ikki-web` before any `apps/web` work (it routes to `DESIGN.md` and `docs/web/`).
+1. Read the last ~20 lines of `WORKLOG.md`.
+2. Load the matching skill below before editing. Domain words: `CONTEXT.md`.
 
-Precedence: this file beats any skill and any global rule. If code and docs disagree, the code wins; fix the doc.
+If code and docs disagree, the code wins; fix the doc. This file beats any skill and global rule.
+
+## Skills
+
+| Task                      | Skill             |
+| ------------------------- | ----------------- |
+| Anything in `apps/web`    | `ikki-web`        |
+| Anything in `apps/server` | `ikki-server`     |
+| Commit, branch, push      | `ikki-git`        |
+| Browser automation, UI QA | `ego-browser`     |
+| Hard bug or regression    | `diagnosing-bugs` |
+
+Rules live in `DESIGN.md`, `docs/web/` and `docs/server/`; the skills route to them.
 
 ## Hard rules
 
-- Language: reply to the owner in Indonesian. Code, comments, commits and docs are concise English. User-facing UI copy is Indonesian.
-- Bun only (`bun add`, `bun run`, `bunx`); never npm/npx/yarn/pnpm. Lint is oxlint, format is oxfmt; never eslint/prettier/jest.
-- Smallest correct diff: no drive-by refactors, renames or reformatting outside the task. Pre-release: replace, never add compat shims.
-- Elysia/validation is Zod, never TypeBox. Base UI uses the `render` prop, never `asChild`.
-- Money and quantities use `Money`/`Qty` value objects (`CONTEXT.md`), never JS `number`.
-- No hex/oklch literals in components; semantic tokens only (`DESIGN.md`).
-- Never edit `*.gen.ts`. Never print or commit plaintext secrets (`scripts/secrets.sh`).
+- Reply to the owner in Indonesian. Code, comments, commits and docs: concise English. UI copy: Indonesian.
+- Bun only (`bun`, `bunx`), never npm/npx/yarn/pnpm. oxlint and oxfmt, never eslint/prettier/jest.
+- Smallest correct diff. Pre-release: replace code, never add compat shims.
+- Validation is Zod, never TypeBox. Base UI uses `render`, never `asChild`.
+- Money and quantities use `Money`/`Qty`, never JS `number`. Components use semantic tokens, no color literals.
+- Never edit `*.gen.ts`. Never print or commit plaintext secrets (`scripts/secrets.sh`, age-encrypted).
 - Never touch production DBs or deploy unless the owner asks in this conversation. Verify the DB target before any reset.
-- Do not claim checks you did not run. Report what ran and what did not.
-
-## Skills router
-
-Load before editing. One procedure per skill; skills point to this file instead of copying it.
-
-| Task                                                      | Skill             |
-| --------------------------------------------------------- | ----------------- |
-| Anything in `apps/web` (UI, route, form, table, API hook) | `ikki-web`        |
-| Anything in `apps/server`                                 | `ikki-server`     |
-| Commit message, branch, push                              | `ikki-git`        |
-| Browser automation, screenshots, UI QA                    | `ego-browser`     |
-| Hard bug or regression                                    | `diagnosing-bugs` |
+- Do not claim checks you did not run.
 
 ## Definition of done
 
-1. Server work: `bun run verify` and `bun run test` pass in `apps/server`. Web work: `bun run verify` passes in `apps/web`.
-2. The changed path was exercised: UI in a real browser (`ego-browser`), endpoints with one real call.
-3. A line is appended to `WORKLOG.md`.
-
-## Worklog
-
-- Worklog line: `- YYYY-MM-DD <agent> [<area>]: what changed and why. Open: <follow-up>.` Append at the end only; never rewrite others' entries. Typos and formatting need no entry.
-
-## Toolchain quirks
-
-- Linter is **oxlint**, formatter is **oxfmt** — NOT eslint/prettier. Config: `.oxlintrc.json`, `.oxfmtrc.json`.
-- Server lint is type-aware (`oxlint --type-aware`); web/root is not.
-- TypeScript uses `allowImportingTsExtensions` + `verbatimModuleSyntax`. Use `import type` for type-only imports.
-- Server path aliases (see `apps/server/tsconfig.json`): `@/*` → `apps/server/src/*`, plus `@/db`, `@/infra/*`, `@/shared/*`, `@/modules/*`.
+1. `bun run verify` passes in the app you changed (`apps/server` also needs `bun run test`).
+2. The changed path ran for real: UI in a browser, endpoints with one call.
+3. A line is appended to `WORKLOG.md`: `- YYYY-MM-DD <agent> [<area>]: what and why. Open: <follow-up>.` Append only; typos need no entry.
 
 ## Commands
 
-Run per-app commands with `bun --filter @ikki/server <script>` or from the app dir.
+`verify`, `build`, `db:*` exist per app, not at the root.
 
-Root:
+- Root: `bun run dev:server`, `bun run dev:web`, `bun run lint`, `bun run check`, `bun run test:e2e` (needs both running).
+- Server: `bun run verify`, `bun run test`, `bun test <file>`, `bun run test:db:reset`.
+- Web: `bun run verify`.
 
-- `bun run dev:server` / `bun run dev:web`
-- `bun run lint` / `bun run format` / `bun run check` (lint + format:check + knip)
-- `bun run test:e2e` (Playwright, needs server + web running)
+## Deploy
 
-Server (`apps/server`):
+CI (`.github/workflows/ci.yml`) runs on PRs and pushes to `dev`/`main`. Pushes to `main` deploy the server to Fly.io after CI passes. Work on `dev`.
 
-- `bun run verify` — lint + typecheck + knip + check-deps (the real gate; run before finishing server work)
-- `bun run typecheck` (`tsc --noEmit`)
-- `bun run test` — `NODE_ENV=test bun test --bail --timeout 30000`. Tests live in `src/tests/`. Integration tests need a migrated + seeded DB (`bun run test:db:reset`) and run concurrently (`bunfig.toml`): build fixtures with unique codes (`src/tests/helpers/fixtures.ts`, `uniqueSuffix()`), never assert global counts.
-- `bun test src/tests/integration/location.test.ts` — run a single file
-- `bun run build` — compiles `dist/server` + `dist/migrate` (+ `dist/migrations`); `bun run start` runs the binary
-- `bun run check-deps` — circular dependency check via dpdm
+## Agent skills config
 
-Web (`apps/web`):
-
-- `bun run verify` — lint + typecheck + vitest (the gate; run before finishing web work)
-- `bun run test` — vitest
-- `bun run typecheck`
-
-## Secrets (age-encrypted)
-
-Env files and sensitive configs are stored in the repo **encrypted** with [age](https://github.com/FiloSottile/age) — ciphertext (`*.age`) committed, plaintext gitignored. Managed via `scripts/secrets.sh {encrypt|decrypt|status}`. See `secrets/README.md` for setup and workflow. Machine-local scratch (incl. the private key `.local/age.key`) lives in `.local/`, which is fully gitignored — see `.local/README.md`.
-
-## Generated files
-
-- `apps/web/src/routeTree.gen.ts` is TanStack Router generated — never edit by hand.
-
-There is currently **no server→web contract codegen**. `apps/web/src/config/endpoint.ts` is hand-written. DTOs are defined per-slice in the web app.
-
-## Server
-
-Architecture, slice anatomy, coding standards, transactions, RBAC, database and testing rules live in `docs/server/`. Load skill `ikki-server`; it routes to the right file. Reset and seed scripts are guarded and silently no-op on the wrong DB; see `docs/server/06-database.md` before running them.
-
-## Deploy / CI
-
-- CI (`.github/workflows/ci.yml`) runs server format check, `verify`, migrate+seed, tests and build on PRs and pushes to `dev`/`main`. Server deploys to Fly.io only after CI succeeds on `main` (`deploy-server.yml`, `workflow_run`). Build context is repo root (allowlist `.dockerignore`); Dockerfile/config at `apps/server`. Probes: `/health` (liveness), `/ready` (DB).
-- Active dev branch is `dev`; `main` triggers deploys.
-
-## Agent skills
-
-### Issue tracker
-
-Issues are tracked in GitHub Issues (`Ikki-Group/erp`) via the `gh` CLI. See `docs/agents/issue-tracker.md`.
-
-### Triage labels
-
-Default triage vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
-
-### Domain docs
-
-Single-context: one `CONTEXT.md` + `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+Issues: GitHub (`Ikki-Group/erp`) via `gh`, see `docs/agents/issue-tracker.md`. Triage labels: `docs/agents/triage-labels.md`. Domain docs: `docs/agents/domain.md`.
