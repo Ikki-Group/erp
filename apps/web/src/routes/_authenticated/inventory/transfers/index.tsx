@@ -145,7 +145,7 @@ function TransfersPage({ location }: { location: AuthLocation }) {
 	const columns = useMemo(
 		() =>
 			[
-				col.code('transferNo', { header: 'Transfer no.', size: 140, enableSorting: false }),
+				col.code('transferNo', { header: 'Stock transfer no.', size: 140, enableSorting: false }),
 				col.status('status', STATUS_COLUMN_LABELS, {
 					header: 'Status',
 					size: 130,
@@ -262,17 +262,17 @@ function TransferDetailPage({ location, id }: { location: AuthLocation; id: numb
 		<DetailBoundary
 			query={query}
 			loading={
-				<PageShell title="Transfer details" description="Loading..." actions={back}>
+				<PageShell title="Stock transfer details" description="Loading..." actions={back}>
 					<span className="sr-only">Loading transfer</span>
 				</PageShell>
 			}
 			notFound={
-				<PageShell title="Transfer details" actions={back}>
-					<PageError title="Transfer not found" />
+				<PageShell title="Stock transfer details" actions={back}>
+					<PageError title="Stock transfer not found" />
 				</PageShell>
 			}
 			error={
-				<PageShell title="Transfer details" actions={back}>
+				<PageShell title="Stock transfer details" actions={back}>
 					<PageError title="Could not load transfer" onRetry={() => void query.refetch()} />
 				</PageShell>
 			}
@@ -355,7 +355,7 @@ function TransferDetail({
 
 				<div className="space-y-3">
 					<h3 className="font-heading text-sm font-semibold tracking-tight">
-						Transfer items ({transfer.lines.length})
+						Stock transfer items ({transfer.lines.length})
 					</h3>
 					<div className="overflow-x-auto rounded-md border">
 						<table className="w-full text-sm">

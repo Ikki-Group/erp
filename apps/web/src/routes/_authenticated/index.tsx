@@ -194,7 +194,7 @@ function DashboardPage() {
 					isLoading={overviewQuery.isLoading || (!isConsolidated && stockQuery.isLoading)}
 				/>
 				<StatCard
-					title="Transfers in transit"
+					title="Stock transfers in transit"
 					value={transfersInTransitCount}
 					icon={<TruckIcon className="size-4" />}
 					description={isConsolidated ? 'Total for all locations' : 'On the way'}
@@ -225,7 +225,7 @@ function DashboardPage() {
 			{!isConsolidated && (
 				<div className="grid gap-4 lg:grid-cols-3">
 					<DataCard
-						title="Transfers in transit"
+						title="Stock transfers in transit"
 						description="Stock moving between locations."
 						icon={<TruckIcon className="size-4" />}
 						tone="default"

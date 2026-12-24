@@ -350,7 +350,7 @@ function CommandPaletteDemo() {
 	const actions: CommandAction[] = [
 		{
 			id: 'new-transfer',
-			label: 'New Transfer',
+			label: 'New stock transfer',
 			description: 'Move stock between locations',
 			icon: <ArrowLeftRightIcon />,
 			group: 'Create',

@@ -255,7 +255,7 @@ describe('dialog behavior', () => {
 		])
 		await flow.confirm()
 		expect(state.receives).toHaveLength(1)
-		expect(flow.successes).toEqual(['Transfer received.'])
+		expect(flow.successes).toEqual(['Stock transfer received.'])
 	})
 
 	it('suppresses a duplicate run while pending and duplicate concurrent confirmations', async () => {

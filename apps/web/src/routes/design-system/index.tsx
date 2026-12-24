@@ -109,7 +109,7 @@ function OverviewPage() {
 							link: 'Try quantity, UOM, and validation fields',
 						},
 						{
-							title: 'Transfer review',
+							title: 'Stock transfer review',
 							body: 'Keep source and destination locations visible with the material quantities. Explain stock consequences before approval. A failed confirmation must offer both Try Again and Cancel.',
 							to: '/design-system/overlays',
 							hash: 'confirm',

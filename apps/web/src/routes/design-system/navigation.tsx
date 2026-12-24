@@ -94,7 +94,7 @@ function NavigationPage() {
 const SIDEBAR_DEMO_ITEMS = [
 	{ id: 'dashboard', label: 'Dashboard', icon: LayoutDashboardIcon },
 	{ id: 'stock', label: 'Stock', icon: BoxesIcon },
-	{ id: 'transfers', label: 'Transfers', icon: TruckIcon },
+	{ id: 'transfers', label: 'Stock transfers', icon: TruckIcon },
 	{ id: 'settings', label: 'Settings', icon: SettingsIcon },
 ] as const
 

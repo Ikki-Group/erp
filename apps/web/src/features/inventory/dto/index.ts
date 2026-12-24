@@ -22,8 +22,8 @@ export type MovementDirectionEnum = z.infer<typeof MovementDirectionEnum>
 
 export const MOVEMENT_TYPE_LABELS: Record<MovementTypeEnum, string> = {
 	receiving: 'Goods receipt',
-	transfer_in: 'Transfer in',
-	transfer_out: 'Transfer out',
+	transfer_in: 'Stock transfer in',
+	transfer_out: 'Stock transfer out',
 	production_in: 'Production in',
 	production_out: 'Production out',
 	sale: 'Sale',

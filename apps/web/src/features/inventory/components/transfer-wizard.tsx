@@ -161,7 +161,7 @@ export function TransferStepLines({ form }: { form: TransferWizardForm }) {
 		<form.AppField name="lines" mode="array">
 			{(linesField) => (
 				<LineItemEditor
-					label="Transfer items"
+					label="Stock transfer items"
 					rows={linesField.state.value}
 					createRow={makeTransferLineValues}
 					onAdd={(row) => linesField.pushValue(row)}

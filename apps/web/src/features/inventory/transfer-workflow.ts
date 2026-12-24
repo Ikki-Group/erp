@@ -102,7 +102,7 @@ export function createTransferWorkflows(deps: TransferWorkflowDeps): TransferWor
 				(transfer.status === 'requested' ? true : 'This transfer is no longer in the requested state.'),
 			confirmation: (transfer) => ({
 				title: 'Ship transfer?',
-				description: `Transfer ${transfer.transferNo} will be marked as "In transit" and stock at the source location will go down. Continue?`,
+				description: `Stock transfer ${transfer.transferNo} will be marked as "In transit" and stock at the source location will go down. Continue?`,
 				confirmLabel: 'Ship transfer',
 			}),
 			execute: async (transfer) => {
@@ -119,7 +119,7 @@ export function createTransferWorkflows(deps: TransferWorkflowDeps): TransferWor
 				}
 				await deps.ship({ transferId: current.id })
 			},
-			successMessage: 'Transfer shipped.',
+			successMessage: 'Stock transfer shipped.',
 		},
 		receive: {
 			availability: (transfer) =>
@@ -148,7 +148,7 @@ export function createTransferWorkflows(deps: TransferWorkflowDeps): TransferWor
 				}
 				await deps.receive({ transferId: current.id, lines })
 			},
-			successMessage: 'Transfer received.',
+			successMessage: 'Stock transfer received.',
 		},
 	}
 }

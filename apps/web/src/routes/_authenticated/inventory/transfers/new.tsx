@@ -58,7 +58,7 @@ function NewTransferWizard({ fromLocationId }: { fromLocationId: number }) {
 					uomId: l.uomId!,
 				})),
 			})
-			toast.add({ title: 'Transfer created.', type: 'success' })
+			toast.add({ title: 'Stock transfer created.', type: 'success' })
 			navigate({ to: '/inventory/transfers' })
 		},
 	})
