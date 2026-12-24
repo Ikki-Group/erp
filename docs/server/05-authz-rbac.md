@@ -1,0 +1,56 @@
+# Authorization (RBAC per location)
+
+Decisions: ADR-0004 (RBAC), ADR-0007 (auth/IAM). Code: `server/plugins/rbac.plugin.ts`, `shared/auth/{permission,actor,permissions}.ts`. Tests: `src/tests/integration/location-access.test.ts`, `rbac.test.ts`.
+
+## Model
+
+- A user holds role assignments, each either **global** (`locationId: null`, company-wide) or tied to **one location**.
+- A permission string is `<resource>.<action>`. It holds at a location if the user has it globally or at that location. Owners (`isOwner`) pass every check. The `auth.*` utility permissions pass for any authenticated session.
+- The active location comes from the request: a `locationId` in the query or body, otherwise the `x-location-id` header. With neither, only global grants apply.
+
+## Adding a permission
+
+1. Add the string to `PERMISSIONS` in `shared/auth/permissions.ts`. IAM role mutations only accept names in that list.
+2. Reference it on the route: `permission: 'stock.adjust'`.
+3. Seed it into the relevant roles in `scripts/seeds/iam.ts` if a default role should have it.
+4. For standard CRUD, `crudRoutes({ resource: 'recipe' })` already requires `recipe.read|create|update|delete`; add the four strings.
+
+## The route guard
+
+`permission: 'x.y'` (macro from `rbac`) does three things:
+
+1. Authenticates the request (`authPlugin`).
+2. Checks the permission at every `locationId` the query and/or body name (the header never widens access). If none is named, it checks at the header's location, or globally when there is no header.
+3. Resolves an `actor` into the handler context, bound to that permission.
+
+Pass the actor to the service: `service.handleCreate(body, actor)`. Hand-written route groups must `.use(rbac.as('scoped'))`.
+
+The guard only sees locations the request names. Everything below is the service's job.
+
+## What the service must do
+
+| Situation                                              | Required                                                                    |
+| ------------------------------------------------------ | --------------------------------------------------------------------------- |
+| Record loaded by id that belongs to a location         | `actor.assertCan(record.locationId)` before returning or changing it        |
+| List with an optional location filter                  | Filter with `inScope(actor.allowedLocations(), table.locationId)`           |
+| Operation that spans locations (transfer)              | Assert the acting side: create/ship at source, receive at destination, read from either end (`inScope(scope, from, to)`) |
+| Company-wide write (roles, users, global assignments)  | `actor.assertCan(null)`                                                      |
+| Checking a different permission than the route's       | `actor.can(locationId, 'other.permission')`                                 |
+
+- `actor.allowedLocations()` returns `null` for "all locations" and `number[]` otherwise. An empty array matches nothing; `inScope` handles all three.
+- Do not trust a `locationId` in the body for a record you load by id. Authorize against the stored record's location.
+- Never skip the check because the route guard "already did it".
+
+## Active location
+
+- `X-Location-ID` is optional and identifies the active location for audit entries and for routes that name no `locationId`.
+- A deactivated location reads as absent for new writes (`LocationService.handleGetById`), but stays openable for admins (`handleGetDetail`).
+
+## Tests required for scoped features
+
+Add a case to `location-access.test.ts` (or a sibling) proving: a user with the permission at location A can act there, and gets 403 for a record at location B. Use `loginAs(SEED_USERS.cashier.username)` and the warehouse user from `tests/helpers/seed.ts`.
+
+## Errors
+
+- 401 unauthenticated, 403 `PERMISSION_DENIED` with `{ required, locationId }` in context, 403 `INVALID_LOCATION` for a non-integer `locationId`.
+- Do not return 404 to hide a record the user may not see; use 403 so behaviour matches the rest of the API.

@@ -1,0 +1,54 @@
+# Database
+
+Drizzle ORM over `pg` (node-postgres pool, `DB_POOL_MAX`). On Neon, use the pooled (`-pooler`) endpoint. All commands run from `apps/server`.
+
+## Pre-release policy
+
+The app has no production data. Write the migration for the new schema, and if existing data conflicts or migration history diverges, **reset the database** instead of writing a data-preserving migration. Breaking schema changes are fine.
+
+## Schema conventions
+
+Schema lives in `src/db/schema/<domain>.ts` (`core`, `iam`, `material`, `inventory`, `pos`, …) and is re-exported from `schema/index.ts`. Shared columns are in `schema/_helpers.ts`.
+
+- Primary key: `...pk` (`integer`, `generatedByDefaultAsIdentity()`). Use `...bigPk` only for append-only, high-volume tables that nothing references by FK (`stock_movements`, `audit_logs`). Do not use `serial`.
+- Audit columns: `...auditBasicColumns` (`created_at`, `updated_at`, `created_by`, `updated_by`; timestamps with timezone, default now).
+- Soft delete: `...softDeleteColumns` (`is_active`). `createCrudRepo({ softDelete: true })` flips it.
+- Money and quantity are `numeric` with fixed scale: Amount `numeric(18,0)`, Unit cost `numeric(18,4)`, Quantity `numeric(18,6)`. Never `real`, `double`, or `integer` for money. See `CONTEXT.md` and ADR-0003.
+- Names: `snake_case` columns, plural table names.
+- Enforce invariants in the database: unique indexes, partial unique indexes for "one active X" rules (ADR-0006), CHECK constraints (violations map to 409/422 centrally). Index every foreign key you filter or join on, and keyset-pagination sort columns.
+- Do not add indexes that only duplicate a left prefix of another index.
+
+## Change workflow
+
+1. Edit the schema file.
+2. `bun run db:generate --name <descriptive_snake_case>` creates `src/db/migrations/00NN_<name>.sql` and updates `meta/`.
+3. **Read the generated SQL** before applying. Hand-fix what Drizzle gets wrong (e.g. `serial` to identity needs manual `ALTER`, as in `0016_identity_primary_keys.sql`).
+4. `bun run db:migrate` against the dev DB.
+5. Update seeds in `scripts/seeds/` if columns or required rows changed (seed order and truncation live in `scripts/seed.ts`).
+6. Update the test DB: `bun run test:db:reset`, then `bun run test`.
+7. Update DTOs, repo mapper (`toDto`), contract, and any web DTO that mirrors the change.
+
+Never edit an applied migration. Add a new one. Never edit `src/db/migrations/meta/*` by hand.
+
+## Production migrations
+
+Run by the compiled `scripts/migrate.ts` (`/app/migrate`) as the Fly `release_command`, before new machines start. A migration must therefore be safe to run while the old version still serves traffic. Production is deployed or touched only when the owner asks in the current conversation.
+
+## Reset and seed
+
+| Command                                  | Effect                                              |
+| ---------------------------------------- | --------------------------------------------------- |
+| `bun run db:reset`                       | drop schema, recreate, run migrations               |
+| `bun run db:seed`                        | truncate and insert seed data                       |
+| `bun run test:db:reset`                  | reset + seed with `NODE_ENV=test`                   |
+| `NODE_ENV=development DATABASE_URL=… bun run scripts/db-scripts-helper.ts all` | reset + seed a dev DB |
+
+**Guard** (`scripts/db-scripts-helper.ts`): the scripts run only when `NODE_ENV=development` and the URL contains `dev-user`, or `NODE_ENV=test` and the database name contains `test`. Otherwise they print a skip message and exit 0, so a wrong env var makes the reset silently do nothing. Check the target (`echo $DATABASE_URL`, `NODE_ENV`) before and after.
+
+The test preload (`src/tests/setup.ts`) also refuses to run unless `NODE_ENV=test` and `DATABASE_URL` contains `test`.
+
+## Never
+
+- Run reset, seed, or migrations against production or any shared remote DB without the owner asking in the current conversation.
+- Print or commit plaintext secrets. Env files are age-encrypted (`scripts/secrets.sh`).
+- Use raw string-built SQL.
