@@ -144,7 +144,12 @@ export function TransferStepLocations({
 					)}
 				</form.AppField>
 				<form.AppField name="toLocationId">
-					{() => <LocationLookupField label="Destination location" placeholder="Select destination location" />}
+					{() => (
+						<LocationLookupField
+							label="Destination location"
+							placeholder="Select destination location"
+						/>
+					)}
 				</form.AppField>
 			</div>
 			<form.AppField name="notes">

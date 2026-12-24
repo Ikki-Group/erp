@@ -11,7 +11,8 @@ import { Spinner } from '@/components/ui/spinner'
 import { usePasswordForm } from './password-form.ts'
 
 export function passwordChangedMessage(revokedSessions: number): string {
-	if (revokedSessions === 0) return 'Your password has been changed. No other sessions are signed in.'
+	if (revokedSessions === 0)
+		return 'Your password has been changed. No other sessions are signed in.'
 	return `Your password has been changed. ${revokedSessions} other sessions were signed out.`
 }
 

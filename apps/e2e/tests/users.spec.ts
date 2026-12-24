@@ -141,9 +141,7 @@ test.describe('Users - CRUD', () => {
 		await expect(page.getByText('User created.')).toBeVisible()
 		await expect(page).toHaveURL(/\/settings\/access-control/)
 
-		await page
-			.getByPlaceholder('Search by username, name or email...')
-			.fill(username)
+		await page.getByPlaceholder('Search by username, name or email...').fill(username)
 		await expect(page).toHaveURL(new RegExp(`[?&]q=${username}`))
 
 		const row = page.getByRole('row').filter({ hasText: username })

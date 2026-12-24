@@ -40,12 +40,7 @@ function CompanyOverviewPage() {
 	)
 
 	if (!canRead) {
-		return (
-			<PageError
-				title="No access"
-				message="You need permission to view the company."
-			/>
-		)
+		return <PageError title="No access" message="You need permission to view the company." />
 	}
 
 	return (
@@ -163,7 +158,10 @@ function OverviewBody({
 					</>
 				)}
 			</StatGrid>
-			<DetailSection title="Business locations" description={`Business day ${overview.businessDate}`}>
+			<DetailSection
+				title="Business locations"
+				description={`Business day ${overview.businessDate}`}
+			>
 				<ul className="space-y-3">
 					{overview.sites.map((site) => (
 						<SiteRow key={site.id} site={site} currencySymbol={currencySymbol} />

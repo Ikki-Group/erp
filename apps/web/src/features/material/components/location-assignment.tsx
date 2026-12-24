@@ -87,8 +87,8 @@ function LocationAssignmentBody({ materialId, permissions }: LocationAssignmentP
 				</div>
 			) : workflow.isUncertain ? (
 				<p role="status" className="text-sm text-muted-foreground">
-					The last change could not be confirmed. Retry that action or reload
-					assignments before you make another change.
+					The last change could not be confirmed. Retry that action or reload assignments before you
+					make another change.
 				</p>
 			) : undefined}
 
@@ -173,8 +173,8 @@ function LocationAssignmentBody({ materialId, permissions }: LocationAssignmentP
 								{failure && (
 									<div role="alert" className="space-y-2 text-sm text-destructive">
 										<p className="wrap-anywhere">
-											{failure.assigned ? 'Could not assign' : 'Could not unassign'} {failure.locationName}.{' '}
-											{failure.message}
+											{failure.assigned ? 'Could not assign' : 'Could not unassign'}{' '}
+											{failure.locationName}. {failure.message}
 										</p>
 										{canRetry && (
 											<Button

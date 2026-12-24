@@ -87,7 +87,9 @@ describe('PasswordSection', () => {
 			throw apiError('PASSWORD_UNCHANGED')
 		}
 		fillAndSubmit()
-		expect(await screen.findByText('New password must be different from the current one')).toBeTruthy()
+		expect(
+			await screen.findByText('New password must be different from the current one'),
+		).toBeTruthy()
 	})
 
 	it('clears the fields and reports how many other sessions were signed out', async () => {

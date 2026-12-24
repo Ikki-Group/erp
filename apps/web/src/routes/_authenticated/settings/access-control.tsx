@@ -85,10 +85,7 @@ function AccessControlPage() {
 
 	return (
 		<div className="space-y-6">
-			<PageHeader
-				title="Access control"
-				description="Manage users and roles for access control."
-			/>
+			<PageHeader title="Access control" description="Manage users and roles for access control." />
 
 			<PageTabs tabs={tabs} activeTab={tab} onTabChange={handleTabChange} />
 

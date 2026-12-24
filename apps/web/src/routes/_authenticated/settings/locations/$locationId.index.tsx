@@ -51,10 +51,7 @@ function LocationDetailRoute() {
 
 	if (!canRead) {
 		return (
-			<PageError
-				title="Access denied"
-				message="You need permission to view location details."
-			/>
+			<PageError title="Access denied" message="You need permission to view location details." />
 		)
 	}
 
@@ -196,9 +193,7 @@ function AssignedUsersSection({
 				<AssignedUsersTable key={locationId} locationId={locationId} />
 			) : (
 				<InlineAlert variant="info" title="Assigned users unavailable">
-					<p>
-						You need permission to view users and roles to see who is assigned here.
-					</p>
+					<p>You need permission to view users and roles to see who is assigned here.</p>
 				</InlineAlert>
 			)}
 		</DetailSection>

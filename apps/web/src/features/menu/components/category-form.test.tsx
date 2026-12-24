@@ -137,7 +137,9 @@ describe('category form', () => {
 		allowed = false
 		fireEvent.change(name(), { target: { value: 'Draft' } })
 		fireEvent.click(save())
-		await waitFor(() => expect(screen.getByText(/You do not have permission to save this category/u)).toBeTruthy())
+		await waitFor(() =>
+			expect(screen.getByText(/You do not have permission to save this category/u)).toBeTruthy(),
+		)
 		expect(calls).toHaveLength(0)
 		expect(name().value).toBe('Draft')
 	})

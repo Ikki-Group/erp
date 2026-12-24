@@ -397,9 +397,7 @@ function ReceivingActivity({ receivingId }: { receivingId: number }) {
 					className="mb-3"
 				>
 					<p>
-						{entries
-							? 'Showing the last loaded history.'
-							: 'History is unavailable, not empty.'}
+						{entries ? 'Showing the last loaded history.' : 'History is unavailable, not empty.'}
 					</p>
 					<Button
 						type="button"

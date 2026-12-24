@@ -201,7 +201,9 @@ describe('receiving confirmation', () => {
 		detailResponse = async () => json({ ...detailBody(), locationId: 2 })
 		const { result } = mount()
 		await act(async () => {
-			await expect(result.current.run(receiving)).rejects.toThrow('does not belong to the active location')
+			await expect(result.current.run(receiving)).rejects.toThrow(
+				'does not belong to the active location',
+			)
 		})
 		expect(writes()).toHaveLength(0)
 	})

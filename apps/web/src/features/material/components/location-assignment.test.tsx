@@ -197,12 +197,12 @@ describe('LocationAssignment', () => {
 		fixture.state.assignmentFails = true
 		fireEvent.click(screen.getByRole('button', { name: 'Reload' }))
 		await screen.findByText(/Could not reload assignments/u)
-		expect(screen.getByRole('button', { name: 'Unassign Location 1' }).hasAttribute('disabled')).toBe(
+		expect(
+			screen.getByRole('button', { name: 'Unassign Location 1' }).hasAttribute('disabled'),
+		).toBe(true)
+		expect(screen.getByRole('button', { name: 'Assign Location 2' }).hasAttribute('disabled')).toBe(
 			true,
 		)
-		expect(
-			screen.getByRole('button', { name: 'Assign Location 2' }).hasAttribute('disabled'),
-		).toBe(true)
 		fixture.state.assignmentFails = false
 		fireEvent.click(screen.getByRole('button', { name: 'Retry assignments' }))
 		await waitFor(() =>
@@ -240,9 +240,7 @@ describe('LocationAssignment', () => {
 		expect(screen.getByText('Location 1')).toBeTruthy()
 		fixture.state.locationFails = false
 		fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Missing location' } })
-		await screen.findByText(
-			'No locations match your search. Try another name or code.',
-		)
+		await screen.findByText('No locations match your search. Try another name or code.')
 		fixture.state.empty = true
 		fireEvent.change(screen.getByRole('searchbox'), { target: { value: '' } })
 		await screen.findByText('No active locations.')
@@ -310,9 +308,9 @@ describe('LocationAssignment', () => {
 		expect(
 			screen.getByRole('button', { name: 'Retry unassigning Location 1' }).hasAttribute('disabled'),
 		).toBe(true)
-		expect(
-			screen.getByRole('button', { name: 'Assign Location 2' }).hasAttribute('disabled'),
-		).toBe(true)
+		expect(screen.getByRole('button', { name: 'Assign Location 2' }).hasAttribute('disabled')).toBe(
+			true,
+		)
 		await act(async () => refetch.resolve())
 		await screen.findByRole('button', { name: 'Assign Location 1' })
 		expect(fixture.unassign).toHaveBeenCalledTimes(2)

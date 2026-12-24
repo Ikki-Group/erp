@@ -21,7 +21,9 @@ test.describe('Materials - Material CRUD', () => {
 		await page.goto('/master/materials')
 
 		await expect(page.getByRole('heading', { name: 'Materials' })).toBeVisible()
-		await expect(page.getByText('Manage materials, categories, and location assignments.')).toBeVisible()
+		await expect(
+			page.getByText('Manage materials, categories, and location assignments.'),
+		).toBeVisible()
 	})
 
 	/** Add Material button is visible */

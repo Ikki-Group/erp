@@ -43,8 +43,7 @@ export function useModifierGroupEditor({
 		mutation: {
 			retry: false,
 			mutationFn: async ({ values }: ModifierGroupSaveInput) => {
-				if (!canWrite)
-					throw new Error('You do not have permission to save this modifier group.')
+				if (!canWrite) throw new Error('You do not have permission to save this modifier group.')
 				if (getActiveLocationId() !== location.id) {
 					throw new Error(
 						`Active location changed. Switch back to "${location.name}" to save this modifier group.`,

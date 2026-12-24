@@ -31,10 +31,7 @@ function AuditPage() {
 	const canRead = usePermissionCheck({ permission: 'audit.read' })
 	if (!canRead)
 		return (
-			<PageError
-				title="No access"
-				message="You don't have permission to view the audit log."
-			/>
+			<PageError title="No access" message="You don't have permission to view the audit log." />
 		)
 	return <AuditList />
 }

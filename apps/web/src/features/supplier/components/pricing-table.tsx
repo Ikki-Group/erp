@@ -274,7 +274,9 @@ function SupplierPricingList({ supplierId, permissions }: PricingTableProps) {
 	return (
 		<div className="min-w-0 space-y-3" aria-busy={list.isRefreshing}>
 			<div className="flex flex-wrap items-center justify-between gap-2">
-				<p className="text-xs text-muted-foreground">Prices and minimum order quantities per material.</p>
+				<p className="text-xs text-muted-foreground">
+					Prices and minimum order quantities per material.
+				</p>
 				{canCreate && (
 					<Button size="sm" onClick={() => handleEdit()} disabled={editing || removing}>
 						<PlusIcon />

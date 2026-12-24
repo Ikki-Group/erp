@@ -47,9 +47,7 @@ export function MyAccessSection({ me }: { me: MeResponse }) {
 					))}
 				</ul>
 			) : (
-				<p className="text-sm text-muted-foreground">
-					You are not assigned to any location yet.
-				</p>
+				<p className="text-sm text-muted-foreground">You are not assigned to any location yet.</p>
 			)}
 		</div>
 	)

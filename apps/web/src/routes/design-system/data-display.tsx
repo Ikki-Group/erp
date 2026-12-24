@@ -231,7 +231,9 @@ function DataDisplayPage() {
 			<PageSection title="Segmented Bar" description="Proportional breakdown visualization.">
 				<div className="max-w-md space-y-6">
 					<div className="space-y-1.5">
-						<p className="text-xs font-medium text-muted-foreground uppercase">Stock count accuracy</p>
+						<p className="text-xs font-medium text-muted-foreground uppercase">
+							Stock count accuracy
+						</p>
 						<SegmentedBar
 							items={[
 								{ label: 'Matched', value: 188, className: 'bg-success' },

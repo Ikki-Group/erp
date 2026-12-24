@@ -43,8 +43,8 @@ export function MenuItemFormFields({
 			) : (
 				<InlineAlert variant="warning" title="Active location changed">
 					<p>
-						This draft stays with <strong>{location.name}</strong>. Category choices are locked,
-						and the menu item cannot be saved until you switch back to that location.
+						This draft stays with <strong>{location.name}</strong>. Category choices are locked, and
+						the menu item cannot be saved until you switch back to that location.
 					</p>
 					<Button
 						type="button"

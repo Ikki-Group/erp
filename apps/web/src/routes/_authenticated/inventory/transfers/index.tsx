@@ -96,10 +96,7 @@ function TransfersRoute() {
 
 	if (!canRead) {
 		return (
-			<PageError
-				title="No access"
-				message="You do not have permission to view stock transfers."
-			/>
+			<PageError title="No access" message="You do not have permission to view stock transfers." />
 		)
 	}
 	if (!activeLocation) {
@@ -329,9 +326,13 @@ function TransferDetail({
 		>
 			<div className="space-y-6">
 				{!inScope && (
-					<InlineAlert variant="warning" title="This transfer does not belong to the active location">
+					<InlineAlert
+						variant="warning"
+						title="This transfer does not belong to the active location"
+					>
 						<p>
-							This transfer does not involve {location.name}. Switch to the source or destination location to ship or receive it.
+							This transfer does not involve {location.name}. Switch to the source or destination
+							location to ship or receive it.
 						</p>
 					</InlineAlert>
 				)}
@@ -396,10 +397,7 @@ function TransferDetail({
 				<PermissionGate permission="audit.read">
 					<PageSection title="Activity" description="Changes made to this transfer.">
 						{auditQuery.isError && auditQuery.data === undefined ? (
-							<PageError
-								title="Could not load history"
-								onRetry={() => void auditQuery.refetch()}
-							/>
+							<PageError title="Could not load history" onRetry={() => void auditQuery.refetch()} />
 						) : (
 							<>
 								{auditQuery.isError && (

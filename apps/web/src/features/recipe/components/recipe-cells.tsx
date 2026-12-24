@@ -44,9 +44,7 @@ export function RecipeHppCell({ recipe, locationId }: { recipe: RecipeDto; locat
 			)
 		case 'no-active-recipe':
 			return (
-				<span className="block text-right text-xs text-muted-foreground">
-					No active recipe yet
-				</span>
+				<span className="block text-right text-xs text-muted-foreground">No active recipe yet</span>
 			)
 		case 'error':
 			return (

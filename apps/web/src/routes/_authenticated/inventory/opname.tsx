@@ -230,9 +230,7 @@ function OpnameActivity({ id }: { id: number }) {
 					title={entries ? 'Could not reload activity' : 'Could not load activity'}
 				>
 					<p>
-						{entries
-							? 'Showing the last loaded history.'
-							: 'History is unavailable, not empty.'}
+						{entries ? 'Showing the last loaded history.' : 'History is unavailable, not empty.'}
 					</p>
 					<Button
 						size="sm"

@@ -82,8 +82,7 @@ export function toCompanyInput(
 	return CompanySettingsUpdateDto.parse({ ...values, id: existing.id, logoUrl: existing.logoUrl })
 }
 
-export const COMPANY_UPDATE_DENIED =
-	'You need permission to change company settings.'
+export const COMPANY_UPDATE_DENIED = 'You need permission to change company settings.'
 
 export function useCompanyForm({
 	settings,

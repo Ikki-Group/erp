@@ -48,8 +48,7 @@ export function toPaymentMethodInput(values: PaymentMethodFormValues): PaymentMe
 	return PaymentMethodCreateDto.parse(values)
 }
 
-export const PAYMENT_METHOD_SAVE_DENIED =
-	"You don't have permission to save this payment method."
+export const PAYMENT_METHOD_SAVE_DENIED = "You don't have permission to save this payment method."
 
 export type PaymentMethodForm = EntityForm<PaymentMethodFormValues>
 

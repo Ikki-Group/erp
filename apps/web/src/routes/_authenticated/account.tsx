@@ -18,7 +18,11 @@ export const Route = createFileRoute('/_authenticated/account')({
 
 function renderAccountError(_error: Error, retry: () => void) {
 	return (
-		<PageError title="Failed to load your account" message="Try loading your account again." onRetry={retry} />
+		<PageError
+			title="Failed to load your account"
+			message="Try loading your account again."
+			onRetry={retry}
+		/>
 	)
 }
 
@@ -51,13 +55,13 @@ function AccountPage() {
 								<PasswordSection />
 							</div>
 						</PageSection>
-						<PageSection title="Active sessions" description="Devices currently signed in to your account.">
+						<PageSection
+							title="Active sessions"
+							description="Devices currently signed in to your account."
+						>
 							<SessionsSection />
 						</PageSection>
-						<PageSection
-							title="My access"
-							description="Your work locations and roles."
-						>
+						<PageSection title="My access" description="Your work locations and roles.">
 							<MyAccessSection me={response.data} />
 						</PageSection>
 					</div>

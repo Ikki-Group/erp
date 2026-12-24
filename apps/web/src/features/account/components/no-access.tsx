@@ -46,8 +46,8 @@ export function NoAccessScreen() {
 			</IconTile>
 			<h1 className="font-heading text-lg font-semibold tracking-tight">No access yet</h1>
 			<p className="mt-2 text-sm text-muted-foreground">
-				Your account has no access to any location or feature yet. Contact an administrator to
-				get a role.
+				Your account has no access to any location or feature yet. Contact an administrator to get a
+				role.
 			</p>
 			{user && (
 				<p className="mt-4 text-sm">

@@ -24,9 +24,7 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
 				await login(value)
 				await navigate({ to: redirectTo || '/', replace: true })
 			} catch (error) {
-				const message = isApiError(error)
-					? error.friendlyMessage
-					: 'Something unexpected happened.'
+				const message = isApiError(error) ? error.friendlyMessage : 'Something unexpected happened.'
 				formApi.setErrorMap({ onSubmit: { form: message, fields: {} } })
 			}
 		},

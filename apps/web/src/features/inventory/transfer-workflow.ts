@@ -9,7 +9,8 @@ interface DecimalQty {
 
 function parseQty(value: string, label: string): DecimalQty {
 	const canonical = value.trim()
-	if (!/^\d+(\.\d+)?$/u.test(canonical)) throw new Error(`${label} quantity is not valid: "${value}".`)
+	if (!/^\d+(\.\d+)?$/u.test(canonical))
+		throw new Error(`${label} quantity is not valid: "${value}".`)
 	const [whole, fraction = ''] = canonical.split('.')
 	return { units: BigInt(`${whole}${fraction}`), scale: fraction.length }
 }
@@ -99,7 +100,9 @@ export function createTransferWorkflows(deps: TransferWorkflowDeps): TransferWor
 		ship: {
 			availability: (transfer) =>
 				scopeRefusal('ship', transfer) ??
-				(transfer.status === 'requested' ? true : 'This transfer is no longer in the requested state.'),
+				(transfer.status === 'requested'
+					? true
+					: 'This transfer is no longer in the requested state.'),
 			confirmation: (transfer) => ({
 				title: 'Ship transfer?',
 				description: `Stock transfer ${transfer.transferNo} will be marked as "In transit" and stock at the source location will go down. Continue?`,

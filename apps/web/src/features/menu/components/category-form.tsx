@@ -80,10 +80,7 @@ export function CategoryFormBody({ onCancel, canSave, ...session }: CategoryForm
 						<fieldset disabled={readOnly || isSubmitting} className="grid gap-4">
 							<form.AppField name="name">
 								{(field) => (
-									<field.TextField
-										label="Category name"
-										placeholder="e.g. Drinks, Main dishes"
-									/>
+									<field.TextField label="Category name" placeholder="e.g. Drinks, Main dishes" />
 								)}
 							</form.AppField>
 							<form.AppField name="sortOrder">

@@ -131,7 +131,9 @@ export function OrderCart({
 					<div className="flex justify-between">
 						<span className="font-sans text-muted-foreground">Subtotal</span>
 						<span className={subtotal === null ? 'text-muted-foreground' : undefined}>
-							{subtotal === null ? 'Calculated at payment' : `Rp ${subtotal.toLocaleString('id-ID')}`}
+							{subtotal === null
+								? 'Calculated at payment'
+								: `Rp ${subtotal.toLocaleString('id-ID')}`}
 						</span>
 					</div>
 					{discountAmount > 0 && (

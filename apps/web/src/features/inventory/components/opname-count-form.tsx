@@ -108,7 +108,8 @@ function OpnameCountSession({
 			) : (
 				<InlineAlert variant="warning" title="The active location changed">
 					<p>
-						Counts stay for <strong>{location.name}</strong>. Your draft is kept, but you cannot save or complete it until you switch back to that location.
+						Counts stay for <strong>{location.name}</strong>. Your draft is kept, but you cannot
+						save or complete it until you switch back to that location.
 					</p>
 					<Button
 						type="button"
@@ -124,7 +125,8 @@ function OpnameCountSession({
 
 			{isDraft && (
 				<p className="text-xs text-muted-foreground">
-					Starting counts come from system stock when the count was created. Check each material and change the count to match your physical count.
+					Starting counts come from system stock when the count was created. Check each material and
+					change the count to match your physical count.
 				</p>
 			)}
 			{isDraft && !canUpdate && (
@@ -151,8 +153,7 @@ function OpnameCountSession({
 									hasUnsaved &&
 									!(await confirm({
 										title: 'Discard count changes?',
-										description:
-											'Unsaved changes will be replaced with the latest saved counts.',
+										description: 'Unsaved changes will be replaced with the latest saved counts.',
 										confirmLabel: 'Discard and load',
 										variant: 'destructive',
 									}))

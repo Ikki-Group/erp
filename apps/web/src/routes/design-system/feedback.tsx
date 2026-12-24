@@ -52,7 +52,9 @@ function FeedbackPage() {
 				description="Compact one-line field/section guidance — lighter-weight than Inline Alert (no separate title/body split), for a note that doesn't need its own block."
 			>
 				<div className="max-w-lg space-y-2">
-					<InlineTip>Stock is calculated per-location. Use a stock transfer to move between stores.</InlineTip>
+					<InlineTip>
+						Stock is calculated per-location. Use a stock transfer to move between stores.
+					</InlineTip>
 					<InlineTip variant="success">Auto-saved 2 minutes ago.</InlineTip>
 					<InlineTip variant="warning">This action cannot be undone.</InlineTip>
 					<InlineTip variant="error">This code is already used by another material.</InlineTip>

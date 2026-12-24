@@ -29,12 +29,7 @@ function CompanySettingsPage() {
 	)
 
 	if (!canRead) {
-		return (
-			<PageError
-				title="No access"
-				message="You need permission to view company settings."
-			/>
-		)
+		return <PageError title="No access" message="You need permission to view company settings." />
 	}
 
 	return (

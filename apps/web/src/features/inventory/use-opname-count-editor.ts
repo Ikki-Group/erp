@@ -64,8 +64,7 @@ export function useOpnameCountEditor({ opname, location, canUpdate }: UseOpnameC
 			mutationFn: async ({ request }: CountsSave) => {
 				const denied = refusal()
 				if (denied) throw new Error(denied)
-				if (request.lines.length === 0)
-					throw new Error('There are no count changes to save.')
+				if (request.lines.length === 0) throw new Error('There are no count changes to save.')
 
 				// Authoritative state: another session may already have completed this opname.
 				const detailKey = opnameResource.detail.queryKey({ id: opname.id })

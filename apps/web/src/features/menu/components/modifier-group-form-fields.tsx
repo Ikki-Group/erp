@@ -31,8 +31,8 @@ export function ModifierGroupFormFields({ form, scope, readOnly }: ModifierGroup
 			) : (
 				<InlineAlert variant="warning" title="Active location changed">
 					<p>
-						This draft stays with <strong>{location.name}</strong> and cannot be saved
-						until you switch back to that location.
+						This draft stays with <strong>{location.name}</strong> and cannot be saved until you
+						switch back to that location.
 					</p>
 					<Button
 						type="button"

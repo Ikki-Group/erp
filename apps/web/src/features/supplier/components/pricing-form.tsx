@@ -68,7 +68,9 @@ export function PricingForm({ supplierId, pricing, canSave, onSaved, onCancel }:
 									{(field) => <field.CurrencyField label="Unit price" />}
 								</form.AppField>
 								<form.AppField name="uomId">
-									{() => <UomLookupField label="Unit of measure" disabled={!canSave || isSubmitting} />}
+									{() => (
+										<UomLookupField label="Unit of measure" disabled={!canSave || isSubmitting} />
+									)}
 								</form.AppField>
 							</div>
 							<form.AppField name="minOrderQty">
