@@ -24,3 +24,4 @@ No sha: `git log -- WORKLOG.md` maps each entry to its commit. Past ~200 lines, 
 - 2026-12-23 kiro [docs]: updated public skills to latest upstream (mattpocock/skills @688f28b, citrolabs/ego-lite @2240a0a) via skills update; no local edits. Moved ego-browser learnings to .agents/learnings/ego-browser. Open: Snyk audit flags on domain-modeling (critical), ego-browser (critical), diagnosing-bugs (high), to-tickets (medium); upstream code-review still points to removed /setup-matt-pocock-skills.
 - 2026-12-23 kiro [tooling]: removed .omp config and its AGENTS.md section (omp no longer used). Open: .agents/rules/*.md are omp stream rules, still present; decide keep or remove.
 - 2026-12-23 kiro [tooling]: removed .agents/rules (omp stream rules), omp no longer used. Open: none.
+- 2026-12-24 kiro [docs]: removed skills ikki-web-ui, ikki-db-change, ikki-server-slice and their router rows; they will be rebuilt as on-demand docs. Open: design server skill set.

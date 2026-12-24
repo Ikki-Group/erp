@@ -28,20 +28,17 @@ Precedence: this file beats any skill and any global rule. If code and docs disa
 
 Load before editing. One procedure per skill; skills point to this file instead of copying it.
 
-| Task                                                        | Skill               |
-| ----------------------------------------------------------- | ------------------- |
-| Any `apps/web` UI change (includes mandatory browser check) | `ikki-web-ui`       |
-| Component discovery, tables, forms, design system           | `ui-components`     |
-| Server module, slice, route, service, repo, contract        | `ikki-server-slice` |
-| Drizzle schema, migration, seed, reset                      | `ikki-db-change`    |
-| Commit message, branch, push                                | `ikki-git`          |
-| Browser automation, screenshots, UI QA                      | `ego-browser`       |
-| Hard bug or regression                                      | `diagnosing-bugs`   |
+| Task                                              | Skill             |
+| ------------------------------------------------- | ----------------- |
+| Component discovery, tables, forms, design system | `ui-components`   |
+| Commit message, branch, push                      | `ikki-git`        |
+| Browser automation, screenshots, UI QA            | `ego-browser`     |
+| Hard bug or regression                            | `diagnosing-bugs` |
 
 ## Definition of done
 
 1. Server work: `bun run verify` and `bun run test` pass in `apps/server`. Web work: `bun run verify` passes in `apps/web`.
-2. The changed path was exercised: UI in a real browser (`ikki-web-ui`), endpoints with one real call.
+2. The changed path was exercised: UI in a real browser (`ego-browser`), endpoints with one real call.
 3. A line is appended to `WORKLOG.md`.
 
 ## Worklog
