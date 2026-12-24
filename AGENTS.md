@@ -17,9 +17,10 @@ If code and docs disagree, the code wins; fix the doc. This file beats any skill
 | Anything in `apps/server` | `ikki-server`     |
 | Commit, branch, push      | `ikki-git`        |
 | Browser automation, UI QA | `ego-browser`     |
+| Playwright, `apps/e2e`    | `ikki-e2e`        |
 | Hard bug or regression    | `diagnosing-bugs` |
 
-Rules live in `DESIGN.md`, `docs/web/` and `docs/server/`; the skills route to them.
+Rules live in `DESIGN.md`, `docs/web/`, `docs/server/` and `docs/e2e/`; the skills route to them.
 
 ## Hard rules
 
@@ -42,7 +43,7 @@ Rules live in `DESIGN.md`, `docs/web/` and `docs/server/`; the skills route to t
 
 `verify`, `build`, `db:*` exist per app, not at the root.
 
-- Root: `bun run dev:server`, `bun run dev:web`, `bun run lint`, `bun run check`, `bun run test:e2e` (needs both running).
+- Root: `bun run dev:server`, `bun run dev:web`, `bun run lint`, `bun run check`, `bun run test:e2e` (resets the test DB and starts its own server and web).
 - Server: `bun run verify`, `bun run test`, `bun test <file>`, `bun run test:db:reset`.
 - Web: `bun run verify`.
 
