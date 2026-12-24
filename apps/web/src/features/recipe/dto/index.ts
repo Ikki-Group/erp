@@ -63,7 +63,7 @@ export const RecipeCreateDto = z.object({
 		.string()
 		.trim()
 		.regex(/^\d+(\.\d+)?$/u, 'Enter a positive decimal number'),
-	lines: z.array(RecipeLineMutationDto).min(1, 'Minimal satu baris resep wajib diisi'),
+	lines: z.array(RecipeLineMutationDto).min(1, 'Add at least one recipe line'),
 })
 export type RecipeCreateDto = z.infer<typeof RecipeCreateDto>
 
@@ -74,7 +74,7 @@ export const RecipeUpdateDto = z.object({
 		.string()
 		.trim()
 		.regex(/^\d+(\.\d+)?$/u, 'Enter a positive decimal number'),
-	lines: z.array(RecipeLineMutationDto).min(1, 'Minimal satu baris resep wajib diisi'),
+	lines: z.array(RecipeLineMutationDto).min(1, 'Add at least one recipe line'),
 })
 export type RecipeUpdateDto = z.infer<typeof RecipeUpdateDto>
 
