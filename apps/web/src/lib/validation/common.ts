@@ -14,13 +14,20 @@ const email = z.email().max(255).toLowerCase()
 const username = z
 	.string()
 	.trim()
-	.min(3)
-	.max(30)
-	.regex(/^[a-zA-Z0-9_]+$/u, 'Nama pengguna hanya boleh berisi huruf, angka, dan garis bawah')
+	.min(3, 'Username must be at least 3 characters')
+	.max(30, 'Username must be at most 30 characters')
+	.regex(/^[a-zA-Z0-9_]+$/u, 'Username can only contain letters, numbers, and underscores')
 
-const password = z.string().min(8).max(100)
+const password = z
+	.string()
+	.min(8, 'Password must be at least 8 characters')
+	.max(100, 'Password must be at most 100 characters')
 
-const fullname = z.string().trim().min(3).max(100)
+const fullname = z
+	.string()
+	.trim()
+	.min(3, 'Full name must be at least 3 characters')
+	.max(100, 'Full name must be at most 100 characters')
 
 const RecordId = z.object({ id: zp.id })
 

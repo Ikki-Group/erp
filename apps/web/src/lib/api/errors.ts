@@ -75,28 +75,28 @@ export class ApiError<TData = unknown> extends Error {
 	get friendlyMessage(): string {
 		switch (this.status) {
 			case 400:
-				return 'Permintaan tidak valid.'
+				return 'The request is not valid. Try again.'
 			case 401:
-				return 'Sesi telah berakhir, silakan login kembali.'
+				return 'Your session has expired. Sign in again.'
 			case 403:
-				return 'Anda tidak memiliki izin untuk akses ini.'
+				return "You don't have permission to do this."
 			case 404:
-				return 'Data atau halaman tidak ditemukan.'
+				return 'We could not find that data or page.'
 			case 409:
-				return 'Data mengalami konflik, silakan muat ulang halaman.'
+				return 'This data changed while you were editing. Reload the page.'
 			case 422:
-				return 'Data yang Anda masukkan tidak sesuai validasi.'
+				return 'The data you entered is not valid.'
 			case 429:
-				return 'Terlalu banyak permintaan, silakan coba lagi sebentar.'
+				return 'Too many requests. Wait a moment and try again.'
 			case 500:
 			case 502:
 			case 503:
 			case 504:
-				return 'Terjadi kesalahan pada server kami.'
+				return 'Something went wrong on our side. Try again later.'
 			case undefined:
-				return 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.'
+				return 'Cannot reach the server. Check your internet connection.'
 			default:
-				return this.message || 'Terjadi kesalahan yang tidak terduga.'
+				return this.message || 'Something unexpected happened.'
 		}
 	}
 }
