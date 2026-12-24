@@ -13,7 +13,7 @@ Use the ref the owner gives. Otherwise review `origin/dev..HEAD` plus uncommitte
 
 ## 2. Find the intent
 
-In order: a path or issue the owner names; issue refs in commit messages (`gh issue view`); recent `WORKLOG.md` lines. If none exists, say "no spec found" and review standards and correctness only.
+In order: a path or issue the owner names; issue refs in commit messages (read the file under `.scratch/`, see `docs/agents/issue-tracker.md`); recent `WORKLOG.md` lines. If none exists, say "no spec found" and review standards and correctness only.
 
 ## 3. Load the rules for what changed
 

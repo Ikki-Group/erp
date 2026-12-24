@@ -7,7 +7,7 @@
 - `CONTEXT.md` — the domain model: the project's terminology, entities, and the relationships between them.
 - `docs/adr/` — Architectural Decision Records, one file per decision (`NNNN-short-title.md`).
 
-Neither exists yet; the `domain-modeling` skill creates them on first use.
+Both exist. The `domain-modeling` skill updates them as terms and decisions are sharpened.
 
 ## Consumer rules
 

@@ -54,4 +54,4 @@ CI (`.github/workflows/ci.yml`) runs on PRs and pushes to `dev`/`main`. A push t
 
 ## Issue tracker and triage
 
-Issues: GitHub (`Ikki-Group/erp`) via `gh`, see `docs/agents/issue-tracker.md`. Triage labels: `docs/agents/triage-labels.md`. Domain docs: `docs/agents/domain.md`.
+Issues and specs are local markdown files in `.scratch/` (gitignored; no GitHub Issues, no `gh issue`). See `docs/agents/issue-tracker.md`. Triage statuses: `docs/agents/triage-labels.md`. Domain docs: `docs/agents/domain.md`.

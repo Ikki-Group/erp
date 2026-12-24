@@ -1,8 +1,8 @@
 # Triage labels
 
-The `triage` skill moves issues through five canonical roles. This repo uses the default vocabulary — each label string equals its role name.
+The `triage` skill moves issues through five canonical roles. Issues are local markdown files (`issue-tracker.md`), so a role is recorded as the `Status:` line of the issue file. This repo uses the default vocabulary: each status string equals its role name.
 
-| Role             | Label string       | Meaning                                             |
+| Role             | `Status:` value    | Meaning                                             |
 | ---------------- | ------------------ | --------------------------------------------------- |
 | needs-triage     | `needs-triage`     | New, unreviewed; entry point to the queue.          |
 | needs-info       | `needs-info`       | Blocked awaiting clarification from the reporter.   |
@@ -10,4 +10,4 @@ The `triage` skill moves issues through five canonical roles. This repo uses the
 | ready-for-human  | `ready-for-human`  | Needs a human decision or action before proceeding. |
 | wontfix          | `wontfix`          | Closed without action; out of scope or rejected.    |
 
-If a label doesn't exist yet in GitHub, create it before applying: `gh label create <name>`.
+Set the status by editing the `Status:` line of the issue file. No labels need creating.
