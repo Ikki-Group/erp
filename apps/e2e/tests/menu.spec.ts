@@ -13,44 +13,44 @@ async function searchRow(page: import('@playwright/test').Page, placeholder: str
 /** Creates a category through the dialog on the menu page and waits for the toast. */
 async function createCategory(page: import('@playwright/test').Page, name: string) {
 	await page.goto('/master/menu')
-	await page.getByRole('button', { name: 'Tambah Kategori' }).click()
+	await page.getByRole('button', { name: 'Add category' }).click()
 
 	const dialog = page.getByRole('dialog')
-	await expect(dialog.getByText('Tambah Kategori')).toBeVisible()
-	await dialog.getByLabel('Nama Kategori').fill(name)
-	await dialog.getByRole('button', { name: 'Simpan' }).click()
+	await expect(dialog.getByText('Add category')).toBeVisible()
+	await dialog.getByLabel('Category name').fill(name)
+	await dialog.getByRole('button', { name: 'Save changes' }).click()
 
-	await expect(page.getByText('Kategori berhasil dibuat.')).toBeVisible()
+	await expect(page.getByText('Category created.')).toBeVisible()
 }
 
 /** Creates a menu item through its full-page form and waits for the toast. */
 async function createMenuItem(page: import('@playwright/test').Page, sku: string, name: string) {
 	await page.goto('/master/menu')
-	await page.getByRole('button', { name: 'Item Menu' }).click()
-	await expect(page.getByRole('heading', { name: 'Tambah Item Menu' })).toBeVisible()
+	await page.getByRole('button', { name: 'Add menu item' }).click()
+	await expect(page.getByRole('heading', { name: 'Add menu item' })).toBeVisible()
 
 	await page.getByLabel('SKU').fill(sku)
-	await page.getByLabel('Nama', { exact: true }).fill(name)
-	await page.getByLabel('Harga Dasar').fill('25000')
-	await page.getByRole('button', { name: 'Simpan' }).click()
+	await page.getByLabel('Name', { exact: true }).fill(name)
+	await page.getByLabel('Base price').fill('25000')
+	await page.getByRole('button', { name: 'Save changes' }).click()
 
-	await expect(page.getByText('Item menu berhasil dibuat.')).toBeVisible()
+	await expect(page.getByText('Menu item created.')).toBeVisible()
 }
 
 /** Creates a modifier group with two options through its full-page form. */
 async function createModifierGroup(page: import('@playwright/test').Page, name: string) {
 	await page.goto('/master/menu')
-	await page.getByRole('tab', { name: 'Grup Modifier' }).click()
-	await page.getByRole('button', { name: 'Tambah Grup Modifier' }).click()
-	await expect(page.getByRole('heading', { name: 'Tambah Grup Modifier' })).toBeVisible()
+	await page.getByRole('tab', { name: 'Modifier groups' }).click()
+	await page.getByRole('button', { name: 'Add modifier group' }).click()
+	await expect(page.getByRole('heading', { name: 'Add modifier group' })).toBeVisible()
 
-	await page.getByLabel('Nama Grup').fill(name)
-	await page.getByLabel('Nama', { exact: true }).first().fill('Reguler')
-	await page.getByRole('button', { name: 'Tambah Opsi' }).click()
-	await page.getByLabel('Nama', { exact: true }).nth(1).fill('Large')
-	await page.getByRole('button', { name: 'Simpan' }).click()
+	await page.getByLabel('Group name').fill(name)
+	await page.getByLabel('Name', { exact: true }).first().fill('Regular')
+	await page.getByRole('button', { name: 'Add option' }).click()
+	await page.getByLabel('Name', { exact: true }).nth(1).fill('Large')
+	await page.getByRole('button', { name: 'Save changes' }).click()
 
-	await expect(page.getByText('Grup modifier berhasil dibuat.')).toBeVisible()
+	await expect(page.getByText('Modifier group created.')).toBeVisible()
 }
 
 test.describe('Menu - Page Load & Location Guard', () => {
@@ -67,8 +67,8 @@ test.describe('Menu - Page Load & Location Guard', () => {
 		await login()
 		await page.goto('/master/menu')
 
-		await expect(page.getByRole('tab', { name: 'Item Menu' })).toBeVisible()
-		await expect(page.getByRole('tab', { name: 'Grup Modifier' })).toBeVisible()
+		await expect(page.getByRole('tab', { name: 'Menu items' })).toBeVisible()
+		await expect(page.getByRole('tab', { name: 'Modifier groups' })).toBeVisible()
 	})
 
 	/** Create actions are visible for the active tab */
@@ -76,11 +76,11 @@ test.describe('Menu - Page Load & Location Guard', () => {
 		await login()
 		await page.goto('/master/menu')
 
-		await expect(page.getByRole('button', { name: 'Item Menu' })).toBeVisible()
-		await expect(page.getByRole('button', { name: 'Tambah Kategori' })).toBeVisible()
+		await expect(page.getByRole('button', { name: 'Add menu item' })).toBeVisible()
+		await expect(page.getByRole('button', { name: 'Add category' })).toBeVisible()
 
-		await page.getByRole('tab', { name: 'Grup Modifier' }).click()
-		await expect(page.getByRole('button', { name: 'Tambah Grup Modifier' })).toBeVisible()
+		await page.getByRole('tab', { name: 'Modifier groups' }).click()
+		await expect(page.getByRole('button', { name: 'Add modifier group' })).toBeVisible()
 	})
 })
 
@@ -88,56 +88,56 @@ test.describe('Menu - Category CRUD', () => {
 	/** Create a new category */
 	test('can create a new category', async ({ page, login }) => {
 		await login()
-		const name = `Minuman E2E ${uniqueSuffix()}`
+		const name = `Drinks E2E ${uniqueSuffix()}`
 
 		await createCategory(page, name)
 
-		await expect(page.getByRole('button', { name: `Edit kategori ${name}` })).toBeVisible()
+		await expect(page.getByRole('button', { name: `Edit category ${name}` })).toBeVisible()
 	})
 
 	/** Edit an existing category */
 	test('can edit a category', async ({ page, login }) => {
 		await login()
-		const name = `Minuman E2E ${uniqueSuffix()}`
-		const updated = `Minuman Updated ${uniqueSuffix()}`
+		const name = `Drinks E2E ${uniqueSuffix()}`
+		const updated = `Drinks updated ${uniqueSuffix()}`
 
 		await createCategory(page, name)
-		await page.getByRole('button', { name: `Edit kategori ${name}` }).click()
+		await page.getByRole('button', { name: `Edit category ${name}` }).click()
 
 		const dialog = page.getByRole('dialog')
-		await expect(dialog.getByText('Ubah Kategori')).toBeVisible()
-		await dialog.getByLabel('Nama Kategori').fill(updated)
-		await dialog.getByRole('button', { name: 'Simpan' }).click()
+		await expect(dialog.getByText('Edit category')).toBeVisible()
+		await dialog.getByLabel('Category name').fill(updated)
+		await dialog.getByRole('button', { name: 'Save changes' }).click()
 
-		await expect(page.getByText('Kategori berhasil diperbarui.')).toBeVisible()
+		await expect(page.getByText('Category updated.')).toBeVisible()
 	})
 
 	/** Delete a category */
 	test('can delete a category', async ({ page, login }) => {
 		await login()
-		const name = `Minuman E2E ${uniqueSuffix()}`
+		const name = `Drinks E2E ${uniqueSuffix()}`
 
 		await createCategory(page, name)
-		await page.getByRole('button', { name: `Hapus kategori ${name}` }).click()
+		await page.getByRole('button', { name: `Delete category ${name}` }).click()
 
 		const dialog = page.getByRole('dialog')
-		await expect(dialog.getByText('Hapus kategori?')).toBeVisible()
-		await dialog.getByRole('button', { name: 'Hapus' }).click()
+		await expect(dialog.getByText('Delete category?')).toBeVisible()
+		await dialog.getByRole('button', { name: 'Delete' }).click()
 
-		await expect(page.getByText('Kategori berhasil dihapus.')).toBeVisible()
+		await expect(page.getByText('Category deleted.')).toBeVisible()
 	})
 })
 
 test.describe('Menu - Item CRUD', () => {
-	/** Menu Item button opens the full-page create form */
-	test('opens create page when clicking Item Menu button', async ({ page, login }) => {
+	/** Add menu item button opens the full-page create form */
+	test('opens create page when clicking Add menu item button', async ({ page, login }) => {
 		await login()
 		await page.goto('/master/menu')
 
-		await page.getByRole('button', { name: 'Item Menu' }).click()
+		await page.getByRole('button', { name: 'Add menu item' }).click()
 
 		await expect(page).toHaveURL(/\/master\/menu\/items\/new/)
-		await expect(page.getByRole('heading', { name: 'Tambah Item Menu' })).toBeVisible()
+		await expect(page.getByRole('heading', { name: 'Add menu item' })).toBeVisible()
 	})
 
 	/** Create a new menu item */
@@ -145,9 +145,9 @@ test.describe('Menu - Item CRUD', () => {
 		await login()
 		const sku = `MNU-E2E-${uniqueSuffix()}`
 
-		await createMenuItem(page, sku, 'Es Kopi E2E')
+		await createMenuItem(page, sku, 'Iced coffee E2E')
 
-		await searchRow(page, 'Cari item menu...', sku)
+		await searchRow(page, 'Search menu items...', sku)
 	})
 
 	/** Validation errors are shown for empty required fields */
@@ -155,46 +155,46 @@ test.describe('Menu - Item CRUD', () => {
 		await login()
 		await page.goto('/master/menu')
 
-		await page.getByRole('button', { name: 'Item Menu' }).click()
-		await page.getByRole('button', { name: 'Simpan' }).click()
+		await page.getByRole('button', { name: 'Add menu item' }).click()
+		await page.getByRole('button', { name: 'Save changes' }).click()
 
-		await expect(page.getByText('SKU wajib diisi')).toBeVisible()
-		await expect(page.getByText('Nama minimal 2 karakter')).toBeVisible()
+		await expect(page.getByText('Enter a SKU')).toBeVisible()
+		await expect(page.getByText('Enter at least 2 characters')).toBeVisible()
 	})
 
 	/** Edit a menu item via action menu */
 	test('can edit a menu item via action menu', async ({ page, login }) => {
 		await login()
 		const sku = `MNU-E2E-${uniqueSuffix()}`
-		await createMenuItem(page, sku, 'Es Kopi E2E')
+		await createMenuItem(page, sku, 'Iced coffee E2E')
 
-		const row = await searchRow(page, 'Cari item menu...', sku)
+		const row = await searchRow(page, 'Search menu items...', sku)
 		await row.getByRole('button', { name: 'Actions' }).click()
-		await page.getByRole('menuitem', { name: 'Ubah' }).click()
+		await page.getByRole('menuitem', { name: 'Edit' }).click()
 
-		await expect(page.getByRole('heading', { name: 'Ubah Item Menu' })).toBeVisible()
-		const nameField = page.getByLabel('Nama', { exact: true })
-		await nameField.fill('Es Kopi Updated')
-		await page.getByRole('button', { name: 'Simpan' }).click()
+		await expect(page.getByRole('heading', { name: 'Edit menu item' })).toBeVisible()
+		const nameField = page.getByLabel('Name', { exact: true })
+		await nameField.fill('Iced coffee updated')
+		await page.getByRole('button', { name: 'Save changes' }).click()
 
-		await expect(page.getByText('Item menu berhasil diperbarui.')).toBeVisible()
+		await expect(page.getByText('Menu item updated.')).toBeVisible()
 	})
 
 	/** Delete a menu item via action menu */
 	test('can delete a menu item via action menu', async ({ page, login }) => {
 		await login()
 		const sku = `MNU-E2E-${uniqueSuffix()}`
-		await createMenuItem(page, sku, 'Es Kopi E2E')
+		await createMenuItem(page, sku, 'Iced coffee E2E')
 
-		const row = await searchRow(page, 'Cari item menu...', sku)
+		const row = await searchRow(page, 'Search menu items...', sku)
 		await row.getByRole('button', { name: 'Actions' }).click()
-		await page.getByRole('menuitem', { name: 'Hapus' }).click()
+		await page.getByRole('menuitem', { name: 'Delete' }).click()
 
 		const dialog = page.getByRole('dialog')
-		await expect(dialog.getByText('Hapus item menu?')).toBeVisible()
-		await dialog.getByRole('button', { name: 'Hapus' }).click()
+		await expect(dialog.getByText('Delete menu item?')).toBeVisible()
+		await dialog.getByRole('button', { name: 'Delete' }).click()
 
-		await expect(page.getByText('Item menu berhasil dihapus.')).toBeVisible()
+		await expect(page.getByText('Menu item deleted.')).toBeVisible()
 	})
 })
 
@@ -204,53 +204,53 @@ test.describe('Menu - Modifier Group CRUD', () => {
 		await login()
 		await page.goto('/master/menu')
 
-		await page.getByRole('tab', { name: 'Grup Modifier' }).click()
+		await page.getByRole('tab', { name: 'Modifier groups' }).click()
 
-		await expect(page.getByRole('heading', { name: 'Grup Modifier' })).toBeVisible()
+		await expect(page.getByRole('heading', { name: 'Modifier groups' })).toBeVisible()
 	})
 
 	/** Create a modifier group with options */
 	test('can create a modifier group with options', async ({ page, login }) => {
 		await login()
-		const name = `Level Gula E2E ${uniqueSuffix()}`
+		const name = `Sugar level E2E ${uniqueSuffix()}`
 
 		await createModifierGroup(page, name)
 
-		await searchRow(page, 'Cari modifier group...', name)
+		await searchRow(page, 'Search modifier groups...', name)
 	})
 
 	/** Edit a modifier group */
 	test('can edit a modifier group', async ({ page, login }) => {
 		await login()
-		const name = `Level Gula E2E ${uniqueSuffix()}`
-		const updated = `Level Gula Updated ${uniqueSuffix()}`
+		const name = `Sugar level E2E ${uniqueSuffix()}`
+		const updated = `Sugar level updated ${uniqueSuffix()}`
 		await createModifierGroup(page, name)
 
-		const row = await searchRow(page, 'Cari modifier group...', name)
+		const row = await searchRow(page, 'Search modifier groups...', name)
 		await row.getByRole('button', { name: 'Actions' }).click()
-		await page.getByRole('menuitem', { name: 'Ubah' }).click()
+		await page.getByRole('menuitem', { name: 'Edit' }).click()
 
-		await expect(page.getByRole('heading', { name: 'Ubah Grup Modifier' })).toBeVisible()
-		await page.getByLabel('Nama Grup').fill(updated)
-		await page.getByRole('button', { name: 'Simpan' }).click()
+		await expect(page.getByRole('heading', { name: 'Edit modifier group' })).toBeVisible()
+		await page.getByLabel('Group name').fill(updated)
+		await page.getByRole('button', { name: 'Save changes' }).click()
 
-		await expect(page.getByText('Grup modifier berhasil diperbarui.')).toBeVisible()
+		await expect(page.getByText('Modifier group updated.')).toBeVisible()
 	})
 
 	/** Delete a modifier group */
 	test('can delete a modifier group', async ({ page, login }) => {
 		await login()
-		const name = `Level Gula E2E ${uniqueSuffix()}`
+		const name = `Sugar level E2E ${uniqueSuffix()}`
 		await createModifierGroup(page, name)
 
-		const row = await searchRow(page, 'Cari modifier group...', name)
+		const row = await searchRow(page, 'Search modifier groups...', name)
 		await row.getByRole('button', { name: 'Actions' }).click()
-		await page.getByRole('menuitem', { name: 'Hapus' }).click()
+		await page.getByRole('menuitem', { name: 'Delete' }).click()
 
 		const dialog = page.getByRole('dialog')
-		await expect(dialog.getByText('Hapus modifier group?')).toBeVisible()
-		await dialog.getByRole('button', { name: 'Hapus' }).click()
+		await expect(dialog.getByText('Delete modifier group?')).toBeVisible()
+		await dialog.getByRole('button', { name: 'Delete' }).click()
 
-		await expect(page.getByText('Grup modifier berhasil dihapus.')).toBeVisible()
+		await expect(page.getByText('Modifier group deleted.')).toBeVisible()
 	})
 })
