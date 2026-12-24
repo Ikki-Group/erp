@@ -38,6 +38,7 @@ describe('stock balance cache', () => {
 		const service = new StockService(
 			repo as unknown as IStockRepo,
 			createCache(),
+			// oxlint-disable-next-line typescript/no-unsafe-class-instance-assignment -- unused on the balance read path.
 			{} as AssignmentService,
 		)
 		const query = { materialId: 1, locationId: 1 }

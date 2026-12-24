@@ -56,8 +56,7 @@ export async function uomIds(token: string): Promise<Record<UomCode, number>> {
 	for (const code of ['kg', 'g', 'L', 'ml', 'pcs'] as const) {
 		if (ids[code] === undefined) throw new Error(`Seeded UoM "${code}" not found`)
 	}
-	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- presence checked above
-	return ids as Record<UomCode, number>
+	return ids
 }
 
 export async function createLocation(

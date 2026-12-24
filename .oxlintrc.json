@@ -13,6 +13,7 @@
 		"nursery": "off"
 	},
 	"rules": {
+		"no-unused-vars": ["error", { "ignoreRestSiblings": true, "argsIgnorePattern": "^_" }],
 		"import/no-cycle": "error",
 		// "unicorn/no-empty-file": "off",
 		// "unicorn/prefer-top-level-await": "off"
@@ -84,7 +85,17 @@
 				"react/no-object-type-as-default-prop": "off",
 				"oxc/no-accumulating-spread": "off",
 				"promise/always-return": "off",
-				"no-underscore-dangle": "off"
+				"no-underscore-dangle": "off",
+				// Vendored (shadcn, reui): React Compiler checks from oxlint 1.99 are not ours to fix.
+				"react/exhaustive-effect-dependencies": "off",
+				"react/immutability": "off",
+				"react/incompatible-library": "off",
+				"react/memo-dependencies": "off",
+				"react/refs": "off",
+				"react/set-state-in-effect": "off",
+				"react/use-memo": "off",
+				"react/purity": "off",
+				"react/globals": "off"
 			}
 		},
 		{

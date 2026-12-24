@@ -74,8 +74,7 @@ describe('unit of work retry', () => {
 			attempts++
 			throw new Error('Failed query', { cause: pgError('40001') })
 		})
-		expect(run).rejects.toThrow()
-		await run.catch(() => {})
+		await expect(run).rejects.toThrow()
 		expect(attempts).toBe(3)
 	})
 
