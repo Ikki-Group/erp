@@ -52,8 +52,8 @@ function LocationDetailRoute() {
 	if (!canRead) {
 		return (
 			<PageError
-				title="Akses ditolak"
-				message="Anda tidak memiliki izin untuk melihat detail lokasi."
+				title="Access denied"
+				message="You need permission to view location details."
 			/>
 		)
 	}
@@ -65,14 +65,14 @@ function LocationDetailRoute() {
 			notFound={
 				<div className="flex h-96 flex-col items-center justify-center gap-4">
 					<MapPinIcon className="size-12 text-muted-foreground" />
-					<p className="text-muted-foreground">Lokasi tidak ditemukan</p>
+					<p className="text-muted-foreground">Location not found</p>
 					<Button
 						variant="outline"
 						size="sm"
 						onClick={() => navigate({ to: '/settings/locations' })}
 					>
 						<ArrowLeftIcon />
-						Kembali ke Lokasi
+						Back to locations
 					</Button>
 				</div>
 			}
@@ -83,7 +83,7 @@ function LocationDetailRoute() {
 }
 
 function renderLocationError(_error: Error, retry: () => void) {
-	return <PageError title="Gagal memuat lokasi" onRetry={retry} />
+	return <PageError title="Could not load location" onRetry={retry} />
 }
 
 function LocationDetail({ location }: { location: LocationDto }) {
@@ -97,7 +97,7 @@ function LocationDetail({ location }: { location: LocationDto }) {
 			description={`Code: ${location.code}`}
 			status={
 				<StatusBadge variant={location.isActive ? 'success' : 'default'}>
-					{location.isActive ? 'Aktif' : 'Nonaktif'}
+					{location.isActive ? 'Active' : 'Inactive'}
 				</StatusBadge>
 			}
 			actions={
@@ -108,7 +108,7 @@ function LocationDetail({ location }: { location: LocationDto }) {
 						onClick={() => navigate({ to: '/settings/locations' })}
 					>
 						<ArrowLeftIcon />
-						Kembali
+						Back
 					</Button>
 					{deletion.canDelete && (
 						<Button
@@ -118,7 +118,7 @@ function LocationDetail({ location }: { location: LocationDto }) {
 							onClick={() => void deletion.run(location)}
 						>
 							<TrashIcon />
-							Nonaktifkan
+							Deactivate
 						</Button>
 					)}
 					{canEdit && (
@@ -132,23 +132,23 @@ function LocationDetail({ location }: { location: LocationDto }) {
 							}
 						>
 							<PencilIcon />
-							Ubah
+							Edit
 						</Button>
 					)}
 				</div>
 			}
 		>
-			<DetailSection title="Detail Lokasi">
+			<DetailSection title="Location details">
 				<DetailList
 					items={[
 						{
-							label: 'Tipe',
+							label: 'Type',
 							value:
 								LOCATION_TYPE_OPTIONS.find((option) => option.value === location.type)?.label ??
 								location.type,
 						},
-						{ label: 'Alamat', value: location.address || '-' },
-						{ label: 'Telepon', value: location.phone || '-' },
+						{ label: 'Address', value: location.address || '-' },
+						{ label: 'Phone', value: location.phone || '-' },
 					]}
 					columns={2}
 				/>
@@ -178,7 +178,7 @@ function AssignedUsersSection({
 
 	return (
 		<DetailSection
-			title="Pengguna Ditugaskan"
+			title="Assigned users"
 			actions={
 				canAssign ? (
 					<Button
@@ -187,7 +187,7 @@ function AssignedUsersSection({
 						onClick={() => void assignUserToLocation({ id: locationId, name: locationName })}
 					>
 						<PlusIcon />
-						Tambah pengguna
+						Add user
 					</Button>
 				) : undefined
 			}
@@ -195,10 +195,9 @@ function AssignedUsersSection({
 			{canReadUsers ? (
 				<AssignedUsersTable key={locationId} locationId={locationId} />
 			) : (
-				<InlineAlert variant="info" title="Pengguna yang ditugaskan tidak tersedia">
+				<InlineAlert variant="info" title="Assigned users unavailable">
 					<p>
-						Anda memerlukan izin melihat pengguna dan peran untuk melihat siapa yang ditugaskan di
-						sini.
+						You need permission to view users and roles to see who is assigned here.
 					</p>
 				</InlineAlert>
 			)}
@@ -233,7 +232,7 @@ function AssignedUsersTable({ locationId }: { locationId: number }) {
 		<TableToolbar
 			searchValue={list.globalFilter}
 			onSearchChange={(q) => list.setFilters({ q: q.trim() || undefined })}
-			searchPlaceholder="Cari pengguna yang ditugaskan..."
+			searchPlaceholder="Search assigned users..."
 			filters={[
 				{
 					key: 'isActive',
@@ -241,7 +240,7 @@ function AssignedUsersTable({ locationId }: { locationId: number }) {
 					value: search.isActive === undefined ? undefined : String(search.isActive),
 					onChange: (value) => list.setFilters({ isActive: parseLocationStaffStatus(value) }),
 					options: LOCATION_STAFF_STATUS_OPTIONS,
-					allLabel: 'Semua Status',
+					allLabel: 'All statuses',
 				},
 			]}
 		/>
@@ -251,7 +250,7 @@ function AssignedUsersTable({ locationId }: { locationId: number }) {
 		return (
 			<div className="space-y-4">
 				{toolbar}
-				<PageError title="Gagal memuat pengguna yang ditugaskan" onRetry={list.retry} />
+				<PageError title="Could not load assigned users" onRetry={list.retry} />
 			</div>
 		)
 	}
@@ -259,8 +258,8 @@ function AssignedUsersTable({ locationId }: { locationId: number }) {
 	return (
 		<div className="min-w-0 space-y-4" aria-busy={list.isRefreshing}>
 			{list.state === 'refresh-error' && (
-				<InlineAlert variant="warning" title="Gagal memuat ulang pengguna yang ditugaskan">
-					<p>Menampilkan hasil terakhir yang dimuat.</p>
+				<InlineAlert variant="warning" title="Could not reload assigned users">
+					<p>Showing the last results that loaded.</p>
 					<Button
 						type="button"
 						variant="outline"
@@ -268,7 +267,7 @@ function AssignedUsersTable({ locationId }: { locationId: number }) {
 						disabled={list.isRefreshing}
 						onClick={list.retry}
 					>
-						Muat ulang
+						Reload
 					</Button>
 				</InlineAlert>
 			)}
@@ -278,8 +277,8 @@ function AssignedUsersTable({ locationId }: { locationId: number }) {
 				isLoading={list.state === 'initial-loading'}
 				emptyMessage={
 					list.state === 'record-empty'
-						? 'Belum ada pengguna yang ditugaskan ke lokasi ini.'
-						: 'Tidak ada pengguna yang ditugaskan yang cocok dengan pencarian Anda.'
+						? 'No users are assigned to this location yet.'
+						: 'No assigned users match your search.'
 				}
 				toolbar={toolbar}
 			/>

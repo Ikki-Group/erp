@@ -9,17 +9,17 @@ test.describe('Company Settings - View & Edit', () => {
 		await login()
 		await page.goto('/settings/company')
 
-		await expect(page.getByText('Ringkasan perusahaan')).toBeVisible()
-		await expect(page.getByRole('heading', { name: 'Profil perusahaan' })).toBeVisible()
-		await expect(page.getByRole('heading', { name: 'Lokasi Usaha' })).toBeVisible()
+		await expect(page.getByText('Company overview')).toBeVisible()
+		await expect(page.getByRole('heading', { name: 'Company profile' })).toBeVisible()
+		await expect(page.getByRole('heading', { name: 'Business locations' })).toBeVisible()
 	})
 
 	/** Edit action is visible for authorized user */
-	test('shows Ubah button for authorized user', async ({ page, login }) => {
+	test('shows Edit button for authorized user', async ({ page, login }) => {
 		await login()
 		await page.goto('/settings/company')
 
-		await expect(page.getByRole('button', { name: 'Ubah' })).toBeVisible()
+		await expect(page.getByRole('button', { name: 'Edit' })).toBeVisible()
 	})
 
 	/** Edit form sections are rendered */
@@ -27,9 +27,9 @@ test.describe('Company Settings - View & Edit', () => {
 		await login()
 		await page.goto('/settings/company/edit')
 
-		await expect(page.getByRole('heading', { name: 'Info Perusahaan' })).toBeVisible()
-		await expect(page.getByRole('heading', { name: 'Pajak & Mata Uang' })).toBeVisible()
-		await expect(page.getByRole('heading', { name: 'Struk' })).toBeVisible()
+		await expect(page.getByRole('heading', { name: 'Company info' })).toBeVisible()
+		await expect(page.getByRole('heading', { name: 'Tax and currency' })).toBeVisible()
+		await expect(page.getByRole('heading', { name: 'Receipt' })).toBeVisible()
 	})
 
 	/** Can fill and save company settings */
@@ -37,9 +37,9 @@ test.describe('Company Settings - View & Edit', () => {
 		await login()
 		await page.goto('/settings/company/edit')
 
-		await expect(page.getByLabel('Nama Perusahaan')).toBeVisible()
+		await expect(page.getByLabel('Company name')).toBeVisible()
 
-		const nameField = page.getByLabel('Nama Perusahaan')
+		const nameField = page.getByLabel('Company name')
 		await nameField.clear()
 		await nameField.fill(COMPANY_NAME)
 
@@ -47,13 +47,13 @@ test.describe('Company Settings - View & Edit', () => {
 		await emailField.clear()
 		await emailField.fill('test@ikki.id')
 
-		const taxRateField = page.getByLabel(/tarif pajak/iu)
+		const taxRateField = page.getByLabel(/tax rate/iu)
 		await taxRateField.clear()
 		await taxRateField.fill('11')
 
-		await page.getByRole('button', { name: 'Simpan Perubahan' }).click()
+		await page.getByRole('button', { name: 'Save changes' }).click()
 
-		await expect(page.getByText('Pengaturan perusahaan berhasil diperbarui.')).toBeVisible()
+		await expect(page.getByText('Company settings updated.')).toBeVisible()
 		await expect(page).toHaveURL(/\/settings\/company$/u)
 	})
 
@@ -62,21 +62,21 @@ test.describe('Company Settings - View & Edit', () => {
 		await login()
 		await page.goto('/settings/company/edit')
 
-		await expect(page.getByLabel('Nama Perusahaan')).toBeVisible()
+		await expect(page.getByLabel('Company name')).toBeVisible()
 
-		const nameField = page.getByLabel('Nama Perusahaan')
+		const nameField = page.getByLabel('Company name')
 		await nameField.clear()
 		await nameField.fill(COMPANY_NAME)
 
-		await page.getByRole('button', { name: 'Simpan Perubahan' }).click()
-		await expect(page.getByText('Pengaturan perusahaan berhasil diperbarui.')).toBeVisible()
+		await page.getByRole('button', { name: 'Save changes' }).click()
+		await expect(page.getByText('Company settings updated.')).toBeVisible()
 
 		await page.reload()
 
 		// Saving returns to the overview; reopen the edit form to check the stored value.
-		await page.getByRole('button', { name: 'Ubah' }).click()
+		await page.getByRole('button', { name: 'Edit' }).click()
 		await expect(page).toHaveURL(/\/settings\/company\/edit$/u)
-		await expect(page.getByLabel('Nama Perusahaan')).toHaveValue(COMPANY_NAME)
+		await expect(page.getByLabel('Company name')).toHaveValue(COMPANY_NAME)
 	})
 
 	/** Validation prevents saving a negative tax rate */
@@ -84,18 +84,18 @@ test.describe('Company Settings - View & Edit', () => {
 		await login()
 		await page.goto('/settings/company/edit')
 
-		await expect(page.getByLabel('Nama Perusahaan')).toBeVisible()
+		await expect(page.getByLabel('Company name')).toBeVisible()
 
-		const nameField = page.getByLabel('Nama Perusahaan')
+		const nameField = page.getByLabel('Company name')
 		await nameField.clear()
 		await nameField.fill('PT. Valid Name')
 
-		const taxRateField = page.getByLabel(/tarif pajak/iu)
+		const taxRateField = page.getByLabel(/tax rate/iu)
 		await taxRateField.clear()
 		await taxRateField.fill('-5')
 		await nameField.click()
 
-		await expect(page.getByText(/harus berupa angka desimal positif/iu)).toBeVisible()
+		await expect(page.getByText(/positive number/iu)).toBeVisible()
 
 		await expect(page).toHaveURL(/\/settings\/company\/edit$/u)
 	})

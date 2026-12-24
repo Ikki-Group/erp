@@ -67,7 +67,7 @@ function LocationsPage() {
 				// oxlint-disable-next-line react/no-unstable-nested-components
 				getItems: (location) => [
 					canEdit && {
-						label: 'Ubah',
+						label: 'Edit',
 						icon: <EditIcon />,
 						onClick: () =>
 							navigate({
@@ -77,14 +77,14 @@ function LocationsPage() {
 					},
 					canReactivate &&
 						!location.isActive && {
-							label: 'Aktifkan kembali',
+							label: 'Reactivate',
 							icon: <RotateCcwIcon />,
 							onClick: () => handleReactivate(location),
 							disabled: reactivating,
 						},
 					canDelete &&
 						location.isActive && {
-							label: 'Nonaktifkan',
+							label: 'Deactivate',
 							icon: <TrashIcon />,
 							onClick: () => handleDelete(location),
 							variant: 'destructive' as const,
@@ -118,22 +118,22 @@ function LocationsPage() {
 
 	return (
 		<EntityListPage
-			title="Lokasi"
-			description="Kelola toko dan gudang."
+			title="Locations"
+			description="Manage stores and warehouses."
 			list={list}
 			createAction={
 				canCreate && (
 					<Button onClick={() => navigate({ to: '/settings/locations/new' })}>
 						<PlusIcon />
-						Tambah Lokasi
+						Create location
 					</Button>
 				)
 			}
 			emptyState={{
-				title: 'Belum ada lokasi',
-				description: 'Tambahkan toko atau gudang untuk digunakan tim Anda.',
+				title: 'No locations yet',
+				description: 'Add a store or warehouse for your team to use.',
 			}}
-			emptyMessage="Tidak ada lokasi yang cocok dengan filter Anda."
+			emptyMessage="No locations match your filters."
 			onRowClick={(location) =>
 				navigate({
 					to: '/settings/locations/$locationId',
@@ -144,16 +144,16 @@ function LocationsPage() {
 				<TableToolbar
 					searchValue={list.globalFilter}
 					onSearchChange={(q) => list.setFilters({ q: q.trim() || undefined })}
-					searchPlaceholder="Cari lokasi..."
+					searchPlaceholder="Search locations..."
 					filters={[
 						{
 							key: 'type',
-							label: 'Tipe',
+							label: 'Type',
 							value: search.type,
 							onChange: (value) =>
 								list.setFilters({ type: value ? LocationTypeEnum.parse(value) : undefined }),
 							options: LOCATION_TYPE_OPTIONS,
-							allLabel: 'Semua tipe',
+							allLabel: 'All types',
 						},
 						{
 							key: 'isActive',
@@ -161,7 +161,7 @@ function LocationsPage() {
 							value: search.isActive === undefined ? undefined : String(search.isActive),
 							onChange: (value) => list.setFilters({ isActive: parseLocationStatus(value) }),
 							options: LOCATION_STATUS_OPTIONS,
-							allLabel: 'Semua status',
+							allLabel: 'All statuses',
 						},
 					]}
 				/>

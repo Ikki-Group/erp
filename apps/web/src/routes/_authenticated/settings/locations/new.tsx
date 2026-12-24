@@ -20,11 +20,11 @@ function NewLocationPage() {
 	return (
 		<EntityEditorPage
 			aside={locationFormAside}
-			title="Lokasi Baru"
-			description="Tambahkan lokasi toko atau gudang baru."
+			title="New location"
+			description="Add a new store or warehouse location."
 			form={form}
 			className="max-w-5xl"
-			submitLabel="Buat Lokasi"
+			submitLabel="Create location"
 			onCancel={onDone}
 		>
 			<LocationFormFields form={form} />

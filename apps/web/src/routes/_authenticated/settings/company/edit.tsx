@@ -17,8 +17,8 @@ export const Route = createFileRoute('/_authenticated/settings/company/edit')({
 })
 
 const COMPANY_NOT_FOUND = {
-	title: 'Pengaturan perusahaan tidak ditemukan',
-	message: 'Ruang kerja ini belum memiliki profil perusahaan untuk diubah.',
+	title: 'Company settings not found',
+	message: 'This workspace does not have a company profile to edit yet.',
 }
 
 function CompanySettingsPage() {
@@ -31,8 +31,8 @@ function CompanySettingsPage() {
 	if (!canRead) {
 		return (
 			<PageError
-				title="Tidak ada akses"
-				message="Anda tidak memiliki izin untuk melihat pengaturan perusahaan."
+				title="No access"
+				message="You need permission to view company settings."
 			/>
 		)
 	}
@@ -54,8 +54,8 @@ function renderCompanyError(error: Error, retry: () => void) {
 	const missing = isApiError(error) && error.isNotFound
 	return (
 		<PageError
-			title={missing ? COMPANY_NOT_FOUND.title : 'Gagal memuat pengaturan perusahaan'}
-			message={missing ? COMPANY_NOT_FOUND.message : 'Coba muat profil perusahaan lagi.'}
+			title={missing ? COMPANY_NOT_FOUND.title : 'Could not load company settings'}
+			message={missing ? COMPANY_NOT_FOUND.message : 'Try loading the company profile again.'}
 			onRetry={retry}
 		/>
 	)
@@ -77,16 +77,16 @@ function CompanySettingsForm({
 
 	return (
 		<EntityEditorPage
-			title="Pengaturan Perusahaan"
-			description="Kelola profil perusahaan dan konfigurasi pajak Anda."
+			title="Company settings"
+			description="Manage your company profile and tax settings."
 			form={form}
-			submitLabel="Simpan Perubahan"
+			submitLabel="Save changes"
 			onCancel={() => window.history.back()}
 			readOnly={!canWrite}
 			actions={
 				!canWrite ? (
 					<p className="text-xs text-muted-foreground">
-						Anda tidak memiliki izin untuk mengubah pengaturan perusahaan.
+						You need permission to change company settings.
 					</p>
 				) : undefined
 			}

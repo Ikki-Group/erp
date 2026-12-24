@@ -42,8 +42,8 @@ function CompanyOverviewPage() {
 	if (!canRead) {
 		return (
 			<PageError
-				title="Tidak ada akses"
-				message="Anda tidak memiliki izin untuk melihat perusahaan."
+				title="No access"
+				message="You need permission to view the company."
 			/>
 		)
 	}
@@ -53,10 +53,10 @@ function CompanyOverviewPage() {
 			{(settings) => (
 				<DetailPage
 					title={settings.data.name}
-					description="Ringkasan perusahaan"
+					description="Company overview"
 					actions={canUpdate ? <EditButton /> : undefined}
 				>
-					<DetailSection title="Profil perusahaan">
+					<DetailSection title="Company profile">
 						<ProfileDetails settings={settings.data} />
 					</DetailSection>
 					<DetailBoundary query={overviewQuery} error={renderError}>
@@ -74,7 +74,7 @@ function CompanyOverviewPage() {
 }
 
 function renderError(_error: Error, retry: () => void) {
-	return <PageError title="Gagal memuat ringkasan perusahaan" onRetry={retry} />
+	return <PageError title="Could not load company overview" onRetry={retry} />
 }
 
 function EditButton() {
@@ -82,7 +82,7 @@ function EditButton() {
 	return (
 		<Button onClick={() => navigate({ to: '/settings/company/edit' })}>
 			<PencilIcon />
-			Ubah
+			Edit
 		</Button>
 	)
 }
@@ -92,13 +92,13 @@ function ProfileDetails({ settings }: { settings: CompanySettingsDto }) {
 		<DetailList
 			columns={3}
 			items={[
-				{ label: 'Nama', value: <span className="font-medium">{settings.name}</span> },
+				{ label: 'Name', value: <span className="font-medium">{settings.name}</span> },
 				{
-					label: 'Alamat',
+					label: 'Address',
 					value: settings.address || <span className="text-muted-foreground">—</span>,
 				},
 				{
-					label: 'Telepon',
+					label: 'Phone',
 					value: settings.phone || <span className="text-muted-foreground">—</span>,
 				},
 				{
@@ -106,13 +106,13 @@ function ProfileDetails({ settings }: { settings: CompanySettingsDto }) {
 					value: settings.email || <span className="text-muted-foreground">—</span>,
 				},
 				{
-					label: 'NPWP',
+					label: 'Tax ID',
 					value: settings.taxId || <span className="text-muted-foreground">—</span>,
 				},
-				{ label: 'Tarif pajak', value: `${settings.taxRate}%` },
-				{ label: 'Mata uang', value: `${settings.currencyCode} (${settings.currencySymbol})` },
+				{ label: 'Tax rate', value: `${settings.taxRate}%` },
+				{ label: 'Currency', value: `${settings.currencyCode} (${settings.currencySymbol})` },
 				{
-					label: 'Footer struk',
+					label: 'Receipt footer',
 					value: settings.receiptFooter || <span className="text-muted-foreground">—</span>,
 				},
 			]}
@@ -133,29 +133,29 @@ function OverviewBody({
 		<>
 			<StatGrid>
 				<StatCard
-					title="Lokasi"
+					title="Locations"
 					value={locations.total}
-					description={`${plural(locations.stores, 'toko')}, ${plural(locations.warehouses, 'gudang')}, ${locations.inactive} nonaktif`}
+					description={`${plural(locations.stores, 'store')}, ${plural(locations.warehouses, 'warehouse')}, ${locations.inactive} inactive`}
 					icon={<Building2Icon />}
 				/>
 				{people && (
 					<>
 						<StatCard
-							title="Orang"
+							title="People"
 							value={people.activeUsers}
-							description={`Pengguna aktif, ${people.inactiveUsers} nonaktif`}
+							description={`Active users, ${people.inactiveUsers} inactive`}
 							icon={<UserCheckIcon />}
 							onClick={() => navigate({ to: '/settings/access-control', search: { tab: 'users' } })}
 						/>
 						<StatCard
-							title="Tanpa akses"
+							title="No access"
 							value={people.usersWithoutAccess}
-							description="Pengguna aktif tanpa penugasan"
+							description="Active users with no assignment"
 							icon={<UserXIcon />}
 							tone={people.usersWithoutAccess > 0 ? 'warning' : 'default'}
 						/>
 						<StatCard
-							title="Peran"
+							title="Roles"
 							value={people.roles}
 							icon={<ShieldIcon />}
 							onClick={() => navigate({ to: '/settings/access-control', search: { tab: 'roles' } })}
@@ -163,7 +163,7 @@ function OverviewBody({
 					</>
 				)}
 			</StatGrid>
-			<DetailSection title="Lokasi Usaha" description={`Hari bisnis ${overview.businessDate}`}>
+			<DetailSection title="Business locations" description={`Business day ${overview.businessDate}`}>
 				<ul className="space-y-3">
 					{overview.sites.map((site) => (
 						<SiteRow key={site.id} site={site} currencySymbol={currencySymbol} />
@@ -175,7 +175,7 @@ function OverviewBody({
 }
 
 function plural(count: number, noun: string): string {
-	return `${count} ${noun}`
+	return `${count} ${noun}${count === 1 ? '' : 's'}`
 }
 
 function SiteRow({
@@ -196,19 +196,19 @@ function SiteRow({
 					{site.name}
 				</Link>
 				<span className="text-xs text-muted-foreground">{site.code}</span>
-				<StatusBadge variant="outline">{site.type === 'store' ? 'Toko' : 'Gudang'}</StatusBadge>
-				{!site.isActive && <StatusBadge>Nonaktif</StatusBadge>}
+				<StatusBadge variant="outline">{site.type === 'store' ? 'Store' : 'Warehouse'}</StatusBadge>
+				{!site.isActive && <StatusBadge>Inactive</StatusBadge>}
 			</div>
 			<div className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4 lg:grid-cols-8">
-				<Metric label="Staf" value={site.staff} />
-				<Metric label="Dalam perjalanan" value={site.transfersInTransit} />
-				<Metric label="Penerimaan draf" value={site.draftReceivings} />
-				<Metric label="Opname terbuka" value={site.openOpnames} />
-				<Metric label="Stok menipis" value={site.lowStock} warn={site.lowStock > 0} />
-				<Metric label="Shift terbuka" value={site.openShifts} />
-				<Metric label="Pesanan hari ini" value={site.salesToday.orders} />
+				<Metric label="Staff" value={site.staff} />
+				<Metric label="In transit" value={site.transfersInTransit} />
+				<Metric label="Draft goods receipts" value={site.draftReceivings} />
+				<Metric label="Open stock counts" value={site.openOpnames} />
+				<Metric label="Low stock" value={site.lowStock} warn={site.lowStock > 0} />
+				<Metric label="Open shifts" value={site.openShifts} />
+				<Metric label="Orders today" value={site.salesToday.orders} />
 				<Metric
-					label="Pendapatan hari ini"
+					label="Revenue today"
 					value={<CurrencyDisplay value={site.salesToday.revenue} currency={currencySymbol} />}
 				/>
 			</div>
