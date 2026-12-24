@@ -9,7 +9,7 @@ import { getLogger } from '@/infra/logger/index.ts'
 import { sessionStore } from '@/infra/session/index.ts'
 import { getAuthAccessMap, invalidateAuthCache } from '@/shared/auth/access-cache.ts'
 import type { AuthContext } from '@/shared/auth/permission.ts'
-import type { SessionData } from '@/shared/auth/session.port.ts'
+import type { SessionData, SessionLookup } from '@/shared/auth/session.port.ts'
 import {
 	OWNER_ROLE_CODE,
 	AUTH_CACHE_TTL_SECONDS,
@@ -17,17 +17,19 @@ import {
 } from '@/shared/config/index.ts'
 import { ForbiddenError, UnauthorizedError } from '@/shared/errors/http-error.ts'
 
-import { SessionRepo } from '@/modules/auth/session/session.repo.ts'
-
 const LOCATION_ID_HEADER = 'x-location-id'
 
 const logger = getLogger(['auth', 'session'])
 
-// The plugin avoids depending on the `auth` module's service/route layer (that
-// would cycle back here); it only reaches for the leaf `SessionRepo` class,
-// mirroring how `loadAccessMap` below queries IAM tables directly instead of
-// going through the `iam` module.
-const sessionRepo = new SessionRepo(db)
+// The composition root (app.ts) supplies the DB-backed lookup, so this layer imports nothing from modules/.
+let sessionLookup: SessionLookup | undefined
+export function configureSessionLookup(lookup: SessionLookup): void {
+	sessionLookup = lookup
+}
+function requireSessionLookup(): SessionLookup {
+	if (!sessionLookup) throw new Error('Session lookup is not configured')
+	return sessionLookup
+}
 
 interface AccessMap {
 	userName: string
@@ -109,7 +111,7 @@ async function resolveSession(sessionId: string): Promise<SessionData> {
 	const cached = await sessionStore.get(sessionId)
 	if (cached) return cached
 
-	const row = await sessionRepo.findById(sessionId)
+	const row = await requireSessionLookup().findById(sessionId)
 	const isValid = row !== undefined && row.revokedAt === null && row.expiresAt > new Date()
 	if (!row || !isValid) {
 		throw new UnauthorizedError('Session expired or invalid', { code: 'SESSION_EXPIRED' })
@@ -129,7 +131,7 @@ async function touchLastSeen(sessionId: string): Promise<void> {
 	await cacheClient.getOrSet({
 		key: `auth:session:lastseen:${sessionId}`,
 		factory: async () => {
-			await sessionRepo.touchLastSeen(sessionId)
+			await requireSessionLookup().touchLastSeen(sessionId)
 			return true
 		},
 		ttl: `${SESSION_LAST_SEEN_THROTTLE_SECONDS}s`,

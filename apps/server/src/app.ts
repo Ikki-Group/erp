@@ -5,10 +5,11 @@ import { auditPort } from './infra/audit/audit.drizzle.ts'
 import { cache as cacheClient, cachePort } from './infra/cache/index.ts'
 import { pool } from './infra/database/client.ts'
 import { db, uow } from './infra/database/index.ts'
+import { numberingPort } from './infra/numbering/index.ts'
 import { otelPlugin } from './infra/otel/otel.ts'
 import { sessionStore } from './infra/session/index.ts'
 import { auditModule } from './modules/audit/index.ts'
-import { authModule } from './modules/auth/index.ts'
+import { authModule, SessionRepo } from './modules/auth/index.ts'
 import { companyModule } from './modules/company/index.ts'
 import { iamModule } from './modules/iam/index.ts'
 import { inventoryModule } from './modules/inventory/index.ts'
@@ -22,6 +23,7 @@ import { recipeModule } from './modules/recipe/index.ts'
 import { supplierModule } from './modules/supplier/index.ts'
 import { uomModule } from './modules/uom/index.ts'
 import { openapiPlugin } from './server/openapi.ts'
+import { configureSessionLookup } from './server/plugins/auth.plugin.ts'
 import { errorPlugin } from './server/plugins/error.plugin.ts'
 import { env } from './shared/config/env.ts'
 import { composeModules } from './shared/module/compose.ts'
@@ -37,8 +39,10 @@ const ctx: ModuleContext = {
 	cacheClient,
 	sessionStore,
 	auditPort,
+	numbering: numberingPort,
 }
 
+configureSessionLookup(new SessionRepo(db))
 const ALL_MODULE_DESCRIPTORS: ModuleDescriptor[] = [
 	auditModule,
 	companyModule,

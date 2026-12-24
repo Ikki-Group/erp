@@ -1,12 +1,12 @@
 import { CacheService } from '@/infra/cache/index.ts'
 import type { CacheClient } from '@/infra/cache/index.ts'
-import { generateNumber } from '@/infra/numbering/index.ts'
 import { record } from '@/infra/otel/otel.ts'
 import type { AuditPort } from '@/shared/audit/audit.port.ts'
 import { auditEntryOf } from '@/shared/audit/audit.port.ts'
 import { stampCreate } from '@/shared/audit/stamp.ts'
 import type { Actor } from '@/shared/auth/actor.ts'
 import { Qty } from '@/shared/domain/qty.ts'
+import type { NumberingPort } from '@/shared/numbering/numbering.port.ts'
 import type { WithPaginationResult } from '@/shared/types/pagination.ts'
 import type { EntityRef } from '@/shared/types/utils.ts'
 import type { UnitOfWork } from '@/shared/uow/uow.port.ts'
@@ -32,6 +32,7 @@ import type { ITransferRepo } from './transfer.repo.ts'
 export interface TransferServiceDeps {
 	uow: UnitOfWork
 	audit: AuditPort
+	numbering: NumberingPort
 	stockService: StockService
 	assignmentService: MaterialApi['assignmentService']
 	locationService: LocationApi['service']
@@ -85,12 +86,14 @@ export class TransferService {
 
 		// 5. Insert transfer + lines
 		const result = await this.deps.uow.run(async (tx) => {
-			const transferNo = await generateNumber({
-				prefix: 'TRF',
-				locationCode: fromLocation.code,
-				locationId: data.fromLocationId,
-				database: tx,
-			})
+			const transferNo = await this.deps.numbering.generate(
+				{
+					prefix: 'TRF',
+					locationCode: fromLocation.code,
+					locationId: data.fromLocationId,
+				},
+				tx,
+			)
 			const created = await this.repo.insert(
 				{
 					transferNo,

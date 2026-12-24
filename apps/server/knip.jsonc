@@ -3,6 +3,7 @@
 	"entry": [
 		"src/server.ts",
 		"src/tests/**/*.test.ts",
+		"src/tests/setup.ts",
 		"src/infra/index.ts",
 		"src/infra/logger/request-context.ts",
 		"src/infra/database/index.ts",

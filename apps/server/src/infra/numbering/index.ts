@@ -2,23 +2,8 @@ import { sql } from 'drizzle-orm'
 
 import { documentSequences } from '@/db/schema/numbering.ts'
 
-import { db } from '@/infra/database/index.ts'
 import type { DbContext } from '@/infra/database/index.ts'
-
-// ─── Types ───
-
-export interface GenerateNumberInput {
-	/** Document type prefix (e.g. 'ORD', 'TRF', 'OPN') */
-	prefix: string
-	/** Location code for display (e.g. 'COFFEE', 'WHA') */
-	locationCode: string
-	/** Location ID (FK) for the sequence row */
-	locationId: number
-	/** Override date (defaults to today in Asia/Jakarta) */
-	date?: Date
-	/** Optional DB context (for transactional use) */
-	database?: DbContext
-}
+import type { NumberInput, NumberingPort } from '@/shared/numbering/numbering.port.ts'
 
 // ─── Helpers ───
 
@@ -49,8 +34,8 @@ function padSeq(seq: number): string {
  *
  * Uses atomic upsert (INSERT ... ON CONFLICT DO UPDATE) to handle concurrency safely.
  */
-export async function generateNumber(input: GenerateNumberInput): Promise<string> {
-	const { prefix, locationCode, locationId, date, database = db } = input
+export async function generateNumber(input: NumberInput, database: DbContext): Promise<string> {
+	const { prefix, locationCode, locationId, date } = input
 	const dateStr = formatDateWIB(date ?? new Date())
 
 	// Atomic upsert: insert with last_seq=1, or increment existing
@@ -75,33 +60,4 @@ export async function generateNumber(input: GenerateNumberInput): Promise<string
 	return `${prefix}-${locationCode}-${dateStr}-${padSeq(seq)}`
 }
 
-/**
- * Generate a monthly-format number (for payroll).
- *
- * Format: `{PREFIX}-{LOCATION_CODE}-{YYYYMM}-{SEQ}`
- * Example: `PAY-COFFEE-202608-001`
- */
-export async function generateMonthlyNumber(input: GenerateNumberInput): Promise<string> {
-	const { prefix, locationCode, locationId, date, database = db } = input
-	const dateStr = formatDateWIB(date ?? new Date()).slice(0, 6) // YYYYMM
-
-	const result = await database
-		.insert(documentSequences)
-		.values({
-			prefix,
-			locationId,
-			date: dateStr,
-			lastSeq: 1,
-		})
-		.onConflictDoUpdate({
-			target: [documentSequences.prefix, documentSequences.locationId, documentSequences.date],
-			set: {
-				lastSeq: sql`${documentSequences.lastSeq} + 1`,
-			},
-		})
-		.returning({ lastSeq: documentSequences.lastSeq })
-
-	const seq = result[0]?.lastSeq ?? 1
-
-	return `${prefix}-${locationCode}-${dateStr}-${padSeq(seq)}`
-}
+export const numberingPort: NumberingPort = { generate: generateNumber }

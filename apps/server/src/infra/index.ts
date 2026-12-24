@@ -9,8 +9,7 @@ export type { CacheClient, CacheKeys } from './cache/index.ts'
 export { sessionStore } from './session/index.ts'
 export type { SessionData, CreateSessionInput } from './session/index.ts'
 
-export { generateNumber, generateMonthlyNumber } from './numbering/index.ts'
-export type { GenerateNumberInput } from './numbering/index.ts'
+export { generateNumber, numberingPort } from './numbering/index.ts'
 
 export { auditPort } from './audit/index.ts'
 export type { AuditEntry } from './audit/index.ts'

@@ -1,6 +1,7 @@
 import type { CacheClient } from '@/infra/cache/index.ts'
 import type { DbContext } from '@/infra/database/index.ts'
 import type { AuditPort } from '@/shared/audit/audit.port.ts'
+import type { NumberingPort } from '@/shared/numbering/numbering.port.ts'
 import type { UnitOfWork } from '@/shared/uow/uow.port.ts'
 
 import type { CompanyApi } from '@/modules/company/index.ts'
@@ -24,6 +25,7 @@ import { OrderService } from './order.service.ts'
 export interface OrderModuleDeps {
 	uow: UnitOfWork
 	audit: AuditPort
+	numbering: NumberingPort
 	shiftService: ShiftService
 	tableService: TableService
 	voucherService: VoucherService

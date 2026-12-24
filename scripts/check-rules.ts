@@ -72,6 +72,13 @@ const RULES: Rule[] = [
 		// Legacy deep imports, file-level. The list may only shrink.
 		allow: {},
 	},
+	{
+		id: 'no-leaf-layer-module-import',
+		why: 'server/, shared/ and infra/ are leaf layers and must not import modules/ (docs/server/01-architecture.md). Put a port in shared/ and wire it in app.ts.',
+		globs: ['apps/server/src/{server,shared,infra}/**/*.ts'],
+		pattern: /'@\/modules\//u,
+		allow: {},
+	},
 ]
 
 async function filesFor(rule: Rule): Promise<string[]> {

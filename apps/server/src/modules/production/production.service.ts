@@ -1,6 +1,5 @@
 import { CacheService } from '@/infra/cache/index.ts'
 import type { CacheClient } from '@/infra/cache/index.ts'
-import { generateNumber } from '@/infra/numbering/index.ts'
 import { record } from '@/infra/otel/otel.ts'
 import type { AuditPort } from '@/shared/audit/audit.port.ts'
 import { auditEntryOf } from '@/shared/audit/audit.port.ts'
@@ -8,6 +7,7 @@ import { stampCreate, stampUpdate } from '@/shared/audit/stamp.ts'
 import type { Actor } from '@/shared/auth/actor.ts'
 import { Money } from '@/shared/domain/money.ts'
 import { Qty } from '@/shared/domain/qty.ts'
+import type { NumberingPort } from '@/shared/numbering/numbering.port.ts'
 import type { WithPaginationResult } from '@/shared/types/pagination.ts'
 import type { EntityRef } from '@/shared/types/utils.ts'
 import type { UnitOfWork } from '@/shared/uow/uow.port.ts'
@@ -38,6 +38,7 @@ import type { IProductionRepo } from './production.repo.ts'
 export interface ProductionServiceDeps {
 	uow: UnitOfWork
 	audit: AuditPort
+	numbering: NumberingPort
 	inventoryApi: InventoryApi['stock']
 	locationService: LocationApi['service']
 	materialService: MaterialApi['service']
@@ -274,12 +275,14 @@ export class ProductionService {
 
 		// 4. Generate number and insert the order atomically
 		const result = await this.deps.uow.run(async (tx) => {
-			const productionNo = await generateNumber({
-				prefix: 'PRD',
-				locationCode: location.code,
-				locationId: data.locationId,
-				database: tx,
-			})
+			const productionNo = await this.deps.numbering.generate(
+				{
+					prefix: 'PRD',
+					locationCode: location.code,
+					locationId: data.locationId,
+				},
+				tx,
+			)
 			const result = await this.repo.insertOrder(
 				{
 					productionNo,

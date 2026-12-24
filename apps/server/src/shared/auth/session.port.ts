@@ -20,3 +20,17 @@ export interface SessionStore {
 	delete(sessionId: string): Promise<void>
 	deleteAllForUser(userId: number): Promise<void>
 }
+
+/** A persisted session row as the auth plugin needs it; `revokedAt` set means revoked. */
+interface StoredSession extends SessionData {
+	revokedAt: Date | null
+}
+
+/**
+ * Source-of-truth lookup behind the cache (ADR 0018). Separate from `SessionStore`
+ * because the cache adapters (memory, Redis) must not know about the database.
+ */
+export interface SessionLookup {
+	findById(sessionId: string): Promise<StoredSession | undefined>
+	touchLastSeen(sessionId: string): Promise<void>
+}

@@ -1,6 +1,5 @@
 import { CacheService } from '@/infra/cache/index.ts'
 import type { CacheClient } from '@/infra/cache/index.ts'
-import { generateNumber } from '@/infra/numbering/index.ts'
 import { record } from '@/infra/otel/otel.ts'
 import type { AuditPort } from '@/shared/audit/audit.port.ts'
 import { auditEntryOf } from '@/shared/audit/audit.port.ts'
@@ -8,6 +7,7 @@ import { stampCreate, stampUpdate } from '@/shared/audit/stamp.ts'
 import type { Actor } from '@/shared/auth/actor.ts'
 import { Money } from '@/shared/domain/money.ts'
 import { Qty } from '@/shared/domain/qty.ts'
+import type { NumberingPort } from '@/shared/numbering/numbering.port.ts'
 import type { WithPaginationResult } from '@/shared/types/pagination.ts'
 import type { EntityRef } from '@/shared/types/utils.ts'
 import type { UnitOfWork } from '@/shared/uow/uow.port.ts'
@@ -35,6 +35,7 @@ import type { IReceivingRepo } from './receiving.repo.ts'
 export interface ReceivingServiceDeps {
 	uow: UnitOfWork
 	audit: AuditPort
+	numbering: NumberingPort
 	stockService: StockService
 	assignmentService: MaterialApi['assignmentService']
 	locationService: LocationApi['service']
@@ -83,12 +84,14 @@ export class ReceivingService {
 
 		// 5. Insert receiving + lines in transaction
 		const result = await this.deps.uow.run(async (tx) => {
-			const receivingNo = await generateNumber({
-				prefix: 'RCV',
-				locationCode: location.code,
-				locationId: data.locationId,
-				database: tx,
-			})
+			const receivingNo = await this.deps.numbering.generate(
+				{
+					prefix: 'RCV',
+					locationCode: location.code,
+					locationId: data.locationId,
+				},
+				tx,
+			)
 			const created = await this.repo.insert(
 				{
 					receivingNo,

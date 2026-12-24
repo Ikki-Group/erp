@@ -2,6 +2,7 @@ import type { CacheClient } from '@/infra/cache/index.ts'
 import type { DbContext } from '@/infra/database/index.ts'
 import type { AuditPort } from '@/shared/audit/audit.port.ts'
 import type { ModuleDescriptor } from '@/shared/module/registry.ts'
+import type { NumberingPort } from '@/shared/numbering/numbering.port.ts'
 import type { UnitOfWork } from '@/shared/uow/uow.port.ts'
 
 import type { LocationApi } from '@/modules/location/index.ts'
@@ -21,6 +22,7 @@ import { createTransferModule } from './transfer/transfer.module.ts'
 interface InventoryModuleDeps {
 	uow: UnitOfWork
 	audit: AuditPort
+	numbering: NumberingPort
 	assignmentService: MaterialApi['assignmentService']
 	locationService: LocationApi['service']
 	materialService: MaterialApi['service']
@@ -46,6 +48,7 @@ function createInventoryModule(db: DbContext, cacheClient: CacheClient, deps: In
 	const transfer = createTransferModule(db, cacheClient, {
 		uow: deps.uow,
 		audit: deps.audit,
+		numbering: deps.numbering,
 		stockService: stock.service,
 		assignmentService: deps.assignmentService,
 		locationService: deps.locationService,
@@ -53,6 +56,7 @@ function createInventoryModule(db: DbContext, cacheClient: CacheClient, deps: In
 	const receiving = createReceivingModule(db, cacheClient, {
 		uow: deps.uow,
 		audit: deps.audit,
+		numbering: deps.numbering,
 		stockService: stock.service,
 		assignmentService: deps.assignmentService,
 		locationService: deps.locationService,
@@ -63,6 +67,7 @@ function createInventoryModule(db: DbContext, cacheClient: CacheClient, deps: In
 	const opname = createOpnameModule(db, cacheClient, {
 		uow: deps.uow,
 		audit: deps.audit,
+		numbering: deps.numbering,
 		stockService: stock.service,
 		assignmentService: deps.assignmentService,
 		locationService: deps.locationService,
@@ -117,6 +122,7 @@ export const inventoryModule: ModuleDescriptor = {
 		return createInventoryModule(ctx.db, ctx.cacheClient, {
 			uow: ctx.uow,
 			audit: ctx.auditPort,
+			numbering: ctx.numbering,
 			assignmentService: material.assignmentService,
 			locationService: location.service,
 			materialService: material.service,

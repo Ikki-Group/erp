@@ -2,6 +2,7 @@ import type { CacheClient } from '@/infra/cache/index.ts'
 import type { DbContext } from '@/infra/database/index.ts'
 import type { AuditPort } from '@/shared/audit/audit.port.ts'
 import type { ModuleDescriptor } from '@/shared/module/registry.ts'
+import type { NumberingPort } from '@/shared/numbering/numbering.port.ts'
 import type { UnitOfWork } from '@/shared/uow/uow.port.ts'
 
 import type { CompanyApi } from '@/modules/company/index.ts'
@@ -24,6 +25,7 @@ import { createVoucherModule } from './voucher/voucher.module.ts'
 interface PosModuleDeps {
 	uow: UnitOfWork
 	audit: AuditPort
+	numbering: NumberingPort
 	locationService: LocationApi['service']
 	paymentMethodService: PaymentMethodApi['service']
 	companyApi: CompanyApi
@@ -54,6 +56,7 @@ function createPosModule(db: DbContext, cacheClient: CacheClient, deps: PosModul
 	const order = createOrderModule(db, cacheClient, {
 		uow: deps.uow,
 		audit: deps.audit,
+		numbering: deps.numbering,
 		shiftService: shift.service,
 		tableService: table.service,
 		voucherService: voucher.service,
@@ -140,6 +143,7 @@ export const posModule: ModuleDescriptor = {
 		return createPosModule(ctx.db, ctx.cacheClient, {
 			uow: ctx.uow,
 			audit: ctx.auditPort,
+			numbering: ctx.numbering,
 			locationService: location.service,
 			paymentMethodService: paymentMethod.service,
 			companyApi: company,

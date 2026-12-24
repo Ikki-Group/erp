@@ -1,13 +1,13 @@
 import { CacheService } from '@/infra/cache/index.ts'
 import type { CacheClient } from '@/infra/cache/index.ts'
 import { PG_UNIQUE_VIOLATION, findPgError } from '@/infra/database/pg-errors.ts'
-import { generateNumber } from '@/infra/numbering/index.ts'
 import { record } from '@/infra/otel/otel.ts'
 import { auditEntryOf } from '@/shared/audit/audit.port.ts'
 import type { AuditPort } from '@/shared/audit/audit.port.ts'
 import { stampCreate, stampUpdate } from '@/shared/audit/stamp.ts'
 import type { Actor } from '@/shared/auth/actor.ts'
 import { Money } from '@/shared/domain/money.ts'
+import type { NumberingPort } from '@/shared/numbering/numbering.port.ts'
 import type { WithCursorResult, WithPaginationResult } from '@/shared/types/pagination.ts'
 import type { EntityRef } from '@/shared/types/utils.ts'
 import type { UnitOfWork } from '@/shared/uow/uow.port.ts'
@@ -51,6 +51,7 @@ const EXTERNAL_REF_CONSTRAINT = 'orders_external_ref_uniq'
 export interface OrderServiceDeps {
 	uow: UnitOfWork
 	audit: AuditPort
+	numbering: NumberingPort
 	shiftService: ShiftService
 	tableService: TableService
 	voucherService: VoucherService
@@ -141,12 +142,14 @@ export class OrderService {
 					}
 				}
 
-				const orderNo = await generateNumber({
-					prefix: 'ORD',
-					locationCode: location.code,
-					locationId,
-					database: tx,
-				})
+				const orderNo = await this.deps.numbering.generate(
+					{
+						prefix: 'ORD',
+						locationCode: location.code,
+						locationId,
+					},
+					tx,
+				)
 				const result = await this.repo.insert(
 					{
 						orderNo,
