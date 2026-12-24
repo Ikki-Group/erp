@@ -14,8 +14,8 @@ export interface TableFormValues {
 }
 
 const TableFormSchema = z.object({
-	number: z.string().trim().min(1, 'Nomor / nama wajib diisi').max(50),
-	capacity: z.string().trim().regex(/^\d+$/u, 'Harus bilangan bulat'),
+	number: z.string().trim().min(1, 'Enter a number or name').max(50),
+	capacity: z.string().trim().regex(/^\d+$/u, 'Enter a whole number'),
 	isActive: z.boolean(),
 })
 
@@ -50,15 +50,15 @@ export type TableForm = ReturnType<typeof useTableForm>
 
 export function TableFormFields({ form }: { form: TableForm }) {
 	return (
-		<FormSection title="Meja" icon={<ArmchairIcon />}>
+		<FormSection title="Table" icon={<ArmchairIcon />}>
 			<div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_8rem]">
 				<form.AppField name="number">
-					{(field) => <field.TextField label="Nomor / nama" placeholder="mis. T-01 atau Meja 1" />}
+					{(field) => <field.TextField label="Number / name" placeholder="e.g. T-01 or Table 1" />}
 				</form.AppField>
 				<form.AppField name="capacity">
 					{(field) => (
 						<field.TextField
-							label="Kapasitas"
+							label="Capacity"
 							placeholder="4"
 							inputMode="numeric"
 							className="text-right font-mono tabular-nums"
@@ -68,7 +68,7 @@ export function TableFormFields({ form }: { form: TableForm }) {
 			</div>
 			<form.AppField name="isActive">
 				{(field) => (
-					<field.SwitchField label="Aktif" description="Meja nonaktif tidak muncul di POS." />
+					<field.SwitchField label="Active" description="Inactive tables do not appear in POS." />
 				)}
 			</form.AppField>
 		</FormSection>

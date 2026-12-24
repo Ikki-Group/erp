@@ -30,26 +30,26 @@ const decimalString = (message: string) =>
 
 const VoucherFormSchema = z
 	.object({
-		code: z.string().trim().min(1, 'Kode wajib diisi').max(50),
-		name: z.string().trim().min(3, 'Nama minimal 3 karakter').max(255),
+		code: z.string().trim().min(1, 'Enter a code').max(50),
+		name: z.string().trim().min(3, 'Name must be at least 3 characters').max(255),
 		type: VoucherTypeEnum,
 		value: z
 			.string()
 			.trim()
-			.regex(/^\d+(\.\d+)?$/u, 'Harus berupa angka positif'),
-		minPurchase: decimalString('Harus berupa angka positif'),
-		maxDiscount: decimalString('Harus berupa angka positif'),
-		validFrom: z.date({ error: 'Berlaku Dari wajib diisi' }),
-		validUntil: z.date({ error: 'Berlaku Sampai wajib diisi' }),
-		usageLimit: z.string().trim().regex(/^\d*$/u, 'Harus bilangan bulat').default(''),
+			.regex(/^\d+(\.\d+)?$/u, 'Enter a positive number'),
+		minPurchase: decimalString('Enter a positive number'),
+		maxDiscount: decimalString('Enter a positive number'),
+		validFrom: z.date({ error: 'Valid from is required' }),
+		validUntil: z.date({ error: 'Valid until is required' }),
+		usageLimit: z.string().trim().regex(/^\d*$/u, 'Enter a whole number').default(''),
 		isActive: z.boolean(),
 	})
 	.refine((v) => v.validFrom < v.validUntil, {
-		error: 'Harus setelah Berlaku Dari',
+		error: 'Valid until must be after valid from',
 		path: ['validUntil'],
 	})
 	.refine((v) => v.type !== 'percentage' || Number(v.value) <= 100, {
-		error: 'Persentase tidak boleh melebihi 100',
+		error: 'Percentage cannot exceed 100',
 		path: ['value'],
 	})
 
@@ -102,18 +102,18 @@ export function VoucherFormFields({ form }: { form: VoucherForm }) {
 			<FormSection title="Voucher" icon={<TicketIcon />}>
 				<div className="grid gap-5 sm:grid-cols-2">
 					<form.AppField name="code">
-						{(field) => <field.TextField label="Kode" placeholder="mis. DISKON20" />}
+						{(field) => <field.TextField label="Code" placeholder="e.g. DISC20" />}
 					</form.AppField>
 					<form.AppField name="type">
-						{(field) => <field.SelectField label="Tipe" options={[...VOUCHER_TYPE_OPTIONS]} />}
+						{(field) => <field.SelectField label="Type" options={[...VOUCHER_TYPE_OPTIONS]} />}
 					</form.AppField>
 				</div>
 				<form.AppField name="name">
-					{(field) => <field.TextField label="Nama" placeholder="mis. Diskon 20% Semua Item" />}
+					{(field) => <field.TextField label="Name" placeholder="e.g. 20% off all items" />}
 				</form.AppField>
 			</FormSection>
 
-			<FormSection title="Potongan" icon={<PercentIcon />}>
+			<FormSection title="Discount" icon={<PercentIcon />}>
 				<div className="grid gap-5 sm:grid-cols-2">
 					<form.Subscribe selector={(state) => state.values.type}>
 						{(type) => (
@@ -121,20 +121,20 @@ export function VoucherFormFields({ form }: { form: VoucherForm }) {
 								{(field) =>
 									type === 'percentage' ? (
 										<field.TextField
-											label="Nilai (%)"
-											placeholder="mis. 20"
+											label="Value (%)"
+											placeholder="e.g. 20"
 											inputMode="decimal"
 											className="text-right font-mono tabular-nums"
 										/>
 									) : (
-										<field.CurrencyField label="Nilai" />
+										<field.CurrencyField label="Value" />
 									)
 								}
 							</form.AppField>
 						)}
 					</form.Subscribe>
 					<form.AppField name="minPurchase">
-						{(field) => <field.CurrencyField label="Min. pembelian (opsional)" />}
+						{(field) => <field.CurrencyField label="Minimum purchase (optional)" />}
 					</form.AppField>
 				</div>
 				<form.Subscribe selector={(state) => state.values.type}>
@@ -143,8 +143,8 @@ export function VoucherFormFields({ form }: { form: VoucherForm }) {
 							<form.AppField name="maxDiscount">
 								{(field) => (
 									<field.CurrencyField
-										label="Maks. diskon (opsional)"
-										description="Batas rupiah untuk diskon persentase."
+										label="Maximum discount (optional)"
+										description="Caps the discount for percentage vouchers."
 									/>
 								)}
 							</form.AppField>
@@ -153,20 +153,20 @@ export function VoucherFormFields({ form }: { form: VoucherForm }) {
 				</form.Subscribe>
 			</FormSection>
 
-			<FormSection title="Masa berlaku & pemakaian" icon={<CalendarRangeIcon />}>
+			<FormSection title="Validity and usage" icon={<CalendarRangeIcon />}>
 				<div className="grid gap-5 sm:grid-cols-2">
 					<form.AppField name="validFrom">
-						{(field) => <field.DatePickerField label="Berlaku dari" />}
+						{(field) => <field.DatePickerField label="Valid from" />}
 					</form.AppField>
 					<form.AppField name="validUntil">
-						{(field) => <field.DatePickerField label="Berlaku sampai" />}
+						{(field) => <field.DatePickerField label="Valid until" />}
 					</form.AppField>
 				</div>
 				<form.AppField name="usageLimit">
 					{(field) => (
 						<field.TextField
-							label="Batas pemakaian (opsional)"
-							description="Kosongkan untuk pemakaian tak terbatas."
+							label="Usage limit (optional)"
+							description="Leave empty for unlimited use."
 							inputMode="numeric"
 							className="text-right font-mono tabular-nums sm:max-w-40"
 						/>
@@ -175,8 +175,8 @@ export function VoucherFormFields({ form }: { form: VoucherForm }) {
 				<form.AppField name="isActive">
 					{(field) => (
 						<field.SwitchField
-							label="Aktif"
-							description="Voucher nonaktif tidak dapat dipakai saat pembayaran."
+							label="Active"
+							description="Inactive vouchers cannot be used at payment."
 						/>
 					)}
 				</form.AppField>

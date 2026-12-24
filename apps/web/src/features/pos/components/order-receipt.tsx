@@ -30,7 +30,7 @@ export function OrderReceipt({ open, onOpenChange, order, locationName }: OrderR
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent className="sm:max-w-sm">
 				<DialogHeader>
-					<DialogTitle>Struk Pesanan</DialogTitle>
+					<DialogTitle>Order receipt</DialogTitle>
 				</DialogHeader>
 
 				{/* The whole receipt renders in monospace — authentic to how a real thermal
@@ -44,9 +44,9 @@ export function OrderReceipt({ open, onOpenChange, order, locationName }: OrderR
 					<div className="text-center">
 						<p className="font-semibold">{locationName}</p>
 						<p className="text-muted-foreground">
-							{new Date(order.orderedAt).toLocaleString('id-ID')}
+							{new Date(order.orderedAt).toLocaleString('en-GB')}
 						</p>
-						<p className="text-muted-foreground">No: {order.orderNo}</p>
+						<p className="text-muted-foreground">Order no: {order.orderNo}</p>
 					</div>
 
 					<Separator />
@@ -77,7 +77,7 @@ export function OrderReceipt({ open, onOpenChange, order, locationName }: OrderR
 						{Number(order.discountAmount) > 0 && (
 							<div className="flex justify-between text-success">
 								<span>
-									Diskon
+									Discount
 									{order.voucherCode && ` (${order.voucherCode})`}
 								</span>
 								<span>-Rp {Number(order.discountAmount).toLocaleString('id-ID')}</span>
@@ -85,7 +85,7 @@ export function OrderReceipt({ open, onOpenChange, order, locationName }: OrderR
 						)}
 						{Number(order.taxAmount) > 0 && (
 							<div className="flex justify-between">
-								<span className="text-muted-foreground">Pajak</span>
+								<span className="text-muted-foreground">Tax</span>
 								<span>Rp {Number(order.taxAmount).toLocaleString('id-ID')}</span>
 							</div>
 						)}
@@ -100,7 +100,7 @@ export function OrderReceipt({ open, onOpenChange, order, locationName }: OrderR
 						<>
 							<Separator />
 							<div className="space-y-1">
-								<p className="font-medium">Pembayaran:</p>
+								<p className="font-medium">Payments:</p>
 								{order.payments.map((payment) => (
 									<div key={payment.id} className="flex justify-between">
 										<span className="text-muted-foreground">#{payment.paymentMethodId}</span>
@@ -114,17 +114,17 @@ export function OrderReceipt({ open, onOpenChange, order, locationName }: OrderR
 					<Separator />
 
 					<div className="text-center text-muted-foreground">
-						<p>Terima kasih atas kunjungan Anda</p>
+						<p>Thank you for visiting!</p>
 					</div>
 				</div>
 
 				<DialogFooter>
 					<Button variant="outline" size="sm" onClick={() => onOpenChange(false)}>
-						Tutup
+						Close
 					</Button>
 					<Button size="sm" onClick={handlePrint}>
 						<PrinterIcon />
-						Cetak
+						Print receipt
 					</Button>
 				</DialogFooter>
 			</DialogContent>
