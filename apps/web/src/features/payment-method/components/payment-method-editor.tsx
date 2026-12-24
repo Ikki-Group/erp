@@ -17,16 +17,18 @@ export function PaymentMethodEditor({
 
 	return (
 		<EntityEditorPage
-			title={method ? 'Ubah Metode Pembayaran' : 'Tambah Metode Pembayaran'}
-			description={method ? `Perbarui data ${method.name}.` : 'Buat metode pembayaran baru.'}
+			title={method ? 'Edit payment method' : 'Add payment method'}
+			description={
+				method ? `Update the details for ${method.name}.` : 'Create a new payment method.'
+			}
 			form={form}
-			submitLabel={method ? 'Simpan Perubahan' : 'Buat metode pembayaran'}
+			submitLabel={method ? 'Save changes' : 'Create payment method'}
 			onCancel={onDone}
 			readOnly={!canWrite}
 			actions={
 				!canWrite ? (
 					<p className="text-xs text-muted-foreground">
-						Anda tidak memiliki izin untuk {method ? 'mengubah' : 'membuat'} metode pembayaran.
+						You don't have permission to {method ? 'edit' : 'create'} payment methods.
 					</p>
 				) : undefined
 			}

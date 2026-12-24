@@ -21,21 +21,21 @@ export function UomLabel({ id }: { id: number }) {
 				</Badge>
 			) : (
 				<span className="text-muted-foreground" role="status">
-					{query.isPending ? 'Memuat satuan…' : 'Label satuan tidak tersedia'}
+					{query.isPending ? 'Loading UOM...' : 'UOM label unavailable'}
 				</span>
 			)}
 			{query.isError && (
 				<span className="inline-flex flex-wrap items-center gap-1.5" role="alert">
-					{unit && <span className="text-muted-foreground">Gagal memuat ulang label.</span>}
+					{unit && <span className="text-muted-foreground">Could not reload the label.</span>}
 					<Button
 						type="button"
 						size="sm"
 						variant="outline"
 						disabled={query.isFetching}
-						aria-label={`Coba lagi label untuk satuan ${id}`}
+						aria-label={`Try again loading the label for UOM ${id}`}
 						onClick={() => void query.refetch()}
 					>
-						Muat ulang label
+						Reload label
 					</Button>
 				</span>
 			)}

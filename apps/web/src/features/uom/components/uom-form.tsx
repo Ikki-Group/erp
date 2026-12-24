@@ -16,8 +16,8 @@ export interface UomFormValues {
 }
 
 const UomFormSchema = z.object({
-	code: z.string().trim().min(1, 'Kode wajib diisi').max(50),
-	name: z.string().trim().min(2, 'Nama minimal 2 karakter').max(100),
+	code: z.string().trim().min(1, 'Enter a code').max(50),
+	name: z.string().trim().min(2, 'Name must be at least 2 characters').max(100),
 	category: UomCategoryEnum,
 })
 
@@ -56,7 +56,7 @@ export function useUomForm({
 					: uomResource.create.fetch(input),
 		},
 		toPayload: toUomInput,
-		successMessage: unit ? 'Satuan berhasil diperbarui.' : 'Satuan berhasil dibuat.',
+		successMessage: unit ? 'UOM updated.' : 'UOM created.',
 		onSaved,
 	})
 }
@@ -65,17 +65,17 @@ export type UomForm = ReturnType<typeof useUomForm>
 
 export function UomFormFields({ form }: { form: UomForm }) {
 	return (
-		<FormSection title="Satuan" icon={<RulerIcon />}>
+		<FormSection title="UOM" icon={<RulerIcon />}>
 			<div className="grid gap-5 sm:grid-cols-[10rem_minmax(0,1fr)]">
 				<form.AppField name="code">
-					{(field) => <field.TextField label="Kode" placeholder="mis. kg" />}
+					{(field) => <field.TextField label="Code" placeholder="e.g. kg" />}
 				</form.AppField>
 				<form.AppField name="name">
-					{(field) => <field.TextField label="Nama" placeholder="mis. Kilogram" />}
+					{(field) => <field.TextField label="Name" placeholder="e.g. Kilogram" />}
 				</form.AppField>
 			</div>
 			<form.AppField name="category">
-				{(field) => <field.SelectField label="Kategori" options={[...UOM_CATEGORY_OPTIONS]} />}
+				{(field) => <field.SelectField label="Category" options={[...UOM_CATEGORY_OPTIONS]} />}
 			</form.AppField>
 		</FormSection>
 	)

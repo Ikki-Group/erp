@@ -19,20 +19,20 @@ const ConversionFormSchema = z
 			.int()
 			.positive()
 			.nullable()
-			.refine((v) => v !== null, { error: 'Satuan asal wajib diisi' }),
+			.refine((v) => v !== null, { error: 'Select a from UOM' }),
 		toUomId: z
 			.number()
 			.int()
 			.positive()
 			.nullable()
-			.refine((v) => v !== null, { error: 'Satuan tujuan wajib diisi' }),
+			.refine((v) => v !== null, { error: 'Select a to UOM' }),
 		factor: z
 			.string()
 			.trim()
-			.regex(/^\d+(\.\d+)?$/u, 'Harus berupa angka desimal positif'),
+			.regex(/^\d+(\.\d+)?$/u, 'Enter a positive decimal number'),
 	})
 	.refine((v) => v.fromUomId === null || v.fromUomId !== v.toUomId, {
-		error: 'Harus berbeda dari satuan asal',
+		error: 'Must be different from the from UOM',
 		path: ['toUomId'],
 	})
 
@@ -54,7 +54,7 @@ export function ConversionFormBody({ onSaved, onCancel }: ConversionFormBodyProp
 		schema: ConversionFormSchema,
 		mutation: conversionResource.create.mutationOptions(),
 		toPayload: (values) => UomConversionCreateDto.parse(values),
-		successMessage: 'Konversi berhasil dibuat.',
+		successMessage: 'Conversion created.',
 		onSaved,
 	})
 
@@ -63,22 +63,22 @@ export function ConversionFormBody({ onSaved, onCancel }: ConversionFormBodyProp
 			<FormRoot form={form} className="grid gap-4">
 				<div className="grid gap-4 sm:grid-cols-2">
 					<form.AppField name="fromUomId">
-						{() => <UomLookupField label="Dari Satuan" />}
+						{() => <UomLookupField label="From UOM" />}
 					</form.AppField>
-					<form.AppField name="toUomId">{() => <UomLookupField label="Ke Satuan" />}</form.AppField>
+					<form.AppField name="toUomId">{() => <UomLookupField label="To UOM" />}</form.AppField>
 				</div>
 				<form.AppField name="factor">
 					{(field) => (
 						<field.TextField
-							label="Faktor"
-							placeholder="mis. 1000 (1 dari = 1000 ke)"
+							label="Factor"
+							placeholder="e.g. 1000 (1 from = 1000 to)"
 							inputMode="decimal"
 							className="text-right font-mono tabular-nums"
 						/>
 					)}
 				</form.AppField>
 				<form.FormError />
-				<FormDialogFooter onCancel={onCancel} submitLabel="Buat konversi" />
+				<FormDialogFooter onCancel={onCancel} submitLabel="Create conversion" />
 			</FormRoot>
 		</form.AppForm>
 	)
