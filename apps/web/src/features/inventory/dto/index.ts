@@ -93,8 +93,8 @@ export type TransferStatusEnum = z.infer<typeof TransferStatusEnum>
 export const TRANSFER_STATUS_LABELS: Record<TransferStatusEnum, string> = {
 	requested: 'Requested',
 	in_transit: 'In transit',
-	received: 'Diterima',
-	cancelled: 'Dibatalkan',
+	received: 'Received',
+	cancelled: 'Cancelled',
 }
 
 // ─── Response: Transfer ───
@@ -186,7 +186,7 @@ export type OpnameStatusEnum = z.infer<typeof OpnameStatusEnum>
 
 export const OPNAME_STATUS_LABELS: Record<OpnameStatusEnum, string> = {
 	draft: 'Draft',
-	completed: 'Selesai',
+	completed: 'Completed',
 }
 
 // ─── Response: Opname Line ───
@@ -237,7 +237,7 @@ export type OpnameCreateDto = z.infer<typeof OpnameCreateDto>
 
 const OpnameCountLineDto = z.object({
 	materialId: z.number().int().positive(),
-	countedQty: z.string().regex(/^\d+(\.\d+)?$/u, 'Harus berupa angka non-negatif'),
+	countedQty: z.string().regex(/^\d+(\.\d+)?$/u, 'Must be a non-negative number'),
 	reason: zc.strTrimNullable.optional(),
 })
 
