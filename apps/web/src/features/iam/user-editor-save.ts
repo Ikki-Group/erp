@@ -21,9 +21,9 @@ function partialSaveError(error: unknown, accessOnly: boolean) {
 		? error.friendlyMessage
 		: error instanceof Error
 			? error.message
-			: 'Permintaan gagal.'
+			: 'Request failed.'
 	return new Error(
-		`${accessOnly ? 'Akun tersimpan, perubahan akses belum lengkap.' : 'Akun sudah dibuat, perubahan lainnya belum lengkap.'} ${reason} Simpan lagi untuk mencoba ulang perubahan yang tersisa; perubahan yang sudah selesai tidak dibatalkan.`,
+		`${accessOnly ? 'Account saved, but access changes are incomplete.' : 'Account created, but other changes are incomplete.'} ${reason} Save again to retry the remaining changes. Completed changes are not undone.`,
 		{ cause: error },
 	)
 }

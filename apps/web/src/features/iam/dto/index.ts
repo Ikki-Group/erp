@@ -18,37 +18,37 @@ import { zc, zp, zq } from '@/lib/validation/index.ts'
 export const PERMISSION_GROUPS = [
 	{
 		module: 'company',
-		label: 'Perusahaan',
+		label: 'Company',
 		permissions: ['company.read', 'company.update'],
 	},
 	{
 		module: 'location',
-		label: 'Lokasi',
+		label: 'Location',
 		permissions: ['location.read', 'location.create', 'location.update', 'location.delete'],
 	},
 	{
 		module: 'location-staff',
-		label: 'Staf Lokasi',
+		label: 'Location staff',
 		permissions: ['location-staff.read'],
 	},
 	{
 		module: 'iam',
-		label: 'Pengguna & Peran',
+		label: 'Users & roles',
 		permissions: ['iam.read', 'iam.create', 'iam.update', 'iam.delete'],
 	},
 	{
 		module: 'uom',
-		label: 'Satuan',
+		label: 'UOM',
 		permissions: ['uom.read', 'uom.create', 'uom.update', 'uom.delete'],
 	},
 	{
 		module: 'material',
-		label: 'Bahan',
+		label: 'Material',
 		permissions: ['material.read', 'material.create', 'material.update', 'material.delete'],
 	},
 	{
 		module: 'supplier',
-		label: 'Pemasok',
+		label: 'Supplier',
 		permissions: ['supplier.read', 'supplier.create', 'supplier.update', 'supplier.delete'],
 	},
 	{
@@ -71,12 +71,12 @@ export const PERMISSION_GROUPS = [
 	},
 	{
 		module: 'recipe',
-		label: 'Resep',
+		label: 'Recipe',
 		permissions: ['recipe.read', 'recipe.create', 'recipe.update', 'recipe.delete'],
 	},
 	{
 		module: 'payment-method',
-		label: 'Metode Pembayaran',
+		label: 'Payment method',
 		permissions: [
 			'payment-method.read',
 			'payment-method.create',
@@ -86,7 +86,7 @@ export const PERMISSION_GROUPS = [
 	},
 	{
 		module: 'pos',
-		label: 'Kasir',
+		label: 'Cashier',
 		permissions: [
 			'order.read',
 			'order.create',
@@ -104,7 +104,7 @@ export const PERMISSION_GROUPS = [
 	},
 	{
 		module: 'inventory',
-		label: 'Inventori',
+		label: 'Inventory',
 		permissions: [
 			'stock.read',
 			'stock.adjust',
@@ -124,7 +124,7 @@ export const PERMISSION_GROUPS = [
 	},
 	{
 		module: 'production',
-		label: 'Produksi',
+		label: 'Production',
 		permissions: [
 			'production.read',
 			'production.create',
@@ -135,14 +135,14 @@ export const PERMISSION_GROUPS = [
 	},
 	{
 		module: 'audit',
-		label: 'Log Audit',
+		label: 'Audit log',
 		permissions: ['audit.read'],
 	},
 ] as const
 
 const permissionSet = new Set<string>(PERMISSION_GROUPS.flatMap((group) => group.permissions))
 const permissionValue = z.string().refine((value) => permissionSet.has(value), {
-	message: 'Izin tidak dikenal',
+	message: 'Unknown permission',
 })
 const rolePermissions = z.array(permissionValue).default([])
 

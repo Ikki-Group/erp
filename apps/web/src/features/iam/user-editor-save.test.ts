@@ -146,7 +146,7 @@ describe('user editor session', () => {
 		])
 
 		await expect(session.save(input)).rejects.toThrow(
-			'Akun tersimpan, perubahan akses belum lengkap.',
+			'Account saved, but access changes are incomplete.',
 		)
 		expect(state.createCount).toBe(1)
 		expect(state.assignCount).toBe(2)
@@ -182,7 +182,7 @@ describe('user editor session', () => {
 		const session = createUserEditorSession(adapter, 7)
 
 		await expect(session.save(input)).rejects.toThrow(
-			'Akun tersimpan, perubahan akses belum lengkap.',
+			'Account saved, but access changes are incomplete.',
 		)
 		expect(assignmentPairs(state.user)).toEqual([[3, 10]])
 		expect(state.updates).toHaveLength(1)
@@ -220,7 +220,7 @@ describe('user editor session', () => {
 		const { state, adapter } = accountStore()
 		state.failDetail = true
 		const session = createUserEditorSession(adapter)
-		await expect(session.save(values([[1, null]]))).rejects.toThrow('Akun sudah dibuat')
+		await expect(session.save(values([[1, null]]))).rejects.toThrow('Account created')
 		expect(state.createCount).toBe(1)
 		expect(state.assignCount).toBe(0)
 		state.failDetail = false
@@ -245,7 +245,7 @@ describe('user editor session', () => {
 	it('rejects incomplete access before making any account request', async () => {
 		const { state, adapter } = accountStore()
 		const input = values([[1, null]], 'per_location')
-		await expect(createUserEditorSession(adapter).save(input)).rejects.toThrow('Pilih lokasi')
+		await expect(createUserEditorSession(adapter).save(input)).rejects.toThrow('Choose a location')
 		expect(state.createCount).toBe(0)
 		expect(state.detailCount).toBe(0)
 	})

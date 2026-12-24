@@ -15,13 +15,13 @@ const AssignUserSchema = z.object({
 		.int()
 		.positive()
 		.nullable()
-		.refine((id) => id !== null, { message: 'Pilih pengguna yang akan ditugaskan.' }),
+		.refine((id) => id !== null, { message: 'Choose a user to assign.' }),
 	roleId: z
 		.number()
 		.int()
 		.positive()
 		.nullable()
-		.refine((id) => id !== null, { message: 'Pilih peran untuk pengguna ini.' }),
+		.refine((id) => id !== null, { message: 'Choose a role for this user.' }),
 })
 
 interface AssignUserFormBodyProps {
@@ -38,17 +38,17 @@ function AssignUserFormBody({ locationId, close }: AssignUserFormBodyProps) {
 		mutation: assignmentResource.assign.mutationOptions(),
 		toPayload: (values) =>
 			AssignmentCreateDto.parse({ userId: values.userId, roleId: values.roleId, locationId }),
-		successMessage: 'Pengguna ditugaskan ke lokasi ini.',
+		successMessage: 'User assigned to this location.',
 		onSaved: () => close(true),
 	})
 
 	return (
 		<form.AppForm>
 			<FormRoot form={form} className="grid gap-4">
-				<form.AppField name="userId">{() => <UserLookupField label="Pengguna" />}</form.AppField>
-				<form.AppField name="roleId">{() => <RoleLookupField label="Peran" />}</form.AppField>
+				<form.AppField name="userId">{() => <UserLookupField label="User" />}</form.AppField>
+				<form.AppField name="roleId">{() => <RoleLookupField label="Role" />}</form.AppField>
 				<form.FormError />
-				<FormDialogFooter onCancel={() => close(false)} submitLabel="Tugaskan" />
+				<FormDialogFooter onCancel={() => close(false)} submitLabel="Assign user" />
 			</FormRoot>
 		</form.AppForm>
 	)
@@ -60,8 +60,8 @@ export async function assignUserToLocation(location: {
 	name: string
 }): Promise<boolean> {
 	return formDialog({
-		title: 'Tambah Pengguna',
-		description: `Tugaskan pengguna dengan peran tertentu ke ${location.name}.`,
+		title: 'Assign user',
+		description: `Assign a user with a role to ${location.name}.`,
 		// oxlint-disable-next-line react/no-unstable-nested-components
 		content: ({ close }) => <AssignUserFormBody locationId={location.id} close={close} />,
 	})

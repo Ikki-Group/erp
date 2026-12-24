@@ -57,13 +57,13 @@ export function UsersList({ searchParams }: UsersListProps) {
 	const { run: handleDeactivate, isPending: deactivating } = useWorkflowAction<UserListItemDto>({
 		availability: (user) => canDeactivate && user.isActive,
 		confirmation: (user) => ({
-			title: 'Nonaktifkan pengguna?',
-			description: `Ini akan menonaktifkan "${user.name}". Pengguna tidak akan bisa masuk lagi.`,
-			confirmLabel: 'Nonaktifkan',
+			title: 'Deactivate user?',
+			description: `This will deactivate "${user.name}". They will not be able to sign in again.`,
+			confirmLabel: 'Deactivate',
 			variant: 'destructive',
 		}),
 		execute: (user) => deactivateMut.mutateAsync({ id: user.id }),
-		successMessage: 'Pengguna berhasil dinonaktifkan.',
+		successMessage: 'User deactivated.',
 	})
 
 	const handleResetPassword = useCallback(async (user: UserListItemDto) => {
@@ -111,23 +111,23 @@ export function UsersList({ searchParams }: UsersListProps) {
 				// oxlint-disable-next-line react/no-unstable-nested-components
 				getItems: (user) => [
 					{
-						label: 'Lihat',
+						label: 'View',
 						icon: <EyeIcon />,
 						onClick: () => handleView(user.id),
 					},
 					canEdit && {
-						label: 'Ubah',
+						label: 'Edit',
 						icon: <EditIcon />,
 						onClick: () => handleEdit(user.id),
 					},
 					canEdit && {
-						label: 'Reset Kata Sandi',
+						label: 'Reset password',
 						icon: <KeyRoundIcon />,
 						onClick: () => handleResetPassword(user),
 					},
 					canDeactivate &&
 						user.isActive && {
-							label: 'Nonaktifkan',
+							label: 'Deactivate',
 							icon: <UserXIcon />,
 							onClick: () => handleDeactivate(user),
 							variant: 'destructive' as const,
@@ -162,35 +162,35 @@ export function UsersList({ searchParams }: UsersListProps) {
 	return (
 		<EntityListPage
 			embedded
-			title="Pengguna"
-			description="Kelola akun pengguna dan penugasan perannya."
+			title="Users"
+			description="Manage user accounts and their role assignments."
 			createAction={
 				<PermissionGate permission="iam.create">
 					<Button onClick={handleAdd}>
 						<PlusIcon />
-						Tambah Pengguna
+						Create user
 					</Button>
 				</PermissionGate>
 			}
 			list={list}
 			emptyState={{
-				title: 'Belum ada pengguna',
-				description: 'Mulai dengan membuat akun pengguna pertama.',
+				title: 'No users yet',
+				description: 'Create the first user account to get started.',
 			}}
-			emptyMessage="Tidak ada pengguna yang cocok dengan pencarian Anda."
+			emptyMessage="No users match your search."
 			toolbar={
 				<TableToolbar
 					searchValue={list.globalFilter}
 					onSearchChange={(value) => list.table.setGlobalFilter(value)}
-					searchPlaceholder="Cari berdasarkan nama pengguna, nama, atau email..."
+					searchPlaceholder="Search by username, name or email..."
 					filters={[
 						{
 							key: 'isActive',
 							label: 'Status',
 							value: search.isActive?.toString(),
 							options: [
-								{ label: 'Aktif', value: '1' },
-								{ label: 'Nonaktif', value: '0' },
+								{ label: 'Active', value: '1' },
+								{ label: 'Inactive', value: '0' },
 							],
 							onChange: (value) =>
 								list.setFilters({ isActive: value === undefined ? undefined : Number(value) }),

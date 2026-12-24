@@ -27,9 +27,9 @@ export interface RoleFormValues {
 }
 
 const RoleFormSchema = z.object({
-	code: z.string().trim().min(2, 'Kode minimal 2 karakter').max(50),
-	name: z.string().trim().min(2, 'Nama minimal 2 karakter').max(255),
-	description: z.string().trim().max(500, 'Deskripsi maksimal 500 karakter'),
+	code: z.string().trim().min(2, 'Code must be at least 2 characters').max(50),
+	name: z.string().trim().min(2, 'Name must be at least 2 characters').max(255),
+	description: z.string().trim().max(500, 'Description must be at most 500 characters'),
 	permissions: RoleCreateDto.shape.permissions,
 })
 
@@ -55,7 +55,7 @@ export function toRoleInput(values: RoleFormValues): RoleCreateDto {
 
 export async function saveRole(input: RoleCreateDto, role?: RoleDto) {
 	if (role?.isSystem) {
-		throw new Error('Peran sistem tidak dapat diubah.')
+		throw new Error('System roles cannot be changed.')
 	}
 	return role
 		? roleResource.update.fetch({ ...input, id: role.id })
@@ -76,7 +76,7 @@ export function useRoleForm({
 			mutationFn: (input: RoleCreateDto) => saveRole(input, role),
 		},
 		toPayload: toRoleInput,
-		successMessage: role ? 'Peran berhasil diperbarui.' : 'Peran berhasil dibuat.',
+		successMessage: role ? 'Role updated.' : 'Role created.',
 		onSaved,
 	})
 }
@@ -151,13 +151,11 @@ function PermissionsPicker({ value, onChange, readOnly }: PermissionsPickerProps
 		<div className="space-y-2">
 			<div className="flex flex-wrap items-center justify-between gap-2">
 				<div>
-					<Label>Izin</Label>
-					<p className="text-xs text-muted-foreground">
-						Pilih tindakan yang dapat dilakukan peran ini.
-					</p>
+					<Label>Permissions</Label>
+					<p className="text-xs text-muted-foreground">Choose what this role can do.</p>
 				</div>
 				<Badge variant={selectedCount > 0 ? 'secondary' : 'outline'}>
-					{selectedCount}/{totalPermissions} dipilih
+					{selectedCount}/{totalPermissions} selected
 				</Badge>
 			</div>
 
@@ -167,9 +165,9 @@ function PermissionsPicker({ value, onChange, readOnly }: PermissionsPickerProps
 					<Input
 						value={query}
 						onChange={(event) => setQuery(event.target.value)}
-						placeholder="Cari izin..."
+						placeholder="Search permissions..."
 						className="h-ctl pl-8 pr-8 text-ui"
-						aria-label="Cari izin"
+						aria-label="Search permissions"
 					/>
 					{query && (
 						<Button
@@ -178,7 +176,7 @@ function PermissionsPicker({ value, onChange, readOnly }: PermissionsPickerProps
 							size="icon-sm"
 							className="absolute right-1 top-1/2 -translate-y-1/2"
 							onClick={() => setQuery('')}
-							aria-label="Bersihkan pencarian izin"
+							aria-label="Clear permission search"
 						>
 							<XIcon />
 						</Button>
@@ -187,7 +185,7 @@ function PermissionsPicker({ value, onChange, readOnly }: PermissionsPickerProps
 				{!readOnly && (
 					<>
 						<Button type="button" variant="outline" size="sm" onClick={selectAll}>
-							Pilih semua
+							Select all
 						</Button>
 						<Button
 							type="button"
@@ -196,7 +194,7 @@ function PermissionsPicker({ value, onChange, readOnly }: PermissionsPickerProps
 							onClick={() => onChange([])}
 							disabled={selectedCount === 0}
 						>
-							Bersihkan
+							Clear
 						</Button>
 					</>
 				)}
@@ -205,7 +203,7 @@ function PermissionsPicker({ value, onChange, readOnly }: PermissionsPickerProps
 			<div className="max-h-96 space-y-2 overflow-y-auto rounded-md border p-2">
 				{visibleGroups.length === 0 ? (
 					<p className="p-4 text-center text-sm text-muted-foreground">
-						Tidak ada izin yang cocok dengan pencarian Anda.
+						No permissions match your search.
 					</p>
 				) : (
 					visibleGroups.map((group) => {
@@ -221,7 +219,7 @@ function PermissionsPicker({ value, onChange, readOnly }: PermissionsPickerProps
 								<div className="flex items-center gap-2">
 									<Checkbox
 										className="min-h-6 min-w-6"
-										aria-label={`Pilih semua izin ${group.label}`}
+										aria-label={`Select all ${group.label} permissions`}
 										checked={allChecked}
 										indeterminate={someChecked}
 										disabled={readOnly}
@@ -277,21 +275,21 @@ function PermissionsPicker({ value, onChange, readOnly }: PermissionsPickerProps
 export function RoleFormFields({ form }: { form: RoleForm }) {
 	return (
 		<>
-			<FormSection title="Peran" icon={<ShieldCheckIcon />}>
+			<FormSection title="Role" icon={<ShieldCheckIcon />}>
 				<div className="grid gap-5 sm:grid-cols-2">
 					<form.AppField name="code">
-						{(field) => <field.TextField label="Kode" placeholder="mis. manager" />}
+						{(field) => <field.TextField label="Code" placeholder="e.g. manager" />}
 					</form.AppField>
 					<form.AppField name="name">
-						{(field) => <field.TextField label="Nama" placeholder="mis. Manajer Toko" />}
+						{(field) => <field.TextField label="Name" placeholder="e.g. Store manager" />}
 					</form.AppField>
 				</div>
 
 				<form.AppField name="description">
 					{(field) => (
 						<field.TextareaField
-							label="Deskripsi"
-							placeholder="Jelaskan tanggung jawab peran ini..."
+							label="Description"
+							placeholder="Describe what this role is responsible for..."
 							maxLength={500}
 							rows={3}
 						/>
@@ -329,15 +327,15 @@ export function RoleDetails({ role }: { role: RoleDto }) {
 		<div className="grid gap-5">
 			<dl className="grid gap-4 sm:grid-cols-2">
 				<div className="space-y-1">
-					<dt className="text-xs text-muted-foreground">Kode</dt>
+					<dt className="text-xs text-muted-foreground">Code</dt>
 					<dd className="break-words font-mono text-sm">{role.code}</dd>
 				</div>
 				<div className="space-y-1">
-					<dt className="text-xs text-muted-foreground">Nama</dt>
+					<dt className="text-xs text-muted-foreground">Name</dt>
 					<dd className="break-words text-sm">{role.name}</dd>
 				</div>
 				<div className="space-y-1 sm:col-span-2">
-					<dt className="text-xs text-muted-foreground">Deskripsi</dt>
+					<dt className="text-xs text-muted-foreground">Description</dt>
 					<dd className="whitespace-pre-wrap break-words text-sm">{role.description || '—'}</dd>
 				</div>
 			</dl>

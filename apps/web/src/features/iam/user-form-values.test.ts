@@ -105,10 +105,10 @@ describe('user form mapping', () => {
 		expect(parsed.error.issues).toContainEqual(
 			expect.objectContaining({
 				path: ['assignments', 0, 'roleId'],
-				message: 'Pilih peran untuk penugasan ini.',
+				message: 'Choose a role for this assignment.',
 			}),
 		)
-		expect(() => toUserAssignments(unresolved)).toThrow('Pilih peran')
+		expect(() => toUserAssignments(unresolved)).toThrow('Choose a role')
 		expect(() =>
 			toUserAssignments({
 				...validValues,
@@ -123,9 +123,9 @@ describe('user form mapping', () => {
 				...validValues,
 				assignments: [{ clientKey: 'row-a', roleId: 1, locationId: 10 }],
 			}),
-		).toThrow('Akses global tidak boleh menyertakan lokasi')
+		).toThrow('Global access cannot include a location')
 		expect(() => toUserAssignments({ ...validValues, assignmentMode: 'per_location' })).toThrow(
-			'Pilih lokasi',
+			'Choose a location',
 		)
 		expect(() =>
 			toUserAssignments({
@@ -135,7 +135,7 @@ describe('user form mapping', () => {
 					{ clientKey: 'row-b', roleId: 1, locationId: null },
 				],
 			}),
-		).toThrow('sudah ditugaskan secara global')
+		).toThrow('already assigned globally')
 		expect(() =>
 			toUserAssignments({
 				...validValues,
@@ -145,7 +145,7 @@ describe('user form mapping', () => {
 					{ clientKey: 'row-b', roleId: 2, locationId: 10 },
 				],
 			}),
-		).toThrow('Setiap lokasi hanya dapat ditugaskan sekali')
+		).toThrow('Each location can only be assigned once')
 	})
 
 	it('requires a password only for creation', () => {

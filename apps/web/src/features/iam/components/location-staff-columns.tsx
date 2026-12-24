@@ -13,8 +13,8 @@ export const locationStaffSearchSchema = listSearchSchema.omit({ sort: true }).e
 })
 
 export const LOCATION_STAFF_STATUS_OPTIONS = [
-	{ label: 'Aktif', value: '1' },
-	{ label: 'Nonaktif', value: '0' },
+	{ label: 'Active', value: '1' },
+	{ label: 'Inactive', value: '0' },
 ] as const
 
 export function parseLocationStaffStatus(value: string | undefined): 0 | 1 | undefined {
@@ -24,9 +24,9 @@ export function parseLocationStaffStatus(value: string | undefined): 0 | 1 | und
 const col = createEntityColumns<LocationStaffListItemDto>()
 
 export const locationStaffColumns = [
-	col.text('name', { header: 'Nama', size: 220, enableSorting: false }),
-	col.code('username', { header: 'Nama pengguna', size: 160, enableSorting: false }),
+	col.text('name', { header: 'Name', size: 220, enableSorting: false }),
+	col.code('username', { header: 'Username', size: 160, enableSorting: false }),
 	col.text('email', { header: 'Email', size: 220, enableSorting: false }),
-	col.text('roleName', { header: 'Peran', size: 180, enableSorting: false }),
+	col.text('roleName', { header: 'Role', size: 180, enableSorting: false }),
 	col.booleanStatus('isActive', { header: 'Status', size: 100, enableSorting: false }),
 ] as ColumnDef<DataGridFeatures, LocationStaffListItemDto>[]

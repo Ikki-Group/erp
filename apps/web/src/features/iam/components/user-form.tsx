@@ -19,13 +19,13 @@ import { RoleLookupField } from './role-lookup-field'
 const scopeOptions = [
 	{
 		value: 'global' as const,
-		label: 'Semua lokasi',
-		description: 'Gunakan ini untuk tanggung jawab pusat atau seluruh perusahaan.',
+		label: 'All locations',
+		description: 'Use this for company-wide responsibilities.',
 	},
 	{
 		value: 'per_location' as const,
-		label: 'Lokasi terpilih',
-		description: 'Pilih satu lokasi untuk setiap penugasan.',
+		label: 'Selected locations',
+		description: 'Choose one location for each assignment.',
 	},
 ]
 
@@ -40,8 +40,8 @@ export const UserFormFields = withForm({
 		return (
 			<>
 				<FormSection
-					title="Akun"
-					description="Kredensial dan identitas pengguna."
+					title="Account"
+					description="Login credentials and user details."
 					icon={<UserRoundIcon />}
 				>
 					<div className="grid gap-5">
@@ -49,8 +49,8 @@ export const UserFormFields = withForm({
 							<form.AppField name="username">
 								{(field) => (
 									<field.TextField
-										label="Nama pengguna"
-										placeholder="mis. john_doe"
+										label="Username"
+										placeholder="e.g. john_doe"
 										autoComplete="off"
 										disabled={mode === 'edit'}
 									/>
@@ -60,7 +60,7 @@ export const UserFormFields = withForm({
 								{(field) => (
 									<field.TextField
 										label="Email"
-										placeholder="pengguna@contoh.com"
+										placeholder="name@company.com"
 										type="email"
 										autoComplete="off"
 									/>
@@ -69,17 +69,17 @@ export const UserFormFields = withForm({
 						</div>
 
 						<form.AppField name="name">
-							{(field) => <field.TextField label="Nama lengkap" placeholder="Nama lengkap" />}
+							{(field) => <field.TextField label="Full name" placeholder="Full name" />}
 						</form.AppField>
 
 						{mode === 'create' && (
 							<form.AppField name="password">
 								{(field) => (
 									<field.TextField
-										label="Kata sandi"
+										label="Password"
 										type="password"
 										autoComplete="new-password"
-										placeholder="Minimal 8 karakter"
+										placeholder="At least 8 characters"
 									/>
 								)}
 							</form.AppField>
@@ -102,26 +102,26 @@ export const UserFormFields = withForm({
 								return (
 									<>
 										<FormSection
-											title="Akses dan peran"
-											description="Pilih bagaimana pengguna ini menerima akses, lalu tambahkan peran yang dibutuhkan."
+											title="Access and roles"
+											description="Choose how this user gets access, then add the roles they need."
 											icon={<ShieldCheckIcon />}
 											actions={
 												<Badge variant={assignments.length > 0 ? 'secondary' : 'outline'}>
 													{assignments.length === 0
-														? 'Belum ada akses'
-														: `${assignments.length} ${isGlobal ? 'peran' : 'lokasi'}`}
+														? 'No access yet'
+														: `${assignments.length} ${isGlobal ? 'role' : 'location'}${assignments.length === 1 ? '' : 's'}`}
 												</Badge>
 											}
 										>
 											<fieldset>
-												<legend className="text-sm font-medium">Cakupan akses</legend>
+												<legend className="text-sm font-medium">Access scope</legend>
 												<p className="mt-1 text-xs text-muted-foreground">
-													Pengguna dapat memiliki akses seluruh perusahaan atau akses per lokasi.
+													A user can have company-wide access or access per location.
 												</p>
 												<RadioGroup
 													value={selectedMode}
 													onValueChange={(value) => changeMode(value as AssignmentMode)}
-													aria-label="Cakupan akses"
+													aria-label="Access scope"
 													className="mt-3 grid gap-2 sm:grid-cols-2"
 												>
 													{scopeOptions.map(({ value, label, description }) => (
@@ -144,26 +144,26 @@ export const UserFormFields = withForm({
 											<div className="flex items-end justify-between gap-3">
 												<div>
 													<h3 className="text-sm font-medium tracking-tight">
-														{isGlobal ? 'Peran global' : 'Akses lokasi'}
+														{isGlobal ? 'Company-wide roles' : 'Location access'}
 													</h3>
 													<p className="mt-1 text-xs text-muted-foreground">
 														{isGlobal
-															? 'Setiap peran berlaku di semua lokasi.'
-															: 'Setiap lokasi hanya dapat muncul sekali.'}
+															? 'Each role applies to all locations.'
+															: 'Each location can appear only once.'}
 													</p>
 												</div>
 												<Button type="button" size="sm" variant="outline" onClick={addAssignment}>
 													<PlusIcon />
-													Tambah {isGlobal ? 'peran' : 'lokasi'}
+													Add {isGlobal ? 'role' : 'location'}
 												</Button>
 											</div>
 
 											{assignments.length === 0 ? (
 												<div className="rounded-lg border border-dashed bg-muted/30 px-4 py-7 text-center">
-													<p className="text-sm font-medium">Belum ada akses ditugaskan</p>
+													<p className="text-sm font-medium">No access assigned</p>
 													<p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-muted-foreground">
-														Tambah {isGlobal ? 'peran' : 'lokasi'} agar pengguna ini dapat mengakses
-														sumber daya yang dilindungi.
+														Add a {isGlobal ? 'role' : 'location'} so this user can access protected
+														resources.
 													</p>
 												</div>
 											) : (
@@ -177,7 +177,7 @@ export const UserFormFields = withForm({
 																<form.AppField name={`assignments[${index}].locationId`}>
 																	{() => (
 																		<LocationLookupField
-																			label="Lokasi"
+																			label="Location"
 																			excludeIds={assignments.flatMap((other) =>
 																				other.clientKey !== assignment.clientKey &&
 																				other.locationId !== null
@@ -192,7 +192,7 @@ export const UserFormFields = withForm({
 															<form.AppField name={`assignments[${index}].roleId`}>
 																{() => (
 																	<RoleLookupField
-																		label="Peran"
+																		label="Role"
 																		excludeIds={
 																			isGlobal
 																				? assignments.flatMap((other) =>
@@ -213,7 +213,7 @@ export const UserFormFields = withForm({
 																variant="ghost"
 																className="mt-6 justify-self-end text-muted-foreground hover:text-destructive"
 																onClick={() => assignmentsField.removeValue(index)}
-																aria-label={`Hapus penugasan ${isGlobal ? 'peran' : 'lokasi'} ${index + 1}`}
+																aria-label={`Delete ${isGlobal ? 'role' : 'location'} assignment ${index + 1}`}
 															>
 																<TrashIcon />
 															</Button>
@@ -227,8 +227,8 @@ export const UserFormFields = withForm({
 											<form.AppField name="isActive">
 												{(field) => (
 													<field.SwitchField
-														label="Tersedia untuk digunakan"
-														description="Pengguna nonaktif tetap tersimpan, tetapi tidak muncul di pilihan."
+														label="Active"
+														description="Inactive users stay saved but do not appear in choices."
 													/>
 												)}
 											</form.AppField>

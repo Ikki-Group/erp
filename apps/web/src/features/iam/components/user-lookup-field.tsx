@@ -21,5 +21,5 @@ const userLookup: ResourceLookupAdapter<UserDto> = {
 }
 
 export function UserLookupField(props: LookupFieldProps) {
-	return <ResourceLookupField adapter={userLookup} placeholder="Cari pengguna..." {...props} />
+	return <ResourceLookupField adapter={userLookup} placeholder="Search users..." {...props} />
 }

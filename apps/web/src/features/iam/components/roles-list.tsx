@@ -56,13 +56,13 @@ export function RolesList({ searchParams }: RolesListProps) {
 	const { run: handleDelete, isPending: deletingRole } = useWorkflowAction<RoleDto>({
 		availability: (role) => canDelete && !role.isSystem,
 		confirmation: (role) => ({
-			title: 'Hapus peran?',
-			description: `Peran "${role.name}" akan dihapus permanen. Peran tidak dapat dihapus selama masih ditugaskan ke pengguna.`,
-			confirmLabel: 'Hapus',
+			title: 'Delete role?',
+			description: `"${role.name}" will be permanently deleted. A role cannot be deleted while it is assigned to users.`,
+			confirmLabel: 'Delete',
 			variant: 'destructive',
 		}),
 		execute: (role) => removeMut.mutateAsync({ id: role.id }),
-		successMessage: 'Peran berhasil dihapus.',
+		successMessage: 'Role deleted.',
 	})
 
 	const handleView = useCallback(
@@ -105,19 +105,19 @@ export function RolesList({ searchParams }: RolesListProps) {
 				// oxlint-disable-next-line react/no-unstable-nested-components
 				getItems: (role) => [
 					role.isSystem && {
-						label: 'Lihat',
+						label: 'View',
 						icon: <EyeIcon />,
 						onClick: () => handleView(role.id),
 					},
 					!role.isSystem &&
 						canEdit && {
-							label: 'Ubah',
+							label: 'Edit',
 							icon: <EditIcon />,
 							onClick: () => handleEdit(role.id),
 						},
 					!role.isSystem &&
 						canDelete && {
-							label: 'Hapus',
+							label: 'Delete',
 							icon: <TrashIcon />,
 							onClick: () => handleDelete(role),
 							variant: 'destructive' as const,
@@ -145,7 +145,7 @@ export function RolesList({ searchParams }: RolesListProps) {
 		<PermissionGate permission="iam.create">
 			<Button onClick={handleAdd}>
 				<PlusIcon />
-				Tambah Peran
+				Create role
 			</Button>
 		</PermissionGate>
 	)
@@ -153,28 +153,28 @@ export function RolesList({ searchParams }: RolesListProps) {
 	return (
 		<EntityListPage
 			embedded
-			title="Peran"
-			description="Kelola peran dan kumpulan izinnya."
+			title="Roles"
+			description="Manage roles and the permissions they include."
 			createAction={addRoleAction}
 			list={list}
 			emptyState={{
-				title: 'Belum ada peran',
-				description: 'Mulai dengan membuat peran pertama Anda.',
+				title: 'No roles yet',
+				description: 'Create the first role to get started.',
 			}}
-			emptyMessage="Tidak ada peran yang cocok dengan pencarian Anda."
+			emptyMessage="No roles match your search."
 			toolbar={
 				<TableToolbar
 					searchValue={list.globalFilter}
 					onSearchChange={(value) => list.table.setGlobalFilter(value)}
-					searchPlaceholder="Cari berdasarkan kode atau nama..."
+					searchPlaceholder="Search by code or name..."
 					filters={[
 						{
 							key: 'isSystem',
-							label: 'Tipe',
+							label: 'Type',
 							value: search.isSystem?.toString(),
 							options: [
-								{ label: 'Peran sistem', value: '1' },
-								{ label: 'Peran kustom', value: '0' },
+								{ label: 'System roles', value: '1' },
+								{ label: 'Custom roles', value: '0' },
 							],
 							onChange: (value) =>
 								list.setFilters({ isSystem: value === undefined ? undefined : Number(value) }),
