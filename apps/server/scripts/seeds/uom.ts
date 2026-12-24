@@ -16,7 +16,7 @@ const UOMS = [
 	{ code: 'kg', name: 'Kilogram', category: 'weight' },
 	{ code: 'g', name: 'Gram', category: 'weight' },
 	{ code: 'L', name: 'Liter', category: 'volume' },
-	{ code: 'ml', name: 'Mililiter', category: 'volume' },
+	{ code: 'ml', name: 'Milliliter', category: 'volume' },
 	{ code: 'pcs', name: 'Pieces', category: 'quantity' },
 ]
 

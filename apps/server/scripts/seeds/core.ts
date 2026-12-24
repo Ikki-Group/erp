@@ -22,7 +22,7 @@ export async function seedCompany(sql: Sql): Promise<void> {
 			'11.00',
 			'IDR',
 			'Rp',
-			'Terima kasih atas kunjungan Anda! ☕'
+			'Thank you for visiting! ☕'
 		)
 	`
 }
@@ -33,7 +33,7 @@ export async function seedLocations(sql: Sql): Promise<LocationIds> {
 		INSERT INTO locations (code, name, type, address, phone, is_active)
 		VALUES
 			('STORE-01', 'Kedai Kopi Nusantara', 'store', 'Jl. Merdeka No. 17, Jakarta Selatan', '021-5551234', true),
-			('WH-01', 'Warehouse Pusat', 'warehouse', 'Jl. Industri No. 5, Cibitung', '021-5559876', true)
+			('WH-01', 'Central Warehouse', 'warehouse', 'Jl. Industri No. 5, Cibitung', '021-5559876', true)
 		RETURNING id, code
 	`
 

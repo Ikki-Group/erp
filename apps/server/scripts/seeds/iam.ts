@@ -270,7 +270,7 @@ export async function seedUsers(sql: Sql): Promise<UserIds> {
 		{
 			username: 'multi-location',
 			email: 'multi-location@kedaikopi.id',
-			name: 'Rina Multi Lokasi',
+			name: 'Rina Multi-location',
 		},
 	]
 

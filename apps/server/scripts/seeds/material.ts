@@ -61,7 +61,7 @@ export async function seedMaterials(
 	const MATERIALS = [
 		{
 			code: 'MAT-001',
-			name: 'Biji Kopi Arabica',
+			name: 'Arabica coffee beans',
 			type: 'raw',
 			categoryId: categoryIds.dryGoods,
 			baseUomId: uomIds.kg,
@@ -101,7 +101,7 @@ export async function seedMaterials(
 		},
 		{
 			code: 'MAT-006',
-			name: 'Gula Pasir',
+			name: 'Granulated sugar',
 			type: 'raw',
 			categoryId: categoryIds.dryGoods,
 			baseUomId: uomIds.kg,
@@ -117,7 +117,7 @@ export async function seedMaterials(
 		},
 		{
 			code: 'MAT-008',
-			name: 'Es Batu',
+			name: 'Ice cubes',
 			type: 'raw',
 			categoryId: categoryIds.beverages,
 			baseUomId: uomIds.kg,

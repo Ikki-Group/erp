@@ -113,7 +113,7 @@ export async function seedMenuItems(
 		{ sku: 'MNU-007', name: 'Croissant', categoryId: categoryIds.snacks, basePrice: '18000.00' },
 		{
 			sku: 'MNU-008',
-			name: 'Nasi Goreng Spesial',
+			name: 'Special fried rice',
 			categoryId: categoryIds.food,
 			basePrice: '35000.00',
 		},
