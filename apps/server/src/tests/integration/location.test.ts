@@ -95,6 +95,46 @@ describe('location', () => {
 		])
 	})
 
+	test('stamps createdBy, updatedBy and updatedAt with the acting user', async () => {
+		const token = await loginAs(SEED_USERS.owner.username)
+		const me = await json<{ data: { user: { id: number } } }>(await GET('/auth/me', { token }))
+		const actorId = me.data.user.id
+		const suffix = uniqueSuffix()
+		const created = await POST('/location/create', {
+			token,
+			body: { code: `AUD-${suffix}`, name: `Audit ${suffix}`, type: 'store', isActive: true },
+		})
+		const { id } = (await json<{ data: { id: number } }>(created)).data
+		type Stamped = { createdBy: number | null; updatedBy: number | null; updatedAt: string }
+		const read = async () =>
+			(
+				await json<{ data: Stamped }>(
+					await GET('/location/detail', { token, query: { id: String(id) } }),
+				)
+			).data
+		const first = await read()
+		expect({ createdBy: first.createdBy, updatedBy: first.updatedBy }).toEqual({
+			createdBy: actorId,
+			updatedBy: actorId,
+		})
+		await new Promise((resolve) => setTimeout(resolve, 20))
+		await PUT('/location/update', {
+			token,
+			body: { id, code: `AUD-${suffix}`, name: `Audit ${suffix} 2`, type: 'store', isActive: true },
+		})
+		const updated = await read()
+		expect(updated.updatedBy).toBe(actorId)
+		expect(new Date(updated.updatedAt).getTime()).toBeGreaterThan(
+			new Date(first.updatedAt).getTime(),
+		)
+		await new Promise((resolve) => setTimeout(resolve, 20))
+		await DELETE('/location/remove', { token, query: { id: String(id) } })
+		const removed = await read()
+		expect(removed.updatedBy).toBe(actorId)
+		expect(new Date(removed.updatedAt).getTime()).toBeGreaterThan(
+			new Date(updated.updatedAt).getTime(),
+		)
+	})
 	test('search matches LIKE metacharacters literally', async () => {
 		const token = await loginAs(SEED_USERS.owner.username)
 		const suffix = crypto.randomUUID().slice(0, 8)

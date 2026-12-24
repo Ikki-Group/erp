@@ -1,4 +1,5 @@
 import type { AuditPort } from '@/shared/audit/audit.port.ts'
+import { stampCreate, stampUpdate } from '@/shared/audit/stamp.ts'
 import type { Actor } from '@/shared/auth/actor.ts'
 import type { CachePort } from '@/shared/cache/cache.port.ts'
 import { mutate } from '@/shared/service/mutate.ts'
@@ -84,7 +85,7 @@ export class LocationService {
 	async handleCreate(data: LocationCreateDto, actor: Actor): Promise<EntityRef> {
 		return mutate(this.mutation, actor, async (tx) => {
 			await this.deps.repo.assertNoConflict(data, undefined, tx)
-			const written = await this.deps.repo.insert(data, tx)
+			const written = await this.deps.repo.insert({ ...data, ...stampCreate(actor.id) }, tx)
 			if (!written) throw LocationError.createFailed()
 			return {
 				result: written,
@@ -103,7 +104,11 @@ export class LocationService {
 			const existing = await this.deps.repo.findById(id, tx)
 			if (!existing) throw LocationError.notFound(id)
 			await this.deps.repo.assertNoConflict(updateData, id, tx)
-			const written = await this.deps.repo.update(id, updateData, tx)
+			const written = await this.deps.repo.update(
+				id,
+				{ ...updateData, ...stampUpdate(actor.id) },
+				tx,
+			)
 			if (!written) throw LocationError.updateFailed(id)
 			return {
 				result: written,
@@ -121,7 +126,7 @@ export class LocationService {
 		return mutate(this.mutation, actor, async (tx) => {
 			const existing = await this.deps.repo.findById(id, tx)
 			if (!existing) throw LocationError.notFound(id)
-			const written = await this.deps.repo.remove(id, { updatedBy: actor.id }, tx)
+			const written = await this.deps.repo.remove(id, stampUpdate(actor.id), tx)
 			if (!written) throw LocationError.deleteFailed(id)
 			return {
 				result: written,
