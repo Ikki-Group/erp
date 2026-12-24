@@ -30,20 +30,20 @@ const mockData: MockItem[] = [
 		id: 1,
 		code: 'MAT-001',
 		name: 'Coffee Beans (Arabica)',
-		category: 'Bahan Baku',
+		category: 'Raw material',
 		price: 85000,
 	},
-	{ id: 2, code: 'MAT-002', name: 'Whole Milk 1L', category: 'Susu', price: 18000 },
-	{ id: 3, code: 'MAT-003', name: 'Sugar 1kg', category: 'Bahan Baku', price: 14000 },
-	{ id: 4, code: 'MAT-004', name: 'Paper Cup 12oz', category: 'Kemasan', price: 1200 },
+	{ id: 2, code: 'MAT-002', name: 'Whole Milk 1L', category: 'Dairy', price: 18000 },
+	{ id: 3, code: 'MAT-003', name: 'Sugar 1kg', category: 'Raw material', price: 14000 },
+	{ id: 4, code: 'MAT-004', name: 'Paper Cup 12oz', category: 'Packaging', price: 1200 },
 	{ id: 5, code: 'MAT-005', name: 'Chocolate Syrup', category: 'Bumbu', price: 45000 },
 ]
 
 const mockColumns = [
-	{ accessorKey: 'code' as const, header: 'Kode' },
-	{ accessorKey: 'name' as const, header: 'Nama' },
-	{ accessorKey: 'category' as const, header: 'Kategori' },
-	{ accessorKey: 'price' as const, header: 'Harga (IDR)' },
+	{ accessorKey: 'code' as const, header: 'Code' },
+	{ accessorKey: 'name' as const, header: 'Name' },
+	{ accessorKey: 'category' as const, header: 'Category' },
+	{ accessorKey: 'price' as const, header: 'Price (IDR)' },
 ]
 
 // -- Demo page --
@@ -60,12 +60,12 @@ function DemoPage() {
 			<section>
 				<SectionTitle>PageHeader</SectionTitle>
 				<PageHeader
-					title="Bahan"
-					description="Kelola bahan baku, kemasan, dan perlengkapan."
+					title="Materials"
+					description="Manage raw materials, packaging and supplies."
 					actions={
 						<Button size="sm">
 							<PlusIcon />
-							Tambah Bahan
+							Create material
 						</Button>
 					}
 				/>
@@ -93,12 +93,12 @@ function DemoPage() {
 			<section>
 				<SectionTitle>EmptyState</SectionTitle>
 				<EmptyState
-					title="Belum ada bahan"
-					description="Tambahkan bahan pertama Anda untuk memulai."
+					title="No materials yet"
+					description="Create your first material to get started."
 					action={
 						<Button size="sm">
 							<PlusIcon />
-							Tambah Bahan
+							Create material
 						</Button>
 					}
 				/>
@@ -110,8 +110,8 @@ function DemoPage() {
 			<section>
 				<SectionTitle>PageError</SectionTitle>
 				<PageError
-					title="Gagal memuat bahan"
-					message="Tidak dapat terhubung ke server. Periksa koneksi Anda."
+					title="Could not load materials"
+					message="Cannot reach the server. Check your internet connection."
 					onRetry={() => {}}
 				/>
 			</section>
@@ -149,44 +149,44 @@ function DemoFormFields() {
 		<form.AppForm>
 			<div className="grid max-w-2xl gap-4 sm:grid-cols-2">
 				<form.AppField name="code">
-					{(field) => <field.TextField label="Kode Bahan" placeholder="mis. MAT-001" />}
+					{(field) => <field.TextField label="Material code" placeholder="e.g. MAT-001" />}
 				</form.AppField>
 				<form.AppField name="name">
-					{(field) => <field.TextField label="Nama" placeholder="Biji Kopi" />}
+					{(field) => <field.TextField label="Name" placeholder="Arabica beans" />}
 				</form.AppField>
 				<form.AppField name="category">
 					{(field) => (
 						<field.SelectField
-							label="Kategori"
+							label="Category"
 							options={[
-								{ label: 'Bahan Baku', value: 'raw' },
-								{ label: 'Kemasan', value: 'packaging' },
-								{ label: 'Susu', value: 'dairy' },
+								{ label: 'Raw material', value: 'raw' },
+								{ label: 'Packaging', value: 'packaging' },
+								{ label: 'Dairy', value: 'dairy' },
 								{ label: 'Bumbu', value: 'condiment' },
 							]}
-							placeholder="Pilih kategori"
+							placeholder="Select category"
 						/>
 					)}
 				</form.AppField>
 				<form.AppField name="supplier">
 					{(field) => (
 						<field.ComboboxField
-							label="Pemasok"
+							label="Supplier"
 							options={[
 								{ label: 'PT Sumber Jaya', value: '1' },
 								{ label: 'CV Makmur Sentosa', value: '2' },
 								{ label: 'UD Berkah', value: '3' },
 							]}
-							placeholder="Cari pemasok..."
+							placeholder="Search suppliers..."
 						/>
 					)}
 				</form.AppField>
 				<form.AppField name="notes">
 					{(field) => (
 						<field.TextareaField
-							label="Catatan"
-							placeholder="Catatan tambahan..."
-							description="Catatan opsional tentang bahan ini."
+							label="Notes"
+							placeholder="Additional notes..."
+							description="Optional notes about this material."
 							wrapperClassName="sm:col-span-2"
 						/>
 					)}

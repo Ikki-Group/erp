@@ -4,7 +4,6 @@ import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
 
 import { format } from 'date-fns'
-import { id as idLocale } from 'date-fns/locale'
 import {
 	AlertTriangleIcon,
 	ArrowRightIcon,
@@ -53,7 +52,7 @@ function DashboardPage() {
 	const { user } = useAuth()
 	const { activeLocation, isConsolidated, locations } = useLocationContext()
 	const locationId = activeLocation?.id
-	const scopeLabel = isConsolidated ? 'Semua lokasi' : (activeLocation?.name ?? 'Semua lokasi')
+	const scopeLabel = isConsolidated ? 'All locations' : (activeLocation?.name ?? 'All locations')
 
 	const locationNameById = useMemo(() => new Map(locations.map((l) => [l.id, l.name])), [locations])
 
@@ -166,63 +165,63 @@ function DashboardPage() {
 			{/* Screen reader announcement for location and alerts */}
 			<div className="sr-only" aria-live="polite" aria-atomic="true">
 				{scopeLabel}
-				{lowStockCount > 0 && `: ${lowStockCount} item membutuhkan perhatian`}
+				{lowStockCount > 0 && `: ${lowStockCount} items need attention`}
 			</div>
 
 			<PageHeader
-				title={`Selamat datang, ${user?.name?.split(' ')[0] ?? 'kembali'}`}
-				description={`Ringkasan operasional — ${scopeLabel}.`}
+				title={`Welcome, ${user?.name?.split(' ')[0] ?? 'back'}`}
+				description={`Operations overview for ${scopeLabel}.`}
 				actions={
 					<div className="hidden items-center gap-1.5 rounded-md border bg-muted/40 px-2.5 py-1.5 text-xs text-muted-foreground sm:flex">
 						<CalendarIcon className="size-3.5" />
-						{format(today, 'EEEE, d MMMM yyyy', { locale: idLocale })}
+						{format(today, 'EEEE, d MMMM yyyy')}
 					</div>
 				}
 			/>
 
 			<StatGrid>
 				<StatCard
-					title="Stok Menipis"
+					title="Low stock"
 					value={lowStockCount}
 					icon={<AlertTriangleIcon className="size-4" />}
-					description={isConsolidated ? 'Total semua lokasi' : 'Di bawah minimum'}
+					description={isConsolidated ? 'Total for all locations' : 'Below minimum'}
 					tone={lowStockCount > 0 ? 'warning' : 'default'}
 					isLoading={overviewQuery.isLoading || (!isConsolidated && stockQuery.isLoading)}
 				/>
 				<StatCard
-					title="Transfer Berjalan"
+					title="Transfers in transit"
 					value={transfersInTransitCount}
 					icon={<TruckIcon className="size-4" />}
-					description={isConsolidated ? 'Total semua lokasi' : 'Dalam perjalanan'}
+					description={isConsolidated ? 'Total for all locations' : 'On the way'}
 					isLoading={overviewQuery.isLoading || (!isConsolidated && transfersQuery.isLoading)}
 				/>
 				<StatCard
-					title="Opname Aktif"
+					title="Active stock counts"
 					value={openOpnameCount}
 					icon={<ClipboardListIcon className="size-4" />}
-					description={isConsolidated ? 'Total semua lokasi' : 'Sedang berjalan'}
+					description={isConsolidated ? 'Total for all locations' : 'In progress'}
 					isLoading={overviewQuery.isLoading || (!isConsolidated && opnameQuery.isLoading)}
 				/>
 				<StatCard
-					title="Penerimaan Draf"
+					title="Draft goods receipts"
 					value={draftReceivingCountTotal}
 					icon={<InboxIcon className="size-4" />}
-					description={isConsolidated ? 'Total semua lokasi' : 'Menunggu konfirmasi'}
+					description={isConsolidated ? 'Total for all locations' : 'Waiting for confirmation'}
 					isLoading={overviewQuery.isLoading || (!isConsolidated && receivingQuery.isLoading)}
 				/>
 			</StatGrid>
 
 			{isConsolidated && (
-				<InlineTip label="Semua lokasi">
-					Angka di atas mencakup semua lokasi. Pilih satu lokasi di header untuk melihat daftar
-					transfer, stok menipis, dan penerimaan draf.
+				<InlineTip label="All locations">
+					The figures above cover all locations. Pick one location in the header to see the
+					transfer, low stock and draft goods receipt lists.
 				</InlineTip>
 			)}
 			{!isConsolidated && (
 				<div className="grid gap-4 lg:grid-cols-3">
 					<DataCard
-						title="Transfer Berjalan"
-						description="Perpindahan stok antar lokasi yang sedang berjalan."
+						title="Transfers in transit"
+						description="Stock moving between locations."
 						icon={<TruckIcon className="size-4" />}
 						tone="default"
 						noPadding
@@ -231,8 +230,8 @@ function DashboardPage() {
 						{isConsolidated ? (
 							<div className="p-4">
 								<EmptyState
-									title="Pilih lokasi untuk detail"
-									description="Angka di atas sudah mencakup semua lokasi."
+									title="Pick a location for details"
+									description="The figures above already cover all locations."
 								/>
 							</div>
 						) : transfersQuery.isLoading ? (
@@ -243,17 +242,17 @@ function DashboardPage() {
 							</div>
 						) : transfersQuery.isError ? (
 							<div className="space-y-2 p-4">
-								<p className="text-xs text-destructive">Gagal memuat data transfer.</p>
+								<p className="text-xs text-destructive">Could not load transfers.</p>
 								<Button variant="ghost" size="sm" onClick={() => transfersQuery.refetch()}>
 									<RefreshCwIcon />
-									Coba lagi
+									Try again
 								</Button>
 							</div>
 						) : inTransitTransfers.length === 0 ? (
 							<div className="p-4">
 								<EmptyState
-									title="Tidak ada transfer berjalan"
-									description="Semua transfer sudah diterima."
+									title="No transfers in transit"
+									description="All transfers have been received."
 								/>
 							</div>
 						) : (
@@ -283,7 +282,7 @@ function DashboardPage() {
 										nativeButton={false}
 										render={<Link to="/inventory/transfers" />}
 									>
-										Lihat semua transfer
+										View all transfers
 										<ArrowRightIcon />
 									</Button>
 								</div>
@@ -292,8 +291,8 @@ function DashboardPage() {
 					</DataCard>
 
 					<DataCard
-						title="Stok Menipis"
-						description="Perlu perhatian segera."
+						title="Low stock"
+						description="Needs attention soon."
 						icon={<AlertTriangleIcon className="size-4" />}
 						tone={lowStockCount > 0 ? 'warning' : 'default'}
 						noPadding
@@ -301,8 +300,8 @@ function DashboardPage() {
 						{isConsolidated ? (
 							<div className="p-4">
 								<EmptyState
-									title="Pilih lokasi untuk detail"
-									description="Angka di atas sudah mencakup semua lokasi."
+									title="Pick a location for details"
+									description="The figures above already cover all locations."
 								/>
 							</div>
 						) : stockQuery.isLoading ? (
@@ -313,17 +312,17 @@ function DashboardPage() {
 							</div>
 						) : stockQuery.isError ? (
 							<div className="space-y-2 p-4">
-								<p className="text-xs text-destructive">Gagal memuat data stok.</p>
+								<p className="text-xs text-destructive">Could not load stock.</p>
 								<Button variant="ghost" size="sm" onClick={() => stockQuery.refetch()}>
 									<RefreshCwIcon />
-									Coba lagi
+									Try again
 								</Button>
 							</div>
 						) : lowStockItems.length === 0 ? (
 							<div className="p-4">
 								<EmptyState
-									title="Semua stok aman"
-									description="Tidak ada bahan di bawah minimum."
+									title="All stock levels are fine"
+									description="No materials are below minimum."
 								/>
 							</div>
 						) : (
@@ -348,7 +347,7 @@ function DashboardPage() {
 								</div>
 								{lowStockTruncated && (
 									<p className="px-4 pt-3 text-xs text-muted-foreground">
-										Menampilkan sebagian bahan — daftar dibatasi {STOCK_SCAN_LIMIT} baris.
+										Showing some materials only. The list is capped at {STOCK_SCAN_LIMIT} rows.
 									</p>
 								)}
 								<div className="border-t px-4 py-3">
@@ -359,7 +358,7 @@ function DashboardPage() {
 										nativeButton={false}
 										render={<Link to="/inventory/stock" />}
 									>
-										Lihat semua stok
+										View all stock
 										<ArrowRightIcon />
 									</Button>
 								</div>
@@ -371,8 +370,8 @@ function DashboardPage() {
 			<div className="grid gap-4 lg:grid-cols-3">
 				{!isConsolidated && (
 					<DataCard
-						title="Penerimaan Draf"
-						description="Penerimaan barang yang menunggu konfirmasi."
+						title="Draft goods receipts"
+						description="Goods receipts waiting for confirmation."
 						icon={<InboxIcon className="size-4" />}
 						noPadding
 						className="lg:col-span-2"
@@ -380,8 +379,8 @@ function DashboardPage() {
 						{isConsolidated ? (
 							<div className="p-4">
 								<EmptyState
-									title="Pilih lokasi untuk detail"
-									description="Angka di atas sudah mencakup semua lokasi."
+									title="Pick a location for details"
+									description="The figures above already cover all locations."
 								/>
 							</div>
 						) : receivingQuery.isLoading ? (
@@ -392,17 +391,17 @@ function DashboardPage() {
 							</div>
 						) : receivingQuery.isError ? (
 							<div className="space-y-2 p-4">
-								<p className="text-xs text-destructive">Gagal memuat data penerimaan.</p>
+								<p className="text-xs text-destructive">Could not load goods receipts.</p>
 								<Button variant="ghost" size="sm" onClick={() => receivingQuery.refetch()}>
 									<RefreshCwIcon />
-									Coba lagi
+									Try again
 								</Button>
 							</div>
 						) : draftReceivings.length === 0 ? (
 							<div className="p-4">
 								<EmptyState
-									title="Tidak ada penerimaan draf"
-									description="Semua penerimaan sudah dikonfirmasi."
+									title="No draft goods receipts"
+									description="All goods receipts are confirmed."
 								/>
 							</div>
 						) : (
@@ -430,7 +429,7 @@ function DashboardPage() {
 										nativeButton={false}
 										render={<Link to="/inventory/receiving" />}
 									>
-										Lihat semua penerimaan
+										View all goods receipts
 										<ArrowRightIcon />
 									</Button>
 								</div>
@@ -439,23 +438,23 @@ function DashboardPage() {
 					</DataCard>
 				)}
 				<DataCard
-					title="Aktivitas Terbaru"
+					title="Recent activity"
 					icon={<HistoryIcon className="size-4" />}
 					className={isConsolidated ? 'lg:col-span-3' : undefined}
 				>
 					{activityQuery.isError ? (
 						<div className="space-y-2">
-							<p className="text-xs text-destructive">Gagal memuat aktivitas.</p>
+							<p className="text-xs text-destructive">Could not load activity.</p>
 							<Button variant="ghost" size="sm" onClick={() => activityQuery.refetch()}>
 								<RefreshCwIcon />
-								Coba lagi
+								Try again
 							</Button>
 						</div>
 					) : (
 						<AuditTrail
 							entries={recentActivity}
 							isLoading={activityQuery.isLoading}
-							emptyMessage="Aktivitas terbaru akan muncul di sini."
+							emptyMessage="Recent activity will show up here."
 						/>
 					)}
 				</DataCard>
