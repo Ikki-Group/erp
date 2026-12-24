@@ -69,8 +69,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
 		clearLocations()
 		clearStoredToken()
 		toast.add({
-			title: 'Sesi berakhir',
-			description: 'Silakan masuk kembali untuk melanjutkan.',
+			title: 'Session expired',
+			description: 'Sign in again to continue.',
 			type: 'warning',
 		})
 		// Remember where the user was so they land back there after logging in
