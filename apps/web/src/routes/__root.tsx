@@ -1,7 +1,7 @@
 import { TanStackDevtools } from '@tanstack/react-devtools'
 import type { QueryClient } from '@tanstack/react-query'
 import { QueryClientProvider } from '@tanstack/react-query'
-import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
+import { ReactQueryDevtoolsPanel } from '@tanstack/react-query-devtools'
 import { Outlet, createRootRouteWithContext } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 
@@ -66,12 +66,15 @@ function RootComponent() {
 							}}
 							plugins={[
 								{
+									name: 'TanStack Query',
+									render: <ReactQueryDevtoolsPanel />,
+								},
+								{
 									name: 'TanStack Router',
 									render: <TanStackRouterDevtoolsPanel />,
 								},
 							]}
 						/>
-						<ReactQueryDevtools buttonPosition="bottom-left" />
 					</TooltipProvider>
 				</Toaster>
 			</ThemeProvider>
