@@ -71,7 +71,7 @@ test.describe('Users - CRUD', () => {
 		await expect(page).toHaveURL(/[?&]q=Budi/u)
 
 		const row = page.getByRole('row').filter({ hasText: 'Budi Santoso' })
-		await row.getByRole('button', { name: 'Tindakan' }).click()
+		await row.getByRole('button', { name: 'Actions' }).click()
 		await page.getByRole('menuitem', { name: 'Lihat' }).click()
 
 		await expect(page).toHaveURL(/\/settings\/users\/\d+$/)
@@ -90,7 +90,7 @@ test.describe('Users - CRUD', () => {
 		await expect(page).toHaveURL(/[?&]q=warehouse/u)
 
 		const row = page.getByRole('row').filter({ hasText: 'warehouse@kedaikopi.id' })
-		await row.getByRole('button', { name: 'Tindakan' }).click()
+		await row.getByRole('button', { name: 'Actions' }).click()
 		await page.getByRole('menuitem', { name: 'Ubah' }).click()
 
 		await expect(page).toHaveURL(/\/settings\/users\/\d+\?mode=edit$/)
@@ -116,7 +116,7 @@ test.describe('Users - CRUD', () => {
 		await expect(page).toHaveURL(/[?&]q=warehouse/u)
 
 		const row = page.getByRole('row').filter({ hasText: 'warehouse@kedaikopi.id' })
-		await row.getByRole('button', { name: 'Tindakan' }).click()
+		await row.getByRole('button', { name: 'Actions' }).click()
 		await page.getByRole('menuitem', { name: 'Reset Kata Sandi' }).click()
 
 		await expect(page.getByRole('dialog')).toBeVisible()
@@ -147,7 +147,7 @@ test.describe('Users - CRUD', () => {
 		await expect(page).toHaveURL(new RegExp(`[?&]q=${username}`))
 
 		const row = page.getByRole('row').filter({ hasText: username })
-		await row.getByRole('button', { name: 'Tindakan' }).click()
+		await row.getByRole('button', { name: 'Actions' }).click()
 		await page.getByRole('menuitem', { name: 'Nonaktifkan' }).click()
 
 		// Confirm dialog

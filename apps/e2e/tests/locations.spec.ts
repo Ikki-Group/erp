@@ -91,7 +91,7 @@ test.describe('Locations - CRUD', () => {
 
 		const row = page.getByRole('row').filter({ hasText: code })
 		await expect(row).toBeVisible()
-		await row.getByRole('button', { name: 'Tindakan' }).click()
+		await row.getByRole('button', { name: 'Actions' }).click()
 		await page.getByRole('menuitem', { name: 'Ubah' }).click()
 
 		// Full-page edit route, not a dialog
@@ -119,7 +119,7 @@ test.describe('Locations - CRUD', () => {
 
 		const row = page.getByRole('row').filter({ hasText: code })
 		await expect(row).toBeVisible()
-		await row.getByRole('button', { name: 'Tindakan' }).click()
+		await row.getByRole('button', { name: 'Actions' }).click()
 		await page.getByRole('menuitem', { name: 'Nonaktifkan' }).click()
 
 		await expect(page.getByRole('dialog').getByText('Nonaktifkan lokasi?')).toBeVisible()

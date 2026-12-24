@@ -77,7 +77,7 @@ test.describe('UoM - Unit CRUD', () => {
 		await page.goto(`/master/uom?q=${code}`)
 		await expect(page.getByRole('row', { name: new RegExp(code, 'u') })).toBeVisible()
 
-		await page.getByRole('button', { name: 'Tindakan' }).first().click()
+		await page.getByRole('button', { name: 'Actions' }).first().click()
 		await page.getByRole('menuitem', { name: 'Ubah' }).click()
 
 		await expect(page).toHaveURL(/\/master\/uom\/\d+$/u)
@@ -103,7 +103,7 @@ test.describe('UoM - Unit CRUD', () => {
 		await page.goto(`/master/uom?q=${code}`)
 		await expect(page.getByRole('row', { name: new RegExp(code, 'u') })).toBeVisible()
 
-		await page.getByRole('button', { name: 'Tindakan' }).first().click()
+		await page.getByRole('button', { name: 'Actions' }).first().click()
 		await page.getByRole('menuitem', { name: 'Hapus' }).click()
 
 		await expect(page.getByText('Hapus satuan?')).toBeVisible()

@@ -76,7 +76,7 @@ test.describe('Suppliers - CRUD', () => {
 		await page.goto(`/master/suppliers?q=${code}`)
 		await expect(page.getByRole('row', { name: new RegExp(code, 'u') })).toBeVisible()
 
-		await page.getByRole('button', { name: 'Tindakan' }).first().click()
+		await page.getByRole('button', { name: 'Actions' }).first().click()
 		await page.getByRole('menuitem', { name: 'Ubah' }).click()
 
 		await expect(page).toHaveURL(/\/master\/suppliers\/\d+$/u)
@@ -102,7 +102,7 @@ test.describe('Suppliers - CRUD', () => {
 		await page.goto(`/master/suppliers?q=${code}`)
 		await expect(page.getByRole('row', { name: new RegExp(code, 'u') })).toBeVisible()
 
-		await page.getByRole('button', { name: 'Tindakan' }).first().click()
+		await page.getByRole('button', { name: 'Actions' }).first().click()
 		await page.getByRole('menuitem', { name: 'Hapus' }).click()
 
 		await expect(page.getByText('Hapus pemasok?')).toBeVisible()
@@ -124,7 +124,7 @@ test.describe('Suppliers - Pricing', () => {
 		await page.goto(`/master/suppliers?q=${code}`)
 		await expect(page.getByRole('row', { name: new RegExp(code, 'u') })).toBeVisible()
 
-		await page.getByRole('button', { name: 'Tindakan' }).first().click()
+		await page.getByRole('button', { name: 'Actions' }).first().click()
 		await page.getByRole('menuitem', { name: 'Harga' }).click()
 
 		await expect(page.getByRole('heading', { name: 'Harga Bahan' })).toBeVisible()
@@ -144,7 +144,7 @@ test.describe('Suppliers - Pricing', () => {
 		await page.goto(`/master/suppliers?q=${code}`)
 		await expect(page.getByRole('row', { name: new RegExp(code, 'u') })).toBeVisible()
 
-		await page.getByRole('button', { name: 'Tindakan' }).first().click()
+		await page.getByRole('button', { name: 'Actions' }).first().click()
 		await page.getByRole('menuitem', { name: 'Harga' }).click()
 
 		await page.getByRole('button', { name: 'Tambah Harga' }).click()

@@ -69,10 +69,10 @@ test.describe('Inventory Receiving - Create Wizard', () => {
 		await page.goto('/inventory/receiving/new')
 
 		await chooseSupplier(page)
-		await page.getByRole('button', { name: 'Lanjut' }).click()
+		await page.getByRole('button', { name: 'Next' }).click()
 
 		await expect(page.getByRole('heading', { name: /item penerimaan/i })).toBeVisible()
-		await expect(page.getByRole('button', { name: /tambah baris/i })).toBeVisible()
+		await expect(page.getByRole('button', { name: /add row/i })).toBeVisible()
 	})
 
 	/** Can add additional material lines */
@@ -81,8 +81,8 @@ test.describe('Inventory Receiving - Create Wizard', () => {
 		await page.goto('/inventory/receiving/new')
 
 		await chooseSupplier(page)
-		await page.getByRole('button', { name: 'Lanjut' }).click()
-		await page.getByRole('button', { name: /tambah baris/i }).click()
+		await page.getByRole('button', { name: 'Next' }).click()
+		await page.getByRole('button', { name: /add row/i }).click()
 
 		const materialInputs = page.getByPlaceholder('Pilih bahan')
 		await expect(materialInputs).toHaveCount(1)

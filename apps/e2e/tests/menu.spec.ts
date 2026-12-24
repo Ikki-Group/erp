@@ -169,7 +169,7 @@ test.describe('Menu - Item CRUD', () => {
 		await createMenuItem(page, sku, 'Es Kopi E2E')
 
 		const row = await searchRow(page, 'Cari item menu...', sku)
-		await row.getByRole('button', { name: 'Tindakan' }).click()
+		await row.getByRole('button', { name: 'Actions' }).click()
 		await page.getByRole('menuitem', { name: 'Ubah' }).click()
 
 		await expect(page.getByRole('heading', { name: 'Ubah Item Menu' })).toBeVisible()
@@ -187,7 +187,7 @@ test.describe('Menu - Item CRUD', () => {
 		await createMenuItem(page, sku, 'Es Kopi E2E')
 
 		const row = await searchRow(page, 'Cari item menu...', sku)
-		await row.getByRole('button', { name: 'Tindakan' }).click()
+		await row.getByRole('button', { name: 'Actions' }).click()
 		await page.getByRole('menuitem', { name: 'Hapus' }).click()
 
 		const dialog = page.getByRole('dialog')
@@ -227,7 +227,7 @@ test.describe('Menu - Modifier Group CRUD', () => {
 		await createModifierGroup(page, name)
 
 		const row = await searchRow(page, 'Cari modifier group...', name)
-		await row.getByRole('button', { name: 'Tindakan' }).click()
+		await row.getByRole('button', { name: 'Actions' }).click()
 		await page.getByRole('menuitem', { name: 'Ubah' }).click()
 
 		await expect(page.getByRole('heading', { name: 'Ubah Grup Modifier' })).toBeVisible()
@@ -244,7 +244,7 @@ test.describe('Menu - Modifier Group CRUD', () => {
 		await createModifierGroup(page, name)
 
 		const row = await searchRow(page, 'Cari modifier group...', name)
-		await row.getByRole('button', { name: 'Tindakan' }).click()
+		await row.getByRole('button', { name: 'Actions' }).click()
 		await page.getByRole('menuitem', { name: 'Hapus' }).click()
 
 		const dialog = page.getByRole('dialog')

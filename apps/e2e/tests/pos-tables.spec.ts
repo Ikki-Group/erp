@@ -63,7 +63,7 @@ test.describe('POS Tables - CRUD', () => {
 		await page.goto(`/pos/tables?q=${number}`)
 		await expect(page.getByRole('cell', { name: number, exact: true })).toBeVisible()
 
-		const actionTrigger = page.getByRole('button', { name: 'Tindakan' }).first()
+		const actionTrigger = page.getByRole('button', { name: 'Actions' }).first()
 		await actionTrigger.click()
 
 		await page.getByRole('menuitem', { name: 'Ubah' }).click()
@@ -90,7 +90,7 @@ test.describe('POS Tables - CRUD', () => {
 		await page.goto(`/pos/tables?q=${number}`)
 		await expect(page.getByRole('cell', { name: number, exact: true })).toBeVisible()
 
-		const actionTrigger = page.getByRole('button', { name: 'Tindakan' }).first()
+		const actionTrigger = page.getByRole('button', { name: 'Actions' }).first()
 		await actionTrigger.click()
 
 		await page.getByRole('menuitem', { name: 'Hapus' }).click()

@@ -88,7 +88,7 @@ test.describe('Payment Methods - CRUD', () => {
 		await expect(page).toHaveURL(/[?&]q=DEBIT/u)
 
 		const row = page.getByRole('row').filter({ hasText: 'DEBIT' })
-		await row.getByRole('button', { name: 'Tindakan' }).click()
+		await row.getByRole('button', { name: 'Actions' }).click()
 		await page.getByRole('menuitem', { name: 'Ubah' }).click()
 
 		await expect(page).toHaveURL(/\/master\/payment-methods\/\d+$/)
@@ -121,7 +121,7 @@ test.describe('Payment Methods - CRUD', () => {
 		await expect(page).toHaveURL(new RegExp(`[?&]q=${code}`))
 
 		const row = page.getByRole('row').filter({ hasText: code })
-		await row.getByRole('button', { name: 'Tindakan' }).click()
+		await row.getByRole('button', { name: 'Actions' }).click()
 		await page.getByRole('menuitem', { name: 'Hapus' }).click()
 
 		const dialog = page.locator('[data-slot="dialog-content"]')

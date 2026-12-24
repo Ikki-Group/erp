@@ -156,7 +156,7 @@ test.describe('Vouchers - CRUD', () => {
 		await createVoucher(page, { code, name: `Ubah Voucher E2E ${uniqueSuffix()}` })
 
 		const row = await searchVoucher(page, code)
-		await row.getByRole('button', { name: 'Tindakan' }).click()
+		await row.getByRole('button', { name: 'Actions' }).click()
 		await page.getByRole('menuitem', { name: 'Ubah' }).click()
 
 		await expect(page.getByRole('heading', { name: 'Ubah Voucher' })).toBeVisible()
@@ -174,7 +174,7 @@ test.describe('Vouchers - CRUD', () => {
 		await createVoucher(page, { code, name: `Hapus Voucher E2E ${uniqueSuffix()}` })
 
 		const row = await searchVoucher(page, code)
-		await row.getByRole('button', { name: 'Tindakan' }).click()
+		await row.getByRole('button', { name: 'Actions' }).click()
 		await page.getByRole('menuitem', { name: 'Hapus' }).click()
 
 		const dialog = page.getByRole('dialog')

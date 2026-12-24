@@ -77,7 +77,7 @@ test.describe('Roles - CRUD', () => {
 		await expect(page).toHaveURL(new RegExp(`[?&]q=${code}`))
 
 		const row = page.getByRole('row').filter({ hasText: code })
-		await row.getByRole('button', { name: 'Tindakan' }).click()
+		await row.getByRole('button', { name: 'Actions' }).click()
 		await page.getByRole('menuitem', { name: 'Ubah' }).click()
 
 		await expect(page).toHaveURL(/\/settings\/roles\/\d+$/)
@@ -108,7 +108,7 @@ test.describe('Roles - CRUD', () => {
 		await expect(page).toHaveURL(new RegExp(`[?&]q=${code}`))
 
 		const row = page.getByRole('row').filter({ hasText: code })
-		await row.getByRole('button', { name: 'Tindakan' }).click()
+		await row.getByRole('button', { name: 'Actions' }).click()
 		await page.getByRole('menuitem', { name: 'Hapus' }).click()
 
 		const dialog = page.locator('[data-slot="dialog-content"]')
@@ -130,7 +130,7 @@ test.describe('Roles - CRUD', () => {
 		const ownerRow = page.getByRole('row').filter({ hasText: 'owner' })
 		await expect(ownerRow).toBeVisible()
 
-		await ownerRow.getByRole('button', { name: 'Tindakan' }).click()
+		await ownerRow.getByRole('button', { name: 'Actions' }).click()
 		await expect(page.getByRole('menuitem', { name: 'Lihat' })).toBeVisible()
 		await expect(page.getByRole('menuitem', { name: 'Ubah' })).toHaveCount(0)
 		await expect(page.getByRole('menuitem', { name: 'Hapus' })).toHaveCount(0)

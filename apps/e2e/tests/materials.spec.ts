@@ -80,7 +80,7 @@ test.describe('Materials - Material CRUD', () => {
 		await page.goto(`/master/materials?q=${code}`)
 		await expect(page.getByRole('row', { name: new RegExp(code, 'u') })).toBeVisible()
 
-		await page.getByRole('button', { name: 'Tindakan' }).first().click()
+		await page.getByRole('button', { name: 'Actions' }).first().click()
 		await page.getByRole('menuitem', { name: 'Ubah' }).click()
 
 		await expect(page).toHaveURL(/\/master\/materials\/\d+$/u)
@@ -106,7 +106,7 @@ test.describe('Materials - Material CRUD', () => {
 		await page.goto(`/master/materials?q=${code}`)
 		await expect(page.getByRole('row', { name: new RegExp(code, 'u') })).toBeVisible()
 
-		await page.getByRole('button', { name: 'Tindakan' }).first().click()
+		await page.getByRole('button', { name: 'Actions' }).first().click()
 		await page.getByRole('menuitem', { name: 'Hapus' }).click()
 
 		await expect(page.getByText('Hapus bahan?')).toBeVisible()
@@ -197,7 +197,7 @@ test.describe('Materials - Location Assignment', () => {
 		await page.goto(`/master/materials?q=${code}`)
 		await expect(page.getByRole('row', { name: new RegExp(code, 'u') })).toBeVisible()
 
-		await page.getByRole('button', { name: 'Tindakan' }).first().click()
+		await page.getByRole('button', { name: 'Actions' }).first().click()
 		await page.getByRole('menuitem', { name: 'Lokasi' }).click()
 
 		await expect(page.getByRole('heading', { name: 'Penugasan Lokasi' })).toBeVisible()
