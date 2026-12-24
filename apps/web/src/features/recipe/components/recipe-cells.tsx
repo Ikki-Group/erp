@@ -33,27 +33,27 @@ export function RecipeHppCell({ recipe, locationId }: { recipe: RecipeDto; locat
 		case 'inactive':
 			return (
 				<span className="block text-right text-xs text-muted-foreground">
-					Tidak berlaku (resep nonaktif)
+					Not applicable (inactive recipe)
 				</span>
 			)
 		case 'loading':
 			return (
 				<span className="block text-right text-muted-foreground" role="status">
-					Memuat…
+					Loading…
 				</span>
 			)
 		case 'no-active-recipe':
 			return (
 				<span className="block text-right text-xs text-muted-foreground">
-					Belum ada resep aktif
+					No active recipe yet
 				</span>
 			)
 		case 'error':
 			return (
 				<div className="flex items-center justify-end gap-2 text-xs text-destructive">
-					<span>HPP gagal dimuat</span>
+					<span>Failed to load HPP</span>
 					<Button type="button" variant="outline" size="sm" onClick={() => void query.refetch()}>
-						Coba lagi
+						Try again
 					</Button>
 				</div>
 			)
@@ -63,7 +63,7 @@ export function RecipeHppCell({ recipe, locationId }: { recipe: RecipeDto; locat
 					<CurrencyDisplay value={view.hpp} className="font-mono text-sm" />
 					{query.isError && (
 						<div className="flex items-center justify-end gap-2 text-xs text-warning" role="status">
-							<span>HPP terakhir; pembaruan gagal</span>
+							<span>Showing last HPP; update failed</span>
 							<Button
 								type="button"
 								variant="outline"
@@ -71,7 +71,7 @@ export function RecipeHppCell({ recipe, locationId }: { recipe: RecipeDto; locat
 								disabled={query.isFetching}
 								onClick={() => void query.refetch()}
 							>
-								Coba lagi
+								Try again
 							</Button>
 						</div>
 					)}

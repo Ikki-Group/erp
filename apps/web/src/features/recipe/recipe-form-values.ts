@@ -41,17 +41,17 @@ const requiredId = (message: string) =>
 		.refine((v) => v !== null, { error: message })
 
 const RecipeLineSchema = z.object({
-	materialId: requiredId('Bahan wajib dipilih'),
-	quantity: decimal('Jumlah harus angka positif'),
-	uomId: requiredId('Satuan wajib dipilih'),
+	materialId: requiredId('Select a material'),
+	quantity: decimal('Enter a positive number'),
+	uomId: requiredId('Select a UOM'),
 })
 
 /** Form-shape schema: incomplete inputs get field-level guidance rather than DTO errors. */
 export const RecipeFormSchema = z.object({
-	menuItemId: requiredId('Item menu wajib dipilih'),
-	name: z.string().trim().min(2, 'Minimal 2 karakter').max(255),
-	yieldQty: decimal('Jumlah hasil harus angka positif'),
-	lines: z.array(RecipeLineSchema).min(1, 'Tambahkan minimal satu bahan'),
+	menuItemId: requiredId('Select a menu item'),
+	name: z.string().trim().min(2, 'Enter at least 2 characters').max(255),
+	yieldQty: decimal('Yield quantity must be a positive number'),
+	lines: z.array(RecipeLineSchema).min(1, 'Add at least one material'),
 })
 
 // ─── Mapping ───

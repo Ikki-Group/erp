@@ -38,10 +38,10 @@ export function useRecipeEditor({
 		schema: RecipeFormSchema,
 		mutation: {
 			mutationFn: async (input: RecipeCreateDto) => {
-				if (!canWrite) throw new Error('Anda tidak memiliki izin untuk menyimpan resep ini.')
+				if (!canWrite) throw new Error('You do not have permission to save this recipe.')
 				if (getActiveLocationId() !== location.id) {
 					throw new Error(
-						`Lokasi aktif telah berubah. Kembali ke "${location.name}" untuk menyimpan resep ini.`,
+						`Active location changed. Switch back to "${location.name}" to save this recipe.`,
 					)
 				}
 				return recipe
@@ -50,7 +50,7 @@ export function useRecipeEditor({
 			},
 		},
 		toPayload: toRecipeInput,
-		successMessage: recipe ? 'Resep berhasil diperbarui.' : 'Resep berhasil dibuat.',
+		successMessage: recipe ? 'Recipe updated.' : 'Recipe created.',
 		onSaved,
 	})
 }

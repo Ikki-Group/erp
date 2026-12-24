@@ -33,14 +33,14 @@ export function RecipeFormFields({ form, scope, menuItemLocked, readOnly }: Reci
 		<div className="grid gap-4">
 			{isCurrent ? (
 				<InlineAlert variant="info">
-					Resep ini dikelola untuk lokasi <strong>{location.name}</strong>. Menu item dan bahan yang
-					dapat dipilih mengikuti lokasi tersebut.
+					This recipe is managed for <strong>{location.name}</strong>. The menu items and materials
+					you can pick follow that location.
 				</InlineAlert>
 			) : (
-				<InlineAlert variant="warning" title="Lokasi aktif telah berubah">
+				<InlineAlert variant="warning" title="Active location changed">
 					<p>
-						Draf ini tetap untuk lokasi <strong>{location.name}</strong>. Pilihan dikunci dan resep
-						tidak dapat disimpan sampai lokasi tersebut dipilih kembali.
+						This draft stays with <strong>{location.name}</strong>. Choices are locked, and the
+						recipe cannot be saved until you switch back to that location.
 					</p>
 					<Button
 						type="button"
@@ -49,21 +49,23 @@ export function RecipeFormFields({ form, scope, menuItemLocked, readOnly }: Reci
 						disabled={!scope.canRestore}
 						onClick={restore}
 					>
-						Kembali ke {location.name}
+						Back to {location.name}
 					</Button>
 				</InlineAlert>
 			)}
 			<fieldset disabled={readOnly} className="contents">
-				<FormSection title="Resep" icon={<ChefHatIcon />}>
+				<FormSection title="Recipe" icon={<ChefHatIcon />}>
 					<form.AppField name="menuItemId">
 						{() => (
 							<MenuItemLookupField
-								label="Item Menu"
-								placeholder="Pilih item menu..."
+								label="Menu item"
+								placeholder="Select a menu item..."
 								locationId={location.id}
 								disabled={menuItemLocked || frozen}
 								description={
-									menuItemLocked ? 'Menu item tidak dapat diubah setelah resep dibuat.' : undefined
+									menuItemLocked
+										? 'The menu item cannot be changed after the recipe is created.'
+										: undefined
 								}
 							/>
 						)}
@@ -72,14 +74,14 @@ export function RecipeFormFields({ form, scope, menuItemLocked, readOnly }: Reci
 					<div className="grid gap-5 sm:grid-cols-2">
 						<form.AppField name="name">
 							{(field) => (
-								<field.TextField label="Nama Resep" placeholder="mis. Es Kopi Susu Standar" />
+								<field.TextField label="Recipe name" placeholder="e.g. Standard iced milk coffee" />
 							)}
 						</form.AppField>
 						<form.AppField name="yieldQty">
 							{(field) => (
 								<field.TextField
-									label="Jumlah Hasil"
-									placeholder="mis. 1"
+									label="Yield quantity"
+									placeholder="e.g. 1"
 									inputMode="decimal"
 									className="text-right font-mono tabular-nums"
 								/>
@@ -90,8 +92,8 @@ export function RecipeFormFields({ form, scope, menuItemLocked, readOnly }: Reci
 				<form.AppField name="lines" mode="array">
 					{(linesField) => (
 						<LineItemEditor
-							label="Bahan"
-							addLabel="Tambah Bahan"
+							label="Materials"
+							addLabel="Add material"
 							rows={linesField.state.value}
 							createRow={createRecipeLine}
 							onAdd={(row) => linesField.pushValue(row)}
@@ -99,14 +101,14 @@ export function RecipeFormFields({ form, scope, menuItemLocked, readOnly }: Reci
 							errors={linesField.state.meta.errors}
 							fieldCount={3}
 							minRows={1}
-							emptyMessage="Belum ada bahan. Tambahkan minimal satu bahan."
+							emptyMessage="No materials yet. Add at least one material."
 							renderFields={(_, index) => (
 								<>
 									<form.AppField name={`lines[${index}].materialId`}>
 										{() => (
 											<MaterialLookupField
-												label="Bahan"
-												placeholder="Pilih bahan..."
+												label="Material"
+												placeholder="Select a material..."
 												locationId={location.id}
 												disabled={frozen}
 											/>
@@ -115,7 +117,7 @@ export function RecipeFormFields({ form, scope, menuItemLocked, readOnly }: Reci
 									<form.AppField name={`lines[${index}].quantity`}>
 										{(field) => (
 											<field.TextField
-												label="Jumlah"
+												label="Quantity"
 												placeholder="0.5"
 												inputMode="decimal"
 												className="text-right font-mono tabular-nums"
@@ -124,7 +126,7 @@ export function RecipeFormFields({ form, scope, menuItemLocked, readOnly }: Reci
 									</form.AppField>
 									<form.AppField name={`lines[${index}].uomId`}>
 										{() => (
-											<UomLookupField label="Satuan" placeholder="Satuan..." disabled={frozen} />
+											<UomLookupField label="UOM" placeholder="Select a UOM..." disabled={frozen} />
 										)}
 									</form.AppField>
 								</>

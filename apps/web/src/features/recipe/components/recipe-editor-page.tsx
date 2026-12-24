@@ -20,9 +20,9 @@ export function RecipeEditorPage({ recipe }: { recipe?: RecipeDetailDto }) {
 	if (!scope.location) {
 		return (
 			<LocationRequiredPage
-				title={recipe ? 'Ubah Resep' : 'Tambah Resep'}
-				description="Definisikan resep (BOM) untuk menu item."
-				message="Pilih lokasi terlebih dahulu untuk mengelola resep."
+				title={recipe ? 'Edit recipe' : 'Add recipe'}
+				description="Define the recipe (BOM) for a menu item."
+				message="Select a location first to manage recipes."
 			/>
 		)
 	}
@@ -45,11 +45,11 @@ function RecipeEditor({
 
 	return (
 		<EntityEditorPage
-			title={recipe ? 'Ubah Resep' : 'Tambah Resep'}
-			description={recipe ? `Ubah "${recipe.name}".` : 'Definisikan resep (BOM) untuk menu item.'}
+			title={recipe ? 'Edit recipe' : 'Add recipe'}
+			description={recipe ? `Edit "${recipe.name}".` : 'Define the recipe (BOM) for a menu item.'}
 			form={form}
-			submitLabel="Simpan"
-			cancelLabel="Batal"
+			submitLabel="Save changes"
+			cancelLabel="Cancel"
 			onCancel={onDone}
 			readOnly={!canWrite || !scope.isCurrent}
 			actions={
@@ -63,14 +63,14 @@ function RecipeEditor({
 							void form.handleSubmit()
 						}}
 					>
-						Coba simpan lagi
+						Try saving again
 					</Button>
 				) : undefined
 			}
 		>
 			{!canWrite && (
 				<p role="status" className="text-sm text-muted-foreground">
-					Anda tidak memiliki izin untuk menyimpan resep ini.
+					You do not have permission to save this recipe.
 				</p>
 			)}
 			<RecipeFormFields
