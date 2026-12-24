@@ -20,7 +20,7 @@ dev ──pull request──▶ main ──push──▶ CI ──success──�
 - `flyctl deploy --remote-only --config apps/server/fly.toml --dockerfile apps/server/Dockerfile`, with secret `FLY_API_TOKEN`.
 - The image is a compiled Bun binary on distroless: `/app/server`, `/app/migrate`, `/app/migrations`. Port 4001.
 - **`release_command = '/app/migrate'`** applies Drizzle migrations before new machines start. If it fails, the deploy fails and the old version keeps serving.
-- Health: `/health` is liveness only (Fly check, every 15s). `/ready` pings the database (`app.ts`; the comment in `fly.toml` also mentions Redis, but the code does not check it).
+- Health: `/health` is liveness only (Fly check, every 15s). `/ready` pings the database and, when `REDIS_URL` is set, Redis (`app.ts`); either failing returns 503.
 - Machines auto-stop and auto-start (`min_machines_running = 0`), so the first request after idle is slow. Concurrency limit 25 connections.
 
 ## Web (Cloudflare Pages)

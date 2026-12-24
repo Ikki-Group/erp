@@ -7,6 +7,7 @@ import { pool } from './infra/database/client.ts'
 import { db, uow } from './infra/database/index.ts'
 import { numberingPort } from './infra/numbering/index.ts'
 import { otelPlugin } from './infra/otel/otel.ts'
+import { isRedisReady } from './infra/redis/index.ts'
 import { sessionStore } from './infra/session/index.ts'
 import { auditModule } from './modules/audit/index.ts'
 import { authModule, SessionRepo } from './modules/auth/index.ts'
@@ -96,7 +97,8 @@ let composedApp: AnyElysia = base
 	.get(
 		'/ready',
 		async ({ set }) => {
-			if (await isDatabaseReady()) return { status: 'ready' }
+			if ((await isDatabaseReady()) && (await isRedisReady(undefined, READY_TIMEOUT_MS)))
+				return { status: 'ready' }
 			set.status = 503
 			return { status: 'unavailable' }
 		},

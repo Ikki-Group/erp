@@ -33,3 +33,7 @@ In `apps/server`: `bun run verify`, `bun run test`.
 ## Open questions
 - Does production (Fly app `ikki-erp-dev`) have `REDIS_URL` set today? Gate for A.
 - Confirm production `min_machines_running` and `hard_limit` (C).
+## Status (phase 2)
+- A done: production fails startup without `REDIS_URL` (`env.ts`, test `env.test.ts`).
+- B done: `/ready` PINGs Redis when configured (`isRedisReady`, test `redis-ready.test.ts`).
+- C recorded, not changed: `apps/server/fly.toml` has `min_machines_running = 0` and `hard_limit = 25` (soft 20). Owner must confirm production values.

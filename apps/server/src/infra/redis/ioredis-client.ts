@@ -29,3 +29,24 @@ export const redisConnection = env.REDIS_URL
 export async function closeRedis(): Promise<void> {
 	if (redisConnection && redisConnection.status !== 'end') await redisConnection.quit()
 }
+
+/** Readiness probe: true when Redis answers PING within `timeoutMs`; true when Redis is not configured. */
+export async function isRedisReady(
+	client: { ping: () => Promise<unknown> } | undefined = redisConnection,
+	timeoutMs = 2000,
+): Promise<boolean> {
+	if (!client) return true
+	let timer: ReturnType<typeof setTimeout> | undefined
+	const timeout = new Promise<false>((resolve) => {
+		timer = setTimeout(() => resolve(false), timeoutMs)
+	})
+	try {
+		const ping = client.ping().then(
+			() => true,
+			() => false,
+		)
+		return await Promise.race([ping, timeout])
+	} finally {
+		clearTimeout(timer)
+	}
+}

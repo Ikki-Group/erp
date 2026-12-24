@@ -1,1 +1,1 @@
-export { closeRedis, redisConnection } from './ioredis-client.ts'
+export { closeRedis, isRedisReady, redisConnection } from './ioredis-client.ts'
