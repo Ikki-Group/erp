@@ -36,7 +36,7 @@ const mockData: MockItem[] = [
 	{ id: 2, code: 'MAT-002', name: 'Whole Milk 1L', category: 'Dairy', price: 18000 },
 	{ id: 3, code: 'MAT-003', name: 'Sugar 1kg', category: 'Raw material', price: 14000 },
 	{ id: 4, code: 'MAT-004', name: 'Paper Cup 12oz', category: 'Packaging', price: 1200 },
-	{ id: 5, code: 'MAT-005', name: 'Chocolate Syrup', category: 'Bumbu', price: 45000 },
+	{ id: 5, code: 'MAT-005', name: 'Chocolate Syrup', category: 'Condiment', price: 45000 },
 ]
 
 const mockColumns = [
@@ -162,7 +162,7 @@ function DemoFormFields() {
 								{ label: 'Raw material', value: 'raw' },
 								{ label: 'Packaging', value: 'packaging' },
 								{ label: 'Dairy', value: 'dairy' },
-								{ label: 'Bumbu', value: 'condiment' },
+								{ label: 'Condiment', value: 'condiment' },
 							]}
 							placeholder="Select category"
 						/>
