@@ -1,6 +1,9 @@
 'use client'
 
-import { memo, useMemo } from 'react'
+// Opted out of React Compiler with the rest of the grid (see data-grid.tsx).
+'use no memo'
+
+import { memo, useLayoutEffect, useRef } from 'react'
 import type { HTMLAttributes, ReactNode } from 'react'
 
 import { Subscribe } from '@tanstack/react-table'
@@ -20,7 +23,11 @@ import {
 	PinOffIcon,
 } from 'lucide-react'
 
-import { getColumnHeaderLabel, useDataGrid } from '@/components/reui/data-grid/data-grid'
+import {
+	getColumnHeaderLabel,
+	getDataGridHeaderSpans,
+	useDataGrid,
+} from '@/components/reui/data-grid/data-grid'
 import type { DataGridFeatures } from '@/components/reui/data-grid/data-grid'
 
 import { Button } from '@/components/ui/button'
@@ -52,6 +59,11 @@ interface DataGridColumnHeaderProps<
 	visibility?: boolean
 }
 
+// Unpinning moves a column into another header list (pinned, windowed center),
+// which remounts its header, so the focus request outlives the button: the next
+// header rendered for that column takes it. `column` is a stable reference.
+const pendingUnpinFocus = new WeakSet<object>()
+
 function DataGridColumnHeaderInner<TData extends object, TValue>({
 	column,
 	title,
@@ -60,31 +72,96 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
 	filter,
 	visibility = false,
 }: DataGridColumnHeaderProps<TData, TValue>) {
-	const { isLoading, table, props } = useDataGrid()
+	const { i18n, isLoading, table, props } = useDataGrid()
 	const resolvedTitle = title ?? getColumnHeaderLabel(column)
 
-	// TanStack's columnOrder defaults to [] until a consumer seeds it; fall
-	// back to the definition order so Move Left/Right work out of the box.
+	// The order a move rewrites: the consumer's columnOrder (TanStack defaults it
+	// to []), then every leaf it leaves out, in definition order - the same
+	// completion TanStack applies when rendering, so a rendered neighbour is
+	// always present to re-seat beside, even after columns are added later.
 	const columnOrderState = table.state.columnOrder
-	const columnOrder =
-		columnOrderState.length > 0
-			? columnOrderState
-			: table.getAllLeafColumns().map((leafColumn) => leafColumn.id)
-	const columnVisibilityKey =
-		props.tableLayout?.columnsVisibility && visibility
-			? JSON.stringify(table.state.columnVisibility)
-			: ''
+	const definitionOrder = table
+		.getAllColumns()
+		.flatMap((topColumn) => topColumn.getLeafColumns())
+		.map((leafColumn) => leafColumn.id)
+	const columnOrder = [
+		...columnOrderState,
+		...definitionOrder.filter((id) => !columnOrderState.includes(id)),
+	]
 	const isSorted = column.getIsSorted()
 	const isPinned = column.getIsPinned()
+	const menuTriggerRef = useRef<HTMLButtonElement>(null)
+	useLayoutEffect(() => {
+		if (pendingUnpinFocus.delete(column)) menuTriggerRef.current?.focus()
+	})
 	const canSort = column.getCanSort()
 	const canPin = column.getCanPin()
 	const canResize = column.getCanResize()
 
-	const columnIndex = columnOrder.indexOf(column.id)
-	const canMoveLeft = columnIndex > 0
-	const canMoveRight = columnIndex < columnOrder.length - 1
+	// Move neighbours come from what is RENDERED: the column's own pin bucket,
+	// visible columns only. Stepping through the raw columnOrder would trade
+	// places with a hidden or pinned column - an enabled click that moves nothing.
+	// With grouping in TanStack's default "reorder" mode, grouped columns render
+	// first whatever columnOrder says: they neither move nor serve as a target.
+	const groupedColumnMode = (table.options as { groupedColumnMode?: false | 'reorder' | 'remove' })
+		.groupedColumnMode
+	const isHoistedByGrouping = (target: object) =>
+		groupedColumnMode !== false &&
+		typeof (target as { getIsGrouped?: unknown }).getIsGrouped === 'function' &&
+		(target as { getIsGrouped: () => boolean }).getIsGrouped()
+	const renderedLeaves = (
+		isPinned === 'start'
+			? table.getStartVisibleLeafColumns()
+			: isPinned === 'end'
+				? table.getEndVisibleLeafColumns()
+				: table.getCenterVisibleLeafColumns()
+	)
+		.filter((leafColumn) => !isHoistedByGrouping(leafColumn))
+		.map((leafColumn) => leafColumn.id)
+	const renderedOrder = new Map(renderedLeaves.map((id, index) => [id, index]))
+	const byRenderedOrder = (a: string, b: string) => renderedOrder.get(a)! - renderedOrder.get(b)!
+	// A peer is a sibling at this column's header level with its rendered
+	// leaves, so a group or a meta.headerColSpan span moves as one.
+	const headerSpans = getDataGridHeaderSpans(table)
+	const coveredIds = new Set([...headerSpans.values()].flat().map((leafColumn) => leafColumn.id))
+	// Siblings only: a leaf stepping out of its group would split its header.
+	const renderedPeers = (column.parent?.columns ?? table.getAllColumns())
+		.filter((sibling) => !coveredIds.has(sibling.id))
+		.map((sibling) =>
+			[...sibling.getLeafColumns(), ...(headerSpans.get(sibling.id) ?? [])]
+				.map((leafColumn) => leafColumn.id)
+				.filter((id) => renderedOrder.has(id))
+				.sort(byRenderedOrder),
+		)
+		.filter((leaves) => leaves.length > 0)
+		.sort((a, b) => byRenderedOrder(a[0]!, b[0]!))
+	const renderedIndex = column.columns.length
+		? -1
+		: renderedPeers.findIndex((leaves) => leaves[0] === column.id)
+	const leftNeighbour = renderedIndex > 0 ? renderedPeers[renderedIndex - 1] : undefined
+	const rightNeighbour =
+		renderedIndex !== -1 && renderedIndex < renderedPeers.length - 1
+			? renderedPeers[renderedIndex + 1]
+			: undefined
+	const canMoveLeft = leftNeighbour !== undefined
+	const canMoveRight = rightNeighbour !== undefined
 
+	/** Re-seats this column, with the leaves its header spans, beside a rendered
+	 * neighbour; every other column, hidden or pinned, keeps its place. */
+	const moveBeside = (neighbour: string[], side: 'before' | 'after') => {
+		const moving = renderedPeers[renderedIndex] ?? [column.id]
+		const newOrder = columnOrder.filter((id) => !moving.includes(id))
+		const anchor = side === 'before' ? neighbour[0] : neighbour[neighbour.length - 1]
+		const at = anchor === undefined ? -1 : newOrder.indexOf(anchor)
+		if (at === -1) return
+		newOrder.splice(side === 'before' ? at : at + 1, 0, ...moving)
+		table.setColumnOrder(newOrder)
+	}
+
+	// column.toggleSorting has no getCanSort() guard of its own, and the
+	// direct button also renders for columns that are only resizable.
 	const handleSort = () => {
+		if (!canSort) return
 		if (isSorted === 'asc') {
 			column.toggleSorting(true)
 		} else if (isSorted === 'desc') {
@@ -95,12 +172,15 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
 	}
 
 	const headerLabelClassName = cn(
-		'text-secondary-foreground/80 inline-flex h-full items-center gap-1.5 font-normal [&_svg]:opacity-60 text-sm leading-[calc(1.125/0.8125)] [&_svg]:size-3.5',
+		'text-secondary-foreground/80 inline-flex h-full items-center gap-1.5 font-normal [&_svg]:opacity-60 text-[0.8125rem] leading-[calc(1.125/0.8125)] [&_svg]:size-3.5',
 		className,
 	)
 
+	// The open look keys on `aria-expanded`, which every base's menu trigger
+	// sets while its menu shows. `data-[state=open]` is Radix's alone: Base UI
+	// writes `data-popup-open` and UI SDK `data-open`.
 	const headerButtonClassName = cn(
-		'text-secondary-foreground/80 hover:bg-secondary data-[state=open]:bg-secondary hover:text-foreground data-[state=open]:text-foreground px-2 font-normal h-7 rounded-md',
+		'text-secondary-foreground/80 hover:bg-secondary aria-expanded:bg-secondary hover:text-foreground aria-expanded:text-foreground px-2 font-normal h-6 rounded-md',
 		className,
 	)
 
@@ -114,13 +194,31 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
 			<ChevronsUpDownIcon className="mt-px size-3.25" aria-hidden="true" />
 		))
 
+	// A start-pinned column's resize handle covers the last 20px of its cell
+	// (the column that renders last already reserves it with pe-8, and a
+	// start-pinned one renders last only when nothing follows its group), so
+	// the unpin button steps in until it clears the handle in both densities.
+	// The step is padding on a wrapper that shrinks first: a column too narrow
+	// for label, button and clearance gives the clearance back, never the label.
+	const unpinClearsResizeHandle =
+		props.tableLayout?.columnsResizable &&
+		canResize &&
+		isPinned === 'start' &&
+		!(
+			column.getIsLastColumn('start') &&
+			table.getCenterVisibleLeafColumns().length === 0 &&
+			table.getEndVisibleLeafColumns().length === 0
+		)
+
 	const hasControls =
 		props.tableLayout?.columnsMovable ||
 		(props.tableLayout?.columnsVisibility && visibility) ||
 		(props.tableLayout?.columnsPinnable && canPin) ||
 		filter
 
-	const menuItems = useMemo(() => {
+	// Built on each render: its neighbours are new arrays every time, so no
+	// memo of it ever held.
+	function buildMenuItems() {
 		const items: ReactNode[] = []
 		let hasPreviousSection = false
 
@@ -152,8 +250,8 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
 					disabled={!canSort}
 				>
 					<ArrowUpIcon className="size-3.5!" />
-					<span className="grow">Naik</span>
-					{isSorted === 'asc' && <CheckIcon className="text-primary opacity-100!" />}
+					<span className="grow">{i18n.labels.sortAscending}</span>
+					{isSorted === 'asc' && <CheckIcon className="text-primary size-4 opacity-100!" />}
 				</DropdownMenuItem>,
 				<DropdownMenuItem
 					key="sort-desc"
@@ -167,8 +265,8 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
 					disabled={!canSort}
 				>
 					<ArrowDownIcon className="size-3.5!" />
-					<span className="grow">Turun</span>
-					{isSorted === 'desc' && <CheckIcon className="text-primary opacity-100!" />}
+					<span className="grow">{i18n.labels.sortDescending}</span>
+					{isSorted === 'desc' && <CheckIcon className="text-primary size-4 opacity-100!" />}
 				</DropdownMenuItem>,
 			)
 			hasPreviousSection = true
@@ -185,16 +283,16 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
 					onClick={() => column.pin(isPinned === 'start' ? false : 'start')}
 				>
 					<ArrowLeftToLineIcon className="size-3.5!" aria-hidden="true" />
-					<span className="grow">Pin to left</span>
-					{isPinned === 'start' && <CheckIcon className="text-primary opacity-100!" />}
+					<span className="grow">{i18n.labels.pinColumnStart}</span>
+					{isPinned === 'start' && <CheckIcon className="text-primary size-4 opacity-100!" />}
 				</DropdownMenuItem>,
 				<DropdownMenuItem
 					key="pin-right"
 					onClick={() => column.pin(isPinned === 'end' ? false : 'end')}
 				>
 					<ArrowRightToLineIcon className="size-3.5!" aria-hidden="true" />
-					<span className="grow">Pin to right</span>
-					{isPinned === 'end' && <CheckIcon className="text-primary opacity-100!" />}
+					<span className="grow">{i18n.labels.pinColumnEnd}</span>
+					{isPinned === 'end' && <CheckIcon className="text-primary size-4 opacity-100!" />}
 				</DropdownMenuItem>,
 			)
 			hasPreviousSection = true
@@ -209,36 +307,22 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
 				<DropdownMenuItem
 					key="move-left"
 					onClick={() => {
-						if (columnIndex > 0) {
-							const newOrder = [...columnOrder]
-							const [movedColumn] = newOrder.splice(columnIndex, 1)
-							if (movedColumn !== undefined) {
-								newOrder.splice(columnIndex - 1, 0, movedColumn)
-								table.setColumnOrder(newOrder)
-							}
-						}
+						if (leftNeighbour) moveBeside(leftNeighbour, 'before')
 					}}
 					disabled={!canMoveLeft || isPinned !== false}
 				>
 					<ArrowLeftIcon className="size-3.5!" aria-hidden="true" />
-					<span>Move left</span>
+					<span>{i18n.labels.moveColumnStart}</span>
 				</DropdownMenuItem>,
 				<DropdownMenuItem
 					key="move-right"
 					onClick={() => {
-						if (columnIndex < columnOrder.length - 1) {
-							const newOrder = [...columnOrder]
-							const [movedColumn] = newOrder.splice(columnIndex, 1)
-							if (movedColumn !== undefined) {
-								newOrder.splice(columnIndex + 1, 0, movedColumn)
-								table.setColumnOrder(newOrder)
-							}
-						}
+						if (rightNeighbour) moveBeside(rightNeighbour, 'after')
 					}}
 					disabled={!canMoveRight || isPinned !== false}
 				>
 					<ArrowRightIcon className="size-3.5!" aria-hidden="true" />
-					<span>Move right</span>
+					<span>{i18n.labels.moveColumnEnd}</span>
 				</DropdownMenuItem>,
 			)
 			hasPreviousSection = true
@@ -253,7 +337,7 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
 				<DropdownMenuSub key="visibility">
 					<DropdownMenuSubTrigger>
 						<Settings2Icon className="size-3.5!" />
-						<span>Column</span>
+						<span>{i18n.labels.columnsMenu}</span>
 					</DropdownMenuSubTrigger>
 					<DropdownMenuSubContent side="right">
 						{table
@@ -265,7 +349,7 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
 									checked={col.getIsVisible()}
 									onSelect={(event) => event.preventDefault()}
 									onCheckedChange={(value) => col.toggleVisibility(!!value)}
-									className="capitalize"
+									className={getColumnHeaderLabel(col) === col.id ? 'capitalize' : undefined}
 								>
 									{getColumnHeaderLabel(col)}
 								</DropdownMenuCheckboxItem>
@@ -276,31 +360,15 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
 		}
 
 		return items
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [
-		filter,
-		canSort,
-		isSorted,
-		column,
-		props.tableLayout?.columnsPinnable,
-		props.tableLayout?.columnsMovable,
-		props.tableLayout?.columnsVisibility,
-		canPin,
-		isPinned,
-		canMoveLeft,
-		canMoveRight,
-		visibility,
-		table,
-		columnIndex,
-		columnOrder,
-		columnVisibilityKey, // Needed to update checkbox states when visibility changes
-	])
+	}
+	const menuItems = buildMenuItems()
 
 	if (hasControls) {
 		return (
 			<div className="-ms-2 flex h-full items-center justify-between gap-1.5">
 				<DropdownMenu>
 					<DropdownMenuTrigger
+						ref={menuTriggerRef}
 						render={
 							<Button variant="ghost" className={headerButtonClassName} disabled={isLoading}>
 								{icon && icon}
@@ -314,16 +382,31 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
 					</DropdownMenuContent>
 				</DropdownMenu>
 				{props.tableLayout?.columnsPinnable && canPin && isPinned && (
-					<Button
-						size="icon-sm"
-						variant="ghost"
-						className="rounded-md -me-1 size-7"
-						onClick={() => column.pin(false)}
-						aria-label={`Unpin ${resolvedTitle} column`}
-						title={`Unpin ${resolvedTitle} column`}
+					<span
+						className={cn('-me-1 flex min-w-7 shrink-[999]', unpinClearsResizeHandle && 'pe-4')}
 					>
-						<PinOffIcon className="size-3.5! opacity-50!" aria-hidden="true" />
-					</Button>
+						<Button
+							size="icon-sm"
+							variant="ghost"
+							className="rounded-md size-7"
+							onClick={(event) => {
+								const scrollArea = event.currentTarget.closest<HTMLElement>(
+									'[data-slot="scroll-area-viewport"]',
+								)
+								pendingUnpinFocus.add(column)
+								column.pin(false)
+								// A column the virtual window leaves unmounted claims nothing,
+								// so the grid's scroll area takes focus instead of the page.
+								requestAnimationFrame(() => {
+									if (pendingUnpinFocus.delete(column)) scrollArea?.focus()
+								})
+							}}
+							aria-label={i18n.labels.unpinColumn(resolvedTitle)}
+							title={i18n.labels.unpinColumn(resolvedTitle)}
+						>
+							<PinOffIcon className="size-3.5! opacity-50!" aria-hidden="true" />
+						</Button>
+					</span>
 				)}
 			</div>
 		)
@@ -363,14 +446,12 @@ const DataGridColumnHeaderMemo = memo(DataGridColumnHeaderInner) as <TData exten
 
 /**
  * Sort and pin state reaches this header through builder calls on `column`
- * (`getIsSorted()`, `getIsPinned()`), and `column` is a stable reference. That
- * combination is the one v9's fresh-table-per-state-change does NOT cover:
- * React Compiler is free to memoize against the stable column and never
- * re-evaluate those reads, which shows up as frozen sort arrows and pin
- * controls. The `Subscribe` below turns the slices this header actually reads
- * into a real reactive dependency, and threading the selection through as a
- * prop is what lets it past the `memo` - which would otherwise see unchanged
- * props and skip the render anyway.
+ * (`getIsSorted()`, `getIsPinned()`), and `column` keeps its identity across
+ * renders, so anything memoized against it (the `memo` below, or a consumer's
+ * compiled header template) never re-runs those reads: frozen sort arrows and
+ * pin controls. The `Subscribe` below turns the slices this header actually
+ * reads into a real reactive dependency, and threading the selection through
+ * as a prop is what lets it past the `memo`.
  */
 function DataGridColumnHeader<TData extends object, TValue>(
 	props: DataGridColumnHeaderProps<TData, TValue>,

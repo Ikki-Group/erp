@@ -7,7 +7,6 @@ import {
 	useContext,
 	useEffect,
 	useMemo,
-	useRef,
 	useState,
 } from 'react'
 
@@ -30,7 +29,9 @@ interface StepperContextValue {
 	setActiveStep: (step: number) => void
 	stepsCount: number
 	orientation: StepperOrientation
-	registerTrigger: (node: HTMLButtonElement | null) => void
+	/** Adds a trigger to the arrow keys' order; the function it returns takes
+	 *  it out. */
+	registerTrigger: (node: HTMLButtonElement | null) => () => void
 	triggerNodes: HTMLButtonElement[]
 	focusNext: (currentIdx: number) => void
 	focusPrev: (currentIdx: number) => void
@@ -82,17 +83,11 @@ function Stepper({
 	const [activeStep, setActiveStep] = useState(defaultValue)
 	const [triggerNodes, setTriggerNodes] = useState<HTMLButtonElement[]>([])
 
-	// Register/unregister triggers
+	// Register triggers: a trigger that unmounts leaves the arrow keys' order
 	const registerTrigger = useCallback((node: HTMLButtonElement | null) => {
-		setTriggerNodes((prev) => {
-			if (node && !prev.includes(node)) {
-				return [...prev, node]
-			}
-			if (!node && prev.includes(node!)) {
-				return prev.filter((n) => n !== node)
-			}
-			return prev
-		})
+		if (!node) return () => {}
+		setTriggerNodes((prev) => (prev.includes(node) ? prev : [...prev, node]))
+		return () => setTriggerNodes((prev) => prev.filter((n) => n !== node))
 	}, [])
 
 	const handleSetActiveStep = useCallback(
@@ -107,19 +102,10 @@ function Stepper({
 
 	const currentStep = value ?? activeStep
 
-	// Keyboard navigation logic
-	const focusTrigger = (idx: number) => {
-		if (triggerNodes[idx]) triggerNodes[idx].focus()
-	}
-	const focusNext = (currentIdx: number) => focusTrigger((currentIdx + 1) % triggerNodes.length)
-	const focusPrev = (currentIdx: number) =>
-		focusTrigger((currentIdx - 1 + triggerNodes.length) % triggerNodes.length)
-	const focusFirst = () => focusTrigger(0)
-	const focusLast = () => focusTrigger(triggerNodes.length - 1)
-
-	// Context value
-	const contextValue = useMemo<StepperContextValue>(
-		() => ({
+	// Context value, with the keyboard navigation over the registered triggers
+	const contextValue = useMemo<StepperContextValue>(() => {
+		const focusTrigger = (idx: number) => triggerNodes[idx]?.focus()
+		return {
 			activeStep: currentStep,
 			setActiveStep: handleSetActiveStep,
 			stepsCount: Children.toArray(children).filter(
@@ -129,15 +115,23 @@ function Stepper({
 			).length,
 			orientation,
 			registerTrigger,
-			focusNext,
-			focusPrev,
-			focusFirst,
-			focusLast,
+			focusNext: (currentIdx) => focusTrigger((currentIdx + 1) % triggerNodes.length),
+			focusPrev: (currentIdx) =>
+				focusTrigger((currentIdx - 1 + triggerNodes.length) % triggerNodes.length),
+			focusFirst: () => focusTrigger(0),
+			focusLast: () => focusTrigger(triggerNodes.length - 1),
 			triggerNodes,
 			indicators,
-		}),
-		[currentStep, handleSetActiveStep, children, orientation, registerTrigger, triggerNodes],
-	)
+		}
+	}, [
+		currentStep,
+		handleSetActiveStep,
+		children,
+		orientation,
+		registerTrigger,
+		triggerNodes,
+		indicators,
+	])
 
 	return (
 		<StepperContext.Provider value={contextValue}>
@@ -216,19 +210,13 @@ function StepperTrigger({ className, children, tabIndex, render, ...props }: Ste
 	const id = `stepper-tab-${step}`
 	const panelId = `stepper-panel-${step}`
 
-	// Register this trigger for keyboard navigation
-	const btnRef = useRef<HTMLButtonElement>(null)
-	useEffect(() => {
-		if (btnRef.current) {
-			registerTrigger(btnRef.current)
-		}
-	}, [btnRef.current])
+	// Register this trigger for keyboard navigation. The button is state, so
+	// its index is read as it renders and a new one registers in its place.
+	const [button, setButton] = useState<HTMLButtonElement | null>(null)
+	useEffect(() => (button ? registerTrigger(button) : undefined), [button, registerTrigger])
 
 	// Find our index among triggers for navigation
-	const myIdx = useMemo(
-		() => triggerNodes.findIndex((n: HTMLButtonElement) => n === btnRef.current),
-		[triggerNodes, btnRef.current],
-	)
+	const myIdx = button ? triggerNodes.indexOf(button) : -1
 
 	const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
 		switch (e.key) {
@@ -278,10 +266,10 @@ function StepperTrigger({ className, children, tabIndex, render, ...props }: Ste
 		children,
 	}
 
-	return useRender({
+	return useRender<Record<string, unknown>, HTMLButtonElement>({
 		defaultTagName: 'button',
 		render,
-		ref: btnRef,
+		ref: setButton,
 		props: mergeProps<'button'>(defaultProps, props),
 	})
 }

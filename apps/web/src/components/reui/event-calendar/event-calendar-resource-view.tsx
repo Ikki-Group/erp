@@ -1,5 +1,3 @@
-'use client'
-
 import { useEffect, useMemo, useRef, type CSSProperties } from 'react'
 
 import { mergeProps } from '@base-ui/react/merge-props'

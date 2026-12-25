@@ -9,7 +9,7 @@ function Pagination({ className, ...props }: React.ComponentProps<'nav'>) {
 	return (
 		<nav
 			role="navigation"
-			aria-label="paginasi"
+			aria-label="pagination"
 			data-slot="pagination"
 			className={cn('mx-auto flex w-full justify-center', className)}
 			{...props}
@@ -97,7 +97,7 @@ function PaginationEllipsis({ className, ...props }: React.ComponentProps<'span'
 			aria-hidden
 			data-slot="pagination-ellipsis"
 			className={cn(
-				"flex size-8 items-center justify-center [&_svg:not([class*='size-'])]:size-3.5",
+				"flex size-7 items-center justify-center [&_svg:not([class*='size-'])]:size-3.5",
 				className,
 			)}
 			{...props}

@@ -1,5 +1,3 @@
-'use client'
-
 import { type ComponentType, type ReactNode } from 'react'
 
 import { mergeProps } from '@base-ui/react/merge-props'

@@ -1,3 +1,7 @@
+'use client'
+
+// Title: Signature Pad
+// Description: Shadcn signature pad with pressure and velocity ink, touch and stylus input, undo and redo, form fields and PNG, JPEG or SVG export.
 import {
 	createContext,
 	memo,

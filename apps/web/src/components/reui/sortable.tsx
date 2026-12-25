@@ -1,3 +1,5 @@
+'use client'
+
 import * as React from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import {

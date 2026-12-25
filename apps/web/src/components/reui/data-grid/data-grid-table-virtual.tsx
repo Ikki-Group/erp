@@ -1,18 +1,21 @@
 'use client'
 
-import { memo, useCallback, useEffect, useRef, useState } from 'react'
+// Opted out of React Compiler with the rest of the grid (see data-grid.tsx).
+'use no memo'
+
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 
-import { flexRender } from '@tanstack/react-table'
 import type { Column, Row } from '@tanstack/react-table'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import type { VirtualItem, Virtualizer, VirtualizerOptions } from '@tanstack/react-virtual'
 
 import { cn } from 'cn'
 
-import { useDataGrid } from '@/components/reui/data-grid/data-grid'
+import { useDataGrid, useDataGridAtom } from '@/components/reui/data-grid/data-grid'
 import type { DataGridFeatures, DataGridTableInstance } from '@/components/reui/data-grid/data-grid'
 import {
+	DataGridTableAddRow,
 	DataGridTableBase,
 	DataGridTableBody,
 	DataGridTableEmpty,
@@ -26,11 +29,13 @@ import {
 	DataGridTableRenderedRow,
 	DataGridTableRowSpacer,
 	DataGridTableViewport,
+	getDataGridHeadCellResizeHeader,
 	getDataGridScrollAreaViewport,
 	getDataGridTableMergedHeaderGroups,
 	getDataGridTableRowSections,
 	getPinningStyles,
 	hasDataGridTableRightPinnedColumns,
+	renderDataGridTableHeadCellContent,
 } from '@/components/reui/data-grid/data-grid-table'
 
 import { Spinner } from '@/components/ui/spinner'
@@ -43,6 +48,36 @@ type DataGridTableVirtualScrollElements = {
 type DataGridTableVirtualizerInstance = Virtualizer<HTMLElement, HTMLTableRowElement>
 
 type DataGridTableVirtualScrollAlignment = 'auto' | 'center' | 'start' | 'end'
+
+interface DataGridTableColumnVirtualizerOptions {
+	/** Off unless explicitly true; a column window is opt-in. */
+	enabled?: boolean
+	overscan?: number
+}
+
+type DataGridTableColumnScrollRequest = {
+	align: DataGridTableVirtualScrollAlignment
+	behavior: ScrollBehavior
+	columnId: string | undefined
+	columnIndex: number
+	scrollElement: HTMLElement
+}
+
+// One empty window, so a grid that is not windowed keeps its effects still.
+const NO_VIRTUAL_ITEMS: never[] = []
+
+function isSameDataGridTableColumnScrollRequest(
+	previous: DataGridTableColumnScrollRequest | null,
+	next: DataGridTableColumnScrollRequest,
+) {
+	return (
+		previous?.align === next.align &&
+		previous.behavior === next.behavior &&
+		previous.columnId === next.columnId &&
+		previous.columnIndex === next.columnIndex &&
+		previous.scrollElement === next.scrollElement
+	)
+}
 
 type DataGridTableVirtualScrollRequest = {
 	align: DataGridTableVirtualScrollAlignment
@@ -248,6 +283,17 @@ interface DataGridTableVirtualProps<TData extends object> {
 	scrollToRowAlign?: DataGridTableVirtualScrollAlignment
 	/** Index within the center (non-pinned) row section to reveal. */
 	scrollToRowIndex?: number
+	/**
+	 * Opt-in horizontal virtualization of the CENTER columns. Activates only
+	 * under a fixed table layout with a single ungrouped header row; pinned
+	 * columns stay mounted, and anything else falls back to full-column
+	 * rendering. `scrollBehavior` is shared with controlled row scrolling.
+	 */
+	columnVirtualizerOptions?: DataGridTableColumnVirtualizerOptions
+	/** Alignment used when revealing a controlled target column. */
+	scrollToColumnAlign?: DataGridTableVirtualScrollAlignment
+	/** Index within the center (non-pinned) visible leaf columns to reveal. */
+	scrollToColumnIndex?: number
 	footerContent?: ReactNode
 	renderHeader?: boolean
 	onFetchMore?: () => void
@@ -271,6 +317,7 @@ interface VirtualBodyProps<TData extends object> {
 	loadingMoreMessage: ReactNode
 	allRowsLoadedMessage: ReactNode
 	measureRowRef?: (element: HTMLTableRowElement | null) => void
+	centerColumnWindow?: { start: number; end: number }
 }
 
 function DataGridTableVirtualPinnedPlaceholderCell<TData extends object>({
@@ -299,7 +346,7 @@ function DataGridTableVirtualPinnedPlaceholderCell<TData extends object>({
 				props.tableLayout?.cellBorder && 'border-e',
 				props.tableLayout?.columnsPinnable &&
 					column.getCanPin() &&
-					'data-pinned:bg-background data-pinned:isolate [&[data-pinned=end][data-last-col=end]]:shadow-[inset_1px_0_0_0_var(--border)] [&[data-pinned=start][data-last-col=start]]:shadow-[inset_-1px_0_0_0_var(--border)]',
+					'data-pinned:isolate data-pinned:bg-[color:var(--data-grid-surface,var(--data-grid-card-surface,var(--background)))] [&[data-pinned=end][data-last-col=end]]:shadow-[inset_calc(1px*var(--data-grid-dir,1))_0_0_0_var(--border)] [&[data-pinned=start][data-last-col=start]]:shadow-[inset_calc(-1px*var(--data-grid-dir,1))_0_0_0_var(--border)]',
 			)}
 		/>
 	)
@@ -391,6 +438,24 @@ function DataGridTableVirtualStatusRow<TData extends object>({
 	)
 }
 
+/**
+ * A scroll frame only shifts the window, so every surviving row's inputs are
+ * identical and its last render is reused; the per-frame cost is the rows
+ * entering the window, not all mounted rows. Cell-level state (selection,
+ * focus, row checks) repaints through each cell's own Subscribe, and any real
+ * data change rebuilds the row wrappers, so identity comparison is safe.
+ */
+const MemoizedRenderedRow = memo(
+	DataGridTableRenderedRow,
+	(prev, next) =>
+		prev.row === next.row &&
+		prev.rowIndex === next.rowIndex &&
+		prev.rowRef === next.rowRef &&
+		prev.pinnedBoundary === next.pinnedBoundary &&
+		prev.centerWindow?.start === next.centerWindow?.start &&
+		prev.centerWindow?.end === next.centerWindow?.end,
+) as typeof DataGridTableRenderedRow
+
 function DataGridTableVirtualBody<TData extends object>({
 	table,
 	topRows,
@@ -405,6 +470,7 @@ function DataGridTableVirtualBody<TData extends object>({
 	loadingMoreMessage,
 	allRowsLoadedMessage,
 	measureRowRef,
+	centerColumnWindow,
 }: VirtualBodyProps<TData>) {
 	const { isLoading } = useDataGrid()
 	const totalRows = topRows.length + centerRows.length + bottomRows.length
@@ -443,9 +509,10 @@ function DataGridTableVirtualBody<TData extends object>({
 
 	topRows.forEach((row, index) => {
 		renderedRows.push(
-			<DataGridTableRenderedRow
+			<MemoizedRenderedRow
 				key={row.id}
 				row={row}
+				centerWindow={centerColumnWindow}
 				pinnedBoundary={index === topRows.length - 1 && hasMiddleSection ? 'top' : undefined}
 			/>,
 		)
@@ -468,11 +535,12 @@ function DataGridTableVirtualBody<TData extends object>({
 			if (!row) return
 
 			renderedRows.push(
-				<DataGridTableRenderedRow
+				<MemoizedRenderedRow
 					key={row.id}
 					row={row}
 					rowRef={measureRowRef}
 					rowIndex={virtualRow.index}
+					centerWindow={centerColumnWindow}
 				/>,
 			)
 		})
@@ -488,7 +556,14 @@ function DataGridTableVirtualBody<TData extends object>({
 		}
 	} else {
 		centerRows.forEach((row, rowIndex) => {
-			renderedRows.push(<DataGridTableRenderedRow key={row.id} row={row} rowIndex={rowIndex} />)
+			renderedRows.push(
+				<MemoizedRenderedRow
+					key={row.id}
+					row={row}
+					rowIndex={rowIndex}
+					centerWindow={centerColumnWindow}
+				/>,
+			)
 		})
 	}
 
@@ -517,9 +592,10 @@ function DataGridTableVirtualBody<TData extends object>({
 
 	bottomRows.forEach((row, index) => {
 		renderedRows.push(
-			<DataGridTableRenderedRow
+			<MemoizedRenderedRow
 				key={row.id}
 				row={row}
+				centerWindow={centerColumnWindow}
 				pinnedBoundary={
 					index === 0 && (topRows.length > 0 || hasMiddleSection) ? 'bottom' : undefined
 				}
@@ -527,17 +603,21 @@ function DataGridTableVirtualBody<TData extends object>({
 		)
 	})
 
-	return renderedRows
+	return <>{renderedRows}</>
 }
 
 /**
  * Memoized virtual body: skip re-renders during active column resize.
  * Column widths update via CSS variables on the <table> element,
  * so the browser handles width changes without React re-renders.
+ * A cell-selection drag gets the same treatment: painting goes through each
+ * cell's own Subscribe, and the virtualizer re-renders itself from inside the
+ * memo boundary, so parent-driven reconciliation during the drag is waste.
  */
 const MemoizedVirtualBody = memo(
 	DataGridTableVirtualBody,
-	(_prev, next) => !!next.table.state.columnResizing.isResizingColumn,
+	(_prev, next) =>
+		!!next.table.state.columnResizing?.isResizingColumn || next.table._isSelectingCells === true,
 ) as typeof DataGridTableVirtualBody
 
 function DataGridTableVirtual<TData extends object>({
@@ -547,6 +627,9 @@ function DataGridTableVirtual<TData extends object>({
 	scrollBehavior = 'auto',
 	scrollToRowAlign = 'auto',
 	scrollToRowIndex,
+	columnVirtualizerOptions,
+	scrollToColumnAlign = 'auto',
+	scrollToColumnIndex,
 	footerContent,
 	renderHeader = true,
 	onFetchMore,
@@ -555,9 +638,23 @@ function DataGridTableVirtual<TData extends object>({
 	fetchMoreOffset = 0,
 	virtualizerOptions,
 }: DataGridTableVirtualProps<TData>) {
-	const { table, props } = useDataGrid<TData>()
+	const { i18n, table, props } = useDataGrid<TData>()
+	const columnSizing = useDataGridAtom(table.atoms.columnSizing)
 	const mergedHeaderGroups = getDataGridTableMergedHeaderGroups(table)
 	const hasRightPinnedColumns = hasDataGridTableRightPinnedColumns(table)
+	const centerVisibleColumns = table.getCenterVisibleLeafColumns()
+	// Column windows only where the geometry is provable: a fixed table
+	// layout (undefined defaults to fixed; the colgroup then owns every
+	// width, so colSpan spacers cannot drift) and a single ungrouped header
+	// row (a colSpan group or meta.headerColSpan cell cannot be windowed).
+	// Anything else falls back to full-column rendering silently, the same
+	// posture as row virtualization toward unsupported shapes.
+	const columnVirtualizationActive =
+		columnVirtualizerOptions?.enabled === true &&
+		props.tableLayout?.width !== 'auto' &&
+		mergedHeaderGroups.length === 1 &&
+		(mergedHeaderGroups[0]?.headers.every((header) => header.colSpan <= 1) ?? false) &&
+		!mergedHeaderGroups[0]?.coveredHeaders.size
 	const { topRows, centerRows, bottomRows } = getDataGridTableRowSections(
 		table,
 		props.tableLayout?.rowsPinnable,
@@ -578,8 +675,9 @@ function DataGridTableVirtual<TData extends object>({
 	} = virtualizerOptions ?? {}
 
 	const isVirtualizationEnabled = virtualizerOptions?.enabled !== false
-	const loadingMoreMessage = props.fetchingMoreMessage || props.loadingMessage || 'Loading...'
-	const allRowsLoadedMessage = props.allRowsLoadedMessage || 'All data loaded'
+	const loadingMoreMessage =
+		props.fetchingMoreMessage || props.loadingMessage || i18n.labels.loading
+	const allRowsLoadedMessage = props.allRowsLoadedMessage || i18n.labels.allRowsLoaded
 
 	const handleViewportRef = useCallback((node: HTMLDivElement | null) => {
 		setViewportElements({
@@ -630,7 +728,70 @@ function DataGridTableVirtual<TData extends object>({
 		...virtualizerOptionsRest,
 	}) as DataGridTableVirtualizerInstance
 
-	const virtualItems = isVirtualizationEnabled ? virtualizer.getVirtualItems() : []
+	// Horizontal offsets invert in RTL; the virtualizer must be told.
+	const isRtl = useMemo(
+		() =>
+			viewportElements.containerElement
+				? getComputedStyle(viewportElements.containerElement).direction === 'rtl'
+				: false,
+		[viewportElements.containerElement],
+	)
+
+	const resolveColumnKey = useCallback(
+		(index: number) => centerVisibleColumns[index]?.id ?? index,
+		[centerVisibleColumns],
+	)
+
+	const resolveColumnEstimateSize = useCallback(
+		(index: number) => centerVisibleColumns[index]?.getSize() ?? 0,
+		[centerVisibleColumns],
+	)
+
+	const columnVirtualizer = useVirtualizer({
+		horizontal: true,
+		isRtl,
+		count: columnVirtualizationActive ? centerVisibleColumns.length : 0,
+		getScrollElement: resolveScrollElement,
+		getItemKey: resolveColumnKey,
+		estimateSize: resolveColumnEstimateSize,
+		overscan: columnVirtualizerOptions?.overscan ?? 3,
+	})
+
+	// Column sizes are exact reads of getSize(), never DOM-measured, so a
+	// resize commit or a visibility/order/pinning change must resync the
+	// virtualizer's cached sizes by hand.
+	useEffect(() => {
+		if (columnVirtualizationActive) columnVirtualizer.measure()
+	}, [
+		columnVirtualizationActive,
+		columnVirtualizer,
+		columnSizing,
+		table.state.columnVisibility,
+		table.state.columnOrder,
+		table.state.columnPinning,
+	])
+
+	const virtualColumns = columnVirtualizationActive ? columnVirtualizer.getVirtualItems() : []
+	// The window is a contiguous inclusive [start, end] over the center
+	// columns; before the scroll element resolves the item list is empty and
+	// the grid renders full-width for that first frame.
+	const windowStart =
+		columnVirtualizationActive && virtualColumns.length > 0 ? virtualColumns[0]!.index : undefined
+	const windowEnd =
+		columnVirtualizationActive && virtualColumns.length > 0
+			? virtualColumns[virtualColumns.length - 1]!.index
+			: undefined
+	// One object while its ends hold, so a scroll frame inside the window
+	// leaves the header and the rows that take it as they were.
+	const centerColumnWindow = useMemo(
+		() =>
+			windowStart === undefined || windowEnd === undefined
+				? undefined
+				: { start: windowStart, end: windowEnd },
+		[windowStart, windowEnd],
+	)
+
+	const virtualItems = isVirtualizationEnabled ? virtualizer.getVirtualItems() : NO_VIRTUAL_ITEMS
 	const totalSize = isVirtualizationEnabled ? virtualizer.getTotalSize() : 0
 	const measureRowRef =
 		isVirtualizationEnabled && customMeasureElement ? virtualizer.measureElement : undefined
@@ -648,6 +809,45 @@ function DataGridTableVirtual<TData extends object>({
 	// before the consumer flips isFetchingMore, and loops at end-of-data when
 	// hasMore is never set.
 	const fetchMoreFiredAtCountRef = useRef<number | null>(null)
+	const lastColumnScrollRequestRef = useRef<DataGridTableColumnScrollRequest | null>(null)
+
+	// Controlled column reveal: same dedupe posture as the row request - the
+	// signature keeps ordinary renders from re-scrolling, and exact column
+	// sizes mean no post-measure follow-up pass is needed.
+	useEffect(() => {
+		if (
+			!columnVirtualizationActive ||
+			scrollToColumnIndex === undefined ||
+			scrollToColumnIndex < 0 ||
+			scrollToColumnIndex >= centerVisibleColumns.length ||
+			!viewportElements.scrollElement
+		) {
+			return
+		}
+		const request: DataGridTableColumnScrollRequest = {
+			align: scrollToColumnAlign,
+			behavior: scrollBehavior,
+			columnId: centerVisibleColumns[scrollToColumnIndex]?.id,
+			columnIndex: scrollToColumnIndex,
+			scrollElement: viewportElements.scrollElement,
+		}
+		if (isSameDataGridTableColumnScrollRequest(lastColumnScrollRequestRef.current, request)) {
+			return
+		}
+		lastColumnScrollRequestRef.current = request
+		columnVirtualizer.scrollToIndex(scrollToColumnIndex, {
+			align: scrollToColumnAlign,
+			behavior: scrollBehavior === 'smooth' ? 'smooth' : 'auto',
+		})
+	}, [
+		columnVirtualizationActive,
+		columnVirtualizer,
+		centerVisibleColumns,
+		scrollToColumnAlign,
+		scrollToColumnIndex,
+		scrollBehavior,
+		viewportElements.scrollElement,
+	])
 
 	// Resolve after every commit so a stable getter can expose a replaced ref;
 	// the request signature prevents duplicate scrolling on ordinary renders.
@@ -785,6 +985,85 @@ function DataGridTableVirtual<TData extends object>({
 		virtualItems,
 	])
 
+	// The header re-renders only when its real inputs move: the table
+	// wrapper (any table state change recreates it), the layout props, and
+	// the column window. A scroll frame changes none of them, so the whole
+	// sortable-header subtree is reused instead of rebuilt per frame.
+	const headerNode = useMemo(
+		() =>
+			renderHeader && (
+				<DataGridTableHead>
+					{getDataGridTableMergedHeaderGroups(table).map((headerGroup, rowIndex) => {
+						// The fill strip is one cell spanning every head row, so only
+						// the first row renders it.
+						const fillHeadCell =
+							props.tableLayout?.columnsResizable && rowIndex === 0 ? (
+								<DataGridTableFillHeadCell
+									rowSpan={getDataGridTableMergedHeaderGroups(table).length}
+								/>
+							) : null
+						const renderHeadCell = (header: (typeof headerGroup.startHeaders)[number]) => {
+							const coveredHeaders = headerGroup.coveredHeaders.get(header.id)
+							const resizeHeader = getDataGridHeadCellResizeHeader(header, coveredHeaders)
+
+							return (
+								<DataGridTableHeadRowCell
+									header={header}
+									coveredHeaders={coveredHeaders}
+									key={header.id}
+								>
+									{renderDataGridTableHeadCellContent(header)}
+									{props.tableLayout?.columnsResizable && resizeHeader.column.getCanResize() && (
+										<DataGridTableHeadRowCellResize header={resizeHeader} />
+									)}
+								</DataGridTableHeadRowCell>
+							)
+						}
+
+						return (
+							<DataGridTableHeadRow key={headerGroup.id} rowId={headerGroup.id}>
+								{/* Under an active column window the single ungrouped header
+                        row is bucketed start / windowed center / end, with each
+                        off-window flank one colSpan spacer sized by the intact
+                        colgroup - the same shape the body rows take. */}
+								{centerColumnWindow ? headerGroup.startHeaders.map(renderHeadCell) : null}
+								{centerColumnWindow && centerColumnWindow.start > 0 ? (
+									<th
+										aria-hidden="true"
+										data-col-spacer="start"
+										colSpan={centerColumnWindow.start}
+										className="p-0"
+									/>
+								) : null}
+								{centerColumnWindow
+									? headerGroup.centerHeaders
+											.slice(centerColumnWindow.start, centerColumnWindow.end + 1)
+											.map(renderHeadCell)
+									: null}
+								{centerColumnWindow &&
+								table.getCenterVisibleLeafColumns().length - 1 - centerColumnWindow.end > 0 ? (
+									<th
+										aria-hidden="true"
+										data-col-spacer="end"
+										colSpan={
+											table.getCenterVisibleLeafColumns().length - 1 - centerColumnWindow.end
+										}
+										className="p-0"
+									/>
+								) : null}
+								{!centerColumnWindow &&
+									[...headerGroup.startHeaders, ...headerGroup.centerHeaders].map(renderHeadCell)}
+								{hasRightPinnedColumns ? fillHeadCell : null}
+								{headerGroup.endHeaders.map(renderHeadCell)}
+								{!hasRightPinnedColumns ? fillHeadCell : null}
+							</DataGridTableHeadRow>
+						)
+					})}
+				</DataGridTableHead>
+			),
+		[renderHeader, table, props.tableLayout, centerColumnWindow, hasRightPinnedColumns],
+	)
+
 	return (
 		<DataGridTableViewport
 			viewportRef={handleViewportRef}
@@ -804,52 +1083,7 @@ function DataGridTableVirtual<TData extends object>({
 			}
 		>
 			<DataGridTableBase>
-				{renderHeader && (
-					<DataGridTableHead>
-						{mergedHeaderGroups.map((headerGroup) => (
-							<DataGridTableHeadRow key={headerGroup.id} rowId={headerGroup.id}>
-								{headerGroup.headers
-									.filter((header) => header.column.getIsPinned() !== 'end')
-									.map((header) => {
-										const { column } = header
-
-										return (
-											<DataGridTableHeadRowCell header={header} key={header.id}>
-												{header.isPlaceholder
-													? null
-													: flexRender(header.column.columnDef.header, header.getContext())}
-												{props.tableLayout?.columnsResizable && column.getCanResize() && (
-													<DataGridTableHeadRowCellResize header={header} />
-												)}
-											</DataGridTableHeadRowCell>
-										)
-									})}
-								{props.tableLayout?.columnsResizable && hasRightPinnedColumns ? (
-									<DataGridTableFillHeadCell />
-								) : null}
-								{headerGroup.headers
-									.filter((header) => header.column.getIsPinned() === 'end')
-									.map((header) => {
-										const { column } = header
-
-										return (
-											<DataGridTableHeadRowCell header={header} key={header.id}>
-												{header.isPlaceholder
-													? null
-													: flexRender(header.column.columnDef.header, header.getContext())}
-												{props.tableLayout?.columnsResizable && column.getCanResize() && (
-													<DataGridTableHeadRowCellResize header={header} />
-												)}
-											</DataGridTableHeadRowCell>
-										)
-									})}
-								{props.tableLayout?.columnsResizable && !hasRightPinnedColumns ? (
-									<DataGridTableFillHeadCell />
-								) : null}
-							</DataGridTableHeadRow>
-						))}
-					</DataGridTableHead>
-				)}
+				{headerNode}
 
 				{renderHeader && (props.tableLayout?.stripped || !props.tableLayout?.rowBorder) && (
 					<DataGridTableRowSpacer />
@@ -870,7 +1104,12 @@ function DataGridTableVirtual<TData extends object>({
 						loadingMoreMessage={loadingMoreMessage}
 						allRowsLoadedMessage={allRowsLoadedMessage}
 						measureRowRef={measureRowRef}
+						centerColumnWindow={centerColumnWindow}
 					/>
+					{/* Same appended region as the standard body, so onRowCreate and
+              a consumer draft work in the virtual layout too. */}
+					{props.appendRow}
+					<DataGridTableAddRow />
 				</DataGridTableBody>
 
 				{footerContent && <DataGridTableFoot>{footerContent}</DataGridTableFoot>}

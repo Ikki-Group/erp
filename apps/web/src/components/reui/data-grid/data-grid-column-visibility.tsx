@@ -1,8 +1,10 @@
+'use no memo'
+
 import type { ReactElement } from 'react'
 
 import type { Table } from '@tanstack/react-table'
 
-import { getColumnHeaderLabel } from '@/components/reui/data-grid/data-grid'
+import { getColumnHeaderLabel, useDataGrid } from '@/components/reui/data-grid/data-grid'
 import type { DataGridFeatures } from '@/components/reui/data-grid/data-grid'
 
 import {
@@ -21,12 +23,14 @@ function DataGridColumnVisibility<TData extends object>({
 	table: Table<DataGridFeatures, TData>
 	trigger: ReactElement<Record<string, unknown>>
 }) {
+	const { i18n } = useDataGrid()
+
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger render={trigger} />
-			<DropdownMenuContent align="end" className="min-w-37.5">
+			<DropdownMenuContent align="end" className="min-w-[150px]">
 				<DropdownMenuGroup>
-					<DropdownMenuLabel className="font-medium">Show/hide columns</DropdownMenuLabel>
+					<DropdownMenuLabel className="font-medium">{i18n.labels.toggleColumns}</DropdownMenuLabel>
 					{table
 						.getAllColumns()
 						.filter((column) => column.getCanHide())
@@ -34,7 +38,9 @@ function DataGridColumnVisibility<TData extends object>({
 							return (
 								<DropdownMenuCheckboxItem
 									key={column.id}
-									className="capitalize"
+									// Title-casing is for a raw column id only; an authored
+									// label keeps its own casing.
+									className={getColumnHeaderLabel(column) === column.id ? 'capitalize' : undefined}
 									checked={column.getIsVisible()}
 									onSelect={(event) => event.preventDefault()}
 									onCheckedChange={(value) => column.toggleVisibility(!!value)}

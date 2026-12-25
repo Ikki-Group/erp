@@ -1,3 +1,5 @@
+'use client'
+
 import * as React from 'react'
 
 import { cn } from 'cn'
@@ -54,7 +56,7 @@ function ChartContainer({
 	}
 }) {
 	const uniqueId = React.useId()
-	const chartId = `chart-${id ?? uniqueId.replace(/:/gu, '')}`
+	const chartId = `chart-${id ?? uniqueId.replace(/:/g, '')}`
 
 	return (
 		<ChartContext.Provider value={{ config }}>
@@ -62,13 +64,13 @@ function ChartContainer({
 				data-slot="chart"
 				data-chart={chartId}
 				className={cn(
-					"flex aspect-video min-w-0 max-w-full justify-center text-xs [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border/50 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted [&_.recharts-reference-line_[stroke='#ccc']]:stroke-border [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-surface]:rounded-sm [&_.recharts-surface]:outline-none [&_.recharts-surface:focus-visible]:ring-2 [&_.recharts-surface:focus-visible]:ring-ring [&_.recharts-surface:focus-visible]:ring-offset-2 [&_.recharts-surface:focus-visible]:ring-offset-card",
+					"flex aspect-video justify-center text-xs [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border/50 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-hidden [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted [&_.recharts-reference-line_[stroke='#ccc']]:stroke-border [&_.recharts-sector]:outline-hidden [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-surface]:outline-hidden",
 					className,
 				)}
 				{...props}
 			>
 				<ChartStyle id={chartId} config={config} />
-				<RechartsPrimitive.ResponsiveContainer minWidth={0} initialDimension={initialDimension}>
+				<RechartsPrimitive.ResponsiveContainer initialDimension={initialDimension}>
 					{children}
 				</RechartsPrimitive.ResponsiveContainer>
 			</div>
@@ -167,7 +169,7 @@ function ChartTooltipContent({
 	return (
 		<div
 			className={cn(
-				'grid min-w-32 items-start gap-1.5 rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-sm shadow-xl',
+				'grid min-w-32 items-start gap-1.5 rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs/relaxed shadow-xl',
 				className,
 			)}
 		>
@@ -198,7 +200,7 @@ function ChartTooltipContent({
 											!hideIndicator && (
 												<div
 													className={cn(
-														'shrink-0 rounded-xs border-(--color-border) bg-(--color-bg)',
+														'shrink-0 rounded-[2px] border-(--color-border) bg-(--color-bg)',
 														{
 															'h-2.5 w-2.5': indicator === 'dot',
 															'w-1': indicator === 'line',
@@ -289,7 +291,7 @@ function ChartLegendContent({
 								<itemConfig.icon />
 							) : (
 								<div
-									className="h-2 w-2 shrink-0 rounded-xs"
+									className="h-2 w-2 shrink-0 rounded-[2px]"
 									style={{
 										backgroundColor: item.color,
 									}}

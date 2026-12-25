@@ -1,3 +1,8 @@
+'use client'
+
+// Opted out of React Compiler with the rest of the grid (see data-grid.tsx).
+'use no memo'
+
 import { useMemo, useState } from 'react'
 
 import type { Column } from '@tanstack/react-table'
@@ -6,6 +11,7 @@ import { cn } from 'cn'
 import { CirclePlusIcon, CheckIcon } from 'lucide-react'
 
 import { Badge } from '@/components/reui/badge'
+import { useDataGrid } from '@/components/reui/data-grid/data-grid'
 import type { DataGridFeatures } from '@/components/reui/data-grid/data-grid'
 
 import { Button } from '@/components/ui/button'
@@ -28,6 +34,7 @@ function DataGridColumnFilter<TData extends object, TValue>({
 	title,
 	options,
 }: DataGridColumnFilterProps<TData, TValue>) {
+	const { i18n } = useDataGrid()
 	const facets = column?.getFacetedUniqueValues()
 	const filterValue = column?.getFilterValue()
 	const selectedValues = new Set(Array.isArray(filterValue) ? (filterValue as string[]) : [])
@@ -45,7 +52,7 @@ function DataGridColumnFilter<TData extends object, TValue>({
 			<PopoverTrigger
 				render={
 					<Button variant="outline" size="sm">
-						<CirclePlusIcon />
+						<CirclePlusIcon className="size-4" />
 						{title}
 						{selectedValues?.size > 0 && (
 							<>
@@ -53,10 +60,10 @@ function DataGridColumnFilter<TData extends object, TValue>({
 								<Badge variant="secondary" className="px-1 font-normal lg:hidden">
 									{selectedValues.size}
 								</Badge>
-								<div className="hidden space-x-1 lg:flex">
+								<div className="hidden gap-x-1 lg:flex">
 									{selectedValues.size > 2 ? (
 										<Badge variant="secondary" className="px-1 font-normal">
-											{selectedValues.size} selected
+											{i18n.labels.filterSelectedCount(selectedValues.size)}
 										</Badge>
 									) : (
 										options
@@ -73,7 +80,7 @@ function DataGridColumnFilter<TData extends object, TValue>({
 					</Button>
 				}
 			/>
-			<PopoverContent className="w-50 p-0" align="start">
+			<PopoverContent className="w-[200px] p-0" align="start">
 				<div className="p-2">
 					<Input
 						placeholder={title}
@@ -82,9 +89,11 @@ function DataGridColumnFilter<TData extends object, TValue>({
 						className="h-8"
 					/>
 				</div>
-				<div className="max-h-75 overflow-y-auto">
+				<div className="max-h-[300px] overflow-y-auto">
 					{filteredOptions.length === 0 ? (
-						<div className="text-muted-foreground py-6 text-center text-sm">No results found.</div>
+						<div className="text-muted-foreground py-6 text-center text-sm">
+							{i18n.labels.filterNoResults}
+						</div>
 					) : (
 						<div className="p-1">
 							{filteredOptions.map((option) => {
@@ -155,7 +164,7 @@ function DataGridColumnFilter<TData extends object, TValue>({
 									}}
 									className="hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground rounded-md relative flex cursor-pointer items-center justify-center px-2 py-1.5 text-sm outline-hidden select-none"
 								>
-									Clear filters
+									{i18n.labels.filterClear}
 								</div>
 							</div>
 						</>

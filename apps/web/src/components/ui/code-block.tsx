@@ -12,7 +12,7 @@ const codeBlockVariants = cva(
 		variants: {
 			variant: {
 				default:
-					'border border-input text-foreground has-[>[data-slot=code-block-content]:focus-visible]:border-ring dark:bg-input/15',
+					'border border-input text-foreground has-[>[data-slot=code-block-content]:focus-visible]:border-ring dark:bg-input/30',
 				destructive: 'border border-destructive/30 text-destructive dark:border-destructive/40',
 			},
 		},
@@ -158,7 +158,7 @@ function CodeBlockContent({
 			>
 				{lineNumbers && typeof children === 'string'
 					? children
-							.replace(/\n$/u, '')
+							.replace(/\n$/, '')
 							.split('\n')
 							.map((line, index) => <CodeBlockLine key={index}>{line}</CodeBlockLine>)
 					: children}

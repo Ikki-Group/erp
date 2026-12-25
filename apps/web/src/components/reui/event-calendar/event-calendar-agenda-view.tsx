@@ -1,3 +1,5 @@
+'use client'
+
 import { useMemo, useSyncExternalStore } from 'react'
 
 import { mergeProps } from '@base-ui/react/merge-props'

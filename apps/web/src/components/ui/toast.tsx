@@ -1,5 +1,3 @@
-'use client'
-
 import * as React from 'react'
 
 import { Toast as ToastPrimitive } from '@base-ui/react/toast'
@@ -45,19 +43,19 @@ function Toast({ className, ...props }: ToastPrimitive.Root.Props) {
 			className={cn(
 				'group/toast pointer-events-auto absolute right-0 bottom-0 z-[calc(1000-var(--toast-index))] w-full origin-bottom rounded-md border bg-popover text-popover-foreground shadow-lg will-change-transform outline-none select-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50',
 				'[--gap:0.75rem] [--height:var(--toast-frontmost-height,var(--toast-height))] [--offset-y:calc(var(--toast-offset-y)*-1+calc(var(--toast-index)*var(--gap)*-1)+var(--toast-swipe-movement-y))] [--peek:0.75rem] [--scale:calc(max(0,1-(var(--toast-index)*0.1)))] [--shrink:calc(1-var(--scale))]',
-				'h-(--height) transform-[translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)-(var(--toast-index)*var(--peek))-(var(--shrink)*var(--height))))_scale(var(--scale))] [transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]',
+				'h-(--height) [transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)-(var(--toast-index)*var(--peek))-(var(--shrink)*var(--height))))_scale(var(--scale))] [transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]',
 				"after:absolute after:top-full after:left-0 after:h-[calc(var(--gap)+1px)] after:w-full after:content-['']",
-				'data-expanded:h-(--toast-height) data-expanded:transform-[translateX(var(--toast-swipe-movement-x))_translateY(var(--offset-y))]',
-				'data-limited:opacity-0 data-starting-style:transform-[translateY(150%)]',
-				'[&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:transform-[translateY(150%)]',
-				'data-ending-style:data-[swipe-direction=down]:transform-[translateY(calc(var(--toast-swipe-movement-y)+150%))]',
-				'data-ending-style:data-[swipe-direction=left]:transform-[translateX(calc(var(--toast-swipe-movement-x)-150%))_translateY(var(--offset-y))]',
-				'data-ending-style:data-[swipe-direction=right]:transform-[translateX(calc(var(--toast-swipe-movement-x)+150%))_translateY(var(--offset-y))]',
-				'data-ending-style:data-[swipe-direction=up]:transform-[translateY(calc(var(--toast-swipe-movement-y)-150%))]',
-				'data-expanded:data-ending-style:data-[swipe-direction=down]:transform-[translateY(calc(var(--toast-swipe-movement-y)+150%))]',
-				'data-expanded:data-ending-style:data-[swipe-direction=left]:transform-[translateX(calc(var(--toast-swipe-movement-x)-150%))_translateY(var(--offset-y))]',
-				'data-expanded:data-ending-style:data-[swipe-direction=right]:transform-[translateX(calc(var(--toast-swipe-movement-x)+150%))_translateY(var(--offset-y))]',
-				'data-expanded:data-ending-style:data-[swipe-direction=up]:transform-[translateY(calc(var(--toast-swipe-movement-y)-150%))]',
+				'data-expanded:h-(--toast-height) data-expanded:[transform:translateX(var(--toast-swipe-movement-x))_translateY(var(--offset-y))]',
+				'data-limited:opacity-0 data-starting-style:[transform:translateY(150%)]',
+				'[&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:[transform:translateY(150%)]',
+				'data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-movement-y)+150%))]',
+				'data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-movement-x)-150%))_translateY(var(--offset-y))]',
+				'data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-movement-x)+150%))_translateY(var(--offset-y))]',
+				'data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-movement-y)-150%))]',
+				'data-expanded:data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-movement-y)+150%))]',
+				'data-expanded:data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-movement-x)-150%))_translateY(var(--offset-y))]',
+				'data-expanded:data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-movement-x)+150%))_translateY(var(--offset-y))]',
+				'data-expanded:data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-movement-y)-150%))]',
 				className,
 			)}
 			{...props}
@@ -122,10 +120,10 @@ function ToastClose({
 	return (
 		<ToastPrimitive.Close
 			data-slot="toast-close"
-			aria-label="Close notification"
+			aria-label="Close toast"
 			render={render}
 			className={cn(
-				"relative shrink-0 text-muted-foreground transition-transform after:absolute after:-inset-2 after:content-[''] hover:text-foreground hover:rotate-90",
+				"relative shrink-0 text-muted-foreground after:absolute after:-inset-2 after:content-[''] hover:text-foreground",
 				className,
 			)}
 			{...props}
@@ -133,14 +131,6 @@ function ToastClose({
 			{children ?? <XIcon aria-hidden="true" />}
 		</ToastPrimitive.Close>
 	)
-}
-
-const TOAST_ICON_TONE: Record<string, string> = {
-	success: 'bg-success/10 text-success',
-	info: 'bg-info/10 text-info',
-	warning: 'bg-warning/10 text-warning',
-	error: 'bg-destructive/10 text-destructive',
-	loading: 'bg-muted text-muted-foreground',
 }
 
 function ToastIcon({ type }: { type: string | undefined }) {
@@ -159,24 +149,21 @@ function ToastIcon({ type }: { type: string | undefined }) {
 	}
 
 	if (type === 'error') {
-		icon = <OctagonXIcon aria-hidden="true" />
+		icon = <OctagonXIcon className="text-destructive" aria-hidden="true" />
 	}
 
 	if (type === 'loading') {
 		icon = <Loader2Icon className="animate-spin" aria-hidden="true" />
 	}
 
-	if (!icon || !type) {
+	if (!icon) {
 		return null
 	}
 
 	return (
 		<span
 			data-slot="toast-icon"
-			className={cn(
-				"flex size-7 shrink-0 items-center justify-center rounded-md [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
-				TOAST_ICON_TONE[type],
-			)}
+			className="shrink-0 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4"
 		>
 			{icon}
 		</span>

@@ -1,5 +1,3 @@
-'use client'
-
 import * as React from 'react'
 
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
@@ -29,7 +27,7 @@ function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) 
 		<DialogPrimitive.Backdrop
 			data-slot="dialog-overlay"
 			className={cn(
-				'fixed inset-0 isolate z-50 bg-black/80 duration-150 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-open:duration-100 data-closed:animate-out data-closed:fade-out-0 data-closed:duration-150',
+				'fixed inset-0 isolate z-50 bg-black/80 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',
 				className,
 			)}
 			{...props}
@@ -51,7 +49,7 @@ function DialogContent({
 			<DialogPrimitive.Popup
 				data-slot="dialog-content"
 				className={cn(
-					'fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-xl bg-popover p-4 text-sm text-popover-foreground shadow-(--shadow-lg) ring-1 ring-foreground/10 duration-150 outline-none ease-out sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98 data-open:delay-75 data-open:fill-mode-backwards data-open:duration-150 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98 data-closed:duration-150',
+					'fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-xs/relaxed text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
 					className,
 				)}
 				{...props}
@@ -60,15 +58,9 @@ function DialogContent({
 				{showCloseButton && (
 					<DialogPrimitive.Close
 						data-slot="dialog-close"
-						render={
-							<Button
-								variant="ghost"
-								className="absolute top-3 right-3 size-7 transition-transform hover:rotate-90"
-								size="icon-sm"
-							/>
-						}
+						render={<Button variant="ghost" className="absolute top-2 right-2" size="icon-sm" />}
 					>
-						<XIcon className="size-3.5" />
+						<XIcon />
 						<span className="sr-only">Close</span>
 					</DialogPrimitive.Close>
 				)}
@@ -77,22 +69,9 @@ function DialogContent({
 	)
 }
 
-/**
- * Breaks out of `DialogContent`'s own padding via negative margins so the
- * tinted band + divider run edge-to-edge, independent of what the body
- * content does. `rounded-t-xl` matches the popup's own corner radius —
- * `overflow-hidden` on `DialogContent` clips it precisely.
- */
 function DialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
 	return (
-		<div
-			data-slot="dialog-header"
-			className={cn(
-				'-mx-4 -mt-4 flex flex-col gap-1.5 rounded-t-xl border-b border-border/40 bg-muted/50 px-4 py-4',
-				className,
-			)}
-			{...props}
-		/>
+		<div data-slot="dialog-header" className={cn('flex flex-col gap-1', className)} {...props} />
 	)
 }
 
@@ -107,10 +86,7 @@ function DialogFooter({
 	return (
 		<div
 			data-slot="dialog-footer"
-			className={cn(
-				'-mx-4 -mb-4 flex flex-col-reverse gap-2.5 rounded-b-xl border-t border-border/40 bg-muted/30 px-4 py-4 sm:flex-row sm:justify-end',
-				className,
-			)}
+			className={cn('flex flex-col-reverse gap-2 sm:flex-row sm:justify-end', className)}
 			{...props}
 		>
 			{children}
@@ -125,7 +101,7 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
 	return (
 		<DialogPrimitive.Title
 			data-slot="dialog-title"
-			className={cn('font-heading text-sm font-semibold tracking-tight text-foreground', className)}
+			className={cn('font-heading text-sm font-medium', className)}
 			{...props}
 		/>
 	)
@@ -136,7 +112,7 @@ function DialogDescription({ className, ...props }: DialogPrimitive.Description.
 		<DialogPrimitive.Description
 			data-slot="dialog-description"
 			className={cn(
-				'text-sm text-muted-foreground/85 *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground',
+				'text-xs/relaxed text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground',
 				className,
 			)}
 			{...props}

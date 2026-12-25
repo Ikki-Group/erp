@@ -1,3 +1,7 @@
+'use client'
+
+// Title: Emoji Picker
+// Description: Shadcn emoji picker with search, shortcodes, skin tones, frequently used and custom emoji, a category bar, a virtualized grid and 28 data languages.
 import {
 	createContext,
 	useCallback,

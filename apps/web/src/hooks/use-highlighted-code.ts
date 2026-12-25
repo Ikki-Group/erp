@@ -15,11 +15,11 @@ export function useHighlightedCode(value: string, language: string) {
 		let cancelled = false
 
 		loadHighlighter(language)
+			// eslint-disable-next-line promise/always-return -- the callback only sets state; nothing to return
 			.then((next) => {
 				if (!cancelled) {
 					setLoaded({ language, highlighter: next })
 				}
-				return next
 			})
 			.catch(() => {})
 

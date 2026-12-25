@@ -1,3 +1,5 @@
+'use client'
+
 import { useState, useSyncExternalStore, type ReactNode } from 'react'
 
 import { mergeProps } from '@base-ui/react/merge-props'
