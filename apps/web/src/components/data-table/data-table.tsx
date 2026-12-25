@@ -101,34 +101,36 @@ export function DataTable<TFeatures extends TableFeatures, TData extends object>
 					'**:data-[slot=data-grid-pagination]:px-4 **:data-[slot=data-grid-pagination]:py-3',
 				)}
 			>
-				{toolbar && (
-					<div className="border-b border-border/60 bg-muted/10 px-4 py-3">{toolbar}</div>
-				)}
-				{isError ? (
-					<PageError title={errorTitle} message={errorMessage} onRetry={onRetry} />
-				) : (
-					<DataGrid
-						{...layoutProps}
-						table={table as unknown as DataGridTableInstance<TData>}
-						tableClassNames={{
-							header: 'bg-muted/15',
-							headerRow: 'border-b border-border/70',
-							bodyRow:
-								'group transition-colors hover:bg-accent/35 data-[state=selected]:bg-accent/55',
-						}}
-					>
-						<div
-							data-slot="data-table-scroll"
-							role="region"
-							aria-label="Scrollable table"
-							tabIndex={0}
-							className="data-table-horizontal-scroll min-w-0 max-w-full touch-pan-x overscroll-x-contain overflow-x-scroll overflow-y-hidden"
-						>
-							<DataGridTable />
-						</div>
-						{showPagination && <DataGridPagination />}
-					</DataGrid>
-				)}
+				<DataGrid
+					{...layoutProps}
+					table={table as unknown as DataGridTableInstance<TData>}
+					tableClassNames={{
+						header: 'bg-muted/15',
+						headerRow: 'border-b border-border/70',
+						bodyRow:
+							'group transition-colors hover:bg-accent/35 data-[state=selected]:bg-accent/55',
+					}}
+				>
+					{toolbar && (
+						<div className="border-b border-border/60 bg-muted/10 px-4 py-3">{toolbar}</div>
+					)}
+					{isError ? (
+						<PageError title={errorTitle} message={errorMessage} onRetry={onRetry} />
+					) : (
+						<>
+							<div
+								data-slot="data-table-scroll"
+								role="region"
+								aria-label="Scrollable table"
+								tabIndex={0}
+								className="data-table-horizontal-scroll min-w-0 max-w-full touch-pan-x overscroll-x-contain overflow-x-scroll overflow-y-hidden"
+							>
+								<DataGridTable />
+							</div>
+							{showPagination && <DataGridPagination />}
+						</>
+					)}
+				</DataGrid>
 			</div>
 		</div>
 	)
