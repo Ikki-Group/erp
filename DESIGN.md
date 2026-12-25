@@ -16,6 +16,8 @@ Ikki ERP is a quiet, dense operations tool. Surfaces are neutral (zinc), one dar
 
 **Source of tokens:** colors, radius and shadows come from the shadcn base style and the ReUI styling guide. Do not add project color or size tokens without a rule in this file.
 
+**Component source:** `components/ui` and `components/reui` hold the latest registry versions and are not edited. Project changes go in `components/ikki/` as wrappers, and patches applied on top of registry code are listed in `components/ikki/PATCHES.md`.
+
 **Confirmed anti-references:** glassmorphism, oversized or padded dashboard cards, decorative shadows on inline content.
 
 **Key Characteristics:**
@@ -84,7 +86,7 @@ Controls use the shadcn size scale: buttons and inputs default to `h-8` (32px), 
 
 ## Elevation & Depth
 
-Flat by default. Inline, in-flow surfaces (`Card`, `StatCard`, `DataCard`) carry exactly one edge treatment — a hairline `border`, no shadow — because stacking a shadow on a bordered surface reads as a muddy double edge. Shadow is spent only on things that actually float above page content: dialogs, sheets, popovers, dropdowns, menus, comboboxes, hover cards, and toasts. Every one of those pairs its shadow with a 1px `ring-foreground/10` — the shadow carries the lift, the ring carries the crisp edge the shadow alone would blur.
+Flat by default. Inline, in-flow surfaces (`Card`, `StatCard`, `DataCard`) carry exactly one edge treatment — the registry card's `ring-1 ring-foreground/10` — and no shadow, because stacking a shadow on a ringed surface reads as a muddy double edge. Shadow is spent only on things that actually float above page content: dialogs, sheets, popovers, dropdowns, menus, comboboxes, hover cards, and toasts. Every one of those pairs its shadow with a 1px `ring-foreground/10` — the shadow carries the lift, the ring carries the crisp edge the shadow alone would blur.
 
 ### Shadow Vocabulary
 
@@ -100,7 +102,7 @@ Tailwind shadow utilities from the shadcn base style:
 
 **The Shell-Backdrop Rule.** Only the sidebar carries a glow (`SidebarNav`: two blurred low-opacity circles as the first child of `<Sidebar>`, no `z-index`, so it paints above the panel fill and below the nav). The content area has no backdrop; blurred washes behind cards tinted the tables, added no information and slowed paint. Do not reintroduce one and do not add per-page glows. A page that wants an accent uses a flat card.
 
-**The Flat-By-Default Rule.** A card gets more visual presence from a stronger border (`hover:border-foreground/15`), never from adding a shadow. Shadow always means "temporarily on top," never "more important." An inline surface with both border and shadow is a double-edge violation — one edge treatment per surface.
+**The Flat-By-Default Rule.** A card gets more visual presence from a stronger ring or border, never from adding a shadow. Shadow always means "temporarily on top," never "more important." An inline surface with both border and shadow is a double-edge violation — one edge treatment per surface.
 
 ## Shapes
 
@@ -135,7 +137,7 @@ One base radius (`--radius: 0.5rem` / 8px) drives the whole scale via `calc()` �
 
 - **Corner Style:** `rounded-lg` (8px).
 - **Background:** `bg-card` (pure white in light mode) on the warm-paper page background.
-- **Shadow Strategy:** none — see Elevation. A single `border` is the only edge treatment.
+- **Shadow Strategy:** none — see Elevation. A single ring or border is the only edge treatment.
 - **Internal Padding:** one shared `--card-spacing` token (16px default, 12px for the `sm` size variant) driving header/content/footer alike.
 
 ### Inputs / Fields
@@ -185,7 +187,7 @@ Three horizontal bands rather than one undifferentiated padded box: a `bg-muted/
 
 - **Don't** raise the base radius for a "softer" feel — the brief is a precise, understated operations tool, not a rounded consumer app.
 - **Don't** use `rounded-2xl`, `rounded-3xl`, or `rounded-4xl` — these are explicitly forbidden; stay within the four-step scale or use `rounded-full` for true pills.
-- **Don't** stack a shadow on top of a border for inline surfaces (`Card`, `StatCard`, `DataCard`) — one edge treatment per surface; reach for a stronger border before a shadow.
+- **Don't** stack a shadow on top of a ring or border for inline surfaces (`Card`, `StatCard`, `DataCard`) — one edge treatment per surface; reach for a stronger ring or border before a shadow.
 - **Don't** use `font-medium` on anything meant to read as a title — that weight is reserved for labels, legends, and emphasized data, a different tier.
 - **Don't** reach for `font-bold` (700+) anywhere — the system caps at `font-semibold` (600). Precision reads through tracking and size steps, not heavier weight; this product has never used a bolder weight and should stay that way.
 - **Don't** add a glow or backdrop to a page or the content area; see the Shell-Backdrop Rule.
