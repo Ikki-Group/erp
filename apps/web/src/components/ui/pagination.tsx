@@ -1,8 +1,7 @@
 import * as React from 'react'
 
+import { cn } from 'cn'
 import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from 'lucide-react'
-
-import { cn } from '@/lib/utils'
 
 import { Button } from '@/components/ui/button'
 
@@ -98,7 +97,7 @@ function PaginationEllipsis({ className, ...props }: React.ComponentProps<'span'
 			aria-hidden
 			data-slot="pagination-ellipsis"
 			className={cn(
-				"flex size-ctl items-center justify-center [&_svg:not([class*='size-'])]:size-3.5",
+				"flex size-8 items-center justify-center [&_svg:not([class*='size-'])]:size-3.5",
 				className,
 			)}
 			{...props}

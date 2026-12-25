@@ -2,13 +2,13 @@ import { useState } from 'react'
 
 import { useStore } from '@tanstack/react-form'
 
+import { cn } from 'cn'
 import { CheckIcon, ClipboardCheckIcon } from 'lucide-react'
 
 import { formatFieldError } from '@/lib/form/field-error.tsx'
 import { FormRoot } from '@/lib/form/form-root.tsx'
 import type { PinnedEditorLocationScope } from '@/lib/form/use-editor-location-scope.ts'
 import { useUnsavedChangesGuard } from '@/lib/form/use-unsaved-changes-guard.ts'
-import { cn } from '@/lib/utils'
 
 import { confirm } from '@/components/shared/confirm'
 import { InlineAlert } from '@/components/shared/inline-alert.tsx'

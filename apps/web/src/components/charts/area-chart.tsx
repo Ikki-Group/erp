@@ -1,6 +1,5 @@
+import { cn } from 'cn'
 import { Area, AreaChart as RechartsAreaChart, CartesianGrid, XAxis, YAxis } from 'recharts'
-
-import { cn } from '@/lib/utils'
 
 import {
 	ChartContainer,

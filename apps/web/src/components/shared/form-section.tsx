@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react'
 
+import { cn } from 'cn'
 import { CircleCheckIcon } from 'lucide-react'
-
-import { cn } from '@/lib/utils'
 
 import { DataCard } from './data-card'
 import type { DataCardProps } from './data-card'

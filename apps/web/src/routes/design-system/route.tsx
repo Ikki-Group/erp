@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 import { createFileRoute, Link, Outlet, useLocation } from '@tanstack/react-router'
 
+import { cn } from 'cn'
 import {
 	BarChart3Icon,
 	BoxesIcon,
@@ -17,8 +18,6 @@ import {
 	TableIcon,
 	type LucideIcon,
 } from 'lucide-react'
-
-import { cn } from '@/lib/utils'
 
 import { ThemeToggle } from '@/components/shared/theme-toggle'
 
@@ -161,7 +160,7 @@ function DesignSystemLayout() {
 								aria-current={isActive ? 'page' : undefined}
 								onClick={() => setMobileNavOpen(false)}
 								className={cn(
-									'flex items-center gap-2 rounded-md px-2 py-1.5 text-ui transition-colors focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-11',
+									'flex items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-11',
 									isActive
 										? 'bg-accent font-medium text-accent-foreground'
 										: 'text-muted-foreground hover:bg-muted hover:text-foreground',

@@ -1,7 +1,6 @@
+import { cn } from 'cn'
 import { format } from 'date-fns'
 import { HistoryIcon } from 'lucide-react'
-
-import { cn } from '@/lib/utils'
 
 import {
 	Timeline,

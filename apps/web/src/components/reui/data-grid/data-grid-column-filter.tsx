@@ -2,9 +2,8 @@ import { useMemo, useState } from 'react'
 
 import type { Column } from '@tanstack/react-table'
 
+import { cn } from 'cn'
 import { CirclePlusIcon, CheckIcon } from 'lucide-react'
-
-import { cn } from '@/lib/utils'
 
 import { Badge } from '@/components/reui/badge'
 import type { DataGridFeatures } from '@/components/reui/data-grid/data-grid'
@@ -80,7 +79,7 @@ function DataGridColumnFilter<TData extends object, TValue>({
 						placeholder={title}
 						value={searchQuery}
 						onChange={(e) => setSearchQuery(e.target.value)}
-						className="h-ctl"
+						className="h-8"
 					/>
 				</div>
 				<div className="max-h-75 overflow-y-auto">

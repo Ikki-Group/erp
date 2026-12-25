@@ -1,10 +1,10 @@
 import { useCallback, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
+import { cn } from 'cn'
 import { createCallable } from 'react-call'
 
 import { DialogBusyContext } from '@/lib/form/dialog-busy.ts'
-import { cn } from '@/lib/utils'
 
 import { Button } from '@/components/ui/button'
 import {

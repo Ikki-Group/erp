@@ -127,14 +127,14 @@ export function PaymentDialog({ open, onOpenChange, orderTotal, onConfirm }: Pay
 											onValueChange={(amount) => updateAmount(index, amount)}
 											placeholder="Amount"
 											aria-label={`Amount for ${entry.paymentMethodName}`}
-											className="h-ctl text-ui"
+											className="h-8 text-sm"
 										/>
 										{methods.find((m) => m.id === entry.paymentMethodId)?.type === 'digital' && (
 											<Input
 												value={entry.reference ?? ''}
 												onChange={(e) => updateReference(index, e.target.value)}
 												placeholder="Reference (optional)"
-												className="h-ctl text-ui"
+												className="h-8 text-sm"
 											/>
 										)}
 									</div>

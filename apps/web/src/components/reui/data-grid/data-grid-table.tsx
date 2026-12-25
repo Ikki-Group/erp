@@ -11,9 +11,8 @@ import type {
 import { flexRender, Subscribe } from '@tanstack/react-table'
 import type { Cell, Column, Header, Row } from '@tanstack/react-table'
 
+import { cn } from 'cn'
 import { AlertCircleIcon, InboxIcon, RefreshCwIcon } from 'lucide-react'
-
-import { cn } from '@/lib/utils'
 
 import { useDataGrid } from '@/components/reui/data-grid/data-grid'
 import type { DataGridFeatures, DataGridTableInstance } from '@/components/reui/data-grid/data-grid'
@@ -570,7 +569,7 @@ function DataGridTableBase({ children }: { children: ReactNode }) {
 		<table
 			data-slot="data-grid-table"
 			className={cn(
-				'text-foreground caption-bottom text-left align-middle text-ui font-normal rtl:text-right',
+				'text-foreground caption-bottom text-left align-middle text-sm font-normal rtl:text-right',
 				props.tableLayout?.columnsResizable ? 'min-w-0' : 'w-full min-w-full',
 				props.tableLayout?.width === 'auto' ? 'table-auto' : 'table-fixed',
 				!props.tableLayout?.columnsResizable && '',

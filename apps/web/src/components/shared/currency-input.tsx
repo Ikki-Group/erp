@@ -1,5 +1,6 @@
+import { cn } from 'cn'
+
 import { toCanonicalCurrency, toDisplayCurrency } from '@/lib/currency.ts'
-import { cn } from '@/lib/utils'
 
 import {
 	InputGroup,

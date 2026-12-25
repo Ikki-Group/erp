@@ -1,6 +1,5 @@
+import { cn } from 'cn'
 import { AlertCircleIcon, RefreshCwIcon } from 'lucide-react'
-
-import { cn } from '@/lib/utils'
 
 import { IconTile } from '@/components/reui/icon-tile'
 

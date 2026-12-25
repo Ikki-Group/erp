@@ -1,8 +1,7 @@
 import { useId, type ComponentProps, useState } from 'react'
 
+import { cn } from 'cn'
 import { EyeIcon, EyeOffIcon } from 'lucide-react'
-
-import { cn } from '@/lib/utils'
 
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'

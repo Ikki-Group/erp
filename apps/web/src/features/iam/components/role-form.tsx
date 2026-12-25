@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
 
+import { cn } from 'cn'
 import { ChevronRightIcon, SearchIcon, ShieldCheckIcon, XIcon } from 'lucide-react'
 import { z } from 'zod'
 
 import { formatFieldError } from '@/lib/form/field-error'
 import { useEntityEditor } from '@/lib/form/use-entity-editor'
-import { cn } from '@/lib/utils'
 
 import { FormSection } from '@/components/shared/form-section'
 
@@ -166,7 +166,7 @@ function PermissionsPicker({ value, onChange, readOnly }: PermissionsPickerProps
 						value={query}
 						onChange={(event) => setQuery(event.target.value)}
 						placeholder="Search permissions..."
-						className="h-ctl pl-8 pr-8 text-ui"
+						className="h-8 pl-8 pr-8 text-sm"
 						aria-label="Search permissions"
 					/>
 					{query && (

@@ -8,7 +8,7 @@ import type { Column, Row } from '@tanstack/react-table'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import type { VirtualItem, Virtualizer, VirtualizerOptions } from '@tanstack/react-virtual'
 
-import { cn } from '@/lib/utils'
+import { cn } from 'cn'
 
 import { useDataGrid } from '@/components/reui/data-grid/data-grid'
 import type { DataGridFeatures, DataGridTableInstance } from '@/components/reui/data-grid/data-grid'

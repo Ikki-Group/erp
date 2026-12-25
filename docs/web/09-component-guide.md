@@ -4,9 +4,9 @@ Use this guide to choose components. Visual authority is `DESIGN.md` at the repo
 
 ## Foundations
 
-**Warm Precision:** Geist Variable, warm paper/charcoal surfaces, forest-green actions, semantic status colors. Inline surfaces use borders; shadows identify floating overlays. Titles stop at semibold. Use monospace and tabular figures for quantities, money, and exact identifiers.
+**Base:** shadcn base style (zinc) with Geist Variable, and ReUI status colors (success, warning, info, invert). Inline surfaces use borders; shadows identify floating overlays. Titles stop at semibold. Use monospace and tabular figures for quantities, money, and exact identifiers.
 
-- Desktop controls stay compact: default buttons and inputs are 32px (`h-ctl`).
+- Desktop controls stay compact: default buttons and inputs are 32px (`h-8`).
 - Coarse-pointer controls expand to at least 44px without overlapping invisible hit areas. This is input-device based, not only a viewport breakpoint.
 - Right-align numbers in inputs, table headers/cells, and summaries. Text stays left-aligned.
 - Tailwind's spacing unit is 4px: `gap-2` = 8px, `space-y-4` = 16px, `p-6` = 24px. Do not interpret `p-24` as 24px.

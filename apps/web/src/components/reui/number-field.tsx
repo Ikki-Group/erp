@@ -3,9 +3,8 @@ import { createContext, useContext, useId } from 'react'
 
 import { NumberField as NumberFieldPrimitive } from '@base-ui/react/number-field'
 import { cva } from 'class-variance-authority'
+import { cn } from 'cn'
 import { MinusIcon, PlusIcon } from 'lucide-react'
-
-import { cn } from '@/lib/utils'
 
 import { Label } from '@/components/ui/label'
 
@@ -21,8 +20,8 @@ const numberFieldGroupVariants = cva(
 	{
 		variants: {
 			size: {
-				sm: 'h-ctl-sm text-ui',
-				default: 'h-ctl text-ui',
+				sm: 'h-7 text-sm',
+				default: 'h-8 text-sm',
 				lg: 'h-9 text-sm',
 			},
 		},

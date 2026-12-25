@@ -43,9 +43,8 @@ import {
 	type SortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
+import { cn } from 'cn'
 import { GripHorizontalIcon } from 'lucide-react'
-
-import { cn } from '@/lib/utils'
 
 import { useDataGrid } from '@/components/reui/data-grid/data-grid'
 import type { DataGridFeatures, DataGridTableInstance } from '@/components/reui/data-grid/data-grid'

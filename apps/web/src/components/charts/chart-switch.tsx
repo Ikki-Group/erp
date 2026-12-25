@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils'
+import { cn } from 'cn'
 
 export interface ChartSwitchOption<T extends string = string> {
 	value: T

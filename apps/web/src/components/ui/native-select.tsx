@@ -1,8 +1,7 @@
 import * as React from 'react'
 
+import { cn } from 'cn'
 import { ChevronDownIcon } from 'lucide-react'
-
-import { cn } from '@/lib/utils'
 
 type NativeSelectProps = Omit<React.ComponentProps<'select'>, 'size'> & {
 	size?: 'sm' | 'default'
@@ -21,7 +20,7 @@ function NativeSelect({ className, size = 'default', ...props }: NativeSelectPro
 			<select
 				data-slot="native-select"
 				data-size={size}
-				className="h-ctl w-full min-w-0 appearance-none rounded-md border border-input bg-input/10 py-0.5 pr-6 pl-2 text-ui transition-colors outline-none select-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=sm]:h-ctl-sm data-[size=sm]:text-ui dark:bg-input/15 dark:hover:bg-input/25 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40"
+				className="h-8 w-full min-w-0 appearance-none rounded-md border border-input bg-input/10 py-0.5 pr-6 pl-2 text-sm transition-colors outline-none select-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=sm]:h-7 data-[size=sm]:text-sm dark:bg-input/15 dark:hover:bg-input/25 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40"
 				{...props}
 			/>
 			<ChevronDownIcon

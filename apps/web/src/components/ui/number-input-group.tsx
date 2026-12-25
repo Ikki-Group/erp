@@ -2,7 +2,7 @@
 
 import * as React from 'react'
 
-import { cn } from '@/lib/utils'
+import { cn } from 'cn'
 
 import { Input } from '@/components/ui/input'
 import {
@@ -35,7 +35,7 @@ export const NumberInputGroupAddon = React.forwardRef<HTMLInputElement, NumberIn
 				data-slot="number-input-group-addon"
 				data-disabled={disabled}
 				className={cn(
-					'group/input-group relative flex h-ctl w-full min-w-0 items-center rounded-md border border-input bg-input/10 transition-colors outline-none pointer-coarse:min-h-11 has-[:focus-visible]:border-ring has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/30 has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:ring-2 has-[[data-slot][aria-invalid=true]]:ring-destructive/20 dark:bg-input/15 dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40',
+					'group/input-group relative flex h-8 w-full min-w-0 items-center rounded-md border border-input bg-input/10 transition-colors outline-none pointer-coarse:min-h-11 has-[:focus-visible]:border-ring has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/30 has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:ring-2 has-[[data-slot][aria-invalid=true]]:ring-destructive/20 dark:bg-input/15 dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40',
 					disabled && 'cursor-not-allowed opacity-50',
 					className,
 				)}
@@ -56,7 +56,7 @@ export const NumberInputGroupAddon = React.forwardRef<HTMLInputElement, NumberIn
 					data-slot="input-group-addon"
 					data-align="inline-end"
 					className={cn(
-						'order-last flex shrink-0 items-center justify-center gap-1 self-stretch border-l pr-2 pl-2 font-mono text-ui text-muted-foreground select-none',
+						'order-last flex shrink-0 items-center justify-center gap-1 self-stretch border-l pr-2 pl-2 font-mono text-sm text-muted-foreground select-none',
 						disabled && 'opacity-50',
 					)}
 				>
@@ -142,7 +142,7 @@ export const NumberInputGroup = React.forwardRef<HTMLInputElement, NumberInputGr
 				data-slot="number-input-group"
 				data-disabled={disabled}
 				className={cn(
-					'group/input-group relative flex h-ctl w-full min-w-0 items-center rounded-md border border-input bg-input/10 transition-colors outline-none pointer-coarse:min-h-11 has-[:focus-visible]:border-ring has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/30 has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:ring-2 has-[[data-slot][aria-invalid=true]]:ring-destructive/20 dark:bg-input/15 dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40',
+					'group/input-group relative flex h-8 w-full min-w-0 items-center rounded-md border border-input bg-input/10 transition-colors outline-none pointer-coarse:min-h-11 has-[:focus-visible]:border-ring has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/30 has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:ring-2 has-[[data-slot][aria-invalid=true]]:ring-destructive/20 dark:bg-input/15 dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40',
 					disabled && 'cursor-not-allowed opacity-50',
 					className,
 				)}

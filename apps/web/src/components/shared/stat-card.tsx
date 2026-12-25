@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react'
 
+import { cn } from 'cn'
 import { ArrowDownRightIcon, ArrowUpRightIcon } from 'lucide-react'
-
-import { cn } from '@/lib/utils'
 
 import { IconTile } from '@/components/reui/icon-tile'
 
@@ -45,7 +44,7 @@ interface StatCardProps {
 	className?: string
 }
 
-/** A Warm Precision metric surface; only actionable cards enter the tab order. */
+/** A metric surface; only actionable cards enter the tab order. */
 export function StatCard({
 	title,
 	value,

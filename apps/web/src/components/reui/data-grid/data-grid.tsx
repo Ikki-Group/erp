@@ -42,7 +42,7 @@ import type {
 	TableFeatures,
 } from '@tanstack/react-table'
 
-import { cn } from '@/lib/utils'
+import { cn } from 'cn'
 
 /**
  * Per-column extras the grid reads off `columnDef.meta`.

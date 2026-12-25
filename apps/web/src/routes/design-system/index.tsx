@@ -13,7 +13,7 @@ function OverviewPage() {
 		<div className="space-y-10">
 			<PageHeader
 				title="Design System"
-				description="Warm Precision: a quiet, information-dense toolkit for inventory and finance. Working examples use illustrative data, never live business records."
+				description="A quiet, information-dense toolkit for inventory and finance. Working examples use illustrative data, never live business records."
 			/>
 			<nav
 				aria-label="Foundation sections"
@@ -182,10 +182,6 @@ function OverviewPage() {
 						<TokenSwatch name="Muted" className="bg-muted text-muted-foreground" />
 						<TokenSwatch name="Primary" className="bg-primary text-primary-foreground" />
 						<TokenSwatch name="Accent" className="bg-accent text-accent-foreground" />
-						<TokenSwatch
-							name="Accent Warm"
-							className="bg-accent-warm text-accent-warm-foreground"
-						/>
 						<TokenSwatch name="Border" className="bg-border text-foreground" />
 					</div>
 

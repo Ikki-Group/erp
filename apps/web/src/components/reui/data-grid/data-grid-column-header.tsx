@@ -6,6 +6,7 @@ import type { HTMLAttributes, ReactNode } from 'react'
 import { Subscribe } from '@tanstack/react-table'
 import type { Column } from '@tanstack/react-table'
 
+import { cn } from 'cn'
 import {
 	ArrowDownIcon,
 	ArrowUpIcon,
@@ -18,8 +19,6 @@ import {
 	Settings2Icon,
 	PinOffIcon,
 } from 'lucide-react'
-
-import { cn } from '@/lib/utils'
 
 import { getColumnHeaderLabel, useDataGrid } from '@/components/reui/data-grid/data-grid'
 import type { DataGridFeatures } from '@/components/reui/data-grid/data-grid'
@@ -96,12 +95,12 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
 	}
 
 	const headerLabelClassName = cn(
-		'text-secondary-foreground/80 inline-flex h-full items-center gap-1.5 font-normal [&_svg]:opacity-60 text-ui leading-[calc(1.125/0.8125)] [&_svg]:size-3.5',
+		'text-secondary-foreground/80 inline-flex h-full items-center gap-1.5 font-normal [&_svg]:opacity-60 text-sm leading-[calc(1.125/0.8125)] [&_svg]:size-3.5',
 		className,
 	)
 
 	const headerButtonClassName = cn(
-		'text-secondary-foreground/80 hover:bg-secondary data-[state=open]:bg-secondary hover:text-foreground data-[state=open]:text-foreground px-2 font-normal h-ctl-sm rounded-md',
+		'text-secondary-foreground/80 hover:bg-secondary data-[state=open]:bg-secondary hover:text-foreground data-[state=open]:text-foreground px-2 font-normal h-7 rounded-md',
 		className,
 	)
 

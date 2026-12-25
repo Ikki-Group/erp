@@ -4,9 +4,8 @@ import { useStore } from '@tanstack/react-form'
 import type { AnyFormApi } from '@tanstack/react-form'
 import { useRouter } from '@tanstack/react-router'
 
+import { cn } from 'cn'
 import { ArrowLeftIcon } from 'lucide-react'
-
-import { cn } from '@/lib/utils'
 
 import { LoadingButton } from '@/components/shared/loading-button'
 

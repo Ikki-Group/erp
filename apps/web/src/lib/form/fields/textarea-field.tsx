@@ -1,6 +1,6 @@
 import { useId, type ComponentProps } from 'react'
 
-import { cn } from '@/lib/utils'
+import { cn } from 'cn'
 
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'

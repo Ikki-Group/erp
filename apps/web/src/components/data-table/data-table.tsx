@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 import type { Table, TableFeatures } from '@tanstack/react-table'
 
-import { cn } from '@/lib/utils'
+import { cn } from 'cn'
 
 import {
 	DataGrid,

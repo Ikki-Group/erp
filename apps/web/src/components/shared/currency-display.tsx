@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils'
+import { cn } from 'cn'
 
 export interface CurrencyDisplayProps {
 	/** Numeric value (integer for IDR prices, or decimal for costs). */

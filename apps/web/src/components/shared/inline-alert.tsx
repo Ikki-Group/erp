@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react'
 
+import { cn } from 'cn'
 import { AlertCircleIcon, CheckCircleIcon, InfoIcon, AlertTriangleIcon } from 'lucide-react'
-
-import { cn } from '@/lib/utils'
 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 

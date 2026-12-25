@@ -1,6 +1,5 @@
+import { cn } from 'cn'
 import { StoreIcon } from 'lucide-react'
-
-import { cn } from '@/lib/utils'
 
 import { Spinner } from '@/components/ui/spinner'
 

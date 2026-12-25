@@ -1,9 +1,9 @@
 import { useId, useLayoutEffect, useRef, type ReactNode } from 'react'
 
+import { cn } from 'cn'
 import { PlusIcon, Trash2Icon } from 'lucide-react'
 
 import { formatFieldError, type FieldErrors } from '@/lib/form/field-error.tsx'
-import { cn } from '@/lib/utils'
 
 import { Button } from '@/components/ui/button'
 

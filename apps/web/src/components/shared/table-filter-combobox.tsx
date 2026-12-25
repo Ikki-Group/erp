@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils'
+import { cn } from 'cn'
 
 import {
 	Combobox,
@@ -76,7 +76,7 @@ export function TableFilterCombobox({
 			<ComboboxTrigger
 				aria-label={ariaLabel}
 				className={cn(
-					'flex h-ctl-sm w-37.5 items-center justify-between gap-1.5 rounded-md border border-input bg-input/10 px-2 text-ui whitespace-nowrap outline-none transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 dark:bg-input/15 dark:hover:bg-input/25',
+					'flex h-7 w-37.5 items-center justify-between gap-1.5 rounded-md border border-input bg-input/10 px-2 text-sm whitespace-nowrap outline-none transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 dark:bg-input/15 dark:hover:bg-input/25',
 					className,
 				)}
 			>

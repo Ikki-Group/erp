@@ -3,9 +3,8 @@ import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 
+import { cn } from 'cn'
 import { Building2Icon, PencilIcon, ShieldIcon, UserCheckIcon, UserXIcon } from 'lucide-react'
-
-import { cn } from '@/lib/utils'
 
 import {
 	DetailBoundary,

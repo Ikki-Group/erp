@@ -15,9 +15,8 @@ import {
 
 import { useRender } from '@base-ui/react/use-render'
 import { cva } from 'class-variance-authority'
+import { cn } from 'cn'
 import { AlertCircleIcon, XIcon, CheckIcon, PlusIcon } from 'lucide-react'
-
-import { cn } from '@/lib/utils'
 
 import { Button } from '@/components/ui/button'
 import { ButtonGroup, ButtonGroupText } from '@/components/ui/button-group'
@@ -336,10 +335,10 @@ function FilterInput<T = unknown>({
 				'w-36',
 				// Height follows each style's own control ladder. `default` sets no
 				// height on purpose so the style's `.cn-input-group` applies (h-8 nova,
-				// h-9 maia/luma, h-ctl mira, h-10 sera); sm/lg step down/up from it.
+				// h-9 maia/luma, h-8 mira, h-10 sera); sm/lg step down/up from it.
 				// Base covers nova/lyra/rhea/vega; only deviating styles are listed.
-				context.size == 'sm' && 'h-ctl-sm!',
-				context.size == 'lg' && 'h-ctl-lg!',
+				context.size == 'sm' && 'h-7!',
+				context.size == 'lg' && 'h-9!',
 				// Sera's `.cn-input` is `px-0` (underline inputs sit flush); inside a
 				// segmented chip that collides with the neighbouring segment, so give
 				// the value input the same inline padding sera uses elsewhere.
@@ -360,10 +359,7 @@ function FilterInput<T = unknown>({
 				}
 				onBlur={handleBlur}
 				onKeyDown={handleKeyDown}
-				className={cn(
-					context.size == 'sm' && 'h-ctl-sm! text-ui',
-					context.size == 'lg' && 'h-ctl-lg!',
-				)}
+				className={cn(context.size == 'sm' && 'h-7! text-sm', context.size == 'lg' && 'h-9!')}
 				{...props}
 			/>
 			{!isValid && validationMessage && (
@@ -953,7 +949,7 @@ function SelectOptionsPopover<T = unknown>({
 						}
 						placeholder={context.i18n.placeholders.searchField(field.label || '')}
 						className={cn(
-							'border-input h-ctl rounded-none border-0 bg-transparent! px-2 text-sm shadow-none',
+							'border-input h-8 rounded-none border-0 bg-transparent! px-2 text-sm shadow-none',
 							'focus-visible:border-border focus-visible:ring-0 focus-visible:ring-offset-0',
 							open && 'placeholder:text-foreground',
 						)}
@@ -1408,7 +1404,7 @@ function FilterSubmenuContent<T = unknown>({
 						}
 						placeholder={i18n.placeholders.searchField(field.label || '')}
 						className={cn(
-							'h-ctl rounded-none border-0 bg-transparent! px-2 text-sm shadow-none',
+							'h-8 rounded-none border-0 bg-transparent! px-2 text-sm shadow-none',
 							'focus-visible:border-border focus-visible:ring-0 focus-visible:ring-offset-0',
 							isActive && 'placeholder:text-foreground',
 						)}
@@ -1735,7 +1731,7 @@ export function Filters<T = unknown>({
 											}
 											placeholder={mergedI18n.searchFields}
 											className={cn(
-												'h-ctl rounded-none border-0 bg-transparent! px-2 text-sm shadow-none',
+												'h-8 rounded-none border-0 bg-transparent! px-2 text-sm shadow-none',
 												'focus-visible:border-border focus-visible:ring-0 focus-visible:ring-offset-0',
 												activeMenu === 'root' && 'placeholder:text-foreground',
 											)}

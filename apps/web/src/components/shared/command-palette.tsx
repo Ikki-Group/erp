@@ -2,9 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
+import { cn } from 'cn'
 import { SearchIcon } from 'lucide-react'
-
-import { cn } from '@/lib/utils'
 
 import { Dialog, DialogOverlay, DialogPortal } from '@/components/ui/dialog'
 import { Kbd, KbdGroup } from '@/components/ui/kbd'
@@ -174,7 +173,7 @@ export function CommandPalette({
 												onMouseEnter={() => setActiveIndex(index)}
 												onClick={() => runAction(action)}
 												className={cn(
-													'flex min-h-ctl w-full items-center gap-2 rounded-md px-2 py-1 text-left text-ui outline-hidden select-none',
+													'flex min-h-8 w-full items-center gap-2 rounded-md px-2 py-1 text-left text-sm outline-hidden select-none',
 													isActive && 'bg-accent text-accent-foreground',
 												)}
 											>

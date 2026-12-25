@@ -1,6 +1,5 @@
+import { cn } from 'cn'
 import { Bar, BarChart as RechartsBarChart, CartesianGrid, XAxis, YAxis } from 'recharts'
-
-import { cn } from '@/lib/utils'
 
 import {
 	ChartContainer,

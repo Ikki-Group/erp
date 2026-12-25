@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { cn } from '@/lib/utils'
+import { cn } from 'cn'
 
 import { PageHeader } from './page-header'
 import { PageSection } from './page-section'

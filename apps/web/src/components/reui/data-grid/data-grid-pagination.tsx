@@ -2,9 +2,8 @@
 
 import type { JSX, ReactNode } from 'react'
 
+import { cn } from 'cn'
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
-
-import { cn } from '@/lib/utils'
 
 import { useDataGrid } from '@/components/reui/data-grid/data-grid'
 

@@ -1,6 +1,5 @@
+import { cn } from 'cn'
 import { CartesianGrid, Line, LineChart as RechartsLineChart, XAxis, YAxis } from 'recharts'
-
-import { cn } from '@/lib/utils'
 
 import {
 	ChartContainer,

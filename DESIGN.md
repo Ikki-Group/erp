@@ -1,6 +1,6 @@
 # Design
 
-Visual authority for `apps/web`: a dense, calm back-office tool for F&B operators. Token values live in `apps/web/src/styles.css`; if this file and the CSS disagree, the CSS wins. Component choice: `docs/web/09-component-guide.md`. Product context: `apps/web/PRODUCT.md`. Live catalog: `/design-system` (http://localhost:4002/design-system).
+Visual authority for `apps/web`: a dense, calm back-office tool for F&B operators. Token values live in `apps/web/src/styles.css`, taken from the shadcn base style (base-mira, zinc base color) and the ReUI styling guide; if this file and the CSS disagree, the CSS wins. Component choice: `docs/web/09-component-guide.md`. Product context: `apps/web/PRODUCT.md`. Live catalog: `/design-system` (http://localhost:4002/design-system).
 
 This is an ERP application UI (dashboards, tables, forms), not a marketing site. Optimize for clarity, density and consistency; no hero animations or editorial layout.
 
@@ -10,71 +10,59 @@ Primary: 1474x986 desktop (back office). Secondary: 390x844 (phone or tablet). C
 
 ## Overview
 
-**Creative North Star: "Warm Precision"**
+**Foundation: shadcn base style (base-mira) with the zinc base color and the ReUI status tokens**
 
-Ikki ERP reads as a quiet, confident operations tool, not a dashboard trying to impress. Its personality comes from a warm-neutral paper tone standing in for the usual cold grays, a single restrained forest-green accent that marks what matters (primary actions, active state, focus), and a deliberate refusal of consumer-app signals: no glassmorphism, no oversized stat tiles, no soft rounded-pill everything. Density and legibility are the point — this is for staff running shifts and counting stock, often for hours at a stretch, not for a marketing screenshot.
+Ikki ERP is a quiet, dense operations tool. Surfaces are neutral (zinc), one dark primary marks actions and focus, and status colors (success, warning, info, invert) come from the ReUI extended set. Depth is flat by construction: working surfaces (cards, panels) carry a hairline border and no shadow. Shadow appears only on things that float above the page: dialogs, menus, toasts.
 
-Depth is nearly flat by construction: working surfaces (cards, panels) carry a single hairline border and no shadow. Shadow is spent only where something genuinely floats above the page — dialogs, menus, toasts — so its appearance always means "this is temporarily on top," never "this is a nicer card." The one deliberate softness is the sidebar glow (see the Shell-Backdrop Rule under Elevation & Depth); the content area is flat.
+**Source of tokens:** colors, radius and shadows come from the shadcn base style and the ReUI styling guide. Do not add project color or size tokens without a rule in this file.
 
-**Structural influence (color untouched):** the system's precision vocabulary — hairline-border elevation over shadow stacks, a tight derived radius scale, weight capped at semibold, monospace for exact identifiers — is deliberately aligned with the "midnight precision instrument" school (Linear/Vercel/Raycast-style systems). The brief is explicit: adopt and improve on that structural discipline, never its dark/acid-lime color world. Every token in this file's frontmatter stays Warm Precision's own.
-
-**Confirmed anti-references:** glassmorphism, oversized/padded dashboard cards, a softened/rounded-consumer radius scale, decorative shadows on inline content.
+**Confirmed anti-references:** glassmorphism, oversized or padded dashboard cards, decorative shadows on inline content.
 
 **Key Characteristics:**
 
-- Warm-neutral paper background instead of gray; pure-white working surfaces on top of it.
-- One brand accent (forest green), used sparingly — it marks action and active state, not decoration.
-- Flat by default; shadow is reserved for floating overlays only.
-- Small type (13px controls and cells, 12px captions) with a 1.25rem line-height, so dense tabular data stays legible instead of feeling cramped.
-- Document/reference identifiers (material codes, transfer/receiving/opname numbers) render in monospace — the precision-instrument cue for "this is an exact identifier."
+- Neutral zinc surfaces; white working surfaces on a light background, and the reverse in dark mode.
+- One primary (near-black in light mode, light grey in dark mode) for actions, selection and focus.
+- Flat by default; shadow is reserved for floating overlays.
+- Shadcn type scale: `text-sm` for controls and table cells, `text-xs` for captions.
+- Document and reference identifiers render in monospace.
 
 ## Colors
 
-Built in OKLCH for perceptually-even lightness control across both themes. The palette reads as warm paper and ink, with status colors kept deliberately legible as text, not just as saturated fills.
+Built in OKLCH from the shadcn zinc base color (light and dark values in `styles.css`). Status colors come from the ReUI extended tokens.
 
 ### Primary
 
-- **Forest Green** (`oklch(0.4 0.075 148)`): the one brand accent — primary buttons, links, the active nav item, the focus ring. Used sparingly; its rarity is what makes it read as "this is the action."
-
-### Secondary
-
-- **Charcoal-Green** (`oklch(0.22 0.025 155)`): same hue family as primary, pushed dark and desaturated. Base fill for the sidebar and the login page's hero panel (`invert`/`invert-foreground`) — ties the two unauthenticated/authenticated brand surfaces together.
-
-### Tertiary
-
-- **Clay/Terracotta** (`oklch(0.68 0.14 50)`): a decorative warm highlight (`accent-warm`) — used only for ambient glows and incidental warmth (e.g. the login hero's second orb). Never used as a status color.
+- **Primary** (`oklch(0.21 0.006 285.885)` light, `oklch(0.92 0.004 286.32)` dark): primary buttons, active states, focus ring. Used for the action, not for decoration.
 
 ### Neutral
 
-- **Warm Paper** (`oklch(0.975 0.006 85)`): app background — a warm off-white, not a cold gray.
-- **Warm Charcoal** (`oklch(0.24 0.016 85)`): body text — warm near-black, not pure black.
-- **Card White** (`oklch(1 0 0)`): working surfaces (`card`, `popover`) sit on pure white, one step lighter than the paper background behind them.
-- **Hairline Border** (`oklch(0.885 0.009 85)`): the only edge treatment on inline surfaces — see Elevation.
+- **Background** (`oklch(1 0 0)` light, `oklch(0.141 0.005 285.823)` dark) and **Card** (same as background in light mode, `oklch(0.21 0.006 285.885)` in dark mode).
+- **Border / Input** (`oklch(0.92 0.004 286.32)` light; `oklch(1 0 0 / 10%)` and `/ 15%` dark): the edge treatment on inline surfaces.
+- **Muted** and **Secondary** surfaces, with their matching foreground tokens.
 
-### Status colors
+### Status colors (ReUI extended tokens)
 
-- **Amber** (`~70°`, `warning`), **Blue-Violet** (`~258°`, `info`), **Warm Red** (`~25°`, `destructive`), and a `success` green from the same family as primary (`~150°`). `info`'s hue is deliberately cool so it reads as neutral/informational rather than competing visually with `success`.
+- **Success** (`emerald-500`), **Warning** (`yellow-500`), **Info** (`violet-500`), **Destructive** (shadcn zinc destructive, with `destructive-foreground` from `red-800` light / `red-600` dark).
+- **Invert** (`zinc-900` light / `zinc-700` dark) with `invert-foreground` (`zinc-50`): inverted surfaces such as the login hero panel.
 
 ### Named Rules
 
-**The `-foreground` Rule.** `X-foreground` is the text/icon color for when the background IS a solid `X`. A soft 5–10%-opacity wash (badges, inline tips, alerts) uses the base color directly as text instead (`bg-destructive/10 text-destructive`), never `text-destructive-foreground` on a soft background. This applies to every semantic color, not just status colors.
+**The `-foreground` Rule.** `X-foreground` is the text/icon color for when the background IS a solid `X`. A soft 5–10%-opacity wash (badges, inline tips, alerts) uses the base color directly as text instead (`bg-destructive/10 text-destructive`), never `text-destructive-foreground` on a soft background.
 
-**The One-Accent Rule.** Forest green is the only color that means "action" or "selected." Clay/terracotta is warmth, not meaning — it never appears on an interactive element a user is meant to act on.
-
-**The Light/Dark Hue Swap.** The sidebar and `invert` surfaces are charcoal-green in light mode but switch to the same warm-neutral hue as the page background (just darker) in dark mode — once the page itself is dark, a differently-hued dark sidebar reads as a clashing surface rather than a deliberate one. `sidebar-primary`/`sidebar-ring` keep carrying green in both themes so the brand accent isn't lost.
+**The One-Primary Rule.** Primary marks action and selection. Status colors mark meaning, and are never used as decoration.
 
 ## Typography
 
-**Display/Body/Label Font:** Geist Variable (variable weight sans-serif), with a system-sans fallback. Identifiers and numeric columns use Geist Mono Variable (`font-mono`); slashed zero and tabular figures apply only there and on `tabular-nums`. One sans family for the whole product — `font-heading` is currently just an alias for `font-sans`, kept distinct in code so a future display face can be swapped centrally without touching components.
+**Display/Body/Label Font:** Geist Variable (variable weight sans-serif), with a system-sans fallback. Identifiers and numeric columns use Geist Mono Variable (`font-mono`); slashed zero and tabular figures apply only there and on `tabular-nums`. `font-heading` is an alias for `font-sans`, kept distinct in code so a future display face can be swapped centrally.
 
-**Character:** Plain and quiet — the typographic voice carries almost no personality of its own, so the color and spacing system can do the work. The one firm rule is weight, not face: anything that _functions_ as a title is `font-semibold tracking-tight`, regardless of its HTML tag.
+**Character:** Plain and quiet. The one firm rule is weight, not face: anything that _functions_ as a title is `font-semibold tracking-tight`, regardless of its HTML tag.
 
 ### Hierarchy
 
 - **Page title** (`font-semibold`, `text-lg`/18px, `tracking-tight`): one per page — `PageHeader`, `FormPage`, `WizardPage`, `NotFound`.
 - **Section/panel title** (`font-semibold`, `text-sm`/14px, `tracking-tight`): `PageSection`, card/dialog/alert titles, and any ad-hoc grouping heading.
-- **Body** (`text-sm`/14px prose; `text-ui`/13px for buttons, inputs, menu items and table cells): paragraph text, table cells, form controls.
-- **Micro** (`text-caption`/11px): kbd hints and chart ticks only. No arbitrary `text-[..]` sizes.
+- **Body** (`text-sm`/14px for prose, buttons, inputs, menu items and table cells): paragraph text, table cells, form controls.
+- **Micro** (`text-xs`/12px): kbd hints, chart ticks and captions. No arbitrary `text-[..]` sizes.
 - **Caption/meta** (`text-xs`, `text-muted-foreground`): descriptions under a title, field hints, timestamps.
 - **Field label** (`text-xs`–`text-sm`, `font-medium`): intentionally lighter than a title — never bumped to semibold.
 
@@ -82,11 +70,11 @@ Built in OKLCH for perceptually-even lightness control across both themes. The p
 
 **The Title-Weight Rule.** `font-semibold tracking-tight` is reserved for things functioning as titles. `font-medium` is reserved for labels, legends, and emphasized data (e.g. a detail list's value column) — a different tier that must not be confused with a title by matching its weight.
 
-**The Small-but-Breathing Rule.** Interactive and tabular surfaces default to small type (13px, `text-ui`) with its built-in 20px line-height rather than the tight default — so dense, numbers-heavy screens stay legible instead of feeling cramped.
+**The Standard-Scale Rule.** Use the shadcn text scale only. Controls and table cells use `text-sm`; captions and chart ticks use `text-xs`. Do not add project sizes.
 
 ## Layout
 
-Density-first: controls default to a compact height (buttons/inputs at 32px, `h-ctl`; scale `h-ctl-xs` 24, `-sm` 28, `-lg` 36, defined as `--spacing-ctl-*` in `styles.css`, so density is one edit), and cards use a `--card-spacing` custom property (16px default, 12px in the `sm` card variant) that every card-adjacent part (header/content/footer) shares, so tightening a card's density is one variable change. Numeric table columns are right-aligned with `font-mono tabular-nums`; text columns stay left-aligned. The sidebar is a fixed 16rem (18rem on mobile, as an overlay sheet), collapsible to a 3rem icon rail. Dialogs cap at `sm` max-width (desktop) and go full-width minus a 2rem gutter below that — there is no wide/full-screen dialog variant in the current system.
+Controls use the shadcn size scale: buttons and inputs default to `h-8` (32px), with `h-6` (24px), `h-7` (28px) and `h-9` (36px) for the smaller and larger variants, and cards use a `--card-spacing` custom property (16px default, 12px in the `sm` card variant) that every card-adjacent part (header/content/footer) shares, so tightening a card's density is one variable change. Numeric table columns are right-aligned with `font-mono tabular-nums`; text columns stay left-aligned. The sidebar is a fixed 16rem (18rem on mobile, as an overlay sheet), collapsible to a 3rem icon rail. Dialogs cap at `sm` max-width (desktop) and go full-width minus a 2rem gutter below that — there is no wide/full-screen dialog variant in the current system.
 
 **Input-aware density:** compact sizes above apply to fine pointers. On `(pointer: coarse)`, shared buttons, input/select/combobox controls, numeric steppers, checkbox/radio/switch roots, and menu actions reserve at least 44px targets. Small visual indicators remain centered inside real layout space; invisible overlapping hit areas are not the density strategy. Toolbars wrap and tables scroll horizontally. Charts and their cards use shrinkable width boundaries rather than overflowing a narrow viewport.
 
@@ -100,12 +88,13 @@ Flat by default. Inline, in-flow surfaces (`Card`, `StatCard`, `DataCard`) carry
 
 ### Shadow Vocabulary
 
-Explicit tokens for elevation hierarchy (defined in `styles.css`):
+Tailwind shadow utilities from the shadcn base style:
 
-- **Floating-sm** (`shadow-floating-sm`): subtle lift for large chrome surfaces — the optional "floating" sidebar variant, `SidebarInset` container.
-- **Floating-md** (`shadow-floating-md` + `ring-1 ring-foreground/10`): standard floating overlays — popovers, dropdown/context/navigation menus, select, combobox, hover card. Apply as `shadow-md ring-1 ring-foreground/10` until Tailwind utilities are updated.
-- **Floating-lg** (`shadow-floating-lg` + `ring-1 ring-foreground/10`): heavy floating surfaces — dialogs, sheets, toasts. Apply as `shadow-lg ring-1 ring-foreground/10`.
-- **Tooltip-xl** (`shadow-tooltip-xl`): chart tooltips only — the one place a heavier shadow is used, since it floats over dense chart content. Apply as `shadow-xl`.
+- **Flat** (no shadow): cards, panels, inline surfaces.
+- **`shadow-xs`**: subtle lift for large chrome surfaces, such as the floating sidebar variant.
+- **`shadow-md`** with `ring-1 ring-foreground/10`: popovers, dropdown, context and navigation menus, select, combobox, hover card.
+- **`shadow-lg`** with `ring-1 ring-foreground/10`: dialogs, sheets, toasts.
+- **`shadow-xl`**: chart tooltips only, since they float over dense chart content.
 
 ### Named Rules
 
@@ -129,7 +118,7 @@ One base radius (`--radius: 0.5rem` / 8px) drives the whole scale via `calc()` �
 
 ### Buttons
 
-- **Shape:** `rounded-md` (≈6.4px), `h-ctl` (32px) default desktop height; `xs`/`sm`/`lg`/icon-only sizes scale from `h-ctl-xs` (24) to `h-ctl-lg` (36). Coarse pointers receive at least 44px targets across sizes.
+- **Shape:** `rounded-md`, `h-8` (32px) default desktop height; `xs`/`sm`/`lg`/icon-only sizes scale from `h-6` (24) to `h-9` (36). Coarse pointers receive at least 44px targets across sizes.
 - **Primary:** solid `bg-primary`/`text-primary-foreground`, `hover:bg-primary/80` (a translucency fade, not a different hue).
 - **Secondary:** `bg-secondary` fill, hover blends 5% of the foreground into it via `color-mix` rather than jumping to a fixed darker swatch.
 - **Outline / Ghost:** border-only or borderless, filling to `bg-muted`/`bg-input` on hover and `aria-expanded`.
@@ -151,7 +140,7 @@ One base radius (`--radius: 0.5rem` / 8px) drives the whole scale via `calc()` �
 
 ### Inputs / Fields
 
-- **Style:** `rounded-md`, 1px `border-input`, a faint tint of the input color as background (`bg-input/10` in light mode, `bg-input/15` in dark mode), `h-ctl` to match button height. The border (`--input`) holds 3:1 against the card (WCAG 1.4.11); the fill is only a tint of it. The opacity difference is intentional: dark backgrounds need slightly more contrast to maintain the recessed input affordance.
+- **Style:** `rounded-md`, 1px `border-input`, a faint tint of the input color as background (`bg-input/10` in light mode, `bg-input/15` in dark mode), `h-8` to match button height. The border (`--input`) holds 3:1 against the card (WCAG 1.4.11); the fill is only a tint of it. The opacity difference is intentional: dark backgrounds need slightly more contrast to maintain the recessed input affordance.
 - **Focus:** border shifts to `ring` color plus a 2px `ring-ring/30` halo — the same focus treatment as buttons, for a consistent "this is focused" signal across all controls.
 - **Error:** `aria-invalid` swaps the border to `destructive` and adds a `ring-destructive/20` halo — no separate error-only component.
 
@@ -225,7 +214,7 @@ Forms follow `docs/web/08-form-design.md`. Submit is never disabled for invalid 
 - shadcn/ui style `base-mira` on **Base UI** (`@base-ui/react`), not Radix. Compose with the `render` prop, never `asChild`.
 - Tailwind v4, CSS-first config in `src/styles.css`. No `tailwind.config.*`.
 - `components/ui` holds the owned primitives. `components/reui` holds richer composites (data-grid, filters, stepper, timeline). Extend a primitive in place; do not fork it into a route file. Add from a registry (`bunx shadcn@latest add ...`) only when the component is genuinely missing.
-- Tables: TanStack Table + `reui/data-grid`. Forms: TanStack Form. Icons: lucide-react. Class merging: `cn()` from `@/lib/utils`; variants with `cva`.
+- Tables: TanStack Table + `reui/data-grid`. Forms: TanStack Form. Icons: lucide-react. Class merging: `cn()` from the `cn` package (shadcn base style); variants with `cva`.
 
 ## Tokens
 

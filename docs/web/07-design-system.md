@@ -55,8 +55,8 @@ Five deliberate text tiers covering structural headings down to field labels, ap
 | --- | --- | --- |
 | Page title | `font-heading text-lg font-semibold tracking-tight` | `PageHeader`/`FormPage`/`WizardPage`/`NotFound` h1 — one per page |
 | Section/panel title | `font-heading text-sm font-semibold tracking-tight` | `PageSection`, `CardTitle`, `DialogTitle`, `AlertDialogTitle`, `FrameTitle`, `AlertTitle`, `DataCard`, `EmptyState`/`PageError` titles, and any ad-hoc `<h2>`/`<h3>` grouping a form/panel |
-| Body | `text-sm` prose, `text-ui` (13px) controls and cells | Paragraph text, table cells, form controls |
-| Micro | `text-caption` (11px) | kbd hints, chart ticks only |
+| Body | `text-sm` prose, controls and cells | Paragraph text, table cells, form controls |
+| Micro | `text-xs` (12px) | kbd hints, chart ticks only |
 | Caption/meta | `text-xs text-muted-foreground` | Descriptions under a title, field hints, timestamps |
 | Field label/legend | `text-xs/sm font-medium` (via `Field`/`FieldLegend`) | Form field labels — intentionally lighter than a title; don't bump these to semibold |
 

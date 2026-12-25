@@ -1,8 +1,7 @@
 import { Link } from '@tanstack/react-router'
 
+import { cn } from 'cn'
 import { FileQuestionIcon, HomeIcon } from 'lucide-react'
-
-import { cn } from '@/lib/utils'
 
 import { Button } from '@/components/ui/button'
 

@@ -17,21 +17,21 @@ const TYPE_SCALE = [
 		cls: 'text-lg font-semibold tracking-tight',
 	},
 	{ token: 'text-sm', px: 14, use: 'Section title (semibold), body prose', cls: 'text-sm' },
-	{ token: 'text-ui', px: 13, use: 'Controls, menu items, table cells', cls: 'text-ui' },
+	{ token: 'text-sm', px: 13, use: 'Controls, menu items, table cells', cls: 'text-sm' },
 	{ token: 'text-xs', px: 12, use: 'Captions, hints, timestamps', cls: 'text-xs' },
 	{
-		token: 'text-caption',
+		token: 'text-xs',
 		px: 11,
 		use: 'Micro labels: kbd hints, chart ticks',
-		cls: 'text-caption',
+		cls: 'text-xs',
 	},
 ] as const
 
 const CONTROL_HEIGHTS = [
-	{ name: 'xs', token: 'h-ctl-xs', px: 24, button: 'xs', icon: 'icon-xs' },
-	{ name: 'sm', token: 'h-ctl-sm', px: 28, button: 'sm', icon: 'icon-sm' },
-	{ name: 'default', token: 'h-ctl', px: 32, button: 'default', icon: 'icon' },
-	{ name: 'lg', token: 'h-ctl-lg', px: 36, button: 'lg', icon: 'icon-lg' },
+	{ name: 'xs', token: 'h-6', px: 24, button: 'xs', icon: 'icon-xs' },
+	{ name: 'sm', token: 'h-7', px: 28, button: 'sm', icon: 'icon-sm' },
+	{ name: 'default', token: 'h-8', px: 32, button: 'default', icon: 'icon' },
+	{ name: 'lg', token: 'h-9', px: 36, button: 'lg', icon: 'icon-lg' },
 ] as const
 
 const SPACING = [1, 2, 3, 4, 6, 8, 12] as const
@@ -83,7 +83,7 @@ function FoundationsPage() {
 					))}
 					<div className="grid items-baseline gap-2 px-4 py-3 sm:grid-cols-[10rem_1fr_2fr]">
 						<code className="font-mono text-xs text-muted-foreground">font-mono · tnum</code>
-						<p className="font-mono text-ui tabular-nums">MAT-0042 · 1.250,00</p>
+						<p className="font-mono text-sm tabular-nums">MAT-0042 · 1.250,00</p>
 						<p className="text-xs text-muted-foreground">
 							Codes and numeric columns. Slashed zero and tabular figures apply only here.
 						</p>
@@ -94,7 +94,7 @@ function FoundationsPage() {
 			<PageSection
 				id="control-height"
 				title="Control height"
-				description="Four steps, defined once as --spacing-ctl-*. Coarse pointers lift every control to 44px."
+				description="Control heights use the shadcn size scale (h-6 to h-9). Coarse pointers lift every control to 44px."
 			>
 				<div className="divide-y rounded-lg border bg-card">
 					{CONTROL_HEIGHTS.map((row) => (

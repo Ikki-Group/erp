@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState, useTransition } from 'react'
 import type { ReactNode } from 'react'
 
+import { cn } from 'cn'
 import { format } from 'date-fns'
 import { ColumnsSettingsIcon, LoaderCircleIcon, SearchIcon, XIcon } from 'lucide-react'
-
-import { cn } from '@/lib/utils'
 
 import type { DataGridTableInstance } from '@/components/reui/data-grid/data-grid'
 import { DataGridColumnVisibility } from '@/components/reui/data-grid/data-grid-column-visibility'

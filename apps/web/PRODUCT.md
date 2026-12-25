@@ -63,7 +63,7 @@ All staff-facing copy is English: labels, buttons, toasts, empty states, errors,
 
 - Real brand asset: `apps/web/public/logo.png`, `logo-light.png`, `logo-dark.png` — use these rather than a placeholder mark.
 - No real customer/sales data, loyalty data, or financial reports exist yet. Do not fabricate metrics, testimonials, or sample data for future work; use genuinely empty/placeholder states instead.
-- `DESIGN.md` (repo root) documents the "Warm Precision" design system and was checked against `src/styles.css`. It is the visual authority.
+- `DESIGN.md` (repo root) documents the design system, built on the shadcn base style and checked against `src/styles.css`. It is the visual authority.
 
 ## Product Principles
 

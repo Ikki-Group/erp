@@ -1,8 +1,7 @@
 import { useRef, useState } from 'react'
 
+import { cn } from 'cn'
 import { FileIcon, UploadIcon, XIcon } from 'lucide-react'
-
-import { cn } from '@/lib/utils'
 
 import { IconTile } from '@/components/reui/icon-tile'
 

@@ -1,9 +1,8 @@
 import * as React from 'react'
 
+import { cn } from 'cn'
 import { ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon } from 'lucide-react'
 import { DayPicker, getDefaultClassNames, type DayButton, type Locale } from 'react-day-picker'
-
-import { cn } from '@/lib/utils'
 
 import { Button, buttonVariants } from '@/components/ui/button'
 
@@ -16,7 +15,6 @@ function Calendar({
 	locale,
 	formatters,
 	components,
-	labels,
 	...props
 }: React.ComponentProps<typeof DayPicker> & {
 	buttonVariant?: React.ComponentProps<typeof Button>['variant']
@@ -34,13 +32,6 @@ function Calendar({
 			)}
 			captionLayout={captionLayout}
 			locale={locale}
-			labels={{
-				labelNext: () => 'Next month',
-				labelPrevious: () => 'Previous month',
-				labelMonthDropdown: () => 'Select month',
-				labelYearDropdown: () => 'Select year',
-				...labels,
-			}}
 			formatters={{
 				formatMonthDropdown: (date) => date.toLocaleString(locale?.code, { month: 'short' }),
 				...formatters,
@@ -83,12 +74,15 @@ function Calendar({
 				month_grid: cn('w-full border-collapse', defaultClassNames.month_grid),
 				weekdays: cn('flex', defaultClassNames.weekdays),
 				weekday: cn(
-					'flex-1 rounded-(--cell-radius) text-ui font-normal text-muted-foreground select-none',
+					'flex-1 rounded-(--cell-radius) text-[0.8rem] font-normal text-muted-foreground select-none',
 					defaultClassNames.weekday,
 				),
 				week: cn('mt-2 flex w-full', defaultClassNames.week),
 				week_number_header: cn('w-(--cell-size) select-none', defaultClassNames.week_number_header),
-				week_number: cn('text-ui text-muted-foreground select-none', defaultClassNames.week_number),
+				week_number: cn(
+					'text-[0.8rem] text-muted-foreground select-none',
+					defaultClassNames.week_number,
+				),
 				day: cn(
 					'group/day relative aspect-square h-full w-full rounded-(--cell-radius) p-0 text-center select-none [&:last-child[data-selected=true]_button]:rounded-r-(--cell-radius)',
 					props.showWeekNumber

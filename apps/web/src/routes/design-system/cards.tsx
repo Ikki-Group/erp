@@ -2,9 +2,8 @@ import { useState } from 'react'
 
 import { createFileRoute, Link } from '@tanstack/react-router'
 
+import { cn } from 'cn'
 import { ArrowRightIcon, BoxesIcon, ShoppingCartIcon, TrendingUpIcon } from 'lucide-react'
-
-import { cn } from '@/lib/utils'
 
 import { CurrencyCell, NumericCell } from '@/components/data-table'
 import { IconTile } from '@/components/reui/icon-tile'
