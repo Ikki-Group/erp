@@ -35,7 +35,15 @@ export class ItemService {
 		audit: AuditPort,
 	) {
 		this.cache = CacheService.createWithDefaultKeys(cacheClient, 'menu-item')
-		this.mutation = { uow, audit, module: 'menu', entity: 'menu_item', invalidate: this.cache }
+		// POS line sync prices from the composed detail cache, so every item write clears it too.
+		const detailCache = CacheService.createWithDefaultKeys(cacheClient, 'menu-item-detail')
+		this.mutation = {
+			uow,
+			audit,
+			module: 'menu',
+			entity: 'menu_item',
+			invalidate: [this.cache, detailCache],
+		}
 	}
 
 	// ─── Cached Reads ───

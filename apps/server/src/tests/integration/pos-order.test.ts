@@ -1,6 +1,6 @@
 import { loginAs } from '../helpers/auth.ts'
 import { createOrderWithLines, createStoreFixture, uniqueSuffix } from '../helpers/fixtures.ts'
-import { GET, POST, json } from '../helpers/request.ts'
+import { GET, POST, PUT, json } from '../helpers/request.ts'
 import {
 	SEED_LOCATION_ID,
 	SEED_MENU_ITEM_ID,
@@ -332,5 +332,23 @@ describe('pos/order lifecycle', () => {
 			modifierTotal: '10000',
 			lineTotal: '50000',
 		})
+	})
+
+	test('item detail reflects an item update immediately', async () => {
+		const store = await createStoreFixture(ownerToken, { basePrice: '10000' })
+		const detail = () =>
+			GET('/menu/item/detail', {
+				token: ownerToken,
+				query: { id: String(store.menuItemId) },
+			}).then(json)
+		expect((await detail()).data.basePrice).toBe('10000')
+
+		const current = (await detail()).data
+		const updated = await PUT('/menu/item/update', {
+			token: ownerToken,
+			body: { id: store.menuItemId, sku: current.sku, name: current.name, basePrice: '12500' },
+		})
+		expect(updated.status).toBe(200)
+		expect((await detail()).data.basePrice).toBe('12500')
 	})
 })

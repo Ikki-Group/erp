@@ -31,7 +31,11 @@ export class AssignmentService {
 			audit,
 			module: 'menu',
 			entity: 'menu_item_modifier',
-			invalidate: CacheService.createWithDefaultKeys(cacheClient, 'menu-item-modifier'),
+			invalidate: [
+				CacheService.createWithDefaultKeys(cacheClient, 'menu-item-modifier'),
+				// The composed item detail embeds the assigned groups.
+				CacheService.createWithDefaultKeys(cacheClient, 'menu-item-detail'),
+			],
 		}
 	}
 
