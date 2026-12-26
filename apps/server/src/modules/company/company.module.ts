@@ -5,6 +5,8 @@ import { createCompanyRoute } from './company.route.ts'
 import { CompanyService } from './company.service.ts'
 import { createOverviewRepo } from './overview/overview.repo.ts'
 import { OverviewService } from './overview/overview.service.ts'
+import { createTrendsRepo } from './trends/trends.repo.ts'
+import { TrendsService } from './trends/trends.service.ts'
 
 export interface CompanyApi extends Record<string, unknown> {
 	taxRate: {
@@ -27,9 +29,11 @@ export const companyModule: ModuleDescriptor = {
 			taxRate: { getPercent: () => service.getTaxRatePercent() },
 		}
 		// Business day follows the server TZ (see .env.example); Jakarta is the product default.
-		const overview = new OverviewService(
-			createOverviewRepo(ctx.db, process.env.TZ ?? 'Asia/Jakarta'),
-		)
-		return { route: createCompanyRoute(service, overview), api }
+		const timeZone = process.env.TZ ?? 'Asia/Jakarta'
+		const readModels = {
+			overview: new OverviewService(createOverviewRepo(ctx.db, timeZone)),
+			trends: new TrendsService(createTrendsRepo(ctx.db, timeZone)),
+		}
+		return { route: createCompanyRoute(service, readModels), api }
 	},
 }

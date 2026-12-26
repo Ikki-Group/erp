@@ -9,11 +9,20 @@ import { CompanySettingsDto, CompanySettingsUpdateDto } from './company.contract
 import type { CompanyService } from './company.service.ts'
 import { createOverviewRoute } from './overview/overview.route.ts'
 import type { OverviewService } from './overview/overview.service.ts'
+import { createTrendsRoute } from './trends/trends.route.ts'
+import type { TrendsService } from './trends/trends.service.ts'
 
-export function createCompanyRoute(service: CompanyService, overview: OverviewService) {
+/** Read models mounted under `/company`, next to the settings routes. */
+interface CompanyReadModels {
+	overview: OverviewService
+	trends: TrendsService
+}
+
+export function createCompanyRoute(service: CompanyService, readModels: CompanyReadModels) {
 	return new Elysia({ prefix: '/company', tags: ['Company'] })
 		.use(rbac.as('scoped'))
-		.use(createOverviewRoute(overview))
+		.use(createOverviewRoute(readModels.overview))
+		.use(createTrendsRoute(readModels.trends))
 		.get('/settings', async () => res.ok(await service.handleGetSettings()), {
 			response: zRes.ok(CompanySettingsDto),
 			permission: 'company.read',
