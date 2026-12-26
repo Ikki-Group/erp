@@ -41,6 +41,8 @@ export function ActionMenu({
 		<DropdownMenu>
 			<DropdownMenuTrigger
 				render={<Button variant="ghost" size="icon-sm" aria-label={label} className={className} />}
+				// Opening the menu must not bubble into a clickable row (DataGrid onRowClick).
+				onClick={(event) => event.stopPropagation()}
 			>
 				<MoreHorizontalIcon />
 			</DropdownMenuTrigger>
