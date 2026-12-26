@@ -15,15 +15,8 @@ import {
 	TruckIcon,
 } from 'lucide-react'
 
-import {
-	AuditTrail,
-	DataCard,
-	EmptyState,
-	PageHeader,
-	StatCard,
-	StatGrid,
-	StatusBadge,
-} from '@/components/shared'
+import { EmptyState, PageHeader } from '@/components/ikki'
+import { AuditTrail, DataCard, StatCard, StatGrid, StatusBadge } from '@/components/shared'
 import { InlineTip } from '@/components/shared/inline-tip.tsx'
 import { usePermissionCheck } from '@/components/shared/permission-gate.tsx'
 

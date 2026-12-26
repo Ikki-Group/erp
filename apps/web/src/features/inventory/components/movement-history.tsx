@@ -7,10 +7,9 @@ import { ArrowDownIcon, ArrowUpIcon } from 'lucide-react'
 
 import type { ListSearch } from '@/components/data-table'
 import { DateCell, rightAlignedHeader, TextCell } from '@/components/data-table/cell'
-import { DataTable } from '@/components/data-table/data-table'
 import { useServerTable } from '@/components/data-table/use-server-table'
+import { EmptyState, ResourceGrid } from '@/components/ikki'
 import type { DataGridFeatures } from '@/components/reui/data-grid/data-grid'
-import { EmptyState } from '@/components/shared/empty-state'
 import { PageError } from '@/components/shared/page-error'
 import { StatusBadge } from '@/components/shared/status-badge'
 
@@ -137,7 +136,7 @@ export function MovementHistory({ materialId, locationId }: MovementHistoryProps
 	}
 
 	return (
-		<DataTable
+		<ResourceGrid
 			table={table}
 			recordCount={totalCount}
 			isLoading={listQuery.isLoading}

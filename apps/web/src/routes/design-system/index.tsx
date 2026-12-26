@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 
-import { PageHeader, PageSection } from '@/components/shared'
+import { PageHeader } from '@/components/ikki'
+import { PageSection } from '@/components/shared'
 
 import { Separator } from '@/components/ui/separator'
 

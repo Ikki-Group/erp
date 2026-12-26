@@ -1,4 +1,3 @@
-export { DataTable } from './data-table'
 export {
 	CurrencyCell,
 	DateCell,

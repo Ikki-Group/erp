@@ -4,10 +4,10 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, expect, it } from 'vitest'
 
+import { ResourceGrid } from '@/components/ikki/resource-grid'
 import type { DataGridFeatures } from '@/components/reui/data-grid/data-grid'
 
 import { createEntityColumns } from './columns'
-import { DataTable } from './data-table'
 import { useClientTable } from './use-client-table'
 
 type Item = {
@@ -60,7 +60,7 @@ const rows: Item[] = [
 
 function Table() {
 	const list = useClientTable({ data: rows, columns })
-	return <DataTable table={list.table} recordCount={rows.length} />
+	return <ResourceGrid table={list.table} recordCount={rows.length} />
 }
 
 afterEach(cleanup)

@@ -5,6 +5,8 @@ import type { ColumnDef, PaginationState, SortingState } from '@tanstack/react-t
 
 import { dataGridFeatures, type DataGridFeatures } from '@/components/reui/data-grid/data-grid'
 
+import { initialColumnPinning } from './columns'
+
 interface UseClientTableOptions<TData extends object> {
 	data: TData[]
 	columns: ColumnDef<DataGridFeatures, TData>[]
@@ -35,6 +37,7 @@ export function useClientTable<TData extends object>({
 		features: dataGridFeatures,
 		data,
 		columns,
+		initialState: { columnPinning: initialColumnPinning(columns) },
 		state: {
 			globalFilter: enableGlobalFilter ? globalFilter : undefined,
 			sorting,

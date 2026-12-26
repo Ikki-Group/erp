@@ -6,8 +6,9 @@ import { cn } from 'cn'
 import { ArrowRightIcon, BoxesIcon, ShoppingCartIcon, TrendingUpIcon } from 'lucide-react'
 
 import { CurrencyCell, NumericCell } from '@/components/data-table'
+import { PageHeader } from '@/components/ikki'
 import { IconTile } from '@/components/reui/icon-tile'
-import { PageHeader, PageSection } from '@/components/shared'
+import { PageSection } from '@/components/shared'
 
 import { Button } from '@/components/ui/button'
 import {

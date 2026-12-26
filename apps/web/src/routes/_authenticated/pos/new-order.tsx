@@ -5,7 +5,7 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 
 import { AlertTriangleIcon, TicketIcon } from 'lucide-react'
 
-import { EmptyState } from '@/components/shared/empty-state.tsx'
+import { EmptyState } from '@/components/ikki'
 import { InlineAlert } from '@/components/shared/inline-alert.tsx'
 import { PageShell } from '@/components/shared/page-shell.tsx'
 

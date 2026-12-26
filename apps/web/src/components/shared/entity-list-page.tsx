@@ -2,12 +2,13 @@ import type { ReactNode } from 'react'
 
 import type { TableFeatures } from '@tanstack/react-table'
 
-import { DataTable } from '@/components/data-table/data-table'
 import type { ResourceListModel } from '@/components/data-table/use-resource-list'
+import { EmptyState } from '@/components/ikki/empty-state'
+import { ResourceGrid, type ResourceGridTabs } from '@/components/ikki/resource-grid'
 
 import { Button } from '@/components/ui/button'
 
-import { EmptyState } from './empty-state'
+import { InlineAlert } from './inline-alert'
 import { PageError } from './page-error'
 import { PageShell } from './page-shell'
 
@@ -26,6 +27,8 @@ export interface EntityListPageProps<TFeatures extends TableFeatures, TData exte
 	actions?: ReactNode
 	emptyState?: EntityListEmptyState
 	emptyMessage?: string
+	/** Status tabs rendered above the toolbar inside the grid. */
+	tabs?: ResourceGridTabs
 	toolbar?: ReactNode
 	onRowClick?: (row: TData) => void
 	/** Rendered inside another page (a tab panel): title becomes an `h2`. */
@@ -42,6 +45,7 @@ export function EntityListPage<TFeatures extends TableFeatures, TData extends ob
 	actions,
 	emptyState,
 	emptyMessage,
+	tabs,
 	toolbar,
 	onRowClick,
 	embedded = false,
@@ -52,6 +56,9 @@ export function EntityListPage<TFeatures extends TableFeatures, TData extends ob
 		<PageShell
 			title={title}
 			description={description}
+			count={
+				list.state === 'ready' || list.state === 'filtered-empty' ? list.recordCount : undefined
+			}
 			level={embedded ? 2 : 1}
 			actions={
 				actions || createAction ? (
@@ -65,15 +72,14 @@ export function EntityListPage<TFeatures extends TableFeatures, TData extends ob
 		>
 			<div className="min-w-0 space-y-4" aria-busy={list.isRefreshing}>
 				{list.state === 'refresh-error' && (
-					<div
-						role="alert"
-						className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-destructive/20 bg-destructive/5 p-3 text-sm"
-					>
-						<p>Could not reload this list. Showing the last results that loaded.</p>
-						<Button size="sm" variant="outline" disabled={list.isRefreshing} onClick={list.retry}>
-							Try again
-						</Button>
-					</div>
+					<InlineAlert variant="error">
+						<div className="flex flex-wrap items-center justify-between gap-3">
+							<p>Could not reload this list. Showing the last results that loaded.</p>
+							<Button size="sm" variant="outline" disabled={list.isRefreshing} onClick={list.retry}>
+								Try again
+							</Button>
+						</div>
+					</InlineAlert>
 				)}
 				{list.isRefreshing && (
 					<p role="status" className="text-xs text-muted-foreground">
@@ -86,15 +92,20 @@ export function EntityListPage<TFeatures extends TableFeatures, TData extends ob
 						{list.state === 'initial-error' ? (
 							<PageError onRetry={list.retry} />
 						) : (
-							emptyState && <EmptyState {...emptyState} action={createAction} />
+							emptyState && (
+								<div className="rounded-lg border bg-card">
+									<EmptyState {...emptyState} preset="first-run" action={createAction} />
+								</div>
+							)
 						)}
 					</>
 				) : (
-					<DataTable
+					<ResourceGrid
 						table={list.table}
 						recordCount={list.recordCount}
 						isLoading={list.state === 'initial-loading'}
 						emptyMessage={emptyMessage}
+						tabs={tabs}
 						toolbar={toolbar}
 						onRowClick={onRowClick}
 					/>

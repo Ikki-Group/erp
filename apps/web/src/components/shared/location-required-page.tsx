@@ -2,9 +2,10 @@ import type { ReactNode } from 'react'
 
 import { MapPinIcon } from 'lucide-react'
 
+import { EmptyState } from '@/components/ikki/empty-state'
+
 import { Button } from '@/components/ui/button'
 
-import { EmptyState } from './empty-state'
 import { PageShell } from './page-shell'
 import { useLocationContext } from '@/providers/location-provider.tsx'
 

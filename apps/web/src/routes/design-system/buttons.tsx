@@ -4,7 +4,8 @@ import { createFileRoute } from '@tanstack/react-router'
 
 import { DownloadIcon, EditIcon, EyeIcon, PlusIcon, TrashIcon } from 'lucide-react'
 
-import { ActionMenu, LoadingButton, PageHeader, PageSection } from '@/components/shared'
+import { PageHeader } from '@/components/ikki'
+import { ActionMenu, LoadingButton, PageSection } from '@/components/shared'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'

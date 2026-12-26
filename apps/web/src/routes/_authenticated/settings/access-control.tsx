@@ -7,7 +7,7 @@ import { ShieldCheckIcon, UserIcon } from 'lucide-react'
 import { z } from 'zod'
 
 import { listSearchSchema } from '@/components/data-table'
-import { PageHeader } from '@/components/shared'
+import { PageHeader } from '@/components/ikki'
 import { PageTabs, pageTabPanelId } from '@/components/shared/page-tabs'
 import type { PageTab } from '@/components/shared/page-tabs'
 

@@ -2,12 +2,15 @@ import type { ReactNode } from 'react'
 
 import { cn } from 'cn'
 
-import { PageHeader } from './page-header'
+import { PageHeader } from '@/components/ikki/page-header'
+
 import { PageSection } from './page-section'
 
 export interface DetailPageProps {
 	title: string
 	description?: string
+	/** Record count shown as a badge next to the title. */
+	count?: number
 	breadcrumbs?: ReactNode
 	status?: ReactNode
 	actions?: ReactNode
@@ -18,6 +21,7 @@ export interface DetailPageProps {
 export function DetailPage({
 	title,
 	description,
+	count,
 	breadcrumbs,
 	status,
 	actions,
@@ -28,7 +32,7 @@ export function DetailPage({
 		<div className={cn('space-y-6', className)}>
 			{breadcrumbs}
 			<div className="flex flex-col items-start justify-between gap-4 sm:flex-row">
-				<PageHeader title={title} description={description} className="min-w-0" />
+				<PageHeader title={title} description={description} count={count} className="min-w-0" />
 				<div className="flex max-w-full flex-wrap items-center gap-2 sm:shrink-0">
 					{status}
 					{actions}

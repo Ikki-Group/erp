@@ -8,6 +8,7 @@ import { useRouter } from '@tanstack/react-router'
 import { cn } from 'cn'
 import { ArrowLeftIcon, CheckIcon } from 'lucide-react'
 
+import { PageHeader } from '@/components/ikki/page-header'
 import {
 	Stepper,
 	StepperIndicator,
@@ -119,8 +120,7 @@ export function WizardPage({
 					<ArrowLeftIcon />
 					{cancelLabel}
 				</Button>
-				<h1 className="font-heading text-lg font-semibold tracking-tight">{title}</h1>
-				{description && <p className="text-xs text-muted-foreground">{description}</p>}
+				<PageHeader title={title} description={description} />
 			</div>
 
 			<Stepper value={activeStep} onValueChange={setActiveStep}>

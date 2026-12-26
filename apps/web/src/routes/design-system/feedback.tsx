@@ -1,14 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import {
-	EmptyState,
-	InlineAlert,
-	InlineTip,
-	PageError,
-	PageHeader,
-	PageSection,
-	PageSkeleton,
-} from '@/components/shared'
+import { EmptyState, PageHeader } from '@/components/ikki'
+import { InlineAlert, InlineTip, PageError, PageSection, PageSkeleton } from '@/components/shared'
 
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'

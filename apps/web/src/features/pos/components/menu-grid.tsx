@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 
 import { SearchIcon } from 'lucide-react'
 
-import { EmptyState } from '@/components/shared/empty-state.tsx'
+import { EmptyState } from '@/components/ikki'
 
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'

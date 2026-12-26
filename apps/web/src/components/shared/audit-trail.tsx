@@ -2,6 +2,7 @@ import { cn } from 'cn'
 import { format } from 'date-fns'
 import { HistoryIcon } from 'lucide-react'
 
+import { EmptyState } from '@/components/ikki/empty-state'
 import {
 	Timeline,
 	TimelineContent,
@@ -16,7 +17,6 @@ import { Skeleton } from '@/components/ui/skeleton'
 
 import type { AuditLogDto } from '@/features/audit/dto/index.ts'
 
-import { EmptyState } from './empty-state.tsx'
 import { RelativeTime } from './relative-time'
 import { StatusBadge } from './status-badge'
 

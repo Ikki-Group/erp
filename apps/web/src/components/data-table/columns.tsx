@@ -35,6 +35,19 @@ interface StatusLabel {
 	variant?: StatusBadgeVariant
 }
 
+/** Pins the identifier (first) column to the start and the row actions column to the end. */
+export function initialColumnPinning<T extends object>(
+	columns: readonly ColumnDef<DataGridFeatures, T>[],
+) {
+	const first = columns[0]
+	const firstId =
+		first?.id ?? (first && 'accessorKey' in first ? String(first.accessorKey) : undefined)
+	return {
+		start: firstId ? [firstId] : [],
+		end: columns.some((column) => column.id === 'actions') ? ['actions'] : [],
+	}
+}
+
 /** Typed field keys and TanStack overrides, with the shared ERP cell conventions by default. */
 export function createEntityColumns<T extends object>() {
 	function column<K extends keyof T & string>(

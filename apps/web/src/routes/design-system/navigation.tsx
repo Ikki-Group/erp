@@ -7,7 +7,8 @@ import { z } from 'zod'
 
 import { usePageTabs } from '@/hooks/use-page-tabs'
 
-import { PageHeader, PageSection, PageTabs, pageTabPanelId } from '@/components/shared'
+import { PageHeader } from '@/components/ikki'
+import { PageSection, PageTabs, pageTabPanelId } from '@/components/shared'
 
 export const Route = createFileRoute('/design-system/navigation')({
 	component: NavigationPage,

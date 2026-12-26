@@ -5,9 +5,9 @@ import { PlusIcon } from 'lucide-react'
 
 import { useAppForm } from '@/lib/form/index.ts'
 
-import { DataTable } from '@/components/data-table'
+import { EmptyState, PageHeader, ResourceGrid } from '@/components/ikki'
 import { dataGridFeatures } from '@/components/reui/data-grid/data-grid'
-import { EmptyState, PageError, PageHeader, PageSkeleton } from '@/components/shared'
+import { PageError, PageSkeleton } from '@/components/shared'
 
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
@@ -84,7 +84,7 @@ function DemoPage() {
 			{/* DataTable */}
 			<section>
 				<SectionTitle>DataTable</SectionTitle>
-				<DataTable table={table} recordCount={mockData.length} />
+				<ResourceGrid table={table} recordCount={mockData.length} />
 			</section>
 
 			<Separator />

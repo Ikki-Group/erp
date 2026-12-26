@@ -3,7 +3,8 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 
 import { ArrowLeftIcon, MapPinIcon, PencilIcon, PlusIcon, TrashIcon } from 'lucide-react'
 
-import { DataTable, useResourceList } from '@/components/data-table'
+import { useResourceList } from '@/components/data-table'
+import { ResourceGrid } from '@/components/ikki'
 import {
 	AuditInfo,
 	DetailBoundary,
@@ -266,7 +267,7 @@ function AssignedUsersTable({ locationId }: { locationId: number }) {
 					</Button>
 				</InlineAlert>
 			)}
-			<DataTable
+			<ResourceGrid
 				table={list.table}
 				recordCount={list.recordCount}
 				isLoading={list.state === 'initial-loading'}

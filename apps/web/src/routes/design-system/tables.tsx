@@ -6,7 +6,6 @@ import { cn } from 'cn'
 
 import {
 	CurrencyCell,
-	DataTable,
 	DateCell,
 	NumericCell,
 	rightAlignedHeader,
@@ -15,9 +14,10 @@ import {
 	useResourceList,
 	type ListSearch,
 } from '@/components/data-table'
+import { PageHeader, ResourceGrid } from '@/components/ikki'
 import { createFilter, Filters } from '@/components/reui/filters'
 import type { Filter } from '@/components/reui/filters'
-import { PageHeader, PageSection, TableToolbar } from '@/components/shared'
+import { PageSection, TableToolbar } from '@/components/shared'
 import type { DateRange } from '@/components/shared'
 import { EntityListPage } from '@/components/shared/entity-list-page'
 
@@ -288,12 +288,12 @@ function TablesPage() {
 
 			<Separator />
 
-			{/* ─── TABLE VARIANTS ─── */}
+			{/* ─── COMPACT LAYOUT ─── */}
 			<PageSection
-				title="Table Variants"
-				description="Visual variants via the \`variant\` prop: <code>default</code> (row borders), <code>compact</code> (dense rows), <code>bordered</code> (cell + row borders), <code>striped</code> (zebra striping), <code>minimal</code> (no borders). Use <code>tableLayout</code> to override individual options."
+				title="Compact layout"
+				description="ResourceGrid has one fixed layout: 32px rows, muted sticky header, row borders, identifier column pinned to the start and the actions column to the end. Use tableLayout to override individual options."
 			>
-				<TableVariantsDemo />
+				<CompactGridDemo />
 			</PageSection>
 
 			<Separator />
@@ -378,7 +378,7 @@ function DataTableSection() {
 					</Button>
 				))}
 			</div>
-			<DataTable
+			<ResourceGrid
 				table={table}
 				recordCount={state === 'empty' || state === 'error' ? 0 : recordCount}
 				isLoading={state === 'loading'}
@@ -474,64 +474,15 @@ function TableToolbarDemo() {
 	)
 }
 
-function TableVariantsDemo() {
-	const demoData = mockMaterials.slice(0, 5)
-	const defaultTable = useClientTable({ data: demoData, columns: mockColumns, pageSize: 5 })
-	const compactTable = useClientTable({ data: demoData, columns: mockColumns, pageSize: 5 })
-	const borderedTable = useClientTable({ data: demoData, columns: mockColumns, pageSize: 5 })
-	const stripedTable = useClientTable({ data: demoData, columns: mockColumns, pageSize: 5 })
-	const minimalTable = useClientTable({ data: demoData, columns: mockColumns, pageSize: 5 })
-
-	return (
-		<div className="space-y-6">
-			<div>
-				<h4 className="mb-2 text-sm font-medium capitalize">default</h4>
-				<DataTable
-					table={defaultTable.table}
-					recordCount={5}
-					variant="default"
-					showPagination={false}
-				/>
-			</div>
-			<div>
-				<h4 className="mb-2 text-sm font-medium capitalize">compact</h4>
-				<DataTable
-					table={compactTable.table}
-					recordCount={5}
-					variant="compact"
-					showPagination={false}
-				/>
-			</div>
-			<div>
-				<h4 className="mb-2 text-sm font-medium capitalize">bordered</h4>
-				<DataTable
-					table={borderedTable.table}
-					recordCount={5}
-					variant="bordered"
-					showPagination={false}
-				/>
-			</div>
-			<div>
-				<h4 className="mb-2 text-sm font-medium capitalize">striped</h4>
-				<DataTable
-					table={stripedTable.table}
-					recordCount={5}
-					variant="striped"
-					showPagination={false}
-				/>
-			</div>
-			<div>
-				<h4 className="mb-2 text-sm font-medium capitalize">minimal</h4>
-				<DataTable
-					table={minimalTable.table}
-					recordCount={5}
-					variant="minimal"
-					showPagination={false}
-				/>
-			</div>
-		</div>
-	)
+function CompactGridDemo() {
+	const { table } = useClientTable({
+		data: mockMaterials.slice(0, 5),
+		columns: mockColumns,
+		pageSize: 5,
+	})
+	return <ResourceGrid table={table} recordCount={5} showPagination={false} />
 }
+
 function AdvancedFiltersDemo() {
 	const [filters, setFilters] = useState<Filter[]>([createFilter('status', 'is', ['completed'])])
 

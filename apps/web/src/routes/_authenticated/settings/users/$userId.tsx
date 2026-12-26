@@ -6,6 +6,7 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { ArrowLeftIcon, EditIcon, Globe2Icon, KeyRoundIcon, MapPinIcon } from 'lucide-react'
 import { z } from 'zod'
 
+import { EmptyState } from '@/components/ikki'
 import {
 	AuditInfo,
 	AuditTrail,
@@ -14,7 +15,6 @@ import {
 	DetailList,
 	DetailPage,
 	DetailSection,
-	EmptyState,
 	usePermissionCheck,
 	StatusBadge,
 } from '@/components/shared'

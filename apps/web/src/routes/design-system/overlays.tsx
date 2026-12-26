@@ -7,16 +7,9 @@ import { z } from 'zod'
 
 import { FormDialogFooter, useEntityForm } from '@/lib/form/index.ts'
 
-import { CommandMenu, useCommandShortcut } from '@/components/ikki'
+import { CommandMenu, PageHeader, useCommandShortcut } from '@/components/ikki'
 import type { CommandAction } from '@/components/ikki'
-import {
-	confirm,
-	ConfirmDialog,
-	confirmInput,
-	formDialog,
-	PageHeader,
-	PageSection,
-} from '@/components/shared'
+import { confirm, ConfirmDialog, confirmInput, formDialog, PageSection } from '@/components/shared'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'

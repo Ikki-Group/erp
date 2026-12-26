@@ -13,13 +13,14 @@ import { createEntityColumns, listSearchSchema, useResourceList } from '@/compon
 import type { DataGridFeatures } from '@/components/reui/data-grid/data-grid'
 import { EntityListPage } from '@/components/shared/entity-list-page'
 import { formDialog } from '@/components/shared/form-dialog'
-import { PageSection } from '@/components/shared/page-section'
+import { InlineAlert } from '@/components/shared/inline-alert'
 import { PermissionGate, usePermissionCheck } from '@/components/shared/permission-gate'
 import { TableToolbar } from '@/components/shared/table-toolbar'
 import { useWorkflowAction } from '@/components/shared/workflow-action'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { DialogFooter } from '@/components/ui/dialog'
 import { toast } from '@/components/ui/toast'
 
@@ -321,26 +322,33 @@ function MaterialsPage() {
 			/>
 
 			{categoriesQuery.isError && (
-				<div
-					role="alert"
-					className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-destructive/20 p-3 text-sm"
-				>
-					<p>
-						Could not load categories.{' '}
-						{categoriesQuery.data
-							? 'Showing the last loaded categories.'
-							: 'Try again to restore the category filter.'}
-					</p>
-					<Button size="sm" variant="outline" onClick={() => void categoriesQuery.refetch()}>
-						Try again
-					</Button>
-				</div>
+				<InlineAlert variant="error" className="mt-6">
+					<div className="flex flex-wrap items-center justify-between gap-3">
+						<p>
+							Could not load categories.{' '}
+							{categoriesQuery.data
+								? 'Showing the last loaded categories.'
+								: 'Try again to restore the category filter.'}
+						</p>
+						<Button size="sm" variant="outline" onClick={() => void categoriesQuery.refetch()}>
+							Try again
+						</Button>
+					</div>
+				</InlineAlert>
 			)}
 			{categories.length > 0 && (
-				<PageSection title="Categories" className="mt-6">
-					<div className="divide-y rounded-md border">
+				<Card size="sm" className="mt-6">
+					<CardHeader>
+						<CardTitle className="flex items-center gap-2">
+							<h2 className="font-heading text-sm font-semibold tracking-tight">Categories</h2>
+							<Badge variant="secondary" className="font-mono tabular-nums">
+								{categories.length}
+							</Badge>
+						</CardTitle>
+					</CardHeader>
+					<CardContent className="divide-y border-t p-0">
 						{categories.map((cat) => (
-							<div key={cat.id} className="flex items-center justify-between px-4 py-3">
+							<div key={cat.id} className="flex items-center justify-between px-3 py-2">
 								<span className="text-sm font-medium">{cat.name}</span>
 								{(canEdit || canDelete) && (
 									<div className="flex gap-1">
@@ -371,8 +379,8 @@ function MaterialsPage() {
 								)}
 							</div>
 						))}
-					</div>
-				</PageSection>
+					</CardContent>
+				</Card>
 			)}
 		</>
 	)

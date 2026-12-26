@@ -3,6 +3,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 
 import { dataGridFeatures, type DataGridFeatures } from '@/components/reui/data-grid/data-grid'
 
+import { initialColumnPinning } from './columns'
 import { searchToTableState, tableChangeToSearch } from './list-search.ts'
 import type { ListSearch } from './list-search.ts'
 
@@ -43,6 +44,7 @@ export function useServerTable<TData extends object>({
 		data,
 		columns,
 		pageCount: Math.ceil(totalCount / search.pageSize),
+		initialState: { columnPinning: initialColumnPinning(columns) },
 		state: {
 			globalFilter,
 			sorting,

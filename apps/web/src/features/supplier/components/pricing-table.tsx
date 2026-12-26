@@ -9,12 +9,12 @@ import { toDisplayCurrency } from '@/lib/currency'
 
 import {
 	createEntityColumns,
-	DataTable,
 	EmptyCell,
 	rightAlignedHeader,
 	TextCell,
 	useResourceList,
 } from '@/components/data-table'
+import { ResourceGrid } from '@/components/ikki'
 import type { DataGridFeatures } from '@/components/reui/data-grid/data-grid'
 import { formDialog } from '@/components/shared/form-dialog'
 import { useWorkflowAction } from '@/components/shared/workflow-action'
@@ -297,7 +297,7 @@ function SupplierPricingList({ supplierId, permissions }: PricingTableProps) {
 					Refreshing pricing…
 				</p>
 			)}
-			<DataTable
+			<ResourceGrid
 				table={list.table}
 				recordCount={list.recordCount}
 				isLoading={list.state === 'initial-loading'}

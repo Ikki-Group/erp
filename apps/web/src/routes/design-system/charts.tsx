@@ -8,7 +8,8 @@ import { BarChart } from '@/components/charts/bar-chart'
 import { ChartSwitch } from '@/components/charts/chart-switch'
 import { LineChart } from '@/components/charts/line-chart'
 import { CurrencyCell, NumericCell, TextCell } from '@/components/data-table'
-import { DataCard, PageHeader, PageSection } from '@/components/shared'
+import { PageHeader } from '@/components/ikki'
+import { DataCard, PageSection } from '@/components/shared'
 
 import type { ChartConfig } from '@/components/ui/chart'
 

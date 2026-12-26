@@ -72,7 +72,7 @@ interface TableToolbarProps<TData extends object = object> {
 	filters?: TableFilterDef[]
 	/** Optional date-range filter, rendered alongside the dropdown filters. */
 	dateRange?: TableDateRangeFilterDef
-	/** Renders a "Columns" button that toggles which columns are visible. Pass the same `table` given to `DataTable`. */
+	/** Renders a "Columns" button that toggles which columns are visible. Pass the same `table` given to `ResourceGrid`. */
 	table?: DataGridTableInstance<TData>
 	actions?: ReactNode
 	className?: string
@@ -85,7 +85,7 @@ const NO_FILTERS: TableFilterDef[] = []
  * Standard list-page toolbar: search input (with clear button), one or more
  * filter dropdowns, and a chips row + "Clear filters" button once any
  * non-search filter is active. This is the single toolbar pattern for all
- * `DataTable` list pages — search alone, search+filter, or search+multiple
+ * `ResourceGrid` list pages — search alone, search+filter, or search+multiple
  * filters all use this same component.
  */
 export function TableToolbar<TData extends object = object>({

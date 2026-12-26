@@ -2,7 +2,8 @@ import type { ReactNode } from 'react'
 
 import type { UseQueryResult } from '@tanstack/react-query'
 
-import { EmptyState } from './empty-state'
+import { EmptyState } from '@/components/ikki/empty-state'
+
 import { PageError } from './page-error'
 import { PageSkeleton } from './page-skeleton'
 

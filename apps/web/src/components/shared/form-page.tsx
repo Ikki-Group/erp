@@ -7,6 +7,7 @@ import { useRouter } from '@tanstack/react-router'
 import { cn } from 'cn'
 import { ArrowLeftIcon } from 'lucide-react'
 
+import { PageHeader } from '@/components/ikki/page-header'
 import { LoadingButton } from '@/components/shared/loading-button'
 
 import { Button } from '@/components/ui/button'
@@ -98,8 +99,7 @@ export function FormPage({
 					<ArrowLeftIcon />
 					Back
 				</Button>
-				<h1 className="font-heading text-lg font-semibold tracking-tight">{title}</h1>
-				{description && <p className="text-xs text-muted-foreground">{description}</p>}
+				<PageHeader title={title} description={description} />
 			</div>
 
 			{aside ? (

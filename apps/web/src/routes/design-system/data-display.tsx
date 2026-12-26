@@ -5,13 +5,13 @@ import { createFileRoute } from '@tanstack/react-router'
 import { AlertTriangleIcon, BoxesIcon, ShoppingCartIcon, WalletIcon } from 'lucide-react'
 
 import { CurrencyCell, NumericCell } from '@/components/data-table'
+import { PageHeader } from '@/components/ikki'
 import { IconTile } from '@/components/reui/icon-tile'
 import {
 	AuditTrail,
 	CurrencyDisplay,
 	DataCard,
 	DetailList,
-	PageHeader,
 	PageSection,
 	RelativeTime,
 	SegmentedBar,

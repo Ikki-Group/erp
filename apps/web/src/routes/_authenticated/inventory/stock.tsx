@@ -4,9 +4,8 @@ import { createFileRoute } from '@tanstack/react-router'
 
 import { ArrowLeftIcon, BoxesIcon, HistoryIcon, PackageIcon } from 'lucide-react'
 
-import { EmptyState } from '@/components/shared/empty-state'
+import { EmptyState, PageHeader } from '@/components/ikki'
 import { LocationRequiredPage } from '@/components/shared/location-required-page.tsx'
-import { PageHeader } from '@/components/shared/page-header'
 import { PageTabs, pageTabPanelId } from '@/components/shared/page-tabs'
 import type { PageTab } from '@/components/shared/page-tabs'
 

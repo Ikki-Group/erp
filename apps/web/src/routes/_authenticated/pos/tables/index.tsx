@@ -7,14 +7,12 @@ import { createColumnHelper, type ColumnDef } from '@tanstack/react-table'
 import { EditIcon, PlusIcon, TrashIcon } from 'lucide-react'
 
 import { listSearchSchema, useServerTable } from '@/components/data-table'
-import { DataTable } from '@/components/data-table/data-table'
+import { EmptyState, PageHeader, ResourceGrid } from '@/components/ikki'
 import type { DataGridFeatures } from '@/components/reui/data-grid/data-grid'
 import { ActionMenu } from '@/components/shared/action-menu'
 import { confirm } from '@/components/shared/confirm'
-import { EmptyState } from '@/components/shared/empty-state'
 import { LocationRequiredPage } from '@/components/shared/location-required-page.tsx'
 import { PageError } from '@/components/shared/page-error'
-import { PageHeader } from '@/components/shared/page-header'
 import { usePermissionCheck } from '@/components/shared/permission-gate'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { TableToolbar } from '@/components/shared/table-toolbar'
@@ -201,7 +199,7 @@ function TablesPage() {
 					}
 				/>
 			) : (
-				<DataTable
+				<ResourceGrid
 					table={table}
 					recordCount={totalCount}
 					isLoading={listQuery.isFetching}

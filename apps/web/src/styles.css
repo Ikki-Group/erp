@@ -327,7 +327,7 @@
 }
 
 /*
- * Edge-fade "scroll shadow" for horizontally-scrollable regions (DataTable's
+ * Edge-fade "scroll shadow" for horizontally-scrollable regions (ResourceGrid's
  * `.data-table-horizontal-scroll` on narrow viewports): a shadow appears only
  * on the side that still has unscrolled content.
  */
