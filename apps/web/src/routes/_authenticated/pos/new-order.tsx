@@ -5,6 +5,8 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 
 import { AlertTriangleIcon, TicketIcon } from 'lucide-react'
 
+import { isApiError } from '@/lib/api'
+
 import { EmptyState } from '@/components/ikki'
 import { InlineAlert } from '@/components/shared/inline-alert.tsx'
 import { PageShell } from '@/components/shared/page-shell.tsx'
@@ -20,6 +22,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
 
+import { menuItemResource } from '@/features/menu/api.ts'
 import type { MenuItemDto } from '@/features/menu/dto/index.ts'
 import { orderResource, shiftResource } from '@/features/pos/api.ts'
 import { MenuGrid } from '@/features/pos/components/menu-grid.tsx'
@@ -222,8 +225,23 @@ function NewOrderPage() {
 			)
 			setPaymentTotal(Number(detail.data.total))
 			setShowPaymentDialog(true)
-		} catch {
-			toast.add({ title: 'Failed to prepare payment', type: 'error' })
+		} catch (error) {
+			if (isApiError(error) && error.code === 'MENU_ITEM_SOLD_OUT') {
+				const context = error.data
+				const menuItemId =
+					context && typeof context === 'object' && 'menuItemId' in context
+						? context.menuItemId
+						: undefined
+				const name = lines.find((l) => l.menuItemId === menuItemId)?.menuItemName ?? 'An item'
+				toast.add({
+					title: `${name} is sold out`,
+					description: 'Remove it from the cart to continue.',
+					type: 'error',
+				})
+				void queryClient.invalidateQueries({ queryKey: menuItemResource.keys.lists() })
+			} else {
+				toast.add({ title: 'Failed to prepare payment', type: 'error' })
+			}
 		} finally {
 			paymentInFlight.current = false
 		}

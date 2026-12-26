@@ -12,6 +12,7 @@ import {
 	MenuCategoryDto,
 	MenuCategoryFilterDto,
 	MenuCategoryUpdateDto,
+	MenuItemAvailabilityDto,
 	MenuItemCreateDto,
 	MenuItemDetailDto,
 	MenuItemDto,
@@ -59,9 +60,20 @@ const modifierSyncMutation = defineMutation({
 	invalidates: [menuItemResource.keys.lists(), menuItemResource.keys.details()],
 })
 
+// ─── Menu Item Availability (sold out) ───
+
+const availabilityMutation = defineMutation({
+	method: 'post',
+	url: endpoint.menu.item.availability,
+	body: MenuItemAvailabilityDto,
+	result: createSuccessResponseSchema(zc.RecordId),
+	invalidates: [menuItemResource.keys.lists(), menuItemResource.keys.details()],
+})
+
 export const menuItemExtras = {
 	detail: itemDetailQuery,
 	modifiersSync: modifierSyncMutation,
+	availability: availabilityMutation,
 }
 
 // ─── Menu Category Resource ───

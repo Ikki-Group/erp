@@ -52,6 +52,7 @@ it('accepts server booleans in modifier and composed item responses without losi
 		categoryId: null,
 		basePrice: '10000',
 		status: 'active',
+		isSoldOut: false,
 		imageUrl: null,
 		category: null,
 		modifierGroups: [group],

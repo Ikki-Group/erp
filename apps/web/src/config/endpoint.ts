@@ -116,6 +116,7 @@ const menu = {
 	item: {
 		...crud('menu/item'),
 		modifiersSync: p('menu/item', 'modifiers', 'sync'),
+		availability: p('menu/item', 'availability'),
 	},
 	category: {
 		list: p('menu/category', 'list'),

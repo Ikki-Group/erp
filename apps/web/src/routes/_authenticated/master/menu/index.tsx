@@ -17,6 +17,7 @@ import { InlineAlert } from '@/components/shared/inline-alert'
 import { LocationRequiredPage } from '@/components/shared/location-required-page'
 import { PageTabs, pageTabPanelId } from '@/components/shared/page-tabs'
 import { usePermissionCheck } from '@/components/shared/permission-gate'
+import { StatusBadge, type StatusBadgeVariant } from '@/components/shared/status-badge'
 import { TableToolbar } from '@/components/shared/table-toolbar'
 import { useWorkflowAction } from '@/components/shared/workflow-action'
 
@@ -43,6 +44,11 @@ export const Route = createFileRoute('/_authenticated/master/menu/')({
 	component: MenuRoute,
 })
 const itemColumns = createEntityColumns<MenuItemDto>()
+
+const ITEM_STATUS_LABELS = {
+	active: { label: 'Active', variant: 'success' },
+	inactive: { label: 'Inactive', variant: 'outline' },
+} as const satisfies Record<MenuItemStatusEnum, { label: string; variant: StatusBadgeVariant }>
 const modifierColumns = createEntityColumns<ModifierGroupDto>()
 const tabs = [
 	{ id: 'items', label: 'Menu items' },
@@ -125,14 +131,21 @@ function MenuItems({ location, navigation }: ListProps) {
 				itemColumns.code('sku', { header: 'SKU', size: 120, enableSorting: false }),
 				itemColumns.text('name', { header: 'Name', size: 200, enableSorting: false }),
 				itemColumns.money('basePrice', { header: 'Price', size: 120, enableSorting: false }),
-				itemColumns.status(
-					'status',
-					{
-						active: { label: 'Active', variant: 'success' },
-						inactive: { label: 'Inactive', variant: 'outline' },
+				itemColumns.status('status', ITEM_STATUS_LABELS, {
+					header: 'Status',
+					size: 160,
+					enableSorting: false,
+					// oxlint-disable-next-line react/no-unstable-nested-components -- cell renderer
+					cell: ({ row }) => {
+						const status = ITEM_STATUS_LABELS[row.original.status]
+						return (
+							<span className="flex items-center gap-1.5">
+								<StatusBadge variant={status.variant}>{status.label}</StatusBadge>
+								{row.original.isSoldOut && <StatusBadge variant="warning">Sold out</StatusBadge>}
+							</span>
+						)
 					},
-					{ header: 'Status', size: 100, enableSorting: false },
-				),
+				}),
 				itemColumns.actions({
 					// oxlint-disable-next-line react/no-unstable-nested-components -- action factory
 					getItems: (item) => [

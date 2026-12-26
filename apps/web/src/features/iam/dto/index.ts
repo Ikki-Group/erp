@@ -63,6 +63,7 @@ export const PERMISSION_GROUPS = [
 			'item.create',
 			'item.update',
 			'item.delete',
+			'item.availability',
 			'modifier.read',
 			'modifier.create',
 			'modifier.update',

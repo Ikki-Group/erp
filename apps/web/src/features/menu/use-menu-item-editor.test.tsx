@@ -36,6 +36,7 @@ const item: MenuItemDetailDto = {
 	categoryId: 125,
 	basePrice: '82340.500125',
 	status: 'active',
+	isSoldOut: false,
 	imageUrl: 'retained.png',
 	category: { id: 125, name: 'Kemang category 125' },
 	modifierGroups: [],
