@@ -46,7 +46,6 @@ export function createMaterialRoute(
 				resource: 'material',
 				tag: 'Material Categories',
 				entity: 'material category',
-				detail: false,
 				service: categoryService,
 				schemas: {
 					filter: MaterialCategoryFilterDto,
