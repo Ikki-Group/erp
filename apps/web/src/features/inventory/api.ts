@@ -12,6 +12,8 @@ import {
 	StockBalanceFilterDto,
 	StockMovementDto,
 	StockMovementFilterDto,
+	StockSummaryDto,
+	StockSummaryQueryDto,
 	TransferCreateDto,
 	TransferDetailDto,
 	TransferDto,
@@ -44,6 +46,17 @@ export const stockBalanceList = defineQuery({
 	query: StockBalanceFilterDto,
 	result: createPaginatedResponseSchema(StockBalanceDto),
 	queryKey: (query) => stockKeys.list(query),
+})
+
+// ─── Summary ───
+
+export const stockSummary = defineQuery({
+	method: 'get',
+	url: endpoint.inventory.stock.summary,
+	query: StockSummaryQueryDto,
+	result: createSuccessResponseSchema(StockSummaryDto),
+	// Under `stockKeys.lists()` so every stock-changing mutation refreshes it with the list.
+	queryKey: (query) => stockKeys.custom('list', 'summary', query),
 })
 
 // ─── Movement List ───

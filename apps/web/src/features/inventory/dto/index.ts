@@ -32,6 +32,12 @@ export const MOVEMENT_TYPE_LABELS: Record<MovementTypeEnum, string> = {
 	opname: 'Stock count',
 }
 
+// ─── Stock Status ───
+
+/** Server-computed per balance (see CONTEXT.md "Stock status"). */
+export const StockStatusEnum = z.enum(['ok', 'low', 'out', 'negative'])
+export type StockStatusEnum = z.infer<typeof StockStatusEnum>
+
 // ─── Response: Balance ───
 
 export const StockBalanceDto = z.object({
@@ -44,6 +50,7 @@ export const StockBalanceDto = z.object({
 	costPrice: zp.decimal,
 	uomCode: zp.str,
 	minStock: zp.decimal.nullable(),
+	status: StockStatusEnum,
 })
 export type StockBalanceDto = z.infer<typeof StockBalanceDto>
 
@@ -71,8 +78,29 @@ export const StockBalanceFilterDto = z.object({
 	...zq.pagination.shape,
 	locationId: z.coerce.number().int().positive(),
 	materialId: z.coerce.number().int().positive().optional(),
+	status: StockStatusEnum.optional(),
 })
 export type StockBalanceFilterDto = z.infer<typeof StockBalanceFilterDto>
+
+// ─── Summary ───
+
+export const StockSummaryQueryDto = z.object({
+	locationId: z.coerce.number().int().positive(),
+})
+
+const statusCount = z.number().int()
+
+export const StockSummaryDto = z.object({
+	stockValue: zp.decimal,
+	counts: z.object({
+		all: statusCount,
+		ok: statusCount,
+		low: statusCount,
+		out: statusCount,
+		negative: statusCount,
+	}),
+})
+export type StockSummaryDto = z.infer<typeof StockSummaryDto>
 
 // ─── Filter: Movement List ───
 

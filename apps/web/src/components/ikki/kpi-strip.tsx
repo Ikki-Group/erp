@@ -39,7 +39,8 @@ export function KpiStrip({
 }
 interface KpiTileProps {
 	label: string
-	value: string | number
+	/** A number is formatted id-ID; pass a node (e.g. `CurrencyDisplay`) for money. */
+	value: ReactNode
 	description?: ReactNode
 	icon?: ReactNode
 	/** Tints the icon tile to match the metric's meaning. Defaults to the brand color. */

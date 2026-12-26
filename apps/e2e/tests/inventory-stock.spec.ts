@@ -50,6 +50,41 @@ test.describe('Inventory Stock - Balance Tab', () => {
 	})
 })
 
+test.describe('Inventory Stock - Status', () => {
+	/** KPI strip summarizes the location's stock */
+	test('shows the stock KPI strip', async ({ page, login }) => {
+		await login()
+		await page.goto('/inventory/stock')
+
+		await expect(page.getByText('Stock value', { exact: true })).toBeVisible()
+		await expect(page.getByRole('button', { name: /negative stock/i })).toBeVisible()
+	})
+
+	/** Status tab is a URL filter that survives a reload */
+	test('selecting the Low stock tab writes ?status=low and survives reload', async ({
+		page,
+		login,
+	}) => {
+		await login()
+		// A filtered list always shows the status tabs, even when this location has no stock.
+		await page.goto('/inventory/stock?status=out')
+		const statusTabs = page.getByRole('tablist', { name: 'Stock status' })
+		await expect(
+			statusTabs.getByRole('tab', { name: 'Out of stock', exact: true }),
+		).toHaveAttribute('aria-selected', 'true')
+
+		await statusTabs.getByRole('tab', { name: 'Low stock', exact: true }).click()
+		await expect(page).toHaveURL(/[?&]status=low/u)
+
+		await page.reload()
+		await expect(
+			page
+				.getByRole('tablist', { name: 'Stock status' })
+				.getByRole('tab', { name: 'Low stock', exact: true }),
+		).toHaveAttribute('aria-selected', 'true')
+	})
+})
+
 test.describe('Inventory Stock - Movement Tab', () => {
 	/** Switching to the movement history tab shows the material selection prompt */
 	test('shows material selection prompt on Movement history tab', async ({ page, login }) => {

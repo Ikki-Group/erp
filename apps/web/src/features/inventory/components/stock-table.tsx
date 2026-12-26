@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 
 import { useQuery } from '@tanstack/react-query'
 import { createColumnHelper, type ColumnDef } from '@tanstack/react-table'
@@ -12,29 +12,34 @@ import {
 } from '@/components/data-table/cell'
 import { useServerTable } from '@/components/data-table/use-server-table'
 import { EmptyState, ResourceGrid } from '@/components/ikki'
+import type { ResourceGridTabs } from '@/components/ikki'
 import type { DataGridFeatures } from '@/components/reui/data-grid/data-grid'
-import { PageError } from '@/components/shared/page-error'
 import { StatusBadge, type StatusBadgeVariant } from '@/components/shared/status-badge'
 
 import { stockBalanceList } from '@/features/inventory/api.ts'
+import { StockStatusEnum } from '@/features/inventory/dto/index.ts'
 import type { StockBalanceDto } from '@/features/inventory/dto/index.ts'
 
-// ─── Stock Status Logic ───
+// ─── Stock Status ───
 
-type StockStatus = 'normal' | 'low' | 'out'
-
-function getStockStatus(qty: string, minStock: string | null): StockStatus {
-	const n = Number(qty)
-	if (n <= 0) return 'out'
-	if (minStock !== null && n <= Number(minStock)) return 'low'
-	return 'normal'
-}
-
-const STATUS_CONFIG: Record<StockStatus, { label: string; variant: StatusBadgeVariant }> = {
-	normal: { label: 'Normal', variant: 'success' },
+/** Badge per server-computed status; the server owns the rule (no quantity math here). */
+export const STOCK_STATUS_CONFIG: Record<
+	StockStatusEnum,
+	{ label: string; variant: StatusBadgeVariant }
+> = {
+	ok: { label: 'In stock', variant: 'success' },
 	low: { label: 'Low stock', variant: 'warning' },
 	out: { label: 'Out of stock', variant: 'destructive' },
+	negative: { label: 'Negative stock', variant: 'destructive' },
 }
+
+export const STOCK_STATUS_TABS: ResourceGridTabs['items'] = [
+	{ label: 'All', value: 'all' },
+	...Object.entries(STOCK_STATUS_CONFIG).map(([value, { label }]) => ({ label, value })),
+]
+
+/** Tab value to list filter: 'all' (or anything unknown) clears it. */
+export const stockStatusFilter = (tab: string) => StockStatusEnum.safeParse(tab).data
 
 // ─── Columns ───
 
@@ -73,8 +78,7 @@ const baseColumns = [
 		header: 'Status',
 		size: 130,
 		cell: ({ row }) => {
-			const status = getStockStatus(row.original.quantity, row.original.minStock)
-			const config = STATUS_CONFIG[status]
+			const config = STOCK_STATUS_CONFIG[row.original.status]
 			return <StatusBadge variant={config.variant}>{config.label}</StatusBadge>
 		},
 	}),
@@ -84,6 +88,8 @@ const baseColumns = [
 
 interface StockTableProps {
 	locationId: number
+	status?: StockStatusEnum
+	onStatusChange: (status: StockStatusEnum | undefined) => void
 	onRowClick?: (balance: StockBalanceDto) => void
 }
 
@@ -91,12 +97,15 @@ interface StockTableProps {
 // the same URL-shaped `ListSearch` state locally and feeds it to the hook.
 const INITIAL_SEARCH: ListSearch = { page: 1, pageSize: 10 }
 
-export function StockTable({ locationId, onRowClick }: StockTableProps) {
-	const [search, setSearch] = useState<ListSearch>(INITIAL_SEARCH)
+export function StockTable({ locationId, status, onStatusChange, onRowClick }: StockTableProps) {
+	// Pagination belongs to one status: a status change (tab or KPI tile) starts at page 1.
+	const [paged, setPaged] = useState({ status, search: INITIAL_SEARCH })
+	const search = paged.status === status ? paged.search : INITIAL_SEARCH
+	const setSearch = useCallback((next: ListSearch) => setPaged({ status, search: next }), [status])
 
 	const listQuery = useQuery(
 		stockBalanceList.queryOptions(
-			{ locationId, page: search.page, limit: search.pageSize },
+			{ locationId, status, page: search.page, limit: search.pageSize },
 			{ enabled: locationId > 0 },
 		),
 	)
@@ -114,17 +123,8 @@ export function StockTable({ locationId, onRowClick }: StockTableProps) {
 		onSearchChange: setSearch,
 	})
 
-	const isEmpty = !listQuery.isLoading && data.length === 0
-
-	if (listQuery.isError) {
-		return (
-			<PageError
-				title="Could not load stock"
-				message="Cannot reach the server. Check your connection and try again."
-				onRetry={() => listQuery.refetch()}
-			/>
-		)
-	}
+	// First-run empty state only when unfiltered; a filtered-empty or failed list keeps the tabs.
+	const isEmpty = !listQuery.isLoading && !listQuery.isError && data.length === 0 && !status
 
 	if (isEmpty) {
 		return (
@@ -140,8 +140,18 @@ export function StockTable({ locationId, onRowClick }: StockTableProps) {
 			table={table}
 			recordCount={totalCount}
 			isLoading={listQuery.isLoading}
-			emptyMessage="No stock data found."
+			emptyMessage="No stock in this status."
+			isError={listQuery.isError}
+			errorTitle="Could not load stock"
+			errorMessage="Cannot reach the server. Check your connection and try again."
+			onRetry={() => listQuery.refetch()}
 			onRowClick={onRowClick}
+			tabs={{
+				label: 'Stock status',
+				items: STOCK_STATUS_TABS,
+				value: status ?? 'all',
+				onValueChange: (v) => onStatusChange(stockStatusFilter(v)),
+			}}
 		/>
 	)
 }

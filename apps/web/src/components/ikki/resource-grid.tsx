@@ -112,9 +112,14 @@ export function ResourceGrid<TFeatures extends TableFeatures, TData extends obje
 							onValueChange={(value) => tabs.onValueChange(String(value))}
 							className="border-b px-3 pt-2"
 						>
-							<TabsList variant="line" aria-label={tabs.label}>
+							{/* Scrolls sideways on phones instead of clipping the last tabs. */}
+							<TabsList
+								variant="line"
+								aria-label={tabs.label}
+								className="max-w-full justify-start overflow-x-auto overflow-y-hidden"
+							>
 								{tabs.items.map((item) => (
-									<TabsTrigger key={item.value} value={item.value}>
+									<TabsTrigger key={item.value} value={item.value} className="flex-none">
 										{item.label}
 									</TabsTrigger>
 								))}

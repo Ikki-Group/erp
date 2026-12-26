@@ -77,6 +77,7 @@ const inventory = {
 		balance: p('inventory/stock', 'balance'),
 		list: p('inventory/stock', 'list'),
 		movements: p('inventory/stock', 'movements'),
+		summary: p('inventory/stock', 'summary'),
 	},
 	transfer: {
 		list: p('inventory/transfer', 'list'),

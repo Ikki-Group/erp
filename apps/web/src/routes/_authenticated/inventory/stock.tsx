@@ -1,23 +1,43 @@
 import { useCallback, useState } from 'react'
 
-import { createFileRoute } from '@tanstack/react-router'
+import { useQuery } from '@tanstack/react-query'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 
-import { ArrowLeftIcon, BoxesIcon, HistoryIcon, PackageIcon } from 'lucide-react'
+import {
+	AlertTriangleIcon,
+	ArrowLeftIcon,
+	BoxesIcon,
+	CircleMinusIcon,
+	HistoryIcon,
+	PackageIcon,
+	PackageXIcon,
+	WalletIcon,
+} from 'lucide-react'
+import { z } from 'zod'
 
-import { EmptyState, PageHeader } from '@/components/ikki'
+import { EmptyState, KpiStrip, KpiTile, PageHeader } from '@/components/ikki'
+import { CurrencyDisplay } from '@/components/shared/currency-display'
 import { LocationRequiredPage } from '@/components/shared/location-required-page.tsx'
 import { PageTabs, pageTabPanelId } from '@/components/shared/page-tabs'
 import type { PageTab } from '@/components/shared/page-tabs'
 
 import { Button } from '@/components/ui/button'
 
+import { stockSummary } from '@/features/inventory/api.ts'
 import { MovementHistory } from '@/features/inventory/components/movement-history.tsx'
 import { StockTable } from '@/features/inventory/components/stock-table.tsx'
+import { StockStatusEnum } from '@/features/inventory/dto/index.ts'
 import type { StockBalanceDto } from '@/features/inventory/dto/index.ts'
 
 import { useLocationContext } from '@/providers/location-provider.tsx'
 
+const stockSearchSchema = z.object({
+	/** Balance status tab; shareable so a link can open the filtered list. */
+	status: StockStatusEnum.optional().catch(undefined),
+})
+
 export const Route = createFileRoute('/_authenticated/inventory/stock')({
+	validateSearch: stockSearchSchema,
 	component: StockPage,
 })
 
@@ -32,8 +52,16 @@ const TABS: PageTab[] = [
 
 function StockPage() {
 	const { activeLocation } = useLocationContext()
+	const { status } = Route.useSearch()
+	const navigate = useNavigate({ from: Route.fullPath })
 	const [activeTab, setActiveTab] = useState('balances')
 	const [selectedMaterial, setSelectedMaterial] = useState<StockBalanceDto | null>(null)
+
+	const locationId = activeLocation?.id ?? 0
+	const summaryQuery = useQuery(
+		stockSummary.queryOptions({ locationId }, { enabled: locationId > 0 }),
+	)
+	const summary = summaryQuery.data?.data
 
 	const handleRowClick = useCallback((balance: StockBalanceDto) => {
 		setSelectedMaterial(balance)
@@ -46,6 +74,14 @@ function StockPage() {
 			setSelectedMaterial(null)
 		}
 	}, [])
+
+	const handleStatusChange = useCallback(
+		(next: StockStatusEnum | undefined) => {
+			handleTabChange('balances')
+			void navigate({ search: { status: next } })
+		},
+		[handleTabChange, navigate],
+	)
 
 	if (!activeLocation) {
 		return (
@@ -62,11 +98,53 @@ function StockPage() {
 		<div className="space-y-6">
 			<PageHeader title="Stock" description={`Stock balances at ${activeLocation.name}`} />
 
+			<KpiStrip>
+				<KpiTile
+					label="Stock value"
+					value={summary ? <CurrencyDisplay value={summary.stockValue} /> : '—'}
+					icon={<WalletIcon className="size-4" />}
+					description="At cost, positive balances"
+					isLoading={summaryQuery.isLoading}
+				/>
+				<KpiTile
+					label="Low stock"
+					value={summary?.counts.low ?? 0}
+					icon={<AlertTriangleIcon className="size-4" />}
+					description="Below minimum"
+					tone={summary?.counts.low ? 'warning' : 'default'}
+					isLoading={summaryQuery.isLoading}
+					onClick={() => handleStatusChange('low')}
+				/>
+				<KpiTile
+					label="Out of stock"
+					value={summary?.counts.out ?? 0}
+					icon={<PackageXIcon className="size-4" />}
+					description="Zero on hand"
+					tone={summary?.counts.out ? 'destructive' : 'default'}
+					isLoading={summaryQuery.isLoading}
+					onClick={() => handleStatusChange('out')}
+				/>
+				<KpiTile
+					label="Negative stock"
+					value={summary?.counts.negative ?? 0}
+					icon={<CircleMinusIcon className="size-4" />}
+					description="Below zero, needs a stock count"
+					tone={summary?.counts.negative ? 'destructive' : 'default'}
+					isLoading={summaryQuery.isLoading}
+					onClick={() => handleStatusChange('negative')}
+				/>
+			</KpiStrip>
+
 			<PageTabs tabs={TABS} activeTab={activeTab} onTabChange={handleTabChange} />
 
 			<div role="tabpanel" id={pageTabPanelId(activeTab)} aria-labelledby={`tab-${activeTab}`}>
 				{activeTab === 'balances' && (
-					<StockTable locationId={activeLocation.id} onRowClick={handleRowClick} />
+					<StockTable
+						locationId={activeLocation.id}
+						status={status}
+						onStatusChange={handleStatusChange}
+						onRowClick={handleRowClick}
+					/>
 				)}
 
 				{activeTab === 'movements' && selectedMaterial && (
