@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 import { Link, useLocation } from '@tanstack/react-router'
 
 import { SearchIcon } from 'lucide-react'
@@ -19,7 +21,14 @@ import { SidebarTrigger } from '@/components/ui/sidebar'
 
 import { useActiveNav } from './nav'
 
-export function AppHeader({ onOpenCommand }: { onOpenCommand: () => void }) {
+export function AppHeader({
+	onOpenCommand,
+	actions,
+}: {
+	onOpenCommand: () => void
+	/** Rendered before the theme toggle, e.g. the notifications bell. */
+	actions?: ReactNode
+}) {
 	const pathname = useLocation({ select: (location) => location.pathname })
 	const active = useActiveNav()
 
@@ -59,6 +68,7 @@ export function AppHeader({ onOpenCommand }: { onOpenCommand: () => void }) {
 						<Kbd>K</Kbd>
 					</KbdGroup>
 				</Button>
+				{actions}
 				<ThemeToggle />
 			</div>
 		</header>

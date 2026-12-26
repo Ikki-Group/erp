@@ -13,9 +13,11 @@ import { useVisibleNavGroups } from './nav'
 
 interface AppShellProps {
 	children: ReactNode
+	/** Header controls rendered before the theme toggle (e.g. notifications). */
+	headerActions?: ReactNode
 }
 
-export function AppShell({ children }: AppShellProps) {
+export function AppShell({ children, headerActions }: AppShellProps) {
 	const [commandOpen, setCommandOpen] = useState(false)
 	const openCommand = useCallback(() => setCommandOpen(true), [])
 	useCommandShortcut(openCommand)
@@ -43,7 +45,7 @@ export function AppShell({ children }: AppShellProps) {
 			</a>
 			<AppSidebar onOpenCommand={openCommand} />
 			<SidebarInset className="min-h-0 overflow-hidden contain-inline-size">
-				<AppHeader onOpenCommand={openCommand} />
+				<AppHeader onOpenCommand={openCommand} actions={headerActions} />
 				<main
 					id="main-content"
 					tabIndex={-1}

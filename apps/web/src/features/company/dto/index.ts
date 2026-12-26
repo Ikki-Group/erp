@@ -95,3 +95,32 @@ export const CompanyTrendsDto = z.object({
 })
 export type CompanyTrendsDto = z.infer<typeof CompanyTrendsDto>
 
+// ─── Notifications ───
+
+export const NotificationKindEnum = z.enum([
+	'negative_stock',
+	'out_of_stock',
+	'low_stock',
+	'stale_shift',
+	'transfer_incoming',
+	'draft_receiving',
+	'draft_opname',
+])
+export type NotificationKindEnum = z.infer<typeof NotificationKindEnum>
+
+export const CompanyNotificationsQueryDto = z.object({
+	locationId: zp.id.optional(),
+})
+export type CompanyNotificationsQueryDto = z.infer<typeof CompanyNotificationsQueryDto>
+
+export const CompanyNotificationsDto = z.object({
+	items: z.array(
+		z.object({
+			kind: NotificationKindEnum,
+			locationId: zp.id,
+			locationName: zp.str,
+			count,
+		}),
+	),
+})
+export type CompanyNotificationsDto = z.infer<typeof CompanyNotificationsDto>

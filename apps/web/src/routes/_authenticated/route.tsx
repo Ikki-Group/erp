@@ -9,6 +9,7 @@ import { NotFound } from '@/components/shared/not-found'
 import { NoAccessLayout, NoAccessScreen } from '@/features/account/components/no-access.tsx'
 import { hasNoAccess } from '@/features/account/no-access.ts'
 import { authMeQuery } from '@/features/auth/api.ts'
+import { HeaderNotifications } from '@/features/company/components/header-notifications.tsx'
 
 import { useAuth } from '@/providers/auth-provider.tsx'
 import { LocationProvider } from '@/providers/location-provider.tsx'
@@ -56,7 +57,7 @@ function AuthenticatedLayout() {
 
 	return (
 		<LocationProvider locations={locations}>
-			<AppShell>
+			<AppShell headerActions={<HeaderNotifications />}>
 				<Outlet />
 			</AppShell>
 		</LocationProvider>

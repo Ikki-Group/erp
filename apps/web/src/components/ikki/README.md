@@ -13,6 +13,7 @@ Import from `@/components/ikki`. Files in `components/shared` import the ikki fi
 | Component                                   | File                               | Wraps                                                                    |
 | ------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------ |
 | `AppShell` (`AppSidebar`, `AppHeader`, nav) | `app-shell/`                       | `ui/sidebar`, `ui/breadcrumb`, `ui/dropdown-menu`, `ui/avatar`, `ui/kbd` |
+| `NotificationsMenu`                         | `app-shell/notifications-menu.tsx` | `ui/popover`, `ui/button`, `reui/icon-tile`, `ui/skeleton`, `EmptyState` |
 | `CommandMenu`, `useCommandShortcut`         | `command-menu.tsx`                 | `ui/command` (`CommandDialog`)                                           |
 | `PageHeader`                                | `page-header.tsx`                  | `ui/badge` (count)                                                       |
 | `EmptyState` (`first-run`, `no-results`)    | `empty-state.tsx`                  | `ui/empty`, `reui/icon-tile`                                             |

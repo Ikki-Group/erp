@@ -4,6 +4,8 @@ import { defineMutation, defineQuery } from '@/lib/api/index.ts'
 import { createSuccessResponseSchema, zc } from '@/lib/validation/index.ts'
 
 import {
+	CompanyNotificationsDto,
+	CompanyNotificationsQueryDto,
 	CompanyOverviewDto,
 	CompanySettingsDto,
 	CompanySettingsUpdateDto,
@@ -15,6 +17,8 @@ const keys = {
 	detail: () => [endpoint.company.settings] as const,
 	overview: () => [endpoint.company.overview] as const,
 	trends: (query: CompanyTrendsQueryDto) => [endpoint.company.trends, query] as const,
+	notifications: (query: CompanyNotificationsQueryDto) =>
+		[endpoint.company.notifications, query] as const,
 }
 
 // Company settings is a singleton (seeded). The server exposes GET/PUT
@@ -40,6 +44,16 @@ export const companyTrends = defineQuery({
 	query: CompanyTrendsQueryDto,
 	result: createSuccessResponseSchema(CompanyTrendsDto),
 	queryKey: (query) => [...keys.trends(query)],
+})
+
+/** Derived counts of waiting work (ADR-0020); polls like other operational data. */
+export const companyNotifications = defineQuery({
+	method: 'get',
+	url: endpoint.company.notifications,
+	query: CompanyNotificationsQueryDto,
+	result: createSuccessResponseSchema(CompanyNotificationsDto),
+	queryKey: (query) => [...keys.notifications(query)],
+	tier: 'volatile',
 })
 
 export const companyUpdate = defineMutation({

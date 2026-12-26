@@ -82,6 +82,8 @@ Controls use the shadcn size scale: buttons and inputs default to `h-8` (32px), 
 
 **Dark mode** follows the system theme by default. The theme toggle sits in the header, and the user menu keeps the Light, Dark and System choice.
 
+**Header notifications.** A bell (`NotificationsMenu`) sits before the theme toggle. Its badge counts waiting rows (primary fill, `9+` cap); the popover lists one row per kind and location, each linking to the filtered list where the work is resolved. Empty is "You're all caught up". Rows are derived counts, not messages, so there is no read state (ADR-0020).
+
 **Input-aware density:** compact sizes above apply to fine pointers. On `(pointer: coarse)`, shared buttons, input/select/combobox controls, numeric steppers, checkbox/radio/switch roots, and menu actions reserve at least 44px targets. Small visual indicators remain centered inside real layout space; invisible overlapping hit areas are not the density strategy. Toolbars wrap and tables scroll horizontally. Charts and their cards use shrinkable width boundaries rather than overflowing a narrow viewport.
 
 **Accessible fields:** adapters generate unique IDs and connect labels, descriptions, and errors to the actual control. Explicit IDs remain supported. Placeholder text uses full `muted-foreground`; it is supplementary guidance, never the label. Compound quantity/UOM controls bind distinct field instances and do not convert or replace a quantity when the unit changes.

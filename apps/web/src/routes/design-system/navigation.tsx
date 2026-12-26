@@ -1,9 +1,12 @@
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 
 import { createFileRoute } from '@tanstack/react-router'
 
 import {
+	AlertTriangleIcon,
 	BoxesIcon,
+	InboxIcon,
 	LayoutDashboardIcon,
 	PanelLeftIcon,
 	SearchIcon,
@@ -15,7 +18,8 @@ import { z } from 'zod'
 
 import { usePageTabs } from '@/hooks/use-page-tabs'
 
-import { PageHeader } from '@/components/ikki'
+import { NotificationsMenu, PageHeader } from '@/components/ikki'
+import type { NotificationMenuItem } from '@/components/ikki'
 import { PageSection, PageTabs, pageTabPanelId } from '@/components/shared'
 
 export const Route = createFileRoute('/design-system/navigation')({
@@ -100,6 +104,29 @@ function NavigationPage() {
 
 			<Separator />
 
+			{/* ─── NOTIFICATIONS MENU ─── */}
+			<PageSection
+				title="Notifications Menu"
+				description="The header bell (AppShell headerActions). The badge counts waiting rows; each row links to the filtered list where the work is resolved and closes the popover. Escape closes it and focus returns to the bell. States: items, all caught up, loading, error with retry. Data comes from GET /company/notifications (ADR-0020)."
+			>
+				<div className="flex flex-wrap items-center gap-6">
+					<DemoLabel label="With items">
+						<NotificationsMenu items={DEMO_NOTIFICATIONS} />
+					</DemoLabel>
+					<DemoLabel label="Empty">
+						<NotificationsMenu items={[]} />
+					</DemoLabel>
+					<DemoLabel label="Loading">
+						<NotificationsMenu items={[]} isLoading />
+					</DemoLabel>
+					<DemoLabel label="Error">
+						<NotificationsMenu items={[]} isError onRetry={() => undefined} />
+					</DemoLabel>
+				</div>
+			</PageSection>
+
+			<Separator />
+
 			{/* ─── SIDEBAR ─── */}
 			<PageSection
 				title="Sidebar"
@@ -107,6 +134,43 @@ function NavigationPage() {
 			>
 				<SidebarNavDemo />
 			</PageSection>
+		</div>
+	)
+}
+
+const demoLink = <a href="#notifications" onClick={(e) => e.preventDefault()} />
+
+const DEMO_NOTIFICATIONS: NotificationMenuItem[] = [
+	{
+		id: 'low',
+		title: '3 materials below minimum',
+		location: 'Central Warehouse',
+		icon: <AlertTriangleIcon />,
+		tone: 'warning',
+		render: demoLink,
+	},
+	{
+		id: 'transfer',
+		title: '1 transfer on the way in',
+		location: 'Kedai Kopi Nusantara',
+		icon: <TruckIcon />,
+		tone: 'info',
+		render: demoLink,
+	},
+	{
+		id: 'receipt',
+		title: '2 draft goods receipts',
+		location: 'Central Warehouse',
+		icon: <InboxIcon />,
+		render: demoLink,
+	},
+]
+
+function DemoLabel({ label, children }: { label: string; children: ReactNode }) {
+	return (
+		<div className="flex items-center gap-2 text-xs text-muted-foreground">
+			{children}
+			{label}
 		</div>
 	)
 }

@@ -137,6 +137,7 @@ const company = {
 	settings: 'company/settings',
 	overview: 'company/overview',
 	trends: 'company/trends',
+	notifications: 'company/notifications',
 }
 
 const audit = {

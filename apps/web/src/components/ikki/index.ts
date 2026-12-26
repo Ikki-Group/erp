@@ -1,4 +1,5 @@
-export { AppShell } from './app-shell'
+export { AppShell, NotificationsMenu } from './app-shell'
+export type { NotificationMenuItem } from './app-shell'
 export { CommandMenu, useCommandShortcut } from './command-menu'
 export type { CommandAction } from './command-menu'
 export { EmptyState } from './empty-state'
