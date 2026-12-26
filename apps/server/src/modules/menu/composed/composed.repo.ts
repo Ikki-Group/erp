@@ -124,6 +124,7 @@ export class ComposedRepo implements IComposedRepo {
 			categoryId: item.categoryId,
 			basePrice: item.basePrice,
 			status: item.status,
+			isSoldOut: item.isSoldOut,
 			imageUrl: item.imageUrl,
 			createdAt: item.createdAt,
 			updatedAt: item.updatedAt,

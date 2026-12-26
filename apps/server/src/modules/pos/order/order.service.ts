@@ -7,6 +7,7 @@ import type { AuditPort } from '@/shared/audit/audit.port.ts'
 import { stampCreate, stampUpdate } from '@/shared/audit/stamp.ts'
 import type { Actor } from '@/shared/auth/actor.ts'
 import { Money } from '@/shared/domain/money.ts'
+import { Qty } from '@/shared/domain/qty.ts'
 import type { NumberingPort } from '@/shared/numbering/numbering.port.ts'
 import type { WithCursorResult, WithPaginationResult } from '@/shared/types/pagination.ts'
 import type { EntityRef } from '@/shared/types/utils.ts'
@@ -213,6 +214,12 @@ export class OrderService {
 			// 2. Resolve menu items and calculate prices
 			const lineInserts: Parameters<IOrderRepo['insertLines']>[0] = []
 			const lineTotals: string[] = []
+			const currentQty = sumQtyByItem(
+				(await this.repo.findLinesByOrderId(orderId))
+					.filter((l) => l.status === 'active')
+					.map((l) => ({ menuItemId: l.menuItemId, qty: l.quantity })),
+			)
+			const nextQty = sumQtyByItem(lines.map((l) => ({ menuItemId: l.menuItemId, qty: l.qty })))
 
 			for (const line of lines) {
 				// Fetch item detail (with modifier groups + options)
@@ -221,6 +228,12 @@ export class OrderService {
 				// Validate item belongs to same location
 				if (itemDetail.locationId !== order.locationId) {
 					throw OrderError.menuItemWrongLocation(line.menuItemId, order.locationId)
+				}
+
+				// A sold-out item may keep its existing lines but cannot gain quantity
+				const current = currentQty.get(line.menuItemId) ?? Qty.zero()
+				if (itemDetail.isSoldOut && nextQty.get(line.menuItemId)!.gt(current)) {
+					throw OrderError.menuItemSoldOut(line.menuItemId)
 				}
 
 				// Resolve modifier option prices
@@ -633,4 +646,16 @@ export class OrderService {
 	async #getTaxRate(): Promise<string> {
 		return this.deps.companyApi.taxRate.getPercent()
 	}
+}
+
+// ─── Helpers ───
+
+function sumQtyByItem(
+	lines: Array<{ menuItemId: number; qty: string | number }>,
+): Map<number, Qty> {
+	const totals = new Map<number, Qty>()
+	for (const { menuItemId, qty } of lines) {
+		totals.set(menuItemId, (totals.get(menuItemId) ?? Qty.zero()).add(Qty.of(qty)))
+	}
+	return totals
 }

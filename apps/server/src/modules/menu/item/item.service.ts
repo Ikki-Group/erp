@@ -13,6 +13,7 @@ import { assertFound } from '@/shared/utils/index.ts'
 
 import type { CategoryService } from '../category/category.service.ts'
 import type {
+	MenuItemAvailabilityDto,
 	MenuItemCreateDto,
 	MenuItemDto,
 	MenuItemFilterDto,
@@ -117,6 +118,27 @@ export class ItemService {
 					action: 'update',
 					summary: `Updated menu item "${updateData.name ?? existing.name}"`,
 					newValues: updateData,
+				},
+			}
+		})
+	}
+
+	async handleSetAvailability(data: MenuItemAvailabilityDto, actor: Actor): Promise<EntityRef> {
+		const existing = await this.handleGetById(data.id, actor)
+		return mutate(this.mutation, actor, async (tx) => {
+			const written = await this.repo.update(
+				data.id,
+				{ isSoldOut: data.isSoldOut, ...stampUpdate(actor.id) },
+				tx,
+			)
+			if (!written) throw ItemError.updateFailed(data.id)
+			return {
+				result: written,
+				audit: {
+					action: 'update',
+					summary: `Marked menu item "${existing.name}" ${data.isSoldOut ? 'sold out' : 'available'}`,
+					oldValues: { isSoldOut: existing.isSoldOut },
+					newValues: { isSoldOut: data.isSoldOut },
 				},
 			}
 		})

@@ -22,6 +22,7 @@ function toDto(row: ItemRow): MenuItemDto {
 		categoryId: row.categoryId,
 		basePrice: row.basePrice,
 		status: row.status,
+		isSoldOut: row.isSoldOut,
 		imageUrl: row.imageUrl,
 		createdAt: row.createdAt,
 		updatedAt: row.updatedAt,

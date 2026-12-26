@@ -17,6 +17,8 @@ export const MenuItemDto = z.object({
 	categoryId: z.number().int().positive().nullable(),
 	basePrice: zp.str,
 	status: MenuItemStatusEnum,
+	/** Temporarily unavailable at the POS; separate from `status` (active/inactive). */
+	isSoldOut: z.boolean(),
 	imageUrl: z.string().nullable(),
 	...zc.AuditBasic.shape,
 })
@@ -55,3 +57,11 @@ export const MenuItemUpdateDto = z.object({
 	...MenuItemMutationDto.omit({ locationId: true }).shape,
 })
 export type MenuItemUpdateDto = z.infer<typeof MenuItemUpdateDto>
+
+// ─── Availability ───
+
+export const MenuItemAvailabilityDto = z.object({
+	id: zp.id,
+	isSoldOut: z.boolean(),
+})
+export type MenuItemAvailabilityDto = z.infer<typeof MenuItemAvailabilityDto>

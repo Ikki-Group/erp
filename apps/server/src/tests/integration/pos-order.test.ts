@@ -1,5 +1,11 @@
 import { loginAs } from '../helpers/auth.ts'
-import { createOrderWithLines, createStoreFixture, uniqueSuffix } from '../helpers/fixtures.ts'
+import {
+	createOrderWithLines,
+	createStoreFixture,
+	expectError,
+	payAndComplete,
+	uniqueSuffix,
+} from '../helpers/fixtures.ts'
 import { GET, POST, PUT, json } from '../helpers/request.ts'
 import {
 	SEED_LOCATION_ID,
@@ -332,6 +338,54 @@ describe('pos/order lifecycle', () => {
 			modifierTotal: '10000',
 			lineTotal: '50000',
 		})
+	})
+
+	// ─── Sold out ───
+
+	async function markSoldOut(store: { locationId: number; menuItemId: number }) {
+		const res = await POST('/menu/item/availability', {
+			token: ownerToken,
+			locationId: store.locationId,
+			body: { id: store.menuItemId, isSoldOut: true },
+		})
+		expect(res.status).toBe(200)
+	}
+
+	test('sync rejects adding a sold-out item', async () => {
+		const store = await createStoreFixture(ownerToken, { basePrice: '10000' })
+		await markSoldOut(store)
+		const created = await POST('/pos/order/create', {
+			token: ownerToken,
+			locationId: store.locationId,
+			body: { locationId: store.locationId, type: 'takeaway' },
+		})
+		const orderId = (await json(created)).data.id as number
+		const sync = await POST('/pos/order/lines/sync', {
+			token: ownerToken,
+			locationId: store.locationId,
+			body: { orderId, lines: [{ menuItemId: store.menuItemId, qty: 1 }] },
+		})
+		await expectError(sync, 409, 'MENU_ITEM_SOLD_OUT')
+	})
+
+	test('existing lines of an item marked sold out can be kept, lowered and paid', async () => {
+		const store = await createStoreFixture(ownerToken, { basePrice: '10000' })
+		const { orderId } = await createOrderWithLines(ownerToken, {
+			locationId: store.locationId,
+			lines: [{ menuItemId: store.menuItemId, qty: 2 }],
+		})
+		await markSoldOut(store)
+		const sync = (qty: number) =>
+			POST('/pos/order/lines/sync', {
+				token: ownerToken,
+				locationId: store.locationId,
+				body: { orderId, lines: [{ menuItemId: store.menuItemId, qty }] },
+			})
+
+		expect((await sync(2)).status).toBe(200)
+		await expectError(await sync(3), 409, 'MENU_ITEM_SOLD_OUT')
+		expect((await sync(1)).status).toBe(200)
+		await payAndComplete(ownerToken, store.locationId, orderId)
 	})
 
 	test('item detail reflects an item update immediately', async () => {

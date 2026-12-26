@@ -18,6 +18,7 @@ import type { CategoryService } from './category/category.service.ts'
 import { MenuItemDetailDto } from './composed/composed.contract.ts'
 import type { ComposedService } from './composed/composed.service.ts'
 import {
+	MenuItemAvailabilityDto,
 	MenuItemCreateDto,
 	MenuItemDto,
 	MenuItemFilterDto,
@@ -91,6 +92,21 @@ export function createMenuRoute(
 					summary: 'Replace item modifier groups',
 					description:
 						"Replaces the menu item's whole modifier-group set with the given groups. Every group must belong to the item's location.",
+				},
+			},
+		)
+		.post(
+			'/item/availability',
+			async ({ body, actor }) => res.ok(await itemService.handleSetAvailability(body, actor)),
+			{
+				body: MenuItemAvailabilityDto,
+				response: zRes.ok(EntityRefDto),
+				permission: 'item.availability',
+				detail: {
+					tags: ['Menu Items'],
+					summary: 'Set menu item availability',
+					description:
+						'Marks the menu item sold out or available again. A sold-out item stays active but cannot be added to an order; lines already on an order are kept.',
 				},
 			},
 		)

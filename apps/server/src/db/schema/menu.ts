@@ -55,6 +55,7 @@ export const menuItems = pgTable(
 		}),
 		basePrice: numeric('base_price', { precision: 18, scale: 0 }).notNull(),
 		status: menuItemStatusEnum('status').notNull().default('active'),
+		isSoldOut: boolean('is_sold_out').notNull().default(false),
 		imageUrl: varchar('image_url', { length: 500 }),
 		...auditBasicColumns,
 	},

@@ -63,6 +63,11 @@ export const OrderError = {
 			code: 'MENU_ITEM_WRONG_LOCATION',
 			context: { menuItemId, locationId },
 		}),
+	menuItemSoldOut: (menuItemId: number) =>
+		new ConflictError('Menu item is sold out', {
+			code: 'MENU_ITEM_SOLD_OUT',
+			context: { menuItemId },
+		}),
 	paymentMethodNotAvailable: (methodId: number, locationId: number) =>
 		new BadRequestError('Payment method not available at this location', {
 			code: 'PAYMENT_METHOD_NOT_AVAILABLE',
