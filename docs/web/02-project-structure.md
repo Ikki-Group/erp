@@ -11,9 +11,9 @@ apps/web/src/
 ├── components/
 │   ├── ui/            shadcn/Base UI primitives (owned, ~50)
 │   ├── reui/          ReUI composites (data-grid, filters, stepper, timeline)
-│   ├── shared/        app-level building blocks (EntityListPage, EntityEditorPage, DataCard, EmptyState, confirm, …)
+│   ├── shared/        app-level building blocks (EntityListPage, EntityEditorPage, DataCard, confirm, …)
 │   ├── data-table/    cell renderers and table helpers
-│   ├── ikki/          project wrappers on registry parts (app-shell/, CommandMenu); PATCHES.md
+│   ├── ikki/          project wrappers on registry parts (app-shell/, PageHeader, ResourceGrid, EmptyState, KpiStrip, RecordSheet, …); PATCHES.md
 │   ├── charts/  brand/
 ├── config/            endpoint.ts (all API URLs), constant.ts (API_URL, IS_MOCK_API)
 ├── features/<module>/ business UI and API per module (see below)
