@@ -8,6 +8,7 @@ import { Route } from './index'
 const mocks = vi.hoisted(() => ({
 	granted: new Set<string>(),
 	access: {} as Record<string, string[]>,
+	consolidated: true,
 }))
 vi.mock(import('@tanstack/react-router'), async (importOriginal) => ({
 	...(await importOriginal()),
@@ -25,11 +26,18 @@ vi.mock('@/providers/auth-provider.tsx', () => ({
 	useAuth: () => ({ access: mocks.access, user: { name: 'Ana' } }),
 }))
 vi.mock('@/providers/location-provider.tsx', () => ({
-	useLocationContext: () => ({ activeLocation: null, isConsolidated: true, locations: [] }),
+	useLocationContext: () => ({
+		activeLocation: mocks.consolidated ? null : { id: 1, name: 'Central Warehouse' },
+		isConsolidated: mocks.consolidated,
+		locations: [],
+	}),
 }))
 const DashboardPage = (Route as unknown as { options: { component: ComponentType } }).options
 	.component
-afterEach(cleanup)
+afterEach(() => {
+	cleanup()
+	mocks.consolidated = true
+})
 it('renders only the KPI tiles the user holds the permission for', () => {
 	mocks.granted = new Set(['stock.read', 'receiving.read'])
 	render(<DashboardPage />)
@@ -52,4 +60,19 @@ it('renders no KPI strip without any section permission', () => {
 	render(<DashboardPage />)
 	expect(screen.queryByText('Low stock')).toBeNull()
 	expect(screen.queryByText('Draft goods receipts')).toBeNull()
+})
+it('hides a location detail card when the permission is held only at another location', () => {
+	mocks.consolidated = false
+	mocks.granted = new Set()
+	mocks.access = { '3': ['transfer.read'] }
+	render(<DashboardPage />)
+	expect(screen.getByText('Stock transfers in transit')).toBeTruthy()
+	expect(screen.queryByText('Stock moving between locations.')).toBeNull()
+})
+it('shows a location detail card when the permission is held at the active location', () => {
+	mocks.consolidated = false
+	mocks.granted = new Set(['transfer.read'])
+	mocks.access = { '1': ['transfer.read'] }
+	render(<DashboardPage />)
+	expect(screen.getByText('Stock moving between locations.')).toBeTruthy()
 })

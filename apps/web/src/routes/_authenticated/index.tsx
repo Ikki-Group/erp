@@ -167,22 +167,25 @@ function DashboardPage() {
 	// shows them, including in All locations mode.
 	const atAnyLocation = (permission: string) =>
 		Object.values(access).some((permissions) => permissions.includes(permission))
-	const canStock = usePermissionCheck({ permission: 'stock.read' }) || atAnyLocation('stock.read')
-	const canTransfer =
-		usePermissionCheck({ permission: 'transfer.read' }) || atAnyLocation('transfer.read')
-	const canOpname =
-		usePermissionCheck({ permission: 'opname.read' }) || atAnyLocation('opname.read')
-	const canReceiving =
-		usePermissionCheck({ permission: 'receiving.read' }) || atAnyLocation('receiving.read')
+	const hereStock = usePermissionCheck({ permission: 'stock.read' })
+	const hereTransfer = usePermissionCheck({ permission: 'transfer.read' })
+	const hereOpname = usePermissionCheck({ permission: 'opname.read' })
+	const hereReceiving = usePermissionCheck({ permission: 'receiving.read' })
+	// Summary tiles count every location the user can read; the per-location
+	// detail cards query the active location, so they need permission there.
+	const canStock = hereStock || atAnyLocation('stock.read')
+	const canTransfer = hereTransfer || atAnyLocation('transfer.read')
+	const canOpname = hereOpname || atAnyLocation('opname.read')
+	const canReceiving = hereReceiving || atAnyLocation('receiving.read')
 	const canAudit = usePermissionCheck({ permission: 'audit.read' })
 	const kpiCount = [canStock, canTransfer, canOpname, canReceiving, canReadOverview].filter(
 		Boolean,
 	).length
 	const overviewSites = overviewQuery.data?.data?.sites ?? []
 	const showOrdersChart = canReadOverview && overviewSites.length > 0
-	const showLowStock = canStock && !isConsolidated
-	const showReceipts = canReceiving && !isConsolidated
-	const showTransfers = canTransfer && !isConsolidated
+	const showLowStock = hereStock && !isConsolidated
+	const showReceipts = hereReceiving && !isConsolidated
+	const showTransfers = hereTransfer && !isConsolidated
 	const showSideColumn = showLowStock || showReceipts
 
 	return (
