@@ -87,7 +87,7 @@ function NewTransferWizard({ fromLocationId }: { fromLocationId: number }) {
 						isValid: isTransferStepValid(2, values),
 					},
 					{
-						title: 'Tinjau',
+						title: 'Review',
 						content: <TransferStepReview form={form} />,
 						isValid: true,
 					},

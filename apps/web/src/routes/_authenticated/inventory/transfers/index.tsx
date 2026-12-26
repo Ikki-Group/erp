@@ -376,7 +376,7 @@ function TransferDetails({ transfer }: { transfer: TransferDetailDto }) {
 					<table className="w-full text-sm">
 						<thead className="bg-muted/50">
 							<tr>
-								<th className="px-3 py-2 text-left font-medium">Material</th>
+								<th className="min-w-40 px-3 py-2 text-left font-medium">Material</th>
 								<th className="px-3 py-2 text-right font-medium">Requested</th>
 								<th className="px-3 py-2 text-right font-medium">Shipped</th>
 								<th className="px-3 py-2 text-right font-medium">Received</th>

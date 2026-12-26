@@ -86,7 +86,7 @@ function NewReceivingWizard({ locationId }: { locationId: number }) {
 						isValid: isReceivingStepValid(2, values),
 					},
 					{
-						title: 'Tinjau',
+						title: 'Review',
 						content: <ReceivingStepReview form={form} />,
 						isValid: true,
 					},

@@ -354,7 +354,7 @@ function ReceivingDetailContent({ receiving }: { receiving: ReceivingDetailDto }
 					<table className="w-full min-w-[40rem] text-sm">
 						<thead className="bg-muted/50">
 							<tr>
-								<th className="px-3 py-2 text-left font-medium">Material</th>
+								<th className="min-w-40 px-3 py-2 text-left font-medium">Material</th>
 								<th className="px-3 py-2 text-right font-medium">Quantity</th>
 								<th className="px-3 py-2 text-left font-medium">UOM</th>
 								<th className="px-3 py-2 text-right font-medium">Unit cost</th>
