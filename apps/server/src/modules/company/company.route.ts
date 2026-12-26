@@ -7,6 +7,8 @@ import { EntityRefDto } from '@/shared/schema/index.ts'
 
 import { CompanySettingsDto, CompanySettingsUpdateDto } from './company.contract.ts'
 import type { CompanyService } from './company.service.ts'
+import { createNotificationsRoute } from './notifications/notifications.route.ts'
+import type { NotificationsService } from './notifications/notifications.service.ts'
 import { createOverviewRoute } from './overview/overview.route.ts'
 import type { OverviewService } from './overview/overview.service.ts'
 import { createTrendsRoute } from './trends/trends.route.ts'
@@ -16,6 +18,7 @@ import type { TrendsService } from './trends/trends.service.ts'
 interface CompanyReadModels {
 	overview: OverviewService
 	trends: TrendsService
+	notifications: NotificationsService
 }
 
 export function createCompanyRoute(service: CompanyService, readModels: CompanyReadModels) {
@@ -23,6 +26,7 @@ export function createCompanyRoute(service: CompanyService, readModels: CompanyR
 		.use(rbac.as('scoped'))
 		.use(createOverviewRoute(readModels.overview))
 		.use(createTrendsRoute(readModels.trends))
+		.use(createNotificationsRoute(readModels.notifications))
 		.get('/settings', async () => res.ok(await service.handleGetSettings()), {
 			response: zRes.ok(CompanySettingsDto),
 			permission: 'company.read',

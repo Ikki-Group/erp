@@ -7,7 +7,7 @@ import type { TrendsDto } from './trends.contract.ts'
 
 // ─── Types ───
 
-export interface DateRange {
+interface DateRange {
 	from: string
 	to: string
 }

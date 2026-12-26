@@ -39,6 +39,7 @@ Scope: **foundation + core operations** (Core, Master Data, Costing, Menu, POS, 
 | ADR                                           | Decision                                                            |
 | --------------------------------------------- | ------------------------------------------------------------------- |
 | [0019](./0019-post-commit-side-effects.md)    | Post-commit side effects (best-effort invalidation, no outbox; proposed) |
+| [0020](./0020-derived-notifications.md) | Derived notifications (counts from existing data, no table) |
 
 ## Cross-cutting threads
 
