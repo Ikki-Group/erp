@@ -1,6 +1,17 @@
+import { stockBalances } from '@/db/schema/inventory.ts'
+import { materials } from '@/db/schema/material.ts'
+
+import { db, eq } from '@/infra/database/index.ts'
+
 import { loginAs } from '../helpers/auth.ts'
-import { GET, POST } from '../helpers/request.ts'
-import { SEED_LOCATION_ID, SEED_MATERIAL_ID, SEED_USERS } from '../helpers/seed.ts'
+import { createAssignedMaterial, createLocation, uomIds } from '../helpers/fixtures.ts'
+import { GET, POST, json } from '../helpers/request.ts'
+import {
+	SEED_LOCATION_ID,
+	SEED_MATERIAL_ID,
+	SEED_USERS,
+	SEED_WAREHOUSE_ID,
+} from '../helpers/seed.ts'
 import { describe, expect, test, beforeAll } from 'bun:test'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- test assertions on untyped JSON
@@ -241,5 +252,71 @@ describe('inventory/stock', () => {
 			},
 		})
 		expect(res.status).toBeGreaterThanOrEqual(400)
+	})
+
+	// ─── Status and Summary ───
+
+	test('balances carry a status, filter by it and roll up into the summary', async () => {
+		const locationId = await createLocation(token, 'warehouse')
+		const { kg } = await uomIds(token)
+		// [quantity, costPrice, minStock, expected status]
+		const cases = [
+			['-2.000000', '1000.0000', null, 'negative'],
+			['0.000000', '1000.0000', '5.000000', 'out'],
+			['3.000000', '1500.5000', '5.000000', 'low'],
+			['10.000000', '2000.0000', '5.000000', 'ok'],
+		] as const
+		const expected = new Map<number, string>()
+		for (const [quantity, costPrice, minStock, status] of cases) {
+			const materialId = await createAssignedMaterial(token, {
+				baseUomId: kg,
+				locationIds: [locationId],
+			})
+			await db.update(materials).set({ minStock }).where(eq(materials.id, materialId))
+			await db.insert(stockBalances).values({ materialId, locationId, quantity, costPrice })
+			expected.set(materialId, status)
+		}
+
+		const list = await json(
+			await GET('/inventory/stock/list', {
+				token,
+				query: { locationId: String(locationId), page: '1', limit: '10' },
+			}),
+		)
+		expect(list.data).toHaveLength(4)
+		for (const row of list.data) expect(row.status).toBe(expected.get(row.materialId))
+
+		const lowRes = await GET('/inventory/stock/list', {
+			token,
+			query: { locationId: String(locationId), status: 'low', page: '1', limit: '10' },
+		})
+		expect(lowRes.status).toBe(200)
+		const low = await json<{ data: { status: string }[]; meta: { total: number } }>(lowRes)
+		expect(low.data.map((row) => row.status)).toEqual(['low'])
+		expect(low.meta.total).toBe(1)
+
+		const summaryRes = await GET('/inventory/stock/summary', {
+			token,
+			query: { locationId: String(locationId) },
+		})
+		expect(summaryRes.status).toBe(200)
+		const summary = await json(summaryRes)
+		// 3 x 1500.5 + 10 x 2000 = 24501.5, HALF_UP; the negative balance adds no value.
+		expect(summary.data).toEqual({
+			stockValue: '24502',
+			counts: { all: 4, ok: 1, low: 1, out: 1, negative: 1 },
+		})
+	})
+
+	test('cashier cannot read the warehouse stock list or summary', async () => {
+		const cashier = await loginAs(SEED_USERS.cashier.username)
+		const query = { locationId: String(SEED_WAREHOUSE_ID) }
+		const listRes = await GET('/inventory/stock/list', {
+			token: cashier,
+			query: { ...query, page: '1', limit: '10' },
+		})
+		expect(listRes.status).toBe(403)
+		const summaryRes = await GET('/inventory/stock/summary', { token: cashier, query })
+		expect(summaryRes.status).toBe(403)
 	})
 })

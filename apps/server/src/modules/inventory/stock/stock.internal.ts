@@ -1,4 +1,16 @@
+import { Qty } from '@/shared/domain/qty.ts'
 import { BadRequestError, InternalServerError, NotFoundError } from '@/shared/errors/http-error.ts'
+
+import type { StockStatusEnum } from './stock.contract.ts'
+
+/** Stock status rule; the SQL twin is `statusCase` in stock.repo.ts. */
+export function stockStatusOf(quantity: string, minStock: string | null): StockStatusEnum {
+	const qty = Qty.of(quantity)
+	if (qty.lt(Qty.zero())) return 'negative'
+	if (qty.isZero()) return 'out'
+	if (minStock !== null && qty.lt(Qty.of(minStock))) return 'low'
+	return 'ok'
+}
 
 // ─── Error Factories ───
 

@@ -18,6 +18,8 @@ import type {
 	StockMovementCursorFilterDto,
 	StockMovementDto,
 	StockMovementFilterDto,
+	StockSummaryDto,
+	StockSummaryQueryDto,
 } from './stock.contract.ts'
 import { StockError } from './stock.internal.ts'
 import type { IStockRepo } from './stock.repo.ts'
@@ -183,8 +185,18 @@ export class StockService {
 	): Promise<WithPaginationResult<StockBalanceDto>> {
 		const gen = await this.#balanceGeneration()
 		return this.cache.getOrSet({
-			key: `${CACHE_NS}:balances:${gen}:loc:${filter.locationId}:p${filter.page}:l${filter.limit}:m${filter.materialId ?? 'all'}`,
+			key: `${CACHE_NS}:balances:${gen}:loc:${filter.locationId}:p${filter.page}:l${filter.limit}:m${filter.materialId ?? 'all'}:s${filter.status ?? 'all'}`,
 			factory: () => this.repo.findBalancesByLocation(filter),
+			ttl: BALANCE_TTL,
+			tags: [BALANCE_TAG],
+		})
+	}
+
+	async handleGetSummary(query: StockSummaryQueryDto): Promise<StockSummaryDto> {
+		const gen = await this.#balanceGeneration()
+		return this.cache.getOrSet({
+			key: `${CACHE_NS}:summary:${gen}:loc:${query.locationId}`,
+			factory: () => this.repo.summarizeByLocation(query.locationId),
 			ttl: BALANCE_TTL,
 			tags: [BALANCE_TAG],
 		})

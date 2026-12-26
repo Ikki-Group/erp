@@ -29,10 +29,20 @@ import type {
 	StockMovementCursorFilterDto,
 	StockMovementDto,
 	StockMovementFilterDto,
+	StockSummaryDto,
 } from './stock.contract.ts'
+import { stockStatusOf } from './stock.internal.ts'
 
 /** Movement list order (keyset and offset lists agree row-for-row). */
 const movementSortKey = { timestamp: stockMovements.createdAt, id: stockMovements.id }
+
+/** SQL twin of `stockStatusOf` (stock.internal.ts); needs `materials` joined. Keep both in sync. */
+const statusCase = sql<string>`case
+	when ${stockBalances.quantity} < 0 then 'negative'
+	when ${stockBalances.quantity} = 0 then 'out'
+	when ${materials.minStock} is not null and ${stockBalances.quantity} < ${materials.minStock} then 'low'
+	else 'ok'
+end`
 
 // ─── Types ───
 
@@ -51,6 +61,7 @@ function toBalanceDto(row: BalanceRow): StockBalanceDto {
 		costPrice: row.costPrice,
 		uomCode: '',
 		minStock: null,
+		status: stockStatusOf(row.quantity, null),
 	}
 }
 
@@ -77,6 +88,7 @@ function toEnrichedBalanceDto(row: EnrichedBalanceRow): StockBalanceDto {
 		costPrice: row.costPrice,
 		uomCode: row.uomCode,
 		minStock: row.minStock,
+		status: stockStatusOf(row.quantity, row.minStock),
 	}
 }
 
@@ -121,6 +133,8 @@ export interface IStockRepo {
 		filter: StockBalanceFilterDto,
 		db?: DbContext,
 	): Promise<WithPaginationResult<StockBalanceDto>>
+	/** Stock value and balance count per status at one location. */
+	summarizeByLocation(locationId: number, db?: DbContext): Promise<StockSummaryDto>
 	upsertBalance(
 		materialId: number,
 		locationId: number,
@@ -246,6 +260,35 @@ export class StockRepo implements IStockRepo {
 		}
 	}
 
+	async summarizeByLocation(locationId: number, db: DbContext = this.db): Promise<StockSummaryDto> {
+		const countOf = (status: string) =>
+			sql<number>`count(*) filter (where (${statusCase}) = ${status})`.mapWith(Number)
+		const row = await db
+			.select({
+				all: sql<number>`count(*)`.mapWith(Number),
+				ok: countOf('ok'),
+				low: countOf('low'),
+				out: countOf('out'),
+				negative: countOf('negative'),
+				// Negative balances carry no physical value; amounts are 0 dp HALF_UP (ADR-0003).
+				stockValue: sql<string>`coalesce(round(sum(${stockBalances.quantity} * ${stockBalances.costPrice}) filter (where ${stockBalances.quantity} > 0), 0), 0)::numeric(18,0)::text`,
+			})
+			.from(stockBalances)
+			.innerJoin(materials, eq(stockBalances.materialId, materials.id))
+			.where(eq(stockBalances.locationId, locationId))
+			.then(takeFirst)
+		// An aggregate without GROUP BY always returns one row.
+		const { stockValue, ...counts } = row ?? {
+			stockValue: '0',
+			all: 0,
+			ok: 0,
+			low: 0,
+			out: 0,
+			negative: 0,
+		}
+		return { stockValue, counts }
+	}
+
 	async upsertBalance(
 		materialId: number,
 		locationId: number,
@@ -331,6 +374,7 @@ export class StockRepo implements IStockRepo {
 		return allOf(
 			eq(stockBalances.locationId, filter.locationId),
 			eqIf(stockBalances.materialId, filter.materialId),
+			filter.status ? sql`(${statusCase}) = ${filter.status}` : undefined,
 		)
 	}
 

@@ -28,6 +28,13 @@ export const MovementReferenceTypeEnum = z.enum([
 export type MovementReferenceTypeEnum = z.infer<typeof MovementReferenceTypeEnum>
 export type MovementDirectionEnum = z.infer<typeof MovementDirectionEnum>
 
+/**
+ * Disjoint state of one balance against its material's min stock: `negative` (qty < 0),
+ * `out` (qty = 0), `low` (min stock set and 0 < qty < min stock), `ok` otherwise.
+ */
+export const StockStatusEnum = z.enum(['ok', 'low', 'out', 'negative'])
+export type StockStatusEnum = z.infer<typeof StockStatusEnum>
+
 // ─── Response: Balance ───
 
 export const StockBalanceDto = z.object({
@@ -40,6 +47,7 @@ export const StockBalanceDto = z.object({
 	costPrice: zp.str,
 	uomCode: zp.str,
 	minStock: zp.str.nullable(),
+	status: StockStatusEnum,
 })
 export type StockBalanceDto = z.infer<typeof StockBalanceDto>
 
@@ -75,8 +83,31 @@ export const StockBalanceFilterDto = z.object({
 	...zq.pagination.shape,
 	locationId: z.coerce.number().int().positive(),
 	materialId: z.coerce.number().int().positive().optional(),
+	status: StockStatusEnum.optional(),
 })
 export type StockBalanceFilterDto = z.infer<typeof StockBalanceFilterDto>
+
+// ─── Query / Response: Summary ───
+
+export const StockSummaryQueryDto = z.object({
+	locationId: z.coerce.number().int().positive(),
+})
+export type StockSummaryQueryDto = z.infer<typeof StockSummaryQueryDto>
+
+const statusCount = z.number().int()
+
+export const StockSummaryDto = z.object({
+	/** Sum of quantity x cost price over positive balances, 0 dp HALF_UP. */
+	stockValue: zp.str,
+	counts: z.object({
+		all: statusCount,
+		ok: statusCount,
+		low: statusCount,
+		out: statusCount,
+		negative: statusCount,
+	}),
+})
+export type StockSummaryDto = z.infer<typeof StockSummaryDto>
 
 // ─── Filter: Movement List ───
 

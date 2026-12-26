@@ -12,6 +12,8 @@ import {
 	StockMovementCursorFilterDto,
 	StockMovementDto,
 	StockMovementFilterDto,
+	StockSummaryDto,
+	StockSummaryQueryDto,
 } from './stock.contract.ts'
 import type { StockService } from './stock.service.ts'
 
@@ -46,6 +48,23 @@ export function createStockRoute(service: StockService) {
 				response: zRes.paginated(StockBalanceDto),
 				permission: 'stock.read',
 				detail: { summary: 'List stock balances (offset)' },
+			},
+		)
+		.get(
+			'/summary',
+			async ({ query }) => {
+				const result = await service.handleGetSummary(query)
+				return res.ok(result)
+			},
+			{
+				query: StockSummaryQueryDto,
+				response: zRes.ok(StockSummaryDto),
+				permission: 'stock.read',
+				detail: {
+					summary: 'Stock value and balance count per status at a location',
+					description:
+						'Status per balance: negative (qty < 0), out (qty = 0), low (min stock set and qty below it), ok otherwise. Stock value sums quantity x cost price over positive balances, rounded to 0 dp.',
+				},
 			},
 		)
 		.get(
