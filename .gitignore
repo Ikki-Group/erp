@@ -60,3 +60,6 @@ docs/draft
 
 # Local design exports (pen.dev copy, previews)
 /design/
+
+# Workflow worktrees
+/.worktrees/
