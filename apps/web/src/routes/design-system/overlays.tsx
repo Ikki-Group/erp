@@ -7,17 +7,16 @@ import { z } from 'zod'
 
 import { FormDialogFooter, useEntityForm } from '@/lib/form/index.ts'
 
+import { CommandMenu, useCommandShortcut } from '@/components/ikki'
+import type { CommandAction } from '@/components/ikki'
 import {
 	confirm,
 	ConfirmDialog,
 	confirmInput,
-	CommandPalette,
 	formDialog,
 	PageHeader,
 	PageSection,
-	useCommandPaletteShortcut,
 } from '@/components/shared'
-import type { CommandAction } from '@/components/shared'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -259,7 +258,7 @@ function OverlaysPage() {
 				title="Command Palette"
 				description="Global quick-action search — ⌘K / Ctrl+K opens it, type to filter, arrow keys + Enter to run an action. The app shell owns the action list (navigation, “New order”, etc.); this owns the search/filter/keyboard-nav UI."
 			>
-				<CommandPaletteDemo />
+				<CommandMenuDemo />
 			</PageSection>
 		</div>
 	)
@@ -342,10 +341,10 @@ function UnsavedChangesDemo() {
 	)
 }
 
-// -- Command Palette demo (⌘K / Ctrl+K, mock navigation + quick-create actions) --
-function CommandPaletteDemo() {
+// -- Command menu demo (⌘K / Ctrl+K, mock navigation + quick-create actions) --
+function CommandMenuDemo() {
 	const [open, setOpen] = useState(false)
-	useCommandPaletteShortcut(() => setOpen(true))
+	useCommandShortcut(() => setOpen(true))
 
 	const actions: CommandAction[] = [
 		{
@@ -394,7 +393,7 @@ function CommandPaletteDemo() {
 				</KbdGroup>
 			</Button>
 			<p className="text-xs text-muted-foreground">Or press ⌘K / Ctrl+K anywhere on this page.</p>
-			<CommandPalette open={open} onOpenChange={setOpen} actions={actions} />
+			<CommandMenu open={open} onOpenChange={setOpen} actions={actions} />
 		</div>
 	)
 }

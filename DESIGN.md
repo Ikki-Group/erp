@@ -12,7 +12,7 @@ Primary: 1474x986 desktop (back office). Secondary: 390x844 (phone or tablet). C
 
 **Foundation: shadcn base style (base-mira) with the zinc base color and the ReUI status tokens**
 
-Ikki ERP is a quiet, dense operations tool. Surfaces are neutral (zinc), one dark primary marks actions and focus, and status colors (success, warning, info, invert) come from the ReUI extended set. Depth is flat by construction: working surfaces (cards, panels) carry a hairline border and no shadow. Shadow appears only on things that float above the page: dialogs, menus, toasts.
+Ikki ERP is a quiet, dense operations tool. Surfaces are neutral (zinc), one emerald primary marks actions, the active nav item, focus and selection, and status colors (success, warning, info, invert) come from the ReUI extended set. Depth is flat by construction: working surfaces (cards, panels) carry a hairline border and no shadow. Shadow appears only on things that float above the page: dialogs, menus, toasts.
 
 **Source of tokens:** colors, radius and shadows come from the shadcn base style and the ReUI styling guide. Do not add project color or size tokens without a rule in this file.
 
@@ -23,7 +23,7 @@ Ikki ERP is a quiet, dense operations tool. Surfaces are neutral (zinc), one dar
 **Key Characteristics:**
 
 - Neutral zinc surfaces; white working surfaces on a light background, and the reverse in dark mode.
-- One primary (near-black in light mode, light grey in dark mode) for actions, selection and focus.
+- One emerald primary (`emerald-700` in light mode, `emerald-500` in dark mode) for primary actions, the active nav item, focus and selection.
 - Flat by default; shadow is reserved for floating overlays.
 - Shadcn type scale: `text-sm` for controls and table cells, `text-xs` for captions.
 - Document and reference identifiers render in monospace.
@@ -34,7 +34,7 @@ Built in OKLCH from the shadcn zinc base color (light and dark values in `styles
 
 ### Primary
 
-- **Primary** (`oklch(0.21 0.006 285.885)` light, `oklch(0.92 0.004 286.32)` dark): primary buttons, active states, focus ring. Used for the action, not for decoration.
+- **Primary** (`var(--color-emerald-700)` light with near-white foreground, `var(--color-emerald-500)` dark with `emerald-950` foreground): primary buttons, the active nav item, focus ring and selection. Light mode uses `emerald-700` because white on `emerald-600` is 3.8:1 and fails AA. `--ring` is `emerald-600` light and `emerald-500` dark. `--sidebar-primary`, `--sidebar-primary-foreground` and `--sidebar-ring` mirror these values. Used for the action, not for decoration.
 
 ### Neutral
 
@@ -51,7 +51,7 @@ Built in OKLCH from the shadcn zinc base color (light and dark values in `styles
 
 **The `-foreground` Rule.** `X-foreground` is the text/icon color for when the background IS a solid `X`. A soft 5–10%-opacity wash (badges, inline tips, alerts) uses the base color directly as text instead (`bg-destructive/10 text-destructive`), never `text-destructive-foreground` on a soft background.
 
-**The One-Primary Rule.** Primary marks action and selection. Status colors mark meaning, and are never used as decoration.
+**The One-Primary Rule.** The emerald primary is used only for primary actions, the active nav item, focus and selection. Status colors mark meaning, and are never used as decoration.
 
 ## Typography
 
@@ -78,6 +78,10 @@ Built in OKLCH from the shadcn zinc base color (light and dark values in `styles
 
 Controls use the shadcn size scale: buttons and inputs default to `h-8` (32px), with `h-6` (24px), `h-7` (28px) and `h-9` (36px) for the smaller and larger variants, and cards use a `--card-spacing` custom property (16px default, 12px in the `sm` card variant) that every card-adjacent part (header/content/footer) shares, so tightening a card's density is one variable change. Numeric table columns are right-aligned with `font-mono tabular-nums`; text columns stay left-aligned. The sidebar is a fixed 16rem (18rem on mobile, as an overlay sheet), collapsible to a 3rem icon rail. Dialogs cap at `sm` max-width (desktop) and go full-width minus a 2rem gutter below that — there is no wide/full-screen dialog variant in the current system.
 
+**Density modes:** the back office is compact: controls sit at `h-8` (32px) and tables use dense rows. POS is comfortable: the shell sets `data-density="comfortable"` on its `<main>` for `/pos/*`, and `styles.css` gives buttons, inputs, selects, comboboxes, toggles, tabs, number fields and menu items at least 44px (`2.75rem`) height, and icon buttons at least 44px width. The rule also reaches dialogs, sheets, drawers and popups that portal to `body` while a POS page is open. There is no per-user density setting.
+
+**Dark mode** follows the system theme by default. The theme toggle sits in the header, and the user menu keeps the Light, Dark and System choice.
+
 **Input-aware density:** compact sizes above apply to fine pointers. On `(pointer: coarse)`, shared buttons, input/select/combobox controls, numeric steppers, checkbox/radio/switch roots, and menu actions reserve at least 44px targets. Small visual indicators remain centered inside real layout space; invisible overlapping hit areas are not the density strategy. Toolbars wrap and tables scroll horizontally. Charts and their cards use shrinkable width boundaries rather than overflowing a narrow viewport.
 
 **Accessible fields:** adapters generate unique IDs and connect labels, descriptions, and errors to the actual control. Explicit IDs remain supported. Placeholder text uses full `muted-foreground`; it is supplementary guidance, never the label. Compound quantity/UOM controls bind distinct field instances and do not convert or replace a quantity when the unit changes.
@@ -100,7 +104,7 @@ Tailwind shadow utilities from the shadcn base style:
 
 ### Named Rules
 
-**The Shell-Backdrop Rule.** Only the sidebar carries a glow (`SidebarNav`: two blurred low-opacity circles as the first child of `<Sidebar>`, no `z-index`, so it paints above the panel fill and below the nav). The content area has no backdrop; blurred washes behind cards tinted the tables, added no information and slowed paint. Do not reintroduce one and do not add per-page glows. A page that wants an accent uses a flat card.
+**The Shell-Backdrop Rule.** No surface carries a glow or blurred backdrop, including the sidebar and the content area. Blurred washes behind cards tinted the tables, added no information and slowed paint. Do not add one, and do not add per-page glows. A page that wants an accent uses a flat card.
 
 **The Flat-By-Default Rule.** A card gets more visual presence from a stronger ring or border, never from adding a shadow. Shadow always means "temporarily on top," never "more important." An inline surface with both border and shadow is a double-edge violation — one edge treatment per surface.
 
@@ -158,9 +162,9 @@ Extensions beyond 30% should generally become solid fills instead (`bg-X text-X-
 
 ### Navigation (Sidebar)
 
-- **Style:** charcoal-green fill in light mode, warm-neutral (matching the page background, just darker) in dark mode — see Named Rules under Colors.
+- **Style:** the zinc `--sidebar` surface in both themes, collapsible to an icon rail with tooltips (`components/ikki/app-shell/app-sidebar.tsx`). The header holds the location switcher and search; the footer holds the user menu.
 - **Default / Hover:** `sidebar-foreground` text; hover fills `sidebar-accent`.
-- **Active:** `bg-sidebar-primary` + `font-medium` + `text-sidebar-primary-foreground` — the one-accent rule's "selected" case, visually distinct from hover's `sidebar-accent`. (Fixed in `components/ui/sidebar.tsx`'s `sidebarMenuButtonVariants` — it previously fell back to `sidebar-accent`, the same token as hover; `sidebar-primary` was defined but unused outside a decorative blur and a catalog swatch.)
+- **Active:** `bg-sidebar-primary` + `font-medium` + `text-sidebar-primary-foreground` (emerald), the One-Primary Rule's "selected" case, distinct from hover's `sidebar-accent`. It is applied through a `data-active:` className in the ikki wrapper (`app-sidebar.tsx`); `components/ui/sidebar.tsx` stays 1:1 with the registry.
 - **Active sub-item:** stays on the lighter `sidebar-accent` treatment, one tier below the top-level active state — a deliberate hierarchy, not an oversight.
 - **Mobile:** collapses into an off-canvas `Sheet` rather than an icon rail.
 

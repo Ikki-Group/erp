@@ -1,4 +1,4 @@
-import { Link, useLocation } from '@tanstack/react-router'
+import { useLocation } from '@tanstack/react-router'
 
 import {
 	ArmchairIcon,
@@ -13,7 +13,6 @@ import {
 	PackageIcon,
 	ReceiptTextIcon,
 	RulerIcon,
-	SearchIcon,
 	ShoppingCartIcon,
 	ShieldCheckIcon,
 	StoreIcon,
@@ -24,24 +23,8 @@ import {
 	type LucideIcon,
 } from 'lucide-react'
 
-import { Logo } from '@/components/brand'
-
-import { Kbd, KbdGroup } from '@/components/ui/kbd'
-import {
-	Sidebar,
-	SidebarContent,
-	SidebarGroup,
-	SidebarGroupContent,
-	SidebarGroupLabel,
-	SidebarHeader,
-	SidebarMenu,
-	SidebarMenuButton,
-	SidebarMenuItem,
-} from '@/components/ui/sidebar'
-
 import { useAuth } from '@/providers/auth-provider.tsx'
 import { useLocationContext } from '@/providers/location-provider.tsx'
-
 export type NavItem = {
 	title: string
 	icon: LucideIcon
@@ -147,7 +130,7 @@ const navGroups: readonly NavGroup[] = [
 
 /**
  * The sidebar's own navigation tree, filtered to what the signed-in user can
- * reach. Shared with the command palette so both stay consistent — one source
+ * reach. Shared with the command menu so both stay consistent — one source
  * of truth for "where can I go".
  */
 export function useVisibleNavGroups(): readonly NavGroup[] {
@@ -173,73 +156,20 @@ export function useVisibleNavGroups(): readonly NavGroup[] {
 		.filter((group) => group.items.length > 0)
 }
 
-export function SidebarNav({ onOpenCommand }: { onOpenCommand: () => void }) {
-	const location = useLocation()
-	const visibleGroups = useVisibleNavGroups()
+/** Dashboard (`/`) only matches exactly; other items also match nested detail routes. */
+export function isNavItemActive(pathname: string, href: string): boolean {
+	return href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`)
+}
 
-	return (
-		<Sidebar>
-			{/* Ambient glow — no-z-index technique (see docs/web/07-design-system.md, "Shell backdrop"); first child so it paints behind the nav items that follow. */}
-			<div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-				<div className="absolute -top-16 left-1/2 size-56 -translate-x-1/2 rounded-full bg-sidebar-primary/25 blur-3xl" />
-				<div className="absolute -bottom-24 -left-12 size-64 rounded-full bg-primary/15 blur-3xl" />
-			</div>
-			<SidebarHeader>
-				<div className="flex h-8 items-center gap-2 px-2">
-					<Logo showText={false} />
-					<span className="truncate text-sm font-semibold">Ikki ERP</span>
-				</div>
-				<SidebarMenu>
-					<SidebarMenuItem>
-						<SidebarMenuButton
-							onClick={onOpenCommand}
-							aria-keyshortcuts="Meta+K Control+K"
-							tooltip="Search (⌘K)"
-							className="h-10 bg-sidebar-accent/50 text-sm text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground md:h-8 md:text-xs"
-						>
-							<SearchIcon />
-							<span>Search…</span>
-							<KbdGroup className="ml-auto hidden group-data-[collapsible=icon]:hidden md:inline-flex">
-								<Kbd className="bg-sidebar-accent text-sidebar-foreground/70">⌘</Kbd>
-								<Kbd className="bg-sidebar-accent text-sidebar-foreground/70">K</Kbd>
-							</KbdGroup>
-						</SidebarMenuButton>
-					</SidebarMenuItem>
-				</SidebarMenu>
-			</SidebarHeader>
-			<SidebarContent>
-				{visibleGroups.map((group) => (
-					<SidebarGroup key={group.label}>
-						<SidebarGroupLabel>{group.label}</SidebarGroupLabel>
-						<SidebarGroupContent>
-							<SidebarMenu>
-								{group.items.map((item) => {
-									// Dashboard only matches exactly; other items also match nested detail routes.
-									const isActive =
-										item.href === '/'
-											? location.pathname === '/'
-											: location.pathname === item.href ||
-												location.pathname.startsWith(`${item.href}/`)
-
-									return (
-										<SidebarMenuItem key={item.title}>
-											<SidebarMenuButton
-												isActive={isActive}
-												size="default"
-												className="h-10 text-sm md:h-8 md:text-xs"
-												render={<Link to={item.href} />}
-											>
-												<item.icon />
-												<span>{item.title}</span>
-											</SidebarMenuButton>
-										</SidebarMenuItem>
-									)
-								})}
-							</SidebarMenu>
-						</SidebarGroupContent>
-					</SidebarGroup>
-				))}
-			</SidebarContent>
-		</Sidebar>
-	)
+/**
+ * The nav group and item for the current path, for the header breadcrumb.
+ * Searches the unfiltered tree so the breadcrumb does not depend on permissions.
+ */
+export function useActiveNav(): { group: NavGroup; item: NavItem } | undefined {
+	const pathname = useLocation({ select: (location) => location.pathname })
+	for (const group of navGroups) {
+		const item = group.items.find((candidate) => isNavItemActive(pathname, candidate.href))
+		if (item) return { group, item }
+	}
+	return undefined
 }

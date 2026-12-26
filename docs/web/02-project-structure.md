@@ -13,7 +13,7 @@ apps/web/src/
 │   ├── reui/          ReUI composites (data-grid, filters, stepper, timeline)
 │   ├── shared/        app-level building blocks (EntityListPage, EntityEditorPage, DataCard, EmptyState, confirm, …)
 │   ├── data-table/    cell renderers and table helpers
-│   ├── app-shell/     sidebar, header, location switcher
+│   ├── ikki/          project wrappers on registry parts (app-shell/, CommandMenu); PATCHES.md
 │   ├── charts/  brand/
 ├── config/            endpoint.ts (all API URLs), constant.ts (API_URL, IS_MOCK_API)
 ├── features/<module>/ business UI and API per module (see below)

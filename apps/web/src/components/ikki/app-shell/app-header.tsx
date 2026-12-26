@@ -1,0 +1,66 @@
+import { Link, useLocation } from '@tanstack/react-router'
+
+import { SearchIcon } from 'lucide-react'
+
+import { ThemeToggle } from '@/components/shared/theme-toggle'
+
+import {
+	Breadcrumb,
+	BreadcrumbItem,
+	BreadcrumbLink,
+	BreadcrumbList,
+	BreadcrumbPage,
+	BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb'
+import { Button } from '@/components/ui/button'
+import { Kbd, KbdGroup } from '@/components/ui/kbd'
+import { Separator } from '@/components/ui/separator'
+import { SidebarTrigger } from '@/components/ui/sidebar'
+
+import { useActiveNav } from './nav'
+
+export function AppHeader({ onOpenCommand }: { onOpenCommand: () => void }) {
+	const pathname = useLocation({ select: (location) => location.pathname })
+	const active = useActiveNav()
+
+	return (
+		<header className="sticky top-0 z-10 flex h-12 min-w-0 shrink-0 items-center gap-2 border-b bg-background px-3">
+			<SidebarTrigger className="-ml-1" />
+			<Separator orientation="vertical" className="mr-2 h-4" />
+			{active && (
+				<Breadcrumb className="min-w-0">
+					<BreadcrumbList>
+						<BreadcrumbItem className="hidden sm:inline-flex">{active.group.label}</BreadcrumbItem>
+						<BreadcrumbSeparator className="hidden sm:inline-flex" />
+						<BreadcrumbItem className="min-w-0">
+							{pathname === active.item.href ? (
+								<BreadcrumbPage className="truncate">{active.item.title}</BreadcrumbPage>
+							) : (
+								<BreadcrumbLink className="truncate" render={<Link to={active.item.href} />}>
+									{active.item.title}
+								</BreadcrumbLink>
+							)}
+						</BreadcrumbItem>
+					</BreadcrumbList>
+				</Breadcrumb>
+			)}
+			<div className="ml-auto flex items-center gap-2">
+				<Button
+					variant="outline"
+					size="sm"
+					className="hidden gap-1.5 md:inline-flex"
+					onClick={onOpenCommand}
+					aria-keyshortcuts="Meta+K Control+K"
+				>
+					<SearchIcon />
+					Search
+					<KbdGroup className="ml-1">
+						<Kbd>⌘</Kbd>
+						<Kbd>K</Kbd>
+					</KbdGroup>
+				</Button>
+				<ThemeToggle />
+			</div>
+		</header>
+	)
+}

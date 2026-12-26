@@ -121,7 +121,7 @@ The `_authenticated` layout route protects all child routes. It checks auth stat
 ```tsx
 import { createFileRoute, isRedirect, Outlet, redirect } from '@tanstack/react-router'
 
-import { AppShell } from '@/components/app-shell'
+import { AppShell } from '@/components/ikki'
 import { AppBootScreen } from '@/components/shared/app-boot-screen.tsx'
 import { authMeQuery } from '@/features/auth/api'
 

@@ -2,7 +2,7 @@ import { Outlet, createFileRoute, isRedirect, redirect, useLocation } from '@tan
 
 import { queryClient } from '@/lib/tanstack-query.ts'
 
-import { AppShell } from '@/components/app-shell'
+import { AppShell } from '@/components/ikki'
 import { AppBootScreen } from '@/components/shared/app-boot-screen.tsx'
 import { NotFound } from '@/components/shared/not-found'
 

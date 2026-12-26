@@ -27,7 +27,7 @@ The catalog sidebar searches component names and task keywords. Foundation secti
 
 ## Visual rules
 
-Direction, tokens, colour roles, the status `-foreground` rule, radius and elevation, typography tiers, dialog anatomy and the sidebar-only glow live in `DESIGN.md` at the repo root. They are not repeated here. This file covers the catalog, table and numeric conventions, and the shared stat/data cards.
+Direction, tokens, colour roles, the status `-foreground` rule, radius and elevation, typography tiers, dialog anatomy and the no-backdrop rule live in `DESIGN.md` at the repo root. They are not repeated here. This file covers the catalog, table and numeric conventions, and the shared stat/data cards.
 
 ## Numeric & table conventions (Inventory pilot)
 
@@ -77,7 +77,7 @@ The rule that matters: **anything that functions as a title — regardless of HT
 1. `/design-system` — walk the left nav, eyeball every page's tokens/components in both themes.
 2. `bun run typecheck` / `bun run lint` / `bun run test` (`apps/web`) — must stay clean.
 3. Spot-check one real page (not just the catalog) — e.g. `/inventory/stock`, `/master/materials/new` — since the catalog uses mock data and can hide truncation/overflow issues real data triggers.
-4. Tab through a form or the sidebar — confirm the focus ring is visible on both the dark sidebar and light surfaces.
+4. Tab through a form or the sidebar — confirm the focus ring is visible on both the sidebar and page surfaces.
 
 ## Design-system refinement
 
