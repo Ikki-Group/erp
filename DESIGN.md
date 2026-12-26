@@ -34,7 +34,7 @@ Built in OKLCH from the shadcn zinc base color (light and dark values in `styles
 
 ### Primary
 
-- **Primary** (`var(--color-emerald-700)` light with near-white foreground, `var(--color-emerald-500)` dark with `emerald-950` foreground): primary buttons, the active nav item, focus ring and selection. Light mode uses `emerald-700` because white on `emerald-600` is 3.8:1 and fails AA. `--ring` is `emerald-600` light and `emerald-500` dark. `--sidebar-primary`, `--sidebar-primary-foreground` and `--sidebar-ring` mirror these values. Used for the action, not for decoration.
+- **Primary** (`var(--color-emerald-700)` light with near-white foreground, `var(--color-emerald-500)` dark with `emerald-950` foreground): primary buttons, the active nav item, focus ring and selection. Light mode uses `emerald-700` because white on `emerald-600` is 3.8:1 and fails AA. `--ring` is `emerald-600` light and `emerald-500` dark. `--sidebar-primary`, `--sidebar-primary-foreground` and `--sidebar-ring` mirror these values. Dark `--sidebar-primary-foreground` is `emerald-950` (owner-approved addition to the accent tokens) because near-white on `emerald-500` fails AA. Used for the action, not for decoration.
 
 ### Neutral
 

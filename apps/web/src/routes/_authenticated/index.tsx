@@ -50,7 +50,7 @@ const ordersChartConfig: ChartConfig = {
 
 function DashboardPage() {
 	const [today] = useState(() => new Date())
-	const { user } = useAuth()
+	const { access, user } = useAuth()
 	const { activeLocation, isConsolidated, locations } = useLocationContext()
 	const locationId = activeLocation?.id
 	const scopeLabel = isConsolidated ? 'All locations' : (activeLocation?.name ?? 'All locations')
@@ -163,10 +163,17 @@ function DashboardPage() {
 
 	// Each section renders only for users who hold its permission. The queries
 	// above stay as they are; only rendering is gated.
-	const canStock = usePermissionCheck({ permission: 'stock.read' })
-	const canTransfer = usePermissionCheck({ permission: 'transfer.read' })
-	const canOpname = usePermissionCheck({ permission: 'opname.read' })
-	const canReceiving = usePermissionCheck({ permission: 'receiving.read' })
+	// The KPI tiles count across locations, so a permission held at any location
+	// shows them, including in All locations mode.
+	const atAnyLocation = (permission: string) =>
+		Object.values(access).some((permissions) => permissions.includes(permission))
+	const canStock = usePermissionCheck({ permission: 'stock.read' }) || atAnyLocation('stock.read')
+	const canTransfer =
+		usePermissionCheck({ permission: 'transfer.read' }) || atAnyLocation('transfer.read')
+	const canOpname =
+		usePermissionCheck({ permission: 'opname.read' }) || atAnyLocation('opname.read')
+	const canReceiving =
+		usePermissionCheck({ permission: 'receiving.read' }) || atAnyLocation('receiving.read')
 	const canAudit = usePermissionCheck({ permission: 'audit.read' })
 	const kpiCount = [canStock, canTransfer, canOpname, canReceiving, canReadOverview].filter(
 		Boolean,
@@ -271,7 +278,7 @@ function DashboardPage() {
 					{showOrdersChart && (
 						<DataCard
 							title="Orders today by location"
-							description="Order count per location for the current business day."
+							description="Order count for every location (all locations) for the current business day."
 							icon={<ShoppingCartIcon className="size-4" />}
 							className={showSideColumn ? 'lg:col-span-2' : 'lg:col-span-3'}
 						>

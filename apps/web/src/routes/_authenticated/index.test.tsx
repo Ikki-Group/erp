@@ -5,7 +5,10 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 
 import { Route } from './index'
-const mocks = vi.hoisted(() => ({ granted: new Set<string>() }))
+const mocks = vi.hoisted(() => ({
+	granted: new Set<string>(),
+	access: {} as Record<string, string[]>,
+}))
 vi.mock(import('@tanstack/react-router'), async (importOriginal) => ({
 	...(await importOriginal()),
 	createFileRoute: (() => (options: object) => ({ options })) as never,
@@ -18,7 +21,9 @@ vi.mock(import('@tanstack/react-query'), async (importOriginal) => ({
 vi.mock('@/components/shared/permission-gate.tsx', () => ({
 	usePermissionCheck: ({ permission }: { permission: string }) => mocks.granted.has(permission),
 }))
-vi.mock('@/providers/auth-provider.tsx', () => ({ useAuth: () => ({ user: { name: 'Ana' } }) }))
+vi.mock('@/providers/auth-provider.tsx', () => ({
+	useAuth: () => ({ access: mocks.access, user: { name: 'Ana' } }),
+}))
 vi.mock('@/providers/location-provider.tsx', () => ({
 	useLocationContext: () => ({ activeLocation: null, isConsolidated: true, locations: [] }),
 }))
@@ -34,8 +39,16 @@ it('renders only the KPI tiles the user holds the permission for', () => {
 	expect(screen.queryByText('Active stock counts')).toBeNull()
 	expect(screen.queryByText('Orders today')).toBeNull()
 })
+it('renders a tile for a permission held only at one location in All locations mode', () => {
+	mocks.granted = new Set()
+	mocks.access = { '3': ['transfer.read'] }
+	render(<DashboardPage />)
+	expect(screen.getByText('Stock transfers in transit')).toBeTruthy()
+	expect(screen.queryByText('Low stock')).toBeNull()
+})
 it('renders no KPI strip without any section permission', () => {
 	mocks.granted = new Set()
+	mocks.access = {}
 	render(<DashboardPage />)
 	expect(screen.queryByText('Low stock')).toBeNull()
 	expect(screen.queryByText('Draft goods receipts')).toBeNull()
