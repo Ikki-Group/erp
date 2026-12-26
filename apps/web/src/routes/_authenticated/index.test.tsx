@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
 	granted: new Set<string>(),
 	access: {} as Record<string, string[]>,
 	consolidated: true,
+	queries: [] as { queryKey?: unknown; enabled?: boolean }[],
 }))
 vi.mock(import('@tanstack/react-router'), async (importOriginal) => ({
 	...(await importOriginal()),
@@ -17,7 +18,10 @@ vi.mock(import('@tanstack/react-router'), async (importOriginal) => ({
 }))
 vi.mock(import('@tanstack/react-query'), async (importOriginal) => ({
 	...(await importOriginal()),
-	useQuery: (() => ({ data: undefined, isLoading: false })) as never,
+	useQuery: ((options: { queryKey?: unknown; enabled?: boolean }) => {
+		mocks.queries.push(options)
+		return { data: undefined, isLoading: false }
+	}) as never,
 }))
 vi.mock('@/components/shared/permission-gate.tsx', () => ({
 	usePermissionCheck: ({ permission }: { permission: string }) => mocks.granted.has(permission),
@@ -37,6 +41,7 @@ const DashboardPage = (Route as unknown as { options: { component: ComponentType
 afterEach(() => {
 	cleanup()
 	mocks.consolidated = true
+	mocks.queries = []
 })
 it('renders only the KPI tiles the user holds the permission for', () => {
 	mocks.granted = new Set(['stock.read', 'receiving.read'])
@@ -93,4 +98,16 @@ it('hides the sales tiles at a location without order.read there', () => {
 	expect(screen.getByText('Stock transfers in transit')).toBeTruthy()
 	expect(screen.queryByText('Orders today')).toBeNull()
 	expect(screen.queryByText('Sales, last 7 days')).toBeNull()
+})
+
+it('runs no inventory or audit query the user cannot read at the active location', () => {
+	mocks.consolidated = false
+	mocks.granted = new Set(['order.read'])
+	mocks.access = { '1': ['order.read'] }
+	render(<DashboardPage />)
+	const running = mocks.queries
+		.filter((q) => q.enabled !== false)
+		.map((q) => JSON.stringify(q.queryKey))
+	expect(running.length).toBeGreaterThan(0)
+	expect(running.filter((key) => /stock|transfer|opname|receiving|audit/u.test(key))).toEqual([])
 })

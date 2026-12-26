@@ -98,14 +98,21 @@ function DashboardPage() {
 	const salesToday = trends?.days.at(-1)
 	const salesYesterday = trends?.days.at(-2)
 
+	// Per-location queries run only with the permission at the active location (no 403s).
+	const hereStock = usePermissionCheck({ permission: 'stock.read' })
+	const hereTransfer = usePermissionCheck({ permission: 'transfer.read' })
+	const hereOpname = usePermissionCheck({ permission: 'opname.read' })
+	const hereReceiving = usePermissionCheck({ permission: 'receiving.read' })
+	const canAudit = usePermissionCheck({ permission: 'audit.read' })
+
 	// ─── Low stock (materials below their minimum at the active location) ───
 	// ponytail: reads only the first STOCK_SCAN_LIMIT balances and filters
 	// client-side; a location with more balances under-reports. Fine for a
 	// dashboard glance — a server-side "low stock" count endpoint is the upgrade
-	// path. The card labels the list "sebagian" when the cap is hit.
+	// path. The card marks the list as partial when the cap is hit.
 	const stockQuery = useQuery({
 		...stockBalanceList.queryOptions({ page: 1, limit: STOCK_SCAN_LIMIT, locationId: locationId! }),
-		enabled: locationId !== undefined,
+		enabled: locationId !== undefined && hereStock,
 		refetchInterval: REFETCH_INTERVAL_MS,
 		staleTime: STALE_TIME_MS,
 	})
@@ -122,7 +129,7 @@ function DashboardPage() {
 			locationId: locationId!,
 			status: 'in_transit',
 		}),
-		enabled: locationId !== undefined,
+		enabled: locationId !== undefined && hereTransfer,
 		refetchInterval: REFETCH_INTERVAL_MS,
 		staleTime: STALE_TIME_MS,
 	})
@@ -137,7 +144,7 @@ function DashboardPage() {
 			locationId: locationId!,
 			status: 'draft',
 		}),
-		enabled: locationId !== undefined,
+		enabled: locationId !== undefined && hereOpname,
 		refetchInterval: REFETCH_INTERVAL_MS,
 		staleTime: STALE_TIME_MS,
 	})
@@ -151,7 +158,7 @@ function DashboardPage() {
 			locationId: locationId!,
 			status: 'draft',
 		}),
-		enabled: locationId !== undefined,
+		enabled: locationId !== undefined && hereReceiving,
 		refetchInterval: REFETCH_INTERVAL_MS,
 		staleTime: STALE_TIME_MS,
 	})
@@ -161,6 +168,7 @@ function DashboardPage() {
 	// ─── Recent activity (audit log — works consolidated) ───
 	const activityQuery = useQuery({
 		...auditResource.list.queryOptions({ page: 1, limit: 6 }),
+		enabled: canAudit,
 		refetchInterval: REFETCH_INTERVAL_MS,
 		staleTime: STALE_TIME_MS,
 	})
@@ -181,20 +189,15 @@ function DashboardPage() {
 		: (draftReceivingCount ?? 0)
 
 	// Each section renders only for users who hold its permission. The queries
-	// above stay as they are; only rendering is gated.
+	// above run only with the permission at the active location; tiles are gated below.
 	// The KPI tiles count across locations, so a permission held at any location
 	// shows them, including in All locations mode.
-	const hereStock = usePermissionCheck({ permission: 'stock.read' })
-	const hereTransfer = usePermissionCheck({ permission: 'transfer.read' })
-	const hereOpname = usePermissionCheck({ permission: 'opname.read' })
-	const hereReceiving = usePermissionCheck({ permission: 'receiving.read' })
 	// Summary tiles count every location the user can read; the per-location
 	// detail cards query the active location, so they need permission there.
 	const canStock = hereStock || atAnyLocation('stock.read')
 	const canTransfer = hereTransfer || atAnyLocation('transfer.read')
 	const canOpname = hereOpname || atAnyLocation('opname.read')
 	const canReceiving = hereReceiving || atAnyLocation('receiving.read')
-	const canAudit = usePermissionCheck({ permission: 'audit.read' })
 	// The two sales tiles count as two.
 	const kpiCount = [canStock, canTransfer, canOpname, canReceiving, showSales, showSales].filter(
 		Boolean,
