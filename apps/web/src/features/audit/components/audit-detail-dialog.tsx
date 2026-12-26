@@ -2,18 +2,12 @@ import { useQuery } from '@tanstack/react-query'
 
 import { format } from 'date-fns'
 
+import { RecordSheet } from '@/components/ikki'
 import { DetailBoundary } from '@/components/shared/detail-boundary'
 import { InlineAlert } from '@/components/shared/inline-alert'
 import { usePermissionCheck } from '@/components/shared/permission-gate'
 
 import { Button } from '@/components/ui/button'
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-} from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
 
 import { auditResource } from '../api.ts'
@@ -69,52 +63,46 @@ export function AuditDetailDialog({ entryId, onClose }: AuditDetailDialogProps) 
 	})
 
 	return (
-		<Dialog open={enabled} onOpenChange={(open) => !open && onClose()}>
-			<DialogContent className="max-h-[calc(100dvh-2rem)] grid-rows-[auto_minmax(0,1fr)] gap-4 sm:max-w-lg">
-				<DialogHeader className="pr-12">
-					<DialogTitle>Audit details</DialogTitle>
-					<DialogDescription>
-						Recorded changes for this entry, including old and new values.
-					</DialogDescription>
-				</DialogHeader>
-
-				<div className="min-h-0 min-w-0 overflow-y-auto">
-					{enabled && (
-						<DetailBoundary
-							key={entryId}
-							query={detailQuery}
-							loading={DETAIL_LOADING}
-							error={renderDetailError}
-						>
-							{(response) => {
-								const entry = response.data
-								return (
-									<div className="min-w-0 space-y-4">
-										<dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-xs">
-											<dt className="text-muted-foreground">Time</dt>
-											<dd className="min-w-0 break-words">
-												{format(new Date(entry.timestamp), 'dd MMM yyyy, HH:mm:ss')}
-											</dd>
-											<dt className="text-muted-foreground">Actor</dt>
-											<dd className="min-w-0 break-words">{entry.userName}</dd>
-											<dt className="text-muted-foreground">Module / Entity</dt>
-											<dd className="min-w-0 break-words">
-												{entry.module} / {entry.entity} #{entry.entityId}
-											</dd>
-											<dt className="text-muted-foreground">Action</dt>
-											<dd className="min-w-0 break-words">{entry.action}</dd>
-										</dl>
-										<p className="break-words text-xs">{entry.summary}</p>
-										<JsonBlock label="Old values" value={entry.oldValues} />
-										<JsonBlock label="New values" value={entry.newValues} />
-										<JsonBlock label="Metadata" value={entry.metadata} />
-									</div>
-								)
-							}}
-						</DetailBoundary>
-					)}
-				</div>
-			</DialogContent>
-		</Dialog>
+		<RecordSheet
+			open={enabled}
+			onOpenChange={(open) => !open && onClose()}
+			title="Audit details"
+			description="Recorded changes for this entry, including old and new values."
+		>
+			{enabled && (
+				<DetailBoundary
+					key={entryId}
+					query={detailQuery}
+					loading={DETAIL_LOADING}
+					error={renderDetailError}
+				>
+					{(response) => {
+						const entry = response.data
+						return (
+							<div className="min-w-0 space-y-4">
+								<dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-xs">
+									<dt className="text-muted-foreground">Time</dt>
+									<dd className="min-w-0 break-words">
+										{format(new Date(entry.timestamp), 'dd MMM yyyy, HH:mm:ss')}
+									</dd>
+									<dt className="text-muted-foreground">Actor</dt>
+									<dd className="min-w-0 break-words">{entry.userName}</dd>
+									<dt className="text-muted-foreground">Module / Entity</dt>
+									<dd className="min-w-0 break-words">
+										{entry.module} / {entry.entity} #{entry.entityId}
+									</dd>
+									<dt className="text-muted-foreground">Action</dt>
+									<dd className="min-w-0 break-words">{entry.action}</dd>
+								</dl>
+								<p className="break-words text-xs">{entry.summary}</p>
+								<JsonBlock label="Old values" value={entry.oldValues} />
+								<JsonBlock label="New values" value={entry.newValues} />
+								<JsonBlock label="Metadata" value={entry.metadata} />
+							</div>
+						)
+					}}
+				</DetailBoundary>
+			)}
+		</RecordSheet>
 	)
 }

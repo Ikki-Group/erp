@@ -114,6 +114,37 @@ function FoundationsPage() {
 			</PageSection>
 
 			<PageSection
+				id="comfortable-density"
+				title="Comfortable density"
+				description="POS pages set data-density='comfortable' on the shell's main element: buttons, inputs, tabs and menu items grow to 44px for touch. The same controls below sit inside that attribute."
+			>
+				<div
+					data-density="comfortable"
+					className="flex flex-wrap items-center gap-3 rounded-lg border bg-card px-4 py-3"
+				>
+					<Button>Simpan</Button>
+					<Button variant="outline">Batal</Button>
+					<Input className="w-48" placeholder="Cari menu…" />
+				</div>
+			</PageSection>
+			<PageSection
+				id="primary"
+				title="Primary"
+				description="Emerald is the one accent: primary actions, focus rings and the active sidebar item. Light mode uses emerald-700 so white text passes AA; dark mode uses emerald-500 with emerald-950 text."
+			>
+				<div className="grid gap-3 sm:grid-cols-3">
+					<div className="flex min-h-20 items-end rounded-lg bg-primary p-3 text-primary-foreground">
+						<span className="text-sm font-medium">Primary</span>
+					</div>
+					<div className="flex min-h-20 items-end rounded-lg bg-sidebar-primary p-3 text-sidebar-primary-foreground">
+						<span className="text-sm font-medium">Sidebar primary</span>
+					</div>
+					<div className="flex min-h-20 items-end rounded-lg border bg-card p-3 ring-[3px] ring-ring/50">
+						<span className="text-sm font-medium">Focus ring</span>
+					</div>
+				</div>
+			</PageSection>
+			<PageSection
 				id="spacing"
 				title="Spacing"
 				description="4px base. Use 1, 2, 3, 4, 6, 8 and 12; avoid half steps (1.5, 2.5) in new code."

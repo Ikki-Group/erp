@@ -2,7 +2,15 @@ import { useState } from 'react'
 
 import { createFileRoute } from '@tanstack/react-router'
 
-import { BoxesIcon, LayoutDashboardIcon, SettingsIcon, StoreIcon, TruckIcon } from 'lucide-react'
+import {
+	BoxesIcon,
+	LayoutDashboardIcon,
+	PanelLeftIcon,
+	SearchIcon,
+	SettingsIcon,
+	StoreIcon,
+	TruckIcon,
+} from 'lucide-react'
 import { z } from 'zod'
 
 import { usePageTabs } from '@/hooks/use-page-tabs'
@@ -23,6 +31,7 @@ import {
 	BreadcrumbPage,
 	BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
+import { Kbd, KbdGroup } from '@/components/ui/kbd'
 import { Separator } from '@/components/ui/separator'
 import {
 	Sidebar,
@@ -81,13 +90,50 @@ function NavigationPage() {
 
 			<Separator />
 
+			{/* ─── APP HEADER ─── */}
+			<PageSection
+				title="App Header"
+				description="AppShell's header (components/ikki/app-shell): sidebar toggle, one breadcrumb of nav group and page, then the ⌘K search button and theme toggle. PageHeader never repeats the breadcrumb. The search button opens CommandMenu with every page the user may open; see Overlays for a working CommandMenu."
+			>
+				<AppHeaderDemo />
+			</PageSection>
+
+			<Separator />
+
 			{/* ─── SIDEBAR ─── */}
 			<PageSection
 				title="Sidebar"
-				description="The app shell's primary nav — charcoal-green surface, forest-green active state. Shown here as the real component without its viewport-pinned/mobile behavior, for a bounded preview — see that responsive pattern live in this catalog's own nav by resizing the window."
+				description="The app shell's primary nav — zinc surface, emerald active item. Shown here as the real component without its viewport-pinned/mobile behavior, for a bounded preview — see that responsive pattern live in this catalog's own nav by resizing the window."
 			>
 				<SidebarNavDemo />
 			</PageSection>
+		</div>
+	)
+}
+
+/** Static copy of AppHeader: the real one reads the router location and the signed-in user's nav. */
+function AppHeaderDemo() {
+	return (
+		<div className="flex h-12 max-w-3xl min-w-0 items-center gap-2 rounded-lg border bg-background px-3">
+			<PanelLeftIcon aria-hidden className="size-4 text-muted-foreground" />
+			<Separator orientation="vertical" className="mr-2 h-4" />
+			<Breadcrumb className="min-w-0">
+				<BreadcrumbList>
+					<BreadcrumbItem className="hidden sm:inline-flex">Inventory</BreadcrumbItem>
+					<BreadcrumbSeparator className="hidden sm:inline-flex" />
+					<BreadcrumbItem className="min-w-0">
+						<BreadcrumbPage className="truncate">Stock</BreadcrumbPage>
+					</BreadcrumbItem>
+				</BreadcrumbList>
+			</Breadcrumb>
+			<div className="ml-auto hidden items-center gap-1.5 text-xs text-muted-foreground md:flex">
+				<SearchIcon aria-hidden className="size-3.5" />
+				Search
+				<KbdGroup>
+					<Kbd>⌘</Kbd>
+					<Kbd>K</Kbd>
+				</KbdGroup>
+			</div>
 		</div>
 	)
 }

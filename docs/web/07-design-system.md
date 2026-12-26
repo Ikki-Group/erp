@@ -10,15 +10,15 @@ Live preview: **`/design-system`** — a multi-page catalog shell (its own left 
 
 | Route | Covers |
 | --- | --- |
-| `/design-system/foundations` | Type scale, control height, spacing, radius, elevation |
+| `/design-system/foundations` | Type scale, control height, comfortable density, primary, spacing, radius, elevation |
 | `/design-system` (index) | Component selection guide, ERP recipes, input-aware density, theme tokens, typography |
 | `/design-system/buttons` | Button variants/sizes, raw Badge, Loading Button, Action Menu, Dropdown Menu, Permission Gate |
 | `/design-system/forms` | Form-engine fields, raw Checkbox/Radio/Switch, Date Range Filter, Async Combobox, Currency Input, File Upload, Crud Form |
-| `/design-system/data-display` | Stat Cards, Icon Tiles, Card, Data Card, Detail List, Status Badges, Segmented Bar, Currency Display, Relative Time, Audit Trail, Avatar |
-| `/design-system/tables` | Data Table (incl. column visibility), Table Toolbar, Advanced Filters, Simple Table, Entity List Page (pattern) |
+| `/design-system/data-display` | KPI Tiles, Icon Tiles, Card, Data Card, Detail List, Settings Rows, Status Flow, Status Badges, Segmented Bar, Currency Display, Relative Time, Audit Trail, Avatar |
+| `/design-system/tables` | Resource Grid (status tabs, loading, no-results, error), Cell Templates, Compact layout (pinned columns), Empty states, Table Toolbar, Advanced Filters, Simple Table, Entity List Page (pattern) |
 | `/design-system/feedback` | Inline Alerts, Inline Tip, Toast, Empty State, Page Error, Page Skeleton |
-| `/design-system/overlays` | Confirm Dialog, Confirm/Confirm Input (react-call), Form Dialog, Unsaved Changes Dialog, Tooltip, Popover, Command Palette |
-| `/design-system/navigation` | Page Tabs, Breadcrumb |
+| `/design-system/overlays` | Confirm Dialog, Confirm/Confirm Input (react-call), Form Dialog, Unsaved Changes Dialog, Tooltip, Popover, Record Sheet, Command Palette (`CommandMenu`) |
+| `/design-system/navigation` | Page Tabs, Breadcrumb, App Header, Sidebar |
 | `/design-system/charts` | Area/Line/Bar/stacked charts, Chart Switch |
 
 To add a page: create `routes/design-system/<name>.tsx` (own `PageHeader` + one or more `PageSection`s) and add one entry to the `NAV_GROUPS` array in `routes/design-system/route.tsx` — the shell itself never needs another change. Keep each page's mock data colocated in that file; don't thread shared mock data through the shell.
@@ -27,7 +27,7 @@ The catalog sidebar searches component names and task keywords. Foundation secti
 
 ## Visual rules
 
-Direction, tokens, colour roles, the status `-foreground` rule, radius and elevation, typography tiers, dialog anatomy and the no-backdrop rule live in `DESIGN.md` at the repo root. They are not repeated here. This file covers the catalog, table and numeric conventions, and the shared stat/data cards.
+Direction, tokens, colour roles, the status `-foreground` rule, radius and elevation, typography tiers, dialog anatomy and the no-backdrop rule live in `DESIGN.md` at the repo root. They are not repeated here. This file covers the catalog, table and numeric conventions, and the KPI tiles and data cards.
 
 ## Numeric & table conventions (Inventory pilot)
 
@@ -44,7 +44,7 @@ Reference implementation: `src/features/inventory/components/stock-table.tsx` an
 Every query-backed table needs all three branches; a table that silently shows nothing on a failed fetch is a bug, not an edge case.
 
 - **Resource lists** — pass the `useResourceList` model to `EntityListPage list={list}`. It derives initial loading/error, background refresh/error, record-empty, and filtered-empty states. Header and toolbar remain available; refresh failures retain loaded rows. Supply `createAction` once for the header and initial empty prompt.
-- **Standalone tables** — pass loading to `DataTable`; check error before empty and provide retry. Keep prior rows during background refresh when appropriate.
+- **Standalone tables** — pass loading to `ResourceGrid`; check error before empty and provide retry. Keep prior rows during background refresh when appropriate.
 - **Detail/edit pages** — `DetailBoundary` retains loaded children through a failed refresh, preserving editor state. `EntityEditorPage` owns form context, inline submit errors, and the dirty-navigation guard. See `06-ui-patterns.md` for lifecycle and field lookup contracts.
 
 ## Typography
@@ -62,15 +62,15 @@ Five deliberate text tiers covering structural headings down to field labels, ap
 
 The rule that matters: **anything that functions as a title — regardless of HTML tag — is `font-semibold tracking-tight`,** never `font-medium`. `font-medium` is reserved for labels, legends, and emphasized body/data text (e.g. `DetailList`'s value column), which are a different tier and shouldn't be confused with a title by matching its weight. Before adding a new ad-hoc section heading in a feature file, check whether `PageSection` already fits instead of hand-rolling another `<h2 className="...">`.
 
-## Stat cards
+## KPI tiles
 
-`StatCard` (`components/shared/stat-card.tsx`) takes three optional props beyond `title`/`value`/`icon`/`trend`/`description`:
+`KpiTile` (`components/ikki/kpi-strip.tsx`, inside a `KpiStrip`) takes three optional props beyond `label`/`value`/`icon`/`description`:
 
-- `tone`: `'default' | 'success' | 'warning' | 'info' | 'destructive'` — tints the icon tile to match the metric's meaning. Pick it from what the metric *means*, not from a hardcoded `text-*` class on the icon — the icon alone does nothing without it (`IconTile`'s `soft` variant takes its color from the tile, not the glyph). The dashboard's "Stok Menipis" card is the reference: `tone={lowStockItems.length > 0 ? 'warning' : 'default'}`.
-- `isLoading`: shows skeleton bars in place of value/trend/description. Prefer this over embedding a loading sentinel (`'…'`) in the `value` string.
-- `onClick`: makes the whole card a keyboard-operable button (`role="button"`, `tabIndex`, Enter/Space, focus-visible ring) — the same accessibility pattern already used for clickable table rows (`reui/data-grid`). Use it to link a metric to its detail list; don't wrap `StatCard` in a second interactive element.
+- `tone`: `'default' | 'success' | 'warning' | 'info' | 'destructive'` — tints the icon tile to match the metric's meaning. Pick it from what the metric *means*, not from a hardcoded `text-*` class on the icon — the icon alone does nothing without it (`IconTile`'s `soft` variant takes its color from the tile, not the glyph). The dashboard's "Low stock" tile is the reference: `tone={lowStockItems.length > 0 ? 'warning' : 'default'}`.
+- `isLoading`: shows skeleton bars in place of value/description. Prefer this over embedding a loading sentinel (`'…'`) in the `value` string.
+- `onClick`: makes the whole tile a keyboard-operable button (`role="button"`, `tabIndex`, Enter/Space, focus-visible ring) — the same accessibility pattern already used for clickable table rows (`reui/data-grid`). Use it to link a metric to its detail list; don't wrap `KpiTile` in a second interactive element.
 
-`DataCard` (`components/shared/data-card.tsx`) shares the same `tone` type and `TONE_CLASS` tint via its own optional `icon`/`tone` pair, so a page's stat tiles and content cards read as one family instead of two unrelated styles.
+`DataCard` (`components/shared/data-card.tsx`) shares the same `KpiTone` type and `KPI_TONE_CLASS` tint via its own optional `icon`/`tone` pair, so a page's stat tiles and content cards read as one family instead of two unrelated styles.
 
 ## Verifying a change
 

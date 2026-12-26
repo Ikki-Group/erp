@@ -4,11 +4,10 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { ArrowLeftIcon, MapPinIcon, PencilIcon, PlusIcon, TrashIcon } from 'lucide-react'
 
 import { useResourceList } from '@/components/data-table'
-import { ResourceGrid } from '@/components/ikki'
+import { ResourceGrid, SettingsGroup, SettingsRow } from '@/components/ikki'
 import {
 	AuditInfo,
 	DetailBoundary,
-	DetailList,
 	DetailPage,
 	DetailSection,
 	StatusBadge,
@@ -137,19 +136,14 @@ function LocationDetail({ location }: { location: LocationDto }) {
 			}
 		>
 			<DetailSection title="Location details">
-				<DetailList
-					items={[
-						{
-							label: 'Type',
-							value:
-								LOCATION_TYPE_OPTIONS.find((option) => option.value === location.type)?.label ??
-								location.type,
-						},
-						{ label: 'Address', value: location.address || '-' },
-						{ label: 'Phone', value: location.phone || '-' },
-					]}
-					columns={2}
-				/>
+				<SettingsGroup>
+					<SettingsRow label="Type">
+						{LOCATION_TYPE_OPTIONS.find((option) => option.value === location.type)?.label ??
+							location.type}
+					</SettingsRow>
+					<SettingsRow label="Address">{location.address || '-'}</SettingsRow>
+					<SettingsRow label="Phone">{location.phone || '-'}</SettingsRow>
+				</SettingsGroup>
 				<AuditInfo
 					createdAt={location.createdAt}
 					createdBy={location.createdBy}

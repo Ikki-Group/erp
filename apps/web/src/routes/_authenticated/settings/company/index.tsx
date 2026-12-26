@@ -6,8 +6,8 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { cn } from 'cn'
 import { Building2Icon, PencilIcon, ShieldIcon, UserCheckIcon, UserXIcon } from 'lucide-react'
 
-import { KpiStrip, KpiTile } from '@/components/ikki'
-import { DetailBoundary, DetailList, DetailPage, DetailSection } from '@/components/shared'
+import { KpiStrip, KpiTile, SettingsGroup, SettingsRow } from '@/components/ikki'
+import { DetailBoundary, DetailPage, DetailSection } from '@/components/shared'
 import { CurrencyDisplay } from '@/components/shared/currency-display'
 import { PageError } from '@/components/shared/page-error'
 import { usePermissionCheck } from '@/components/shared/permission-gate'
@@ -76,35 +76,20 @@ function EditButton() {
 }
 
 function ProfileDetails({ settings }: { settings: CompanySettingsDto }) {
+	const empty = <span className="text-muted-foreground">—</span>
 	return (
-		<DetailList
-			columns={3}
-			items={[
-				{ label: 'Name', value: <span className="font-medium">{settings.name}</span> },
-				{
-					label: 'Address',
-					value: settings.address || <span className="text-muted-foreground">—</span>,
-				},
-				{
-					label: 'Phone',
-					value: settings.phone || <span className="text-muted-foreground">—</span>,
-				},
-				{
-					label: 'Email',
-					value: settings.email || <span className="text-muted-foreground">—</span>,
-				},
-				{
-					label: 'Tax ID',
-					value: settings.taxId || <span className="text-muted-foreground">—</span>,
-				},
-				{ label: 'Tax rate', value: `${settings.taxRate}%` },
-				{ label: 'Currency', value: `${settings.currencyCode} (${settings.currencySymbol})` },
-				{
-					label: 'Receipt footer',
-					value: settings.receiptFooter || <span className="text-muted-foreground">—</span>,
-				},
-			]}
-		/>
+		<SettingsGroup>
+			<SettingsRow label="Name">
+				<span className="font-medium">{settings.name}</span>
+			</SettingsRow>
+			<SettingsRow label="Address">{settings.address || empty}</SettingsRow>
+			<SettingsRow label="Phone">{settings.phone || empty}</SettingsRow>
+			<SettingsRow label="Email">{settings.email || empty}</SettingsRow>
+			<SettingsRow label="Tax ID">{settings.taxId || empty}</SettingsRow>
+			<SettingsRow label="Tax rate">{`${settings.taxRate}%`}</SettingsRow>
+			<SettingsRow label="Currency">{`${settings.currencyCode} (${settings.currencySymbol})`}</SettingsRow>
+			<SettingsRow label="Receipt footer">{settings.receiptFooter || empty}</SettingsRow>
+		</SettingsGroup>
 	)
 }
 

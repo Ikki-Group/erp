@@ -16,7 +16,7 @@ export const Route = createFileRoute('/_authenticated/demo')({
 	component: DemoPage,
 })
 
-// -- Mock data for the DataTable demo --
+// -- Mock data for the ResourceGrid demo --
 interface MockItem {
 	id: number
 	code: string
@@ -81,9 +81,9 @@ function DemoPage() {
 
 			<Separator />
 
-			{/* DataTable */}
+			{/* ResourceGrid */}
 			<section>
-				<SectionTitle>DataTable</SectionTitle>
+				<SectionTitle>ResourceGrid</SectionTitle>
 				<ResourceGrid table={table} recordCount={mockData.length} />
 			</section>
 

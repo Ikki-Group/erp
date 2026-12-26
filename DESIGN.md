@@ -90,7 +90,7 @@ Controls use the shadcn size scale: buttons and inputs default to `h-8` (32px), 
 
 ## Elevation & Depth
 
-Flat by default. Inline, in-flow surfaces (`Card`, `StatCard`, `DataCard`) carry exactly one edge treatment — the registry card's `ring-1 ring-foreground/10` — and no shadow, because stacking a shadow on a ringed surface reads as a muddy double edge. Shadow is spent only on things that actually float above page content: dialogs, sheets, popovers, dropdowns, menus, comboboxes, hover cards, and toasts. Every one of those pairs its shadow with a 1px `ring-foreground/10` — the shadow carries the lift, the ring carries the crisp edge the shadow alone would blur.
+Flat by default. Inline, in-flow surfaces (`Card`, `KpiTile`, `DataCard`, the `ResourceGrid` frame) carry exactly one edge treatment — the registry card's `ring-1 ring-foreground/10` — and no shadow, because stacking a shadow on a ringed surface reads as a muddy double edge. Shadow is spent only on things that actually float above page content: dialogs, sheets, popovers, dropdowns, menus, comboboxes, hover cards, and toasts. Every one of those pairs its shadow with a 1px `ring-foreground/10` — the shadow carries the lift, the ring carries the crisp edge the shadow alone would blur.
 
 ### Shadow Vocabulary
 
@@ -191,7 +191,7 @@ Three horizontal bands rather than one undifferentiated padded box: a `bg-muted/
 
 - **Don't** raise the base radius for a "softer" feel — the brief is a precise, understated operations tool, not a rounded consumer app.
 - **Don't** use `rounded-2xl`, `rounded-3xl`, or `rounded-4xl` — these are explicitly forbidden; stay within the four-step scale or use `rounded-full` for true pills.
-- **Don't** stack a shadow on top of a ring or border for inline surfaces (`Card`, `StatCard`, `DataCard`) — one edge treatment per surface; reach for a stronger ring or border before a shadow.
+- **Don't** stack a shadow on top of a ring or border for inline surfaces (`Card`, `KpiTile`, `DataCard`, `ResourceGrid`) — one edge treatment per surface; reach for a stronger ring or border before a shadow.
 - **Don't** use `font-medium` on anything meant to read as a title — that weight is reserved for labels, legends, and emphasized data, a different tier.
 - **Don't** reach for `font-bold` (700+) anywhere — the system caps at `font-semibold` (600). Precision reads through tracking and size steps, not heavier weight; this product has never used a bolder weight and should stay that way.
 - **Don't** add a glow or backdrop to a page or the content area; see the Shell-Backdrop Rule.
@@ -202,16 +202,18 @@ Three horizontal bands rather than one undifferentiated padded box: a `bg-muted/
 
 Every authenticated page is one of these. Do not hand-build a page header, a location gate, a stat row or a form card.
 
-| Page             | Template (`components/shared`)     | Notes                                                                         |
-| ---------------- | ---------------------------------- | ----------------------------------------------------------------------------- |
-| List             | `EntityListPage`                   | `embedded` inside a tab panel (title becomes `h2`).                           |
-| Create / edit    | `EntityEditorPage` + `FormSection` | `aside={<FormAside />}` for guidance on `lg+`; never put required info there. |
-| Detail           | `DetailPage` + `DetailSection`     |                                                                               |
-| Wizard           | `WizardPage`                       | Receiving, transfers.                                                         |
-| Needs a location | `LocationRequiredPage`             | Offers one-click location buttons.                                            |
-| Anything else    | `PageShell`                        | One `h1` per page.                                                            |
-| Stat row         | `StatGrid` + `StatCard`            | Two per row on phones, four on desktop.                                       |
-| Card with header | `DataCard`                         | Same family as `FormSection`.                                                 |
+| Page             | Template (`components/shared`, `components/ikki`) | Notes                                                                                  |
+| ---------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| List             | `EntityListPage`                                  | Built on `ResourceGrid`; optional status `tabs`. `embedded` inside a tab panel (`h2`). |
+| Create / edit    | `EntityEditorPage` + `FormSection`                | `aside={<FormAside />}` for guidance on `lg+`; never put required info there.          |
+| Detail           | `DetailPage` + `DetailSection`                    |                                                                                        |
+| Detail in place  | `RecordSheet` (+ `StatusFlow`)                    | Right sheet over its list, same `?id=` URL. Receiving, transfers, stock count, audit.  |
+| Settings detail  | `SettingsGroup` + `SettingsRow`                   | Company, location and user detail. Label beside value; stacked on phones.              |
+| Wizard           | `WizardPage`                                      | Receiving, transfers.                                                                  |
+| Needs a location | `LocationRequiredPage`                            | Offers one-click location buttons.                                                     |
+| Anything else    | `PageShell`                                       | One `h1` per page.                                                                     |
+| Stat row         | `KpiStrip` + `KpiTile`                            | Two per row on phones, four (or five) on desktop.                                      |
+| Card with header | `DataCard`                                        | Same family as `FormSection`.                                                          |
 
 Forms follow `docs/web/08-form-design.md`. Submit is never disabled for invalid input, only while a request is in flight. Mark optional fields with "(opsional)" in the label, not the placeholder.
 

@@ -14,7 +14,7 @@ import {
 	useResourceList,
 	type ListSearch,
 } from '@/components/data-table'
-import { PageHeader, ResourceGrid } from '@/components/ikki'
+import { EmptyState, PageHeader, ResourceGrid } from '@/components/ikki'
 import { createFilter, Filters } from '@/components/reui/filters'
 import type { Filter } from '@/components/reui/filters'
 import { PageSection, TableToolbar } from '@/components/shared'
@@ -218,10 +218,10 @@ function TablesPage() {
 		<div className="space-y-10">
 			<PageHeader
 				title="Tables"
-				description="The standard list-page pattern: a data table, its toolbar, and the two toolbar flavors."
+				description="The standard list-page pattern: a resource grid, its toolbar, and the two toolbar flavors."
 			/>
 
-			<DataTableSection />
+			<ResourceGridSection />
 
 			<Separator />
 
@@ -298,10 +298,32 @@ function TablesPage() {
 
 			<Separator />
 
+			{/* ─── EMPTY STATES ─── */}
+			<PageSection
+				title="Empty states"
+				description="EmptyState preset first-run when nothing is recorded yet (offer the create action); no-results when search or filters match nothing (ResourceGrid renders this from emptyMessage)."
+			>
+				<div className="grid gap-4 md:grid-cols-2">
+					<div className="rounded-lg border bg-card">
+						<EmptyState
+							preset="first-run"
+							title="No materials yet"
+							description="Add the first material to start tracking stock."
+							action={<Button size="sm">Add material</Button>}
+						/>
+					</div>
+					<div className="rounded-lg border bg-card">
+						<EmptyState preset="no-results" title="No materials match your filters." />
+					</div>
+				</div>
+			</PageSection>
+
+			<Separator />
+
 			{/* ─── TABLE TOOLBAR ─── */}
 			<PageSection
 				title="Table Toolbar"
-				description="Search + filter dropdown(s), a searchable multi-select combobox, a date-range filter with preset templates, and active-filter chips with clear-all. The single toolbar pattern for every list page — see Data Table above for it wired to a real table."
+				description="Search + filter dropdown(s), a searchable multi-select combobox, a date-range filter with preset templates, and active-filter chips with clear-all. The single toolbar pattern for every list page — see Resource Grid above for it wired to a real table."
 			>
 				<TableToolbarDemo />
 			</PageSection>
@@ -322,7 +344,7 @@ function TablesPage() {
 			<PageSection
 				id="simple-table"
 				title="Simple Table"
-				description="Plain HTML table primitives (Table/TableHeader/TableRow/TableCell) — for small static or editable-row tables that don't need DataTable's sorting/filtering/pagination (e.g. the entry grid for a stock count). Reach for DataTable above for anything query-backed."
+				description="Plain HTML table primitives (Table/TableHeader/TableRow/TableCell) — for small static or editable-row tables that don't need ResourceGrid's sorting/filtering/pagination (e.g. the entry grid for a stock count). Reach for ResourceGrid above for anything query-backed."
 			>
 				<SimpleTableDemo />
 			</PageSection>
@@ -340,17 +362,28 @@ function TablesPage() {
 	)
 }
 
-type DataTableDemoState = 'loaded' | 'loading' | 'empty' | 'error'
+type GridDemoState = 'loaded' | 'loading' | 'empty' | 'error'
 
-function DataTableSection() {
+const STATUS_TABS = [
+	{ value: 'all', label: 'All' },
+	{ value: 'active', label: 'Active' },
+	{ value: 'low', label: 'Low stock' },
+] as const
+
+function ResourceGridSection() {
 	const [category, setCategory] = useState<string | undefined>(undefined)
-	const [state, setState] = useState<DataTableDemoState>('loaded')
+	const [status, setStatus] = useState('all')
+	const [state, setState] = useState<GridDemoState>('loaded')
 	const data = useMemo(
 		() =>
 			state === 'empty'
 				? []
-				: mockMaterials.filter((material) => !category || material.category === category),
-		[category, state],
+				: mockMaterials.filter(
+						(material) =>
+							(!category || material.category === category) &&
+							(status === 'all' || material.status === status),
+					),
+		[category, state, status],
 	)
 	const { table, globalFilter, setGlobalFilter, recordCount } = useClientTable({
 		data,
@@ -361,8 +394,8 @@ function DataTableSection() {
 	return (
 		<PageSection
 			id="data-table"
-			title="Data Table"
-			description="Table with global search, client-side pagination, column visibility, and the standard toolbar (search + filter + chips). Use the buttons below to preview the skeleton, empty-record, and error states."
+			title="Resource Grid"
+			description="Status tabs, then the standard toolbar (search + filter + chips), compact rows with the first column pinned, and pagination. Use the buttons below to preview the skeleton, the no-results empty state, and the error state."
 		>
 			<div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Table preview state">
 				{(['loaded', 'loading', 'empty', 'error'] as const).map((s) => (
@@ -386,6 +419,15 @@ function DataTableSection() {
 				errorMessage="We couldn't load materials. Check your connection and try again."
 				onRetry={() => setState('loaded')}
 				emptyMessage="No materials match your filters."
+				tabs={{
+					value: status,
+					onValueChange: (value) => {
+						setStatus(value)
+						table.setPageIndex(0)
+					},
+					items: STATUS_TABS,
+					label: 'Material status',
+				}}
 				toolbar={
 					<TableToolbar
 						searchValue={globalFilter}

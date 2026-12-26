@@ -40,7 +40,7 @@ State contract:
 - `record-empty`: feature-specific initial empty state and create action.
 - `filtered-empty`: no matching results, with filters still available.
 
-Queries feeding an inline-state module use `throwOnError: false`; otherwise global network-error throwing bypasses the module and can unmount work. HTTP authorization still belongs to the backend. `useServerTable` remains the lower-level choice for specialized views using `DataTable` directly; `useClientTable` serves small in-memory datasets.
+Queries feeding an inline-state module use `throwOnError: false`; otherwise global network-error throwing bypasses the module and can unmount work. HTTP authorization still belongs to the backend. `useServerTable` remains the lower-level choice for specialized views using `ResourceGrid` directly; `useClientTable` serves small in-memory datasets.
 
 ## Typed columns
 
@@ -245,9 +245,9 @@ Completion requires saved, reviewed counts and no unsaved edits. A refreshed ser
 
 ## Audit Log
 
-Audit Log uses `useResourceList`/`EntityListPage` for the read-only list and `DetailBoundary` inside its detail dialog. Initial errors offer retry rather than an empty list; failed refreshes retain loaded rows and detail. Record-empty and filtered-empty states remain distinct. The route and dialog require `audit.read`; revoking access removes the surface and disables queries, including deep-linked detail.
+Audit Log uses `useResourceList`/`EntityListPage` for the read-only list and `DetailBoundary` inside its detail `RecordSheet`. Initial errors offer retry rather than an empty list; failed refreshes retain loaded rows and detail. Record-empty and filtered-empty states remain distinct. The route and sheet require `audit.read`; revoking access removes the surface and disables queries, including deep-linked detail.
 
-`auditSearchSchema` owns URL-backed text/module/action filters, ISO dates, pagination and selected `id`. Closing the dialog removes only `id`; reloading or browser navigation restores selection and filters. The list projection excludes the selected ID. Server ordering is fixed by timestamp/ID descending, so columns do not offer unsupported sorting. Audit is not location-filtered by the server: the header location does not change its query scope. Existing module/action filter options are unchanged, and unknown verbs still render neutrally.
+`auditSearchSchema` owns URL-backed text/module/action filters, ISO dates, pagination and selected `id`. Closing the sheet removes only `id`; reloading or browser navigation restores selection and filters. The list projection excludes the selected ID. Server ordering is fixed by timestamp/ID descending, so columns do not offer unsupported sorting. Audit is not location-filtered by the server: the header location does not change its query scope. Existing module/action filter options are unchanged, and unknown verbs still render neutrally.
 
 Rows use shared ERP cells and expose both row activation and a keyboard-accessible Detail action. The dialog preserves second-resolution timestamps and raw old/new/metadata JSON, including zero/false values. Its body scrolls within the viewport; labelled, focusable JSON regions contain long lines without page overflow. Switching entries uses separate detail query identities, never the previous entry as placeholder content.
 
@@ -255,4 +255,4 @@ Rows use shared ERP cells and expose both row activation and a keyboard-accessib
 
 The catalog's Tables page demonstrates resource-list states. Real reference views include Materials/Suppliers/UOM/Locations/Users/custom-Roles/Recipes/Menu-Items/Payment-Methods editors and lists, Company Settings, system-role details, UOM conversions, and receiving/transfer wizards. Tests cover state precedence, URL filters, selected-record resolution, pending search, stable line identity, record-owned location scope, editor retention, on-page saved baselines, cache invalidation, IAM partial-save reconciliation, permission immutability, and action retries. Exercise actual workflows when changing shared modules; a catalog specimen alone is insufficient.
 
-All existing `EntityListPage` callers use the list-model contract; there is no legacy flag interface. Other specialized `DataTable`/`useServerTable` views intentionally remain lower-level. Entity editor lifecycle adoption covers Materials, Suppliers, UOM, Locations, Users, custom Roles, Recipes, Company Settings, Menu Items, Payment Methods, Menu Categories, Modifier Groups, and Stock Count; other forms retain their established `useEntityForm` integration.
+All existing `EntityListPage` callers use the list-model contract; there is no legacy flag interface. Other specialized `ResourceGrid`/`useServerTable` views intentionally remain lower-level. Entity editor lifecycle adoption covers Materials, Suppliers, UOM, Locations, Users, custom Roles, Recipes, Company Settings, Menu Items, Payment Methods, Menu Categories, Modifier Groups, and Stock Count; other forms retain their established `useEntityForm` integration.

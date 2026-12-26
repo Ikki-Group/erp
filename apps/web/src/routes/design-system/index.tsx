@@ -47,8 +47,20 @@ function OverviewPage() {
 						{
 							task: 'Find and compare records',
 							to: '/design-system/tables',
-							label: 'DataTable + TableToolbar',
+							label: 'ResourceGrid + TableToolbar',
 							note: 'Search, filters, sorting, and pagination. Use a simple table for a small editable set.',
+						},
+						{
+							task: 'Open a record without leaving the list',
+							to: '/design-system/overlays',
+							label: 'RecordSheet + StatusFlow',
+							note: 'A right sheet with status, actions, tabs and a footer. StatusFlow shows where the document is in its lifecycle.',
+						},
+						{
+							task: 'Summarize a page with metrics',
+							to: '/design-system/data-display',
+							label: 'KpiStrip + KpiTile',
+							note: 'Four or five tiles above the content. Make a tile clickable only when it opens the matching list.',
 						},
 						{
 							task: 'Enter quantities and amounts',
@@ -97,7 +109,7 @@ function OverviewPage() {
 					{[
 						{
 							title: 'Entity list',
-							body: 'PageHeader → TableToolbar → DataTable. Keep search and filters available during loading or failure. Show record-empty, filtered-empty, loading, and retry states separately.',
+							body: 'PageHeader → status tabs → TableToolbar → ResourceGrid. Keep search and filters available during loading or failure. Show record-empty, filtered-empty, loading, and retry states separately.',
 							to: '/design-system/tables',
 							hash: 'data-table',
 							link: 'Try the complete list example',
@@ -200,9 +212,8 @@ function OverviewPage() {
 
 					<div>
 						<p className="mb-2 text-xs font-medium text-muted-foreground">
-							Sidebar — deep charcoal-green in light mode; switches to warm-neutral (matching the
-							page background) in dark mode so the two surfaces don&apos;t clash. Toggle the theme
-							above to compare.
+							Sidebar — zinc surface in both themes; Sidebar Primary is the emerald active item.
+							Toggle the theme above to compare.
 						</p>
 						<div className="grid gap-3 rounded-lg bg-sidebar p-3 sm:grid-cols-2 lg:grid-cols-4">
 							<TokenSwatch

@@ -17,14 +17,16 @@ Use this guide to choose components. Visual authority is `DESIGN.md` at the repo
 
 | Task                                  | Component                                                                          | Catalog                                                                                |
 | ------------------------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Search, compare, paginate records     | `useResourceList` + `EntityListPage` + `TableToolbar`                              | `/design-system/tables`                                                                |
+| Search, compare, paginate records     | `useResourceList` + `EntityListPage` (on `ResourceGrid`) + `TableToolbar`          | `/design-system/tables`                                                                |
 | Small static or editable row set      | `Table` primitives + cell renderers                                                | `/design-system/tables#simple-table`                                                   |
 | Create/edit an entity                 | Feature hook using `useEntityEditor` + `EntityEditorPage`                          | Materials / Suppliers / UOM / Locations / IAM / Recipes / Menu Items / Payment Methods |
 | Quantity with a fixed/selectable unit | `NumberInputGroupAddonField` / `NumberInputGroupField`                             | `/design-system/forms`                                                                 |
 | Monetary entry                        | `field.CurrencyField`; standalone `CurrencyInput` outside forms                    | `/design-system/forms`                                                                 |
 | Workflow state                        | `StatusBadge`                                                                      | `/design-system/data-display`                                                          |
 | Category/type/count label             | `Badge`                                                                            | `/design-system/buttons`                                                               |
-| Titled data section / metric          | `DataCard` / `StatCard`                                                            | `/design-system/data-display`                                                          |
+| Titled data section / metric          | `DataCard` / `KpiStrip` + `KpiTile`                                                | `/design-system/data-display`                                                          |
+| Open a record over its list           | `RecordSheet` + `StatusFlow`                                                       | `/design-system/overlays`                                                              |
+| Settings detail (label beside value)  | `SettingsGroup` + `SettingsRow`                                                    | `/design-system/data-display`                                                          |
 | Empty, loading, failure               | `EmptyState`, `PageSkeleton`, `PageError`                                          | `/design-system/feedback`                                                              |
 | Consequential action                  | `useWorkflowAction` over `confirm`; `confirmInput` for typed confirmation          | `/design-system/overlays#confirm`                                                      |
 | One focused quick-edit task           | `formDialog`                                                                       | `/design-system/overlays`                                                              |
@@ -121,7 +123,7 @@ Goods Receipts and Stock Transfers use shared list/detail states with URL-backed
 
 Stock Count uses the server's draft-to-completed lifecycle (`opname.complete`), not approval. Its pinned on-page editor keeps zero counts/reasons and exact decimal variance, saves only changed lines, and preserves drafts through failures and refetches. Completion is blocked by unsaved or unreviewed server counts; fresh detail is checked again inside the retryable confirmation. Explicitly loading newer saved counts starts a new baseline. Completion reconciles a lost response without repeating an already-completed write and refreshes stock, movement, document and audit readers.
 
-Audit Log is a read-only shared-list/detail reference. Search, module/action, dates, pagination and open detail ID live in the URL. Failures expose retry and preserve loaded audit content. Detail JSON uses labelled horizontal scroll regions inside a viewport-constrained dialog. Both route and dialog enforce `audit.read`; the server audit feed is not filtered by the active location, and its timestamp/ID order is fixed.
+Audit Log is a read-only shared-list/detail reference. Search, module/action, dates, pagination and open detail ID live in the URL. Failures expose retry and preserve loaded audit content. Detail JSON uses labelled horizontal scroll regions inside a `RecordSheet`. Both route and sheet enforce `audit.read`; the server audit feed is not filtered by the active location, and its timestamp/ID order is fixed.
 
 ## Charts
 

@@ -6,13 +6,12 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { ArrowLeftIcon, EditIcon, Globe2Icon, KeyRoundIcon, MapPinIcon } from 'lucide-react'
 import { z } from 'zod'
 
-import { EmptyState } from '@/components/ikki'
+import { EmptyState, SettingsGroup, SettingsRow } from '@/components/ikki'
 import {
 	AuditInfo,
 	AuditTrail,
 	DetailBoundary,
 	DetailIcon,
-	DetailList,
 	DetailPage,
 	DetailSection,
 	usePermissionCheck,
@@ -201,24 +200,18 @@ function UserDetailView({ user, onBack, onEdit }: UserDetailViewProps) {
 			}
 		>
 			<DetailSection title="Profile" description="Basic account details and sign-in status.">
-				<DetailList
-					items={[
-						{ label: 'Full name', value: user.name },
-						{
-							label: 'Username',
-							value: <code className="font-mono text-sm">{user.username}</code>,
-						},
-						{ label: 'Email', value: user.email },
-						{
-							label: 'Status',
-							value: (
-								<StatusBadge variant={user.isActive ? 'success' : 'default'}>
-									{user.isActive ? 'Active' : 'Inactive'}
-								</StatusBadge>
-							),
-						},
-					]}
-				/>
+				<SettingsGroup>
+					<SettingsRow label="Full name">{user.name}</SettingsRow>
+					<SettingsRow label="Username">
+						<code className="font-mono text-sm">{user.username}</code>
+					</SettingsRow>
+					<SettingsRow label="Email">{user.email}</SettingsRow>
+					<SettingsRow label="Status">
+						<StatusBadge variant={user.isActive ? 'success' : 'default'}>
+							{user.isActive ? 'Active' : 'Inactive'}
+						</StatusBadge>
+					</SettingsRow>
+				</SettingsGroup>
 				<AuditInfo
 					createdAt={user.createdAt}
 					createdBy={user.createdBy}

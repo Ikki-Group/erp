@@ -7,9 +7,23 @@ import { z } from 'zod'
 
 import { FormDialogFooter, useEntityForm } from '@/lib/form/index.ts'
 
-import { CommandMenu, PageHeader, useCommandShortcut } from '@/components/ikki'
+import {
+	CommandMenu,
+	PageHeader,
+	RecordSheet,
+	StatusFlow,
+	useCommandShortcut,
+} from '@/components/ikki'
 import type { CommandAction } from '@/components/ikki'
-import { confirm, ConfirmDialog, confirmInput, formDialog, PageSection } from '@/components/shared'
+import {
+	confirm,
+	ConfirmDialog,
+	confirmInput,
+	DetailList,
+	formDialog,
+	PageSection,
+	StatusBadge,
+} from '@/components/shared'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -246,6 +260,16 @@ function OverlaysPage() {
 
 			<Separator />
 
+			{/* ─── RECORD SHEET ─── */}
+			<PageSection
+				title="Record Sheet"
+				description="A record opened in place over its list (inventory details, audit details): title with status, header actions, a StatusFlow, tabs whose panels stay mounted, and an optional footer pinned below the scrolling body."
+			>
+				<RecordSheetDemo />
+			</PageSection>
+
+			<Separator />
+
 			{/* ─── COMMAND PALETTE ─── */}
 			<PageSection
 				title="Command Palette"
@@ -254,6 +278,64 @@ function OverlaysPage() {
 				<CommandMenuDemo />
 			</PageSection>
 		</div>
+	)
+}
+
+function RecordSheetDemo() {
+	const [open, setOpen] = useState(false)
+	return (
+		<>
+			<Button variant="outline" onClick={() => setOpen(true)}>
+				Open stock transfer
+			</Button>
+			<RecordSheet
+				open={open}
+				onOpenChange={setOpen}
+				title="TRF-0042"
+				description="Gudang Pusat to Outlet Kemang"
+				status={<StatusBadge variant="info">In transit</StatusBadge>}
+				actions={<Button size="sm">Receive</Button>}
+				tabs={[
+					{
+						id: 'details',
+						label: 'Details',
+						content: (
+							<DetailList
+								items={[
+									{ label: 'Requested by', value: 'Budi Santoso' },
+									{ label: 'Shipped', value: '12 Jan 2026, 09:30' },
+									{ label: 'Items', value: '3 materials' },
+								]}
+							/>
+						),
+					},
+					{
+						id: 'activity',
+						label: 'Activity',
+						content: (
+							<p className="text-sm text-muted-foreground">
+								Audit entries for this record appear here.
+							</p>
+						),
+					},
+				]}
+				footer={
+					<Button variant="outline" onClick={() => setOpen(false)}>
+						Close
+					</Button>
+				}
+			>
+				<StatusFlow
+					label="Stock transfer status"
+					current="in_transit"
+					steps={[
+						{ value: 'requested', label: 'Requested' },
+						{ value: 'in_transit', label: 'In transit' },
+						{ value: 'received', label: 'Received' },
+					]}
+				/>
+			</RecordSheet>
+		</>
 	)
 }
 

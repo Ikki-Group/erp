@@ -76,7 +76,8 @@ const NAV_GROUPS: readonly NavGroup[] = [
 				title: 'Foundations',
 				href: '/design-system/foundations',
 				icon: RulerIcon,
-				keywords: 'type scale spacing radius height shadow elevation density',
+				keywords:
+					'type scale spacing radius height shadow elevation density comfortable touch primary emerald',
 			},
 		],
 	},
@@ -105,13 +106,14 @@ const NAV_GROUPS: readonly NavGroup[] = [
 				title: 'Data Display',
 				href: '/design-system/data-display',
 				icon: BoxesIcon,
-				keywords: 'status badge audit currency metric stock',
+				keywords:
+					'status badge audit currency metric stock kpi tile strip stepper status flow settings row',
 			},
 			{
 				title: 'Tables',
 				href: '/design-system/tables',
 				icon: TableIcon,
-				keywords: 'filter search pagination cell list inventory',
+				keywords: 'filter search pagination cell list inventory resource grid tabs pinned empty',
 			},
 			{
 				title: 'Feedback',
@@ -123,13 +125,13 @@ const NAV_GROUPS: readonly NavGroup[] = [
 				title: 'Overlays',
 				href: '/design-system/overlays',
 				icon: SquareStackIcon,
-				keywords: 'dialog confirmation cancel unsaved command tooltip',
+				keywords: 'dialog confirmation cancel unsaved command tooltip sheet record',
 			},
 			{
 				title: 'Navigation',
 				href: '/design-system/navigation',
 				icon: CompassIcon,
-				keywords: 'sidebar breadcrumb tabs',
+				keywords: 'sidebar breadcrumb tabs app header shell',
 			},
 			{
 				title: 'Charts',

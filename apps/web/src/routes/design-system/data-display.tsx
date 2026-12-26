@@ -2,10 +2,17 @@ import { useState } from 'react'
 
 import { createFileRoute } from '@tanstack/react-router'
 
-import { AlertTriangleIcon, BoxesIcon, ShoppingCartIcon, WalletIcon } from 'lucide-react'
+import { AlertTriangleIcon, BoxesIcon, ShoppingCartIcon, TruckIcon, WalletIcon } from 'lucide-react'
 
 import { CurrencyCell, NumericCell } from '@/components/data-table'
-import { KpiStrip, KpiTile, PageHeader } from '@/components/ikki'
+import {
+	KpiStrip,
+	KpiTile,
+	PageHeader,
+	SettingsGroup,
+	SettingsRow,
+	StatusFlow,
+} from '@/components/ikki'
 import { IconTile } from '@/components/reui/icon-tile'
 import {
 	AuditTrail,
@@ -69,6 +76,20 @@ function DataDisplayPage() {
 						icon={<AlertTriangleIcon className="size-4" />}
 						tone="warning"
 						onClick={() => alert('Would navigate to /inventory/stock')}
+					/>
+					<KpiTile
+						label="Transfers in transit"
+						value={3}
+						icon={<TruckIcon className="size-4" />}
+						description="2 arriving today"
+						tone="info"
+					/>
+					<KpiTile
+						label="Negative stock"
+						value={1}
+						icon={<AlertTriangleIcon className="size-4" />}
+						description="Count it before the next order"
+						tone="destructive"
 					/>
 					<KpiTile label="Materials" value="" icon={<BoxesIcon className="size-4" />} isLoading />
 				</KpiStrip>
@@ -201,6 +222,55 @@ function DataDisplayPage() {
 					]}
 					columns={3}
 				/>
+			</PageSection>
+
+			<Separator />
+
+			{/* ─── SETTINGS ROWS ─── */}
+			<PageSection
+				title="Settings Rows"
+				description="SettingsGroup + SettingsRow for settings detail pages (company, location, user): label beside its value or control, stacked on phones."
+			>
+				<div className="max-w-2xl">
+					<SettingsGroup title="Company profile">
+						<SettingsRow label="Name">Kopi Nusantara</SettingsRow>
+						<SettingsRow label="Tax rate" description="Applied to every POS order.">
+							11%
+						</SettingsRow>
+						<SettingsRow label="Currency">IDR (Rp)</SettingsRow>
+						<SettingsRow label="Status">
+							<StatusBadge variant="success">Active</StatusBadge>
+						</SettingsRow>
+					</SettingsGroup>
+				</div>
+			</PageSection>
+
+			<Separator />
+
+			{/* ─── STATUS FLOW ─── */}
+			<PageSection
+				title="Status Flow"
+				description="Read-only document lifecycle shown at the top of a RecordSheet. Completed steps get a check, the current step is marked for assistive tech, and no step is clickable."
+			>
+				<div className="space-y-4">
+					<StatusFlow
+						label="Goods receipt status"
+						current="draft"
+						steps={[
+							{ value: 'draft', label: 'Draft' },
+							{ value: 'confirmed', label: 'Confirmed' },
+						]}
+					/>
+					<StatusFlow
+						label="Stock transfer status"
+						current="in_transit"
+						steps={[
+							{ value: 'requested', label: 'Requested' },
+							{ value: 'in_transit', label: 'In transit' },
+							{ value: 'received', label: 'Received' },
+						]}
+					/>
+				</div>
 			</PageSection>
 
 			<Separator />
