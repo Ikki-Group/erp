@@ -25,7 +25,8 @@ export function errorPlugin() {
 							}))
 						: []
 
-				logger.warn('Validation failed', { path, issues, value: ctx.error.value })
+				// No request body in the log: it can hold passwords (login, user create).
+				logger.warn('Validation failed', { path, issues })
 
 				return {
 					success: false,

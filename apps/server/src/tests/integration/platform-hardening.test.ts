@@ -1,4 +1,6 @@
+import { configure, reset } from '@logtape/logtape'
 import { Elysia } from 'elysia'
+import { z } from 'zod'
 
 import { pool } from '@/infra/database/client.ts'
 import { uow } from '@/infra/database/index.ts'
@@ -9,6 +11,7 @@ import { createMemoryRateLimitStore, rateLimitPlugin } from '@/server/plugins/ra
 import { loginAs } from '../helpers/auth.ts'
 import { GET, POST, json } from '../helpers/request.ts'
 import { SEED_USERS } from '../helpers/seed.ts'
+import type { LogRecord } from '@logtape/logtape'
 import { describe, expect, test } from 'bun:test'
 
 function pgError(code: string): Error {
@@ -123,6 +126,37 @@ describe('rate limit', () => {
 		// Different username or IP gets its own window.
 		expect((await attempt('bob')).status).toBe(200)
 		expect((await attempt('alice', '198.51.100.1')).status).toBe(200)
+	})
+})
+
+describe('validation errors', () => {
+	test('the log omits the request body, so a password never reaches the log sink', async () => {
+		const records: LogRecord[] = []
+		await configure({
+			reset: true,
+			sinks: { memory: (record) => records.push(record) },
+			loggers: [
+				{ category: ['ikki', 'server', 'error'], sinks: ['memory'], lowestLevel: 'debug' },
+				{ category: ['logtape', 'meta'], sinks: [], lowestLevel: 'warning' },
+			],
+		})
+		try {
+			const app = new Elysia().use(errorPlugin).post('/user', () => ({ ok: true }), {
+				body: z.object({ username: z.string().min(3), password: z.string().min(8) }),
+			})
+			const res = await app.handle(
+				new Request('http://localhost/user', {
+					method: 'POST',
+					headers: { 'content-type': 'application/json' },
+					body: JSON.stringify({ username: 'x', password: 'secret-pass-123' }),
+				}),
+			)
+			expect(res.status).toBe(422)
+			expect(records.some((r) => r.message.join('') === 'Validation failed')).toBe(true)
+			expect(JSON.stringify(records.map((r) => r.properties))).not.toContain('secret-pass-123')
+		} finally {
+			await reset()
+		}
 	})
 })
 
