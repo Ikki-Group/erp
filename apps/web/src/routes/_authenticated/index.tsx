@@ -7,6 +7,7 @@ import { format } from 'date-fns'
 import {
 	AlertTriangleIcon,
 	ArrowRightIcon,
+	BanknoteIcon,
 	CalendarIcon,
 	ClipboardListIcon,
 	HistoryIcon,
@@ -28,7 +29,8 @@ import type { ChartConfig } from '@/components/ui/chart'
 import { Skeleton } from '@/components/ui/skeleton'
 
 import { auditResource } from '@/features/audit/api.ts'
-import { companyOverview } from '@/features/company/api.ts'
+import { companyOverview, companyTrends } from '@/features/company/api.ts'
+import { orderTrend, percentTrend } from '@/features/company/trends.ts'
 import {
 	opnameResource,
 	receivingResource,
@@ -78,6 +80,23 @@ function DashboardPage() {
 		: (overviewQuery.data?.data?.sites ?? []).filter((site) => site.id === locationId)
 	const sumSites = (pick: (site: (typeof scopedSites)[number]) => number) =>
 		scopedSites.reduce((total, site) => total + pick(site), 0)
+
+	// ─── Sales trends (last 7 business days) ───
+	// Without an active location the server covers every location with `order.read`;
+	// with one, it needs `order.read` there, so the tiles follow the same rule.
+	const atAnyLocation = (permission: string) =>
+		Object.values(access).some((permissions) => permissions.includes(permission))
+	const hereOrders = usePermissionCheck({ permission: 'order.read' })
+	const showSales = isConsolidated ? hereOrders || atAnyLocation('order.read') : hereOrders
+	const trendsQuery = useQuery({
+		...companyTrends.queryOptions(isConsolidated ? {} : { locationId }),
+		enabled: showSales,
+		refetchInterval: REFETCH_INTERVAL_MS,
+		staleTime: STALE_TIME_MS,
+	})
+	const trends = trendsQuery.data?.data
+	const salesToday = trends?.days.at(-1)
+	const salesYesterday = trends?.days.at(-2)
 
 	// ─── Low stock (materials below their minimum at the active location) ───
 	// ponytail: reads only the first STOCK_SCAN_LIMIT balances and filters
@@ -165,8 +184,6 @@ function DashboardPage() {
 	// above stay as they are; only rendering is gated.
 	// The KPI tiles count across locations, so a permission held at any location
 	// shows them, including in All locations mode.
-	const atAnyLocation = (permission: string) =>
-		Object.values(access).some((permissions) => permissions.includes(permission))
 	const hereStock = usePermissionCheck({ permission: 'stock.read' })
 	const hereTransfer = usePermissionCheck({ permission: 'transfer.read' })
 	const hereOpname = usePermissionCheck({ permission: 'opname.read' })
@@ -178,7 +195,8 @@ function DashboardPage() {
 	const canOpname = hereOpname || atAnyLocation('opname.read')
 	const canReceiving = hereReceiving || atAnyLocation('receiving.read')
 	const canAudit = usePermissionCheck({ permission: 'audit.read' })
-	const kpiCount = [canStock, canTransfer, canOpname, canReceiving, canReadOverview].filter(
+	// The two sales tiles count as two.
+	const kpiCount = [canStock, canTransfer, canOpname, canReceiving, showSales, showSales].filter(
 		Boolean,
 	).length
 	const overviewSites = overviewQuery.data?.data?.sites ?? []
@@ -213,7 +231,7 @@ function DashboardPage() {
 			/>
 
 			{kpiCount > 0 && (
-				<KpiStrip columns={kpiCount === 5 ? 5 : 4}>
+				<KpiStrip columns={kpiCount === 6 ? 6 : kpiCount === 5 ? 5 : 4}>
 					{canStock && (
 						<KpiTile
 							label="Low stock"
@@ -251,20 +269,34 @@ function DashboardPage() {
 							isLoading={overviewQuery.isLoading || (!isConsolidated && receivingQuery.isLoading)}
 						/>
 					)}
-					{canReadOverview && (
+					{showSales && (
 						<KpiTile
 							label="Orders today"
-							value={sumSites((site) => site.salesToday.orders)}
+							value={salesToday?.orders ?? 0}
 							icon={<ShoppingCartIcon className="size-4" />}
-							description={
-								// Revenue is a money string: show it for a single site, never sum it.
-								scopedSites.length === 1 ? (
-									<CurrencyDisplay value={scopedSites[0]!.salesToday.revenue} />
-								) : isConsolidated ? (
-									'Total for all locations'
-								) : undefined
+							description={salesToday && <CurrencyDisplay value={salesToday.revenue} />}
+							trend={
+								salesToday && salesYesterday
+									? orderTrend(salesToday.orders, salesYesterday.orders)
+									: undefined
 							}
-							isLoading={overviewQuery.isLoading}
+							sparkline={trends?.days.map((day) => day.orders)}
+							isLoading={trendsQuery.isLoading}
+						/>
+					)}
+					{showSales && (
+						<KpiTile
+							label="Sales, last 7 days"
+							value={<CurrencyDisplay value={trends?.totals.revenue ?? '0'} />}
+							icon={<BanknoteIcon className="size-4" />}
+							description={
+								trends &&
+								`${trends.totals.orders} ${trends.totals.orders === 1 ? 'order' : 'orders'}`
+							}
+							trend={trends && percentTrend(trends.change.revenue, 'vs prior 7 days')}
+							// Chart coordinates only: the shape is display, never money math (ADR-0017).
+							sparkline={trends?.days.map((day) => Number(day.revenue))}
+							isLoading={trendsQuery.isLoading}
 						/>
 					)}
 				</KpiStrip>

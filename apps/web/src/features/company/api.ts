@@ -3,11 +3,18 @@ import { endpoint } from '@/config/endpoint.ts'
 import { defineMutation, defineQuery } from '@/lib/api/index.ts'
 import { createSuccessResponseSchema, zc } from '@/lib/validation/index.ts'
 
-import { CompanyOverviewDto, CompanySettingsDto, CompanySettingsUpdateDto } from './dto/index.ts'
+import {
+	CompanyOverviewDto,
+	CompanySettingsDto,
+	CompanySettingsUpdateDto,
+	CompanyTrendsDto,
+	CompanyTrendsQueryDto,
+} from './dto/index.ts'
 
 const keys = {
 	detail: () => [endpoint.company.settings] as const,
 	overview: () => [endpoint.company.overview] as const,
+	trends: (query: CompanyTrendsQueryDto) => [endpoint.company.trends, query] as const,
 }
 
 // Company settings is a singleton (seeded). The server exposes GET/PUT
@@ -24,6 +31,15 @@ export const companyOverview = defineQuery({
 	url: endpoint.company.overview,
 	result: createSuccessResponseSchema(CompanyOverviewDto),
 	queryKey: () => [...keys.overview()],
+})
+
+/** Daily orders and revenue for the last 7 business days; `locationId` omitted = all permitted. */
+export const companyTrends = defineQuery({
+	method: 'get',
+	url: endpoint.company.trends,
+	query: CompanyTrendsQueryDto,
+	result: createSuccessResponseSchema(CompanyTrendsDto),
+	queryKey: (query) => [...keys.trends(query)],
 })
 
 export const companyUpdate = defineMutation({

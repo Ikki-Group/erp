@@ -1,10 +1,14 @@
 import type { ReactNode } from 'react'
 
 import { cn } from 'cn'
+import { ArrowDownRightIcon, ArrowUpRightIcon, MinusIcon } from 'lucide-react'
+import { Area, AreaChart } from 'recharts'
 
 import { IconTile } from '@/components/reui/icon-tile'
 
 import { Card } from '@/components/ui/card'
+import { ChartContainer } from '@/components/ui/chart'
+import type { ChartConfig } from '@/components/ui/chart'
 import { Skeleton } from '@/components/ui/skeleton'
 export type KpiTone = 'default' | 'success' | 'warning' | 'info' | 'destructive'
 /** Icon tint per tone. Shared with `DataCard` so cards and KPI tiles read as one family. */
@@ -15,20 +19,66 @@ export const KPI_TONE_CLASS: Record<KpiTone, string> = {
 	info: 'text-info',
 	destructive: 'text-destructive',
 }
-/** The KPI row: two per row on phones, four (or five) on desktop. */
+/** Change versus a comparison period. The label carries the meaning; color only reinforces it. */
+export interface KpiTrend {
+	/** e.g. `+12.5%` or `+3`. */
+	label: string
+	direction: 'up' | 'down' | 'flat'
+	/** The comparison, e.g. `vs yesterday`. */
+	caption?: string
+}
+
+const TREND_TONE: Record<KpiTrend['direction'], string> = {
+	up: 'text-success',
+	down: 'text-destructive',
+	flat: 'text-muted-foreground',
+}
+
+const TREND_ICON = { up: ArrowUpRightIcon, down: ArrowDownRightIcon, flat: MinusIcon }
+
+const sparklineConfig = { value: { label: 'Value', color: 'var(--primary)' } } satisfies ChartConfig
+
+/** Decorative series shape; the tile's value and trend carry the numbers. */
+function Sparkline({ values }: { values: readonly number[] }) {
+	const data = values.map((value, index) => ({ index, value }))
+	return (
+		<ChartContainer
+			config={sparklineConfig}
+			aria-hidden
+			data-slot="kpi-sparkline"
+			className="pointer-events-none aspect-auto h-8 w-full"
+		>
+			<AreaChart data={data} margin={{ top: 2, right: 0, bottom: 2, left: 0 }}>
+				<Area
+					type="monotone"
+					dataKey="value"
+					stroke="var(--color-value)"
+					fill="var(--color-value)"
+					fillOpacity={0.15}
+					strokeWidth={1.5}
+					dot={false}
+					isAnimationActive={false}
+				/>
+			</AreaChart>
+		</ChartContainer>
+	)
+}
+
+/** The KPI row: two per row on phones; four, five or six on desktop. */
 export function KpiStrip({
 	children,
 	columns = 4,
 	className,
 }: {
 	children: ReactNode
-	columns?: 4 | 5
+	columns?: 4 | 5 | 6
 	className?: string
 }) {
 	return (
 		<div
 			className={cn(
-				'grid grid-cols-2 gap-3 lg:grid-cols-4',
+				'grid grid-cols-2 gap-3',
+				columns === 6 ? 'lg:grid-cols-3 xl:grid-cols-6' : 'lg:grid-cols-4',
 				columns === 5 && 'xl:grid-cols-5',
 				className,
 			)}
@@ -45,6 +95,10 @@ interface KpiTileProps {
 	icon?: ReactNode
 	/** Tints the icon tile to match the metric's meaning. Defaults to the brand color. */
 	tone?: KpiTone
+	/** Change versus a comparison period, shown under the value. */
+	trend?: KpiTrend
+	/** Series shape drawn under the value (at least two points); decorative, hidden from assistive tech. */
+	sparkline?: readonly number[]
 	/** Shows skeleton placeholders instead of the value and description. */
 	isLoading?: boolean
 	/** Makes the whole tile a keyboard-operable button (e.g. navigate to the detail list). */
@@ -58,6 +112,8 @@ export function KpiTile({
 	description,
 	icon,
 	tone = 'default',
+	trend,
+	sparkline,
 	isLoading = false,
 	onClick,
 	className,
@@ -105,8 +161,23 @@ export function KpiTile({
 						{typeof value === 'number' ? value.toLocaleString('id-ID') : value}
 					</p>
 					{description && <p className="text-xs text-muted-foreground">{description}</p>}
+					{trend && <TrendLine trend={trend} />}
+					{sparkline && sparkline.length > 1 && <Sparkline values={sparkline} />}
 				</div>
 			)}
 		</Card>
+	)
+}
+
+function TrendLine({ trend }: { trend: KpiTrend }) {
+	const Icon = TREND_ICON[trend.direction]
+	return (
+		<p className={cn('flex items-center gap-1 text-xs font-medium', TREND_TONE[trend.direction])}>
+			<Icon className="size-3.5 shrink-0" aria-hidden />
+			<span className="tabular-nums">{trend.label}</span>
+			{trend.caption && (
+				<span className="truncate font-normal text-muted-foreground">{trend.caption}</span>
+			)}
+		</p>
 	)
 }

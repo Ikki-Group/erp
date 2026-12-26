@@ -76,3 +76,21 @@ it('shows a location detail card when the permission is held at the active locat
 	render(<DashboardPage />)
 	expect(screen.getByText('Stock moving between locations.')).toBeTruthy()
 })
+
+it('renders the sales tiles for order.read at any location in All locations mode', () => {
+	mocks.granted = new Set()
+	mocks.access = { '1': ['order.read'] }
+	render(<DashboardPage />)
+	expect(screen.getByText('Orders today')).toBeTruthy()
+	expect(screen.getByText('Sales, last 7 days')).toBeTruthy()
+})
+
+it('hides the sales tiles at a location without order.read there', () => {
+	mocks.consolidated = false
+	mocks.granted = new Set()
+	mocks.access = { '3': ['order.read', 'transfer.read'] }
+	render(<DashboardPage />)
+	expect(screen.getByText('Stock transfers in transit')).toBeTruthy()
+	expect(screen.queryByText('Orders today')).toBeNull()
+	expect(screen.queryByText('Sales, last 7 days')).toBeNull()
+})

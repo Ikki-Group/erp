@@ -212,7 +212,7 @@ Every authenticated page is one of these. Do not hand-build a page header, a loc
 | Wizard           | `WizardPage`                                      | Receiving, transfers.                                                                  |
 | Needs a location | `LocationRequiredPage`                            | Offers one-click location buttons.                                                     |
 | Anything else    | `PageShell`                                       | One `h1` per page.                                                                     |
-| Stat row         | `KpiStrip` + `KpiTile`                            | Two per row on phones, four (or five) on desktop.                                      |
+| Stat row         | `KpiStrip` + `KpiTile`                            | Two per row on phones, four, five or six on desktop; optional trend and sparkline.     |
 | Card with header | `DataCard`                                        | Same family as `FormSection`.                                                          |
 
 Forms follow `docs/web/08-form-design.md`. Submit is never disabled for invalid input, only while a request is in flight. Mark optional fields with "(opsional)" in the label, not the placeholder.

@@ -55,13 +55,15 @@ function DataDisplayPage() {
 			{/* ─── KPI TILES ─── */}
 			<PageSection
 				title="KPI Tiles"
-				description="Dashboard-style metric display in a KpiStrip. tone tints the icon to match the metric's meaning; isLoading shows a skeleton; onClick makes the whole tile an actionable, keyboard-operable button."
+				description="Dashboard-style metric display in a KpiStrip. tone tints the icon to match the metric's meaning; isLoading shows a skeleton; onClick makes the whole tile an actionable, keyboard-operable button. trend shows a signed change with an arrow (text first, color second); sparkline draws a decorative series shape. columns={6} fits six tiles (three per row on laptops)."
 			>
-				<KpiStrip>
+				<KpiStrip columns={6}>
 					<KpiTile
 						label="Total Orders"
 						value={1284}
 						icon={<ShoppingCartIcon className="size-4" />}
+						trend={{ label: '+12', direction: 'up', caption: 'vs yesterday' }}
+						sparkline={[160, 172, 168, 181, 190, 176, 188]}
 					/>
 					<KpiTile
 						label="Revenue"
@@ -69,6 +71,8 @@ function DataDisplayPage() {
 						icon={<WalletIcon className="size-4" />}
 						description="This month"
 						tone="success"
+						trend={{ label: '−3.2%', direction: 'down', caption: 'vs last month' }}
+						sparkline={[44, 46, 43, 45, 41, 42, 42.8]}
 					/>
 					<KpiTile
 						label="Low Stock"
@@ -83,6 +87,7 @@ function DataDisplayPage() {
 						icon={<TruckIcon className="size-4" />}
 						description="2 arriving today"
 						tone="info"
+						trend={{ label: '0', direction: 'flat', caption: 'vs last week' }}
 					/>
 					<KpiTile
 						label="Negative stock"

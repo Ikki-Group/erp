@@ -136,6 +136,7 @@ const recipe = {
 const company = {
 	settings: 'company/settings',
 	overview: 'company/overview',
+	trends: 'company/trends',
 }
 
 const audit = {

@@ -76,3 +76,22 @@ export const CompanyOverviewDto = z.object({
 	sites: z.array(CompanyOverviewSiteDto),
 })
 export type CompanyOverviewDto = z.infer<typeof CompanyOverviewDto>
+
+// ─── Trends ───
+
+export const CompanyTrendsQueryDto = z.object({
+	locationId: zp.id.optional(),
+})
+export type CompanyTrendsQueryDto = z.infer<typeof CompanyTrendsQueryDto>
+
+/** Revenue fields are 0 dp decimal strings; `change` is a 1 dp percent or null. */
+export const CompanyTrendsDto = z.object({
+	from: zp.str,
+	to: zp.str,
+	days: z.array(z.object({ date: zp.str, orders: count, revenue: zp.str })),
+	totals: z.object({ orders: count, revenue: zp.str }),
+	previous: z.object({ from: zp.str, to: zp.str, orders: count, revenue: zp.str }),
+	change: z.object({ orders: zp.str.nullable(), revenue: zp.str.nullable() }),
+})
+export type CompanyTrendsDto = z.infer<typeof CompanyTrendsDto>
+
