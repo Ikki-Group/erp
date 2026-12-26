@@ -276,12 +276,13 @@
 /*
  * POS comfortable density: the shell sets `data-density="comfortable"` on
  * `<main>` for `/pos/*`. The `:has()` branch reaches dialogs and popups that
- * portal to `body` while a POS page is open. `ui/button` sets no `data-size`,
+ * portal to `body` while a POS page is open; it only matches `main` so a
+ * catalog demo does not resize every popup on its page. `ui/button` sets no `data-size`,
  * so icon-only buttons are matched by their single svg child.
  */
 :is(
 		[data-density='comfortable'],
-		body:has([data-density='comfortable'])
+		body:has(main[data-density='comfortable'])
 			:is(
 				[data-slot='dialog-content'],
 				[data-slot='sheet-content'],
@@ -311,7 +312,7 @@
 
 :is(
 		[data-density='comfortable'],
-		body:has([data-density='comfortable'])
+		body:has(main[data-density='comfortable'])
 			:is(
 				[data-slot='dialog-content'],
 				[data-slot='sheet-content'],

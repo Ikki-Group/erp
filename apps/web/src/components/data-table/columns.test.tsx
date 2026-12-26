@@ -7,7 +7,7 @@ import { afterEach, expect, it } from 'vitest'
 import { ResourceGrid } from '@/components/ikki/resource-grid'
 import type { DataGridFeatures } from '@/components/reui/data-grid/data-grid'
 
-import { createEntityColumns } from './columns'
+import { createEntityColumns, initialColumnPinning } from './columns'
 import { useClientTable } from './use-client-table'
 
 type Item = {
@@ -73,4 +73,16 @@ it('renders decimal-string quantities, mapped statuses, explicit false, and null
 	expect(screen.getByText('Posted')).toBeTruthy()
 	expect(screen.getByText('Inactive')).toBeTruthy()
 	expect(screen.getAllByText('—')).toHaveLength(8)
+})
+
+it('pins the first column by id or accessorKey and the actions column when present', () => {
+	expect(initialColumnPinning(columns)).toEqual({ start: ['code'], end: [] })
+	expect(
+		initialColumnPinning([
+			{ id: 'select' },
+			{ accessorKey: 'name' },
+			{ id: 'actions' },
+		] as ColumnDef<DataGridFeatures, Item>[]),
+	).toEqual({ start: ['select'], end: ['actions'] })
+	expect(initialColumnPinning([])).toEqual({ start: [], end: [] })
 })

@@ -13,7 +13,7 @@ import {
 	rightAlignedHeader,
 	useServerTable,
 } from '@/components/data-table'
-import { EmptyState, PageHeader, ResourceGrid } from '@/components/ikki'
+import { EmptyState, PageHeader, ResourceGrid, tabFilterValue } from '@/components/ikki'
 import type { DataGridFeatures } from '@/components/reui/data-grid/data-grid'
 import { formDialog } from '@/components/shared/form-dialog'
 import { LocationRequiredPage } from '@/components/shared/location-required-page.tsx'
@@ -274,7 +274,7 @@ function ShiftsPage() {
 								search: {
 									...search,
 									page: 1,
-									status: v === 'all' ? undefined : (v as ShiftStatusEnum),
+									status: tabFilterValue<ShiftStatusEnum>(v),
 								},
 							}),
 					}}

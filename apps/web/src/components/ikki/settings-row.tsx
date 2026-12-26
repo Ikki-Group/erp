@@ -26,10 +26,15 @@ export function SettingsRow({
 			)}
 		>
 			<ItemContent className="sm:max-w-1/3">
-				<ItemTitle className="text-muted-foreground">{label}</ItemTitle>
+				<ItemTitle role="term" className="text-muted-foreground">
+					{label}
+				</ItemTitle>
 				{description && <ItemDescription>{description}</ItemDescription>}
 			</ItemContent>
-			<ItemActions className="min-w-0 text-sm font-medium break-words sm:flex-1 sm:justify-end sm:text-right">
+			<ItemActions
+				role="definition"
+				className="min-w-0 text-sm font-medium break-words sm:flex-1 sm:justify-end sm:text-right"
+			>
 				{children}
 			</ItemActions>
 		</Item>

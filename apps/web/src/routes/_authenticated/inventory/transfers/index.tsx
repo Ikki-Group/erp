@@ -8,7 +8,7 @@ import { EyeIcon, PlusIcon, SendIcon, TruckIcon } from 'lucide-react'
 import { z } from 'zod'
 
 import { createEntityColumns, listSearchSchema, useResourceList } from '@/components/data-table'
-import { RecordSheet, StatusFlow } from '@/components/ikki'
+import { RecordSheet, StatusFlow, tabFilterValue } from '@/components/ikki'
 import type { DataGridFeatures } from '@/components/reui/data-grid/data-grid'
 import { AuditTrail } from '@/components/shared/audit-trail'
 import { DetailBoundary } from '@/components/shared/detail-boundary'
@@ -226,7 +226,7 @@ function TransfersPage({ location }: { location: AuthLocation }) {
 				value: search.status ?? 'all',
 				onValueChange: (value) =>
 					list.setFilters({
-						status: value === 'all' ? undefined : (value as TransferStatusEnum),
+						status: tabFilterValue<TransferStatusEnum>(value),
 					}),
 			}}
 			toolbar={

@@ -5,11 +5,10 @@ import { Button } from '@/components/ui/button'
 import { useTheme } from '@/providers/theme-provider'
 
 export function ThemeToggle() {
-	const { setTheme } = useTheme()
+	const { resolvedTheme, setTheme } = useTheme()
 
-	const onClick = () => {
-		setTheme((t: string) => (t === 'light' ? 'dark' : 'light'))
-	}
+	// Toggle from the resolved theme: the stored value is 'system' by default.
+	const onClick = () => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')
 
 	return (
 		<Button variant="ghost" size="icon-sm" onClick={onClick} aria-label="Toggle theme">

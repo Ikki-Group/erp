@@ -26,6 +26,10 @@ export interface ResourceGridTabs {
 	label: string
 }
 
+/** The filter value for a status tab: `'all'` clears the filter. */
+export function tabFilterValue<T extends string>(value: string): T | undefined {
+	return value === 'all' ? undefined : (value as T)
+}
 const COMPACT_LAYOUT = {
 	headerSticky: true,
 	headerBackground: true,

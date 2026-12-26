@@ -9,7 +9,6 @@ import { ResourceGrid, type ResourceGridTabs } from '@/components/ikki/resource-
 import { Button } from '@/components/ui/button'
 
 import { InlineAlert } from './inline-alert'
-import { PageError } from './page-error'
 import { PageShell } from './page-shell'
 
 export interface EntityListEmptyState {
@@ -86,24 +85,21 @@ export function EntityListPage<TFeatures extends TableFeatures, TData extends ob
 						Reloading…
 					</p>
 				)}
-				{showRecordEmpty || list.state === 'initial-error' ? (
+				{showRecordEmpty ? (
 					<>
 						{toolbar}
-						{list.state === 'initial-error' ? (
-							<PageError onRetry={list.retry} />
-						) : (
-							emptyState && (
-								<div className="rounded-lg border bg-card">
-									<EmptyState {...emptyState} preset="first-run" action={createAction} />
-								</div>
-							)
-						)}
+						<div className="rounded-lg border bg-card">
+							<EmptyState {...emptyState} preset="first-run" action={createAction} />
+						</div>
 					</>
 				) : (
+					// An initial load error renders inside the grid so the status tabs and toolbar stay.
 					<ResourceGrid
 						table={list.table}
 						recordCount={list.recordCount}
 						isLoading={list.state === 'initial-loading'}
+						isError={list.state === 'initial-error'}
+						onRetry={list.retry}
 						emptyMessage={emptyMessage}
 						tabs={tabs}
 						toolbar={toolbar}

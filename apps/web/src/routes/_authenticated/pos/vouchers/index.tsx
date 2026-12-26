@@ -14,6 +14,7 @@ import {
 	TextCell,
 	useResourceList,
 } from '@/components/data-table'
+import { tabFilterValue } from '@/components/ikki'
 import type { DataGridFeatures } from '@/components/reui/data-grid/data-grid'
 import { createActionColumn } from '@/components/shared/action-column'
 import { confirm } from '@/components/shared/confirm'
@@ -230,7 +231,7 @@ function VouchersPage() {
 				items: STATUS_TABS,
 				value: search.isActive ?? 'all',
 				onValueChange: (value) =>
-					list.setFilters({ isActive: value === 'all' ? undefined : (value as 'true' | 'false') }),
+					list.setFilters({ isActive: tabFilterValue<'true' | 'false'>(value) }),
 			}}
 			toolbar={
 				<TableToolbar

@@ -13,7 +13,7 @@ import {
 	rightAlignedHeader,
 	useServerTable,
 } from '@/components/data-table'
-import { EmptyState, PageHeader, ResourceGrid } from '@/components/ikki'
+import { EmptyState, PageHeader, ResourceGrid, tabFilterValue } from '@/components/ikki'
 import type { DataGridFeatures } from '@/components/reui/data-grid/data-grid'
 import type { DateRange } from '@/components/shared/date-range-filter'
 import { LocationRequiredPage } from '@/components/shared/location-required-page.tsx'
@@ -267,7 +267,7 @@ function OrdersPage() {
 								search: {
 									...search,
 									page: 1,
-									status: v === 'all' ? undefined : (v as OrderDto['status']),
+									status: tabFilterValue<OrderDto['status']>(v),
 								},
 							}),
 					}}
