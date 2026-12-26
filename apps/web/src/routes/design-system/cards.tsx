@@ -32,7 +32,7 @@ function CardsPage() {
 		<div className="space-y-10">
 			<PageHeader
 				title="Cards"
-				description="Group related information, not every individual field. Use DataCard for titled data sections and StatCard for metrics. All values below are illustrative."
+				description="Group related information, not every individual field. Use DataCard for titled data sections and KpiTile for metrics. All values below are illustrative."
 			/>
 
 			{/* ─── BASIC CARD ─── */}

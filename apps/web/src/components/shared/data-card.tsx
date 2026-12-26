@@ -2,16 +2,15 @@ import type { ReactNode } from 'react'
 
 import { cn } from 'cn'
 
+import { KPI_TONE_CLASS, type KpiTone } from '@/components/ikki/kpi-strip'
 import { IconTile } from '@/components/reui/icon-tile'
-
-import { TONE_CLASS, type StatCardTone } from './stat-card'
 
 export interface DataCardProps {
 	title: string
 	description?: string
-	/** Small identifying glyph shown left of the title, tinted via `tone` — the same pairing `StatCard` uses, so a dashboard's cards and stat tiles read as one family. Omit for a plain titled card. */
+	/** Small identifying glyph shown left of the title, tinted via `tone` — the same pairing `KpiTile` uses, so a dashboard's cards and KPI tiles read as one family. Omit for a plain titled card. */
 	icon?: ReactNode
-	tone?: StatCardTone
+	tone?: KpiTone
 	actions?: ReactNode
 	children: ReactNode
 	className?: string
@@ -36,7 +35,7 @@ export function DataCard({
 			<div className="flex flex-wrap items-start justify-between gap-4 border-b px-4 py-3.5 sm:flex-nowrap">
 				<div className="flex min-w-0 flex-1 items-start gap-3">
 					{icon && (
-						<IconTile variant="soft" size="sm" className={TONE_CLASS[tone]}>
+						<IconTile variant="soft" size="sm" className={KPI_TONE_CLASS[tone]}>
 							{icon}
 						</IconTile>
 					)}

@@ -5,7 +5,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { AlertTriangleIcon, BoxesIcon, ShoppingCartIcon, WalletIcon } from 'lucide-react'
 
 import { CurrencyCell, NumericCell } from '@/components/data-table'
-import { PageHeader } from '@/components/ikki'
+import { KpiStrip, KpiTile, PageHeader } from '@/components/ikki'
 import { IconTile } from '@/components/reui/icon-tile'
 import {
 	AuditTrail,
@@ -15,7 +15,6 @@ import {
 	PageSection,
 	RelativeTime,
 	SegmentedBar,
-	StatCard,
 	StatusBadge,
 } from '@/components/shared'
 
@@ -46,44 +45,40 @@ function DataDisplayPage() {
 				description="Metrics, cards, badges, and other components for presenting read-only data."
 			/>
 
-			{/* ─── STAT CARDS ─── */}
+			{/* ─── KPI TILES ─── */}
 			<PageSection
-				title="Stat Cards"
-				description="Dashboard-style metric display. tone tints the icon to match the metric's meaning; isLoading shows a skeleton; onClick makes the whole card an actionable, keyboard-operable button."
+				title="KPI Tiles"
+				description="Dashboard-style metric display in a KpiStrip. tone tints the icon to match the metric's meaning; isLoading shows a skeleton; onClick makes the whole tile an actionable, keyboard-operable button."
 			>
-				<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-					<StatCard
-						title="Total Orders"
-						value={(1284).toLocaleString('id-ID')}
+				<KpiStrip>
+					<KpiTile
+						label="Total Orders"
+						value={1284}
 						icon={<ShoppingCartIcon className="size-4" />}
-						trend={{ value: '+12.5%', positive: true }}
 					/>
-					<StatCard
-						title="Revenue"
+					<KpiTile
+						label="Revenue"
 						value="Rp 42.8M"
 						icon={<WalletIcon className="size-4" />}
-						trend={{ value: '+8.2%', positive: true }}
 						description="This month"
 						tone="success"
 					/>
-					<StatCard
-						title="Low Stock"
+					<KpiTile
+						label="Low Stock"
 						value="7"
 						icon={<AlertTriangleIcon className="size-4" />}
-						trend={{ value: '+3', positive: false }}
 						tone="warning"
 						onClick={() => alert('Would navigate to /inventory/stock')}
 					/>
-					<StatCard title="Materials" value="" icon={<BoxesIcon className="size-4" />} isLoading />
-				</div>
+					<KpiTile label="Materials" value="" icon={<BoxesIcon className="size-4" />} isLoading />
+				</KpiStrip>
 			</PageSection>
-
 			<Separator />
 
 			{/* ─── ICON TILES ─── */}
 			<PageSection
 				title="Icon Tiles"
-				description="Bordered icon chips used inside StatCard, EmptyState, and PageError instead of a plain icon. Recolor with a text-* class — soft/solid derive their fill from currentColor."
+				description="Bordered icon chips used inside KpiTile, EmptyState, and PageError instead of a plain icon. Recolor with a text-* class — soft/solid derive their fill from currentColor."
 			>
 				<div className="space-y-4">
 					<div className="flex flex-wrap items-end gap-4">
@@ -155,7 +150,7 @@ function DataDisplayPage() {
 			{/* ─── DATA CARD ─── */}
 			<PageSection
 				title="Data Card"
-				description="Titled card section for grouped content. icon/tone pair with StatCard's tone tints — same visual family."
+				description="Titled card section for grouped content. icon/tone pair with KpiTile's tone tints — same visual family."
 			>
 				<div className="grid gap-4 lg:grid-cols-2">
 					<DataCard

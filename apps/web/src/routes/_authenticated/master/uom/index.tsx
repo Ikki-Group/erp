@@ -10,12 +10,14 @@ import { createEntityColumns, listSearchSchema, useResourceList } from '@/compon
 import type { DataGridFeatures } from '@/components/reui/data-grid/data-grid'
 import { EntityListPage } from '@/components/shared/entity-list-page'
 import { formDialog } from '@/components/shared/form-dialog'
-import { PageSection } from '@/components/shared/page-section'
+import { InlineAlert } from '@/components/shared/inline-alert'
 import { PermissionGate, usePermissionCheck } from '@/components/shared/permission-gate'
 import { TableToolbar } from '@/components/shared/table-toolbar'
 import { useWorkflowAction } from '@/components/shared/workflow-action'
 
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 import { conversionResource, uomResource } from '@/features/uom/api.ts'
 import { ConversionFormBody } from '@/features/uom/components/conversion-form.tsx'
@@ -195,34 +197,47 @@ function UomPage() {
 				}
 			/>
 
-			<PageSection title="Conversions" className="mt-6">
+			<Card size="sm" className="mt-6">
+				<CardHeader>
+					<CardTitle className="flex items-center gap-2">
+						<h2 className="font-heading text-sm font-semibold tracking-tight">Conversions</h2>
+						{conversions.length > 0 && (
+							<Badge variant="secondary" className="font-mono tabular-nums">
+								{conversions.length}
+							</Badge>
+						)}
+					</CardTitle>
+				</CardHeader>
 				{conversionsQuery.isError && (
-					<div
-						role="alert"
-						className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-destructive/20 p-3 text-sm"
-					>
-						<p>
-							Could not load conversions.{' '}
-							{conversionsQuery.data ? 'Showing the last loaded conversions.' : ''}
-						</p>
-						<Button size="sm" variant="outline" onClick={() => void conversionsQuery.refetch()}>
-							Try again
-						</Button>
-					</div>
+					<CardContent>
+						<InlineAlert variant="error">
+							<div className="flex flex-wrap items-center justify-between gap-3">
+								<p>
+									Could not load conversions.{' '}
+									{conversionsQuery.data ? 'Showing the last loaded conversions.' : ''}
+								</p>
+								<Button size="sm" variant="outline" onClick={() => void conversionsQuery.refetch()}>
+									Try again
+								</Button>
+							</div>
+						</InlineAlert>
+					</CardContent>
 				)}
 				{conversionsQuery.isLoading ? (
-					<div className="flex items-center gap-2 py-4 text-sm text-muted-foreground">
+					<CardContent className="flex items-center gap-2 text-sm text-muted-foreground">
 						<LoaderIcon className="size-4 animate-spin" />
 						Loading conversions...
-					</div>
+					</CardContent>
 				) : conversionsQuery.isError && !conversionsQuery.data ? null : conversions.length === 0 ? (
-					<p className="py-4 text-sm text-muted-foreground">
-						No conversions yet. Add at least two units of measure, then create a conversion.
-					</p>
+					<CardContent>
+						<p className="text-sm text-muted-foreground">
+							No conversions yet. Add at least two units of measure, then create a conversion.
+						</p>
+					</CardContent>
 				) : (
-					<div className="divide-y rounded-md border">
+					<CardContent className="divide-y border-t p-0">
 						{conversions.map((conv) => (
-							<div key={conv.id} className="flex items-start justify-between gap-3 px-4 py-3">
+							<div key={conv.id} className="flex items-start justify-between gap-3 px-3 py-2">
 								<div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-sm">
 									<UomLabel id={conv.fromUomId} />
 									<ArrowRightIcon
@@ -248,9 +263,9 @@ function UomPage() {
 								</PermissionGate>
 							</div>
 						))}
-					</div>
+					</CardContent>
 				)}
-			</PageSection>
+			</Card>
 		</>
 	)
 }

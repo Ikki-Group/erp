@@ -6,14 +6,8 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { cn } from 'cn'
 import { Building2Icon, PencilIcon, ShieldIcon, UserCheckIcon, UserXIcon } from 'lucide-react'
 
-import {
-	DetailBoundary,
-	DetailList,
-	DetailPage,
-	DetailSection,
-	StatCard,
-	StatGrid,
-} from '@/components/shared'
+import { KpiStrip, KpiTile } from '@/components/ikki'
+import { DetailBoundary, DetailList, DetailPage, DetailSection } from '@/components/shared'
 import { CurrencyDisplay } from '@/components/shared/currency-display'
 import { PageError } from '@/components/shared/page-error'
 import { usePermissionCheck } from '@/components/shared/permission-gate'
@@ -125,38 +119,38 @@ function OverviewBody({
 	const { locations, people } = overview
 	return (
 		<>
-			<StatGrid>
-				<StatCard
-					title="Locations"
+			<KpiStrip>
+				<KpiTile
+					label="Locations"
 					value={locations.total}
 					description={`${plural(locations.stores, 'store')}, ${plural(locations.warehouses, 'warehouse')}, ${locations.inactive} inactive`}
 					icon={<Building2Icon />}
 				/>
 				{people && (
 					<>
-						<StatCard
-							title="People"
+						<KpiTile
+							label="People"
 							value={people.activeUsers}
 							description={`Active users, ${people.inactiveUsers} inactive`}
 							icon={<UserCheckIcon />}
 							onClick={() => navigate({ to: '/settings/access-control', search: { tab: 'users' } })}
 						/>
-						<StatCard
-							title="No access"
+						<KpiTile
+							label="No access"
 							value={people.usersWithoutAccess}
 							description="Active users with no assignment"
 							icon={<UserXIcon />}
 							tone={people.usersWithoutAccess > 0 ? 'warning' : 'default'}
 						/>
-						<StatCard
-							title="Roles"
+						<KpiTile
+							label="Roles"
 							value={people.roles}
 							icon={<ShieldIcon />}
 							onClick={() => navigate({ to: '/settings/access-control', search: { tab: 'roles' } })}
 						/>
 					</>
 				)}
-			</StatGrid>
+			</KpiStrip>
 			<DetailSection
 				title="Business locations"
 				description={`Business day ${overview.businessDate}`}

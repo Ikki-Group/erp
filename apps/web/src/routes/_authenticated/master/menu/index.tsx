@@ -13,8 +13,8 @@ import { createEntityColumns, listSearchSchema, useResourceList } from '@/compon
 import type { DataGridFeatures } from '@/components/reui/data-grid/data-grid'
 import { EntityListPage } from '@/components/shared/entity-list-page'
 import { formDialog } from '@/components/shared/form-dialog'
+import { InlineAlert } from '@/components/shared/inline-alert'
 import { LocationRequiredPage } from '@/components/shared/location-required-page'
-import { PageSection } from '@/components/shared/page-section'
 import { PageTabs, pageTabPanelId } from '@/components/shared/page-tabs'
 import { usePermissionCheck } from '@/components/shared/permission-gate'
 import { TableToolbar } from '@/components/shared/table-toolbar'
@@ -22,6 +22,7 @@ import { useWorkflowAction } from '@/components/shared/workflow-action'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 import type { AuthLocation } from '@/features/auth/dto'
 import { menuCategoryResource, menuItemResource, modifierGroupResource } from '@/features/menu/api'
@@ -299,48 +300,56 @@ function CategoryManagement({ location }: { location: AuthLocation }) {
 	})
 	if (!canRead && !canCreate) return null
 	return (
-		<PageSection
-			title="Categories"
-			actions={
-				canCreate && (
-					<Button size="sm" variant="outline" onClick={() => openCategory()}>
-						<TagIcon />
-						Add category
-					</Button>
-				)
-			}
-		>
+		<Card size="sm">
+			<CardHeader>
+				<CardTitle>
+					<h2 className="font-heading text-sm font-semibold tracking-tight">Categories</h2>
+				</CardTitle>
+				{canCreate && (
+					<CardAction>
+						<Button size="sm" variant="outline" onClick={() => openCategory()}>
+							<TagIcon />
+							Add category
+						</Button>
+					</CardAction>
+				)}
+			</CardHeader>
 			{canRead && (
 				<>
 					{failed.length > 0 && (
-						<div
-							role="alert"
-							className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-destructive/20 p-3 text-sm"
-						>
-							<p>Could not load categories. The last loaded data is still shown.</p>
-							<Button
-								size="sm"
-								variant="outline"
-								disabled={failed.some((page) => page.isFetching)}
-								onClick={() => failed.forEach((page) => void page.refetch())}
-							>
-								Try loading categories again
-							</Button>
-						</div>
+						<CardContent>
+							<InlineAlert variant="error">
+								<div className="flex flex-wrap items-center justify-between gap-3">
+									<p>Could not load categories. The last loaded data is still shown.</p>
+									<Button
+										size="sm"
+										variant="outline"
+										disabled={failed.some((page) => page.isFetching)}
+										onClick={() => failed.forEach((page) => void page.refetch())}
+									>
+										Try loading categories again
+									</Button>
+								</div>
+							</InlineAlert>
+						</CardContent>
 					)}
 					{pages[0]!.isPending ? (
-						<p role="status" className="text-sm text-muted-foreground">
-							Loading categories…
-						</p>
+						<CardContent>
+							<p role="status" className="text-sm text-muted-foreground">
+								Loading categories…
+							</p>
+						</CardContent>
 					) : failed.length === 0 && categories.length === 0 ? (
-						<p className="text-sm text-muted-foreground">No categories yet.</p>
+						<CardContent>
+							<p className="text-sm text-muted-foreground">No categories yet.</p>
+						</CardContent>
 					) : null}
 					{categories.length > 0 && (
-						<div className="divide-y rounded-md border">
+						<CardContent className="divide-y border-t p-0">
 							{categories.map((category) => (
 								<div
 									key={category.id}
-									className="flex items-center justify-between gap-3 px-4 py-3"
+									className="flex items-center justify-between gap-3 px-3 py-2"
 								>
 									<div className="min-w-0">
 										<span className="break-words text-sm font-medium">{category.name}</span>
@@ -373,21 +382,23 @@ function CategoryManagement({ location }: { location: AuthLocation }) {
 									</div>
 								</div>
 							))}
-						</div>
+						</CardContent>
 					)}
 					{more && (
-						<Button
-							size="sm"
-							variant="outline"
-							disabled={last.isFetching || failed.length > 0}
-							onClick={() => setPageCount((count) => count + 1)}
-						>
-							Load more categories
-						</Button>
+						<CardContent>
+							<Button
+								size="sm"
+								variant="outline"
+								disabled={last.isFetching || failed.length > 0}
+								onClick={() => setPageCount((count) => count + 1)}
+							>
+								Load more categories
+							</Button>
+						</CardContent>
 					)}
 				</>
 			)}
-		</PageSection>
+		</Card>
 	)
 }
 
