@@ -15,7 +15,8 @@ test.describe('Dashboard', () => {
 		await login()
 
 		// Sidebar renders its grouped nav links (no <nav> landmark in the shell)
-		await expect(page.getByRole('link', { name: 'Dashboard' })).toBeVisible()
+		// The breadcrumb's current page is also role=link (aria-disabled); the nav link is not disabled.
+		await expect(page.getByRole('link', { name: 'Dashboard', disabled: false })).toBeVisible()
 		await expect(page.getByRole('link', { name: 'Stock', exact: true })).toBeVisible()
 	})
 

@@ -99,7 +99,7 @@ test.describe('POS Shifts - Open/Close', () => {
 
 		// Pick a status tab; the choice is pushed to the URL
 		// as ?status=... and survives a reload (shareable, refresh-stable).
-		await page.getByRole('tab', { name: 'Open' }).click()
+		await page.getByRole('tab', { name: 'Open', exact: true }).click()
 
 		await expect(page).toHaveURL(/[?&]status=open/)
 

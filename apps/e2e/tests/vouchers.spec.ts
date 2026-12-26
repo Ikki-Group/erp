@@ -140,7 +140,7 @@ test.describe('Vouchers - CRUD', () => {
 
 		const row = await searchVoucher(page, code)
 
-		await page.getByRole('tab', { name: 'Inactive' }).click()
+		await page.getByRole('tab', { name: 'Inactive', exact: true }).click()
 		await expect(row).toBeHidden()
 
 		await page.getByRole('tab', { name: 'Active', exact: true }).click()

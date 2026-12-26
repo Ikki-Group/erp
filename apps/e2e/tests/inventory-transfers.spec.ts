@@ -7,6 +7,14 @@ async function chooseDestination(page: Page) {
 	await page.getByLabel('Destination location').click()
 	await page.getByRole('option', { name: /central warehouse/i }).click()
 }
+/** Opens the transfers list and waits for its data, so the empty-or-table state is settled. */
+async function gotoTransfers(page: Page) {
+	const list = page.waitForResponse(
+		(response) => response.url().includes('/inventory/transfer/list') && response.ok(),
+	)
+	await page.goto('/inventory/transfers')
+	await list
+}
 
 test.describe('Inventory Transfers - Page Load', () => {
 	/** Transfers page loads and shows header */
@@ -28,9 +36,9 @@ test.describe('Inventory Transfers - Page Load', () => {
 	/** Shows "Create transfer" button */
 	test('shows create transfer button', async ({ page, login }) => {
 		await login()
-		await page.goto('/inventory/transfers')
+		await gotoTransfers(page)
 
-		await expect(page.getByRole('button', { name: /create transfer/i })).toBeVisible()
+		await expect(page.getByRole('button', { name: 'Create transfer' })).toBeVisible()
 	})
 })
 
@@ -38,12 +46,9 @@ test.describe('Inventory Transfers - Empty State', () => {
 	/** Shows empty state when no transfers exist */
 	test('displays empty state or table', async ({ page, login }) => {
 		await login()
-		await page.goto('/inventory/transfers')
+		await gotoTransfers(page)
 
-		const hasTable = page.locator('table')
-		const hasEmpty = page.getByText(/no transfers yet/i)
-
-		await expect(hasTable.or(hasEmpty)).toBeVisible()
+		await expect(page.getByRole('table').or(page.getByText(/no transfers yet/i))).toBeVisible()
 	})
 })
 
@@ -51,9 +56,9 @@ test.describe('Inventory Transfers - Create Wizard', () => {
 	/** Create button opens the full-page wizard (no dialog anymore) */
 	test('opens create transfer wizard on button click', async ({ page, login }) => {
 		await login()
-		await page.goto('/inventory/transfers')
+		await gotoTransfers(page)
 
-		await page.getByRole('button', { name: /create transfer/i }).click()
+		await page.getByRole('button', { name: 'Create transfer' }).click()
 
 		await expect(page).toHaveURL(/\/inventory\/transfers\/new/)
 		await expect(page.getByRole('heading', { name: 'Create transfer' })).toBeVisible()
