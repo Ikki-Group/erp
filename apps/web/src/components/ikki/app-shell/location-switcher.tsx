@@ -35,11 +35,11 @@ export function LocationSwitcher() {
 						}
 					>
 						<MapPinIcon />
-						<span className="grid min-w-0 flex-1 text-left leading-tight">
+						<span className="grid min-w-0 flex-1 text-left leading-tight group-data-[collapsible=icon]:sr-only">
 							<span className="text-xs text-muted-foreground">Location</span>
 							<span className="truncate text-sm font-medium">{displayLocation}</span>
 						</span>
-						<ChevronsUpDownIcon className="ml-auto" />
+						<ChevronsUpDownIcon className="ml-auto group-data-[collapsible=icon]:hidden" />
 					</DropdownMenuTrigger>
 					<DropdownMenuContent align="start" sideOffset={8} className="min-w-56">
 						<DropdownMenuItem onClick={() => switchLocation(null)}>
