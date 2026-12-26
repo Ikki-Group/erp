@@ -21,7 +21,7 @@ export interface EntityListPageProps<TFeatures extends TableFeatures, TData exte
 	title: string
 	description?: string
 	list: ResourceListModel<TFeatures, TData>
-	/** Rendered once in the header and reused in the unfiltered record-empty state. */
+	/** Rendered once: in the record-empty state when the list has no records, otherwise in the header. */
 	createAction?: ReactNode
 	actions?: ReactNode
 	emptyState?: EntityListEmptyState
@@ -51,6 +51,8 @@ export function EntityListPage<TFeatures extends TableFeatures, TData extends ob
 	className,
 }: EntityListPageProps<TFeatures, TData>) {
 	const showRecordEmpty = list.state === 'record-empty' && emptyState
+	// One primary create action per page: the first-run empty state owns it when shown.
+	const headerCreateAction = showRecordEmpty ? undefined : createAction
 	return (
 		<PageShell
 			title={title}
@@ -60,10 +62,10 @@ export function EntityListPage<TFeatures extends TableFeatures, TData extends ob
 			}
 			level={embedded ? 2 : 1}
 			actions={
-				actions || createAction ? (
+				actions || headerCreateAction ? (
 					<>
 						{actions}
-						{createAction}
+						{headerCreateAction}
 					</>
 				) : undefined
 			}

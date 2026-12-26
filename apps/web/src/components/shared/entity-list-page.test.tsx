@@ -83,11 +83,14 @@ it('renders retained rows with an inline retry after a refresh failure', () => {
 	expect(retries).toBe(1)
 })
 
-it('reuses create action for record-empty but not filtered-empty and keeps search in both', () => {
+it('lets the record-empty state own the create action, keeps it in the header when filtered-empty, and keeps search in both', () => {
 	const query = { ...loaded, data: { data: [], meta: { total: 0 } } }
 	const { rerender } = render(<List query={query} />)
-	expect(screen.getAllByRole('button', { name: 'Add Material' })).toHaveLength(2)
+	expect(screen.getAllByRole('button', { name: 'Add Material' })).toHaveLength(1)
 	expect(screen.getByText('No materials yet')).toBeTruthy()
+	expect(
+		screen.getByRole('button', { name: 'Add Material' }).closest('[data-slot="empty"]'),
+	).toBeTruthy()
 	expect(screen.getByRole('textbox', { name: 'Search materials' })).toBeTruthy()
 	rerender(<List query={query} filtered />)
 	expect(screen.getAllByRole('button', { name: 'Add Material' })).toHaveLength(1)
