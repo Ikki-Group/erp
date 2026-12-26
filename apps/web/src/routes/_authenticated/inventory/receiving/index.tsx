@@ -4,12 +4,13 @@ import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import type { ColumnDef } from '@tanstack/react-table'
 
-import { ArrowLeftIcon, CheckCircleIcon, PlusIcon } from 'lucide-react'
+import { CheckCircleIcon, PlusIcon } from 'lucide-react'
 import { z } from 'zod'
 
 import { toDisplayCurrency } from '@/lib/currency.ts'
 
 import { createEntityColumns, listSearchSchema, useResourceList } from '@/components/data-table'
+import { RecordSheet, StatusFlow } from '@/components/ikki'
 import type { DataGridFeatures } from '@/components/reui/data-grid/data-grid'
 import { AuditTrail } from '@/components/shared/audit-trail'
 import type { DateRange } from '@/components/shared/date-range-filter'
@@ -20,7 +21,6 @@ import { InlineAlert } from '@/components/shared/inline-alert'
 import { LocationRequiredPage } from '@/components/shared/location-required-page'
 import { PageError } from '@/components/shared/page-error'
 import { PageSection } from '@/components/shared/page-section'
-import { PageShell } from '@/components/shared/page-shell'
 import { usePermissionCheck } from '@/components/shared/permission-gate'
 import { StatusBadge } from '@/components/shared/status-badge'
 import type { StatusBadgeVariant } from '@/components/shared/status-badge'
@@ -75,6 +75,13 @@ const STATUS_LABELS = {
 	draft: { label: RECEIVING_STATUS_LABELS.draft, variant: STATUS_VARIANTS.draft },
 	confirmed: { label: RECEIVING_STATUS_LABELS.confirmed, variant: STATUS_VARIANTS.confirmed },
 } as const
+
+const STATUS_STEPS = ReceivingStatusEnum.options.map((value) => ({
+	value,
+	label: RECEIVING_STATUS_LABELS[value],
+}))
+
+const STATUS_TABS = [{ value: 'all', label: 'All' }, ...STATUS_STEPS]
 
 const col = createEntityColumns<ReceivingDto>()
 
@@ -138,10 +145,11 @@ function ReceivingRoute() {
 
 function ReceivingScope({ location }: { location: AuthLocation }) {
 	const { id } = Route.useSearch()
-	return id === undefined ? (
-		<ReceivingListPage location={location} />
-	) : (
-		<ReceivingDetailPage id={id} location={location} />
+	return (
+		<>
+			<ReceivingListPage location={location} />
+			{id !== undefined && <ReceivingDetailSheet key={id} id={id} location={location} />}
+		</>
 	)
 }
 
@@ -200,22 +208,15 @@ function ReceivingListPage({ location }: { location: AuthLocation }) {
 				description: 'Create your first goods receipt to record stock received from a supplier.',
 			}}
 			emptyMessage="No goods receipts found."
+			tabs={{
+				label: 'Status',
+				items: STATUS_TABS,
+				value: search.status ?? 'all',
+				onValueChange: (value) =>
+					list.setFilters({ status: ReceivingStatusEnum.safeParse(value).data }),
+			}}
 			toolbar={
 				<TableToolbar
-					filters={[
-						{
-							key: 'status',
-							label: 'Status',
-							value: search.status,
-							onChange: (value) =>
-								list.setFilters({ status: ReceivingStatusEnum.safeParse(value).data }),
-							options: Object.entries(RECEIVING_STATUS_LABELS).map(([value, label]) => ({
-								label,
-								value,
-							})),
-							allLabel: 'All statuses',
-						},
-					]}
 					dateRange={{
 						key: 'createdAt',
 						label: 'Date',
@@ -235,9 +236,10 @@ function ReceivingListPage({ location }: { location: AuthLocation }) {
 
 // ─── Detail ───
 
-function ReceivingDetailPage({ id, location }: { id: number; location: AuthLocation }) {
+function ReceivingDetailSheet({ id, location }: { id: number; location: AuthLocation }) {
 	const navigate = useNavigate({ from: Route.fullPath })
 	const confirmation = useReceivingConfirmation()
+	const canReadAudit = usePermissionCheck({ permission: 'audit.read' })
 
 	const detailQuery = useQuery({
 		...receivingResource.detail.queryOptions({ id }),
@@ -247,9 +249,19 @@ function ReceivingDetailPage({ id, location }: { id: number; location: AuthLocat
 	const inScope = receiving?.locationId === location.id
 
 	return (
-		<PageShell
+		<RecordSheet
+			open
+			onOpenChange={(open) => {
+				if (!open) void navigate({ search: (prev) => ({ ...prev, id: undefined }) })
+			}}
 			title={receiving?.receivingNo ?? 'Goods receipt details'}
-			description={receiving ? `Status: ${RECEIVING_STATUS_LABELS[receiving.status]}` : undefined}
+			status={
+				receiving && (
+					<StatusBadge variant={STATUS_VARIANTS[receiving.status]}>
+						{RECEIVING_STATUS_LABELS[receiving.status]}
+					</StatusBadge>
+				)
+			}
 			actions={
 				receiving && inScope && receiving.status === 'draft' && confirmation.canConfirm ? (
 					<Button
@@ -262,43 +274,52 @@ function ReceivingDetailPage({ id, location }: { id: number; location: AuthLocat
 					</Button>
 				) : undefined
 			}
+			tabs={
+				receiving && inScope
+					? [
+							{
+								id: 'details',
+								label: 'Details',
+								content: <ReceivingDetailContent receiving={receiving} />,
+							},
+							...(canReadAudit
+								? [
+										{
+											id: 'activity',
+											label: 'Activity',
+											content: <ReceivingActivity receivingId={receiving.id} />,
+										},
+									]
+								: []),
+						]
+					: undefined
+			}
 		>
-			<div className="space-y-6">
-				<Button
-					size="sm"
-					variant="ghost"
-					onClick={() => navigate({ search: (prev) => ({ ...prev, id: undefined }) })}
-				>
-					<ArrowLeftIcon />
-					Back to list
-				</Button>
-				<DetailBoundary
-					query={detailQuery}
-					notFound={
+			<DetailBoundary
+				query={detailQuery}
+				notFound={
+					<PageError
+						title="Not found"
+						message="This goods receipt was not found at this location."
+					/>
+				}
+			>
+				{({ data }) =>
+					data.locationId === location.id ? (
+						<StatusFlow steps={STATUS_STEPS} current={data.status} label="Goods receipt status" />
+					) : (
 						<PageError
-							title="Not found"
-							message="This goods receipt was not found at this location."
+							title="Wrong location"
+							message="This goods receipt belongs to another location. Change the active location to view it."
 						/>
-					}
-				>
-					{({ data }) =>
-						data.locationId === location.id ? (
-							<ReceivingDetailContent receiving={data} />
-						) : (
-							<PageError
-								title="Wrong location"
-								message="This goods receipt belongs to another location. Change the active location to view it."
-							/>
-						)
-					}
-				</DetailBoundary>
-			</div>
-		</PageShell>
+					)
+				}
+			</DetailBoundary>
+		</RecordSheet>
 	)
 }
 
 function ReceivingDetailContent({ receiving }: { receiving: ReceivingDetailDto }) {
-	const canReadAudit = usePermissionCheck({ permission: 'audit.read' })
 	const amounts = calculateReceivingAmounts(
 		receiving.lines.map((line) => ({ qty: line.quantity, unitCost: line.unitCost })),
 	)
@@ -375,8 +396,6 @@ function ReceivingDetailContent({ receiving }: { receiving: ReceivingDetailDto }
 					</table>
 				</div>
 			</div>
-
-			{canReadAudit && <ReceivingActivity receivingId={receiving.id} />}
 		</div>
 	)
 }

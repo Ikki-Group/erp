@@ -97,10 +97,9 @@ test.describe('POS Shifts - Open/Close', () => {
 		await login()
 		await page.goto('/pos/shifts')
 
-		// Pick a status from the toolbar filter; the choice is pushed to the URL
+		// Pick a status tab; the choice is pushed to the URL
 		// as ?status=... and survives a reload (shareable, refresh-stable).
-		await page.getByRole('combobox', { name: 'Status' }).click()
-		await page.getByRole('option', { name: 'Open' }).click()
+		await page.getByRole('tab', { name: 'Open' }).click()
 
 		await expect(page).toHaveURL(/[?&]status=open/)
 

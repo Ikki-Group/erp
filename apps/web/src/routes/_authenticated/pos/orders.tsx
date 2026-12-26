@@ -253,32 +253,29 @@ function OrdersPage() {
 					recordCount={totalCount}
 					isLoading={listQuery.isFetching}
 					emptyMessage="No orders found."
+					tabs={{
+						label: 'Status',
+						items: [
+							{ label: 'All', value: 'all' },
+							{ label: 'Open', value: 'open' },
+							{ label: 'Completed', value: 'completed' },
+							{ label: 'Voided', value: 'voided' },
+						],
+						value: search.status ?? 'all',
+						onValueChange: (v) =>
+							navigate({
+								search: {
+									...search,
+									page: 1,
+									status: v === 'all' ? undefined : (v as OrderDto['status']),
+								},
+							}),
+					}}
 					toolbar={
 						<TableToolbar
 							searchValue={globalFilter}
 							onSearchChange={(value) => table.setGlobalFilter(value)}
 							searchPlaceholder="Search order number..."
-							filters={[
-								{
-									key: 'status',
-									label: 'Status',
-									value: search.status,
-									onChange: (v) =>
-										navigate({
-											search: {
-												...search,
-												page: 1,
-												status: v as OrderDto['status'] | undefined,
-											},
-										}),
-									options: [
-										{ label: 'Open', value: 'open' },
-										{ label: 'Completed', value: 'completed' },
-										{ label: 'Voided', value: 'voided' },
-									],
-									allLabel: 'All statuses',
-								},
-							]}
 							dateRange={{
 								key: 'orderedAt',
 								label: 'Date',

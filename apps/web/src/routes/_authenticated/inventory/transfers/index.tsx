@@ -1,13 +1,14 @@
-import { useMemo, type ReactNode } from 'react'
+import { useMemo } from 'react'
 
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import type { ColumnDef } from '@tanstack/react-table'
 
-import { ArrowLeftIcon, EyeIcon, PlusIcon, SendIcon, TruckIcon } from 'lucide-react'
+import { EyeIcon, PlusIcon, SendIcon, TruckIcon } from 'lucide-react'
 import { z } from 'zod'
 
 import { createEntityColumns, listSearchSchema, useResourceList } from '@/components/data-table'
+import { RecordSheet, StatusFlow } from '@/components/ikki'
 import type { DataGridFeatures } from '@/components/reui/data-grid/data-grid'
 import { AuditTrail } from '@/components/shared/audit-trail'
 import { DetailBoundary } from '@/components/shared/detail-boundary'
@@ -17,8 +18,7 @@ import { InlineAlert } from '@/components/shared/inline-alert'
 import { LocationRequiredPage } from '@/components/shared/location-required-page'
 import { PageError } from '@/components/shared/page-error'
 import { PageSection } from '@/components/shared/page-section'
-import { PageShell } from '@/components/shared/page-shell'
-import { PermissionGate, usePermissionCheck } from '@/components/shared/permission-gate'
+import { usePermissionCheck } from '@/components/shared/permission-gate'
 import type { StatusBadgeVariant } from '@/components/shared/status-badge'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { TableToolbar } from '@/components/shared/table-toolbar'
@@ -71,6 +71,17 @@ const STATUS_COLUMN_LABELS = Object.fromEntries(
 	]),
 ) as Record<TransferStatusEnum, { label: string; variant: StatusBadgeVariant }>
 
+const STATUS_TABS = [
+	{ value: 'all', label: 'All' },
+	...TransferStatusEnum.options.map((value) => ({ value, label: TRANSFER_STATUS_LABELS[value] })),
+]
+
+// A cancelled transfer leaves this flow, so its sheet shows only the status badge.
+const STATUS_STEPS = (['requested', 'in_transit', 'received'] as const).map((value) => ({
+	value,
+	label: TRANSFER_STATUS_LABELS[value],
+}))
+
 const col = createEntityColumns<TransferDto>()
 
 const fromColumn: ColumnDef<DataGridFeatures, TransferDto> = {
@@ -109,10 +120,15 @@ function TransfersRoute() {
 		)
 	}
 	// Keyed by location so a header switch never leaves a stale list, dialog owner, or selection.
-	return search.id ? (
-		<TransferDetailPage key={activeLocation.id} location={activeLocation} id={search.id} />
-	) : (
-		<TransfersPage key={activeLocation.id} location={activeLocation} />
+	return <TransfersScope key={activeLocation.id} location={activeLocation} id={search.id} />
+}
+
+function TransfersScope({ location, id }: { location: AuthLocation; id: number | undefined }) {
+	return (
+		<>
+			<TransfersPage location={location} />
+			{id !== undefined && <TransferDetailSheet key={id} location={location} id={id} />}
+		</>
 	)
 }
 
@@ -204,22 +220,17 @@ function TransfersPage({ location }: { location: AuthLocation }) {
 				description: 'Create your first transfer to move materials between locations.',
 			}}
 			emptyMessage="No transfers found."
+			tabs={{
+				label: 'Status',
+				items: STATUS_TABS,
+				value: search.status ?? 'all',
+				onValueChange: (value) =>
+					list.setFilters({
+						status: value === 'all' ? undefined : (value as TransferStatusEnum),
+					}),
+			}}
 			toolbar={
 				<TableToolbar
-					filters={[
-						{
-							key: 'status',
-							label: 'Status',
-							value: search.status,
-							onChange: (value) =>
-								list.setFilters({ status: value as TransferStatusEnum | undefined }),
-							options: TransferStatusEnum.options.map((value) => ({
-								label: TRANSFER_STATUS_LABELS[value],
-								value,
-							})),
-							allLabel: 'All statuses',
-						},
-					]}
 					dateRange={{
 						key: 'createdAt',
 						label: 'Date',
@@ -237,191 +248,200 @@ function TransfersPage({ location }: { location: AuthLocation }) {
 	)
 }
 
-function TransferDetailPage({ location, id }: { location: AuthLocation; id: number }) {
+function TransferDetailSheet({ location, id }: { location: AuthLocation; id: number }) {
 	const navigate = useNavigate({ from: Route.fullPath })
+	const canReadAudit = usePermissionCheck({ permission: 'audit.read' })
+	const actions = useTransferActions()
 	const query = useQuery({
 		...transferResource.detail.queryOptions({ id }),
 		throwOnError: false,
 	})
-
-	const back = (
-		<Button
-			size="sm"
-			variant="ghost"
-			onClick={() => navigate({ search: (prev) => ({ ...prev, id: undefined }) })}
-		>
-			<ArrowLeftIcon />
-			Back to list
-		</Button>
-	)
+	const transfer = query.data?.data
 
 	return (
-		<DetailBoundary
-			query={query}
-			loading={
-				<PageShell title="Stock transfer details" description="Loading..." actions={back}>
-					<span className="sr-only">Loading transfer</span>
-				</PageShell>
+		<RecordSheet
+			open
+			onOpenChange={(open) => {
+				if (!open) void navigate({ search: (prev) => ({ ...prev, id: undefined }) })
+			}}
+			title={transfer?.transferNo ?? 'Stock transfer details'}
+			description={query.isLoading ? 'Loading...' : undefined}
+			status={
+				transfer && (
+					<StatusBadge variant={STATUS_VARIANTS[transfer.status]}>
+						{TRANSFER_STATUS_LABELS[transfer.status]}
+					</StatusBadge>
+				)
 			}
-			notFound={
-				<PageShell title="Stock transfer details" actions={back}>
-					<PageError title="Stock transfer not found" />
-				</PageShell>
+			actions={
+				transfer &&
+				(actions.canShipTransfer(transfer) || actions.canReceiveTransfer(transfer)) && (
+					<>
+						{actions.canShipTransfer(transfer) && (
+							<Button size="sm" disabled={actions.isPending} onClick={() => actions.ship(transfer)}>
+								<SendIcon />
+								Ship transfer
+							</Button>
+						)}
+						{actions.canReceiveTransfer(transfer) && (
+							<Button
+								size="sm"
+								disabled={actions.isPending}
+								onClick={() => actions.receive(transfer)}
+							>
+								<TruckIcon />
+								Receive transfer
+							</Button>
+						)}
+					</>
+				)
 			}
-			error={
-				<PageShell title="Stock transfer details" actions={back}>
-					<PageError title="Could not load transfer" onRetry={() => void query.refetch()} />
-				</PageShell>
+			tabs={
+				transfer && [
+					{ id: 'details', label: 'Details', content: <TransferDetails transfer={transfer} /> },
+					...(canReadAudit
+						? [
+								{
+									id: 'activity',
+									label: 'Activity',
+									content: <TransferActivity transferId={transfer.id} />,
+								},
+							]
+						: []),
+				]
 			}
 		>
-			{(response) => <TransferDetail transfer={response.data} location={location} back={back} />}
-		</DetailBoundary>
+			<DetailBoundary
+				query={query}
+				loading={<span className="sr-only">Loading transfer</span>}
+				notFound={<PageError title="Stock transfer not found" />}
+				error={<PageError title="Could not load transfer" onRetry={() => void query.refetch()} />}
+			>
+				{(response) => <TransferSummary transfer={response.data} location={location} />}
+			</DetailBoundary>
+		</RecordSheet>
 	)
 }
 
-function TransferDetail({
+function TransferSummary({
 	transfer,
 	location,
-	back,
 }: {
 	transfer: TransferDetailDto
 	location: AuthLocation
-	back: ReactNode
 }) {
-	const canReadAudit = usePermissionCheck({ permission: 'audit.read' })
-	const actions = useTransferActions()
+	const inScope = transfer.fromLocationId === location.id || transfer.toLocationId === location.id
+	return (
+		<>
+			{transfer.status !== 'cancelled' && (
+				<StatusFlow steps={STATUS_STEPS} current={transfer.status} label="Stock transfer status" />
+			)}
+			{!inScope && (
+				<InlineAlert variant="warning" title="This transfer does not belong to the active location">
+					<p>
+						This transfer does not involve {location.name}. Switch to the source or destination
+						location to ship or receive it.
+					</p>
+				</InlineAlert>
+			)}
+		</>
+	)
+}
+
+function TransferDetails({ transfer }: { transfer: TransferDetailDto }) {
+	return (
+		<div className="space-y-6">
+			<DetailList
+				items={[
+					{ label: 'From', value: <InventoryLineLocation id={transfer.fromLocationId} /> },
+					{ label: 'To', value: <InventoryLineLocation id={transfer.toLocationId} /> },
+					{
+						label: 'Status',
+						value: (
+							<StatusBadge variant={STATUS_VARIANTS[transfer.status]}>
+								{TRANSFER_STATUS_LABELS[transfer.status]}
+							</StatusBadge>
+						),
+					},
+					{ label: 'Date', value: new Date(transfer.createdAt).toLocaleDateString('en-GB') },
+					{ label: 'Notes', value: transfer.notes ?? '—' },
+				]}
+			/>
+
+			<div className="space-y-3">
+				<h3 className="font-heading text-sm font-semibold tracking-tight">
+					Stock transfer items ({transfer.lines.length})
+				</h3>
+				<div className="overflow-x-auto rounded-md border">
+					<table className="w-full text-sm">
+						<thead className="bg-muted/50">
+							<tr>
+								<th className="px-3 py-2 text-left font-medium">Material</th>
+								<th className="px-3 py-2 text-right font-medium">Requested</th>
+								<th className="px-3 py-2 text-right font-medium">Shipped</th>
+								<th className="px-3 py-2 text-right font-medium">Received</th>
+								<th className="px-3 py-2 text-left font-medium">UOM</th>
+							</tr>
+						</thead>
+						<tbody>
+							{transfer.lines.map((line) => (
+								<tr key={line.id} className="border-t">
+									<td className="px-3 py-2">
+										<InventoryLineMaterial id={line.materialId} />
+									</td>
+									<td className="px-3 py-2 text-right font-mono tabular-nums">
+										{line.requestedQty}
+									</td>
+									<td className="px-3 py-2 text-right font-mono tabular-nums">
+										{line.shippedQty ?? <span className="text-muted-foreground">—</span>}
+									</td>
+									<td className="px-3 py-2 text-right font-mono tabular-nums">
+										{line.receivedQty ?? <span className="text-muted-foreground">—</span>}
+									</td>
+									<td className="px-3 py-2">
+										<InventoryLineUom id={line.uomId} />
+									</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+	)
+}
+
+function TransferActivity({ transferId }: { transferId: number }) {
 	const auditQuery = useQuery({
-		...auditResource.byEntity.queryOptions({ entity: 'transfer_request', entityId: transfer.id }),
-		enabled: canReadAudit,
+		...auditResource.byEntity.queryOptions({ entity: 'transfer_request', entityId: transferId }),
 		throwOnError: false,
 	})
 
-	const inScope = transfer.fromLocationId === location.id || transfer.toLocationId === location.id
-
 	return (
-		<PageShell
-			title={transfer.transferNo}
-			description={`Status: ${TRANSFER_STATUS_LABELS[transfer.status]}`}
-			actions={
-				<div className="flex flex-wrap items-center gap-2">
-					{back}
-					{actions.canShipTransfer(transfer) && (
-						<Button size="sm" disabled={actions.isPending} onClick={() => actions.ship(transfer)}>
-							<SendIcon />
-							Ship transfer
-						</Button>
+		<PageSection title="Activity" description="Changes made to this transfer.">
+			{auditQuery.isError && auditQuery.data === undefined ? (
+				<PageError title="Could not load history" onRetry={() => void auditQuery.refetch()} />
+			) : (
+				<>
+					{auditQuery.isError && (
+						<InlineAlert variant="warning" title="History could not be refreshed">
+							<Button
+								type="button"
+								variant="outline"
+								size="sm"
+								onClick={() => void auditQuery.refetch()}
+							>
+								Try again
+							</Button>
+						</InlineAlert>
 					)}
-					{actions.canReceiveTransfer(transfer) && (
-						<Button
-							size="sm"
-							disabled={actions.isPending}
-							onClick={() => actions.receive(transfer)}
-						>
-							<TruckIcon />
-							Receive transfer
-						</Button>
-					)}
-				</div>
-			}
-		>
-			<div className="space-y-6">
-				{!inScope && (
-					<InlineAlert
-						variant="warning"
-						title="This transfer does not belong to the active location"
-					>
-						<p>
-							This transfer does not involve {location.name}. Switch to the source or destination
-							location to ship or receive it.
-						</p>
-					</InlineAlert>
-				)}
-
-				<DetailList
-					items={[
-						{ label: 'From', value: <InventoryLineLocation id={transfer.fromLocationId} /> },
-						{ label: 'To', value: <InventoryLineLocation id={transfer.toLocationId} /> },
-						{
-							label: 'Status',
-							value: (
-								<StatusBadge variant={STATUS_VARIANTS[transfer.status]}>
-									{TRANSFER_STATUS_LABELS[transfer.status]}
-								</StatusBadge>
-							),
-						},
-						{ label: 'Date', value: new Date(transfer.createdAt).toLocaleDateString('en-GB') },
-						{ label: 'Notes', value: transfer.notes ?? '—' },
-					]}
-				/>
-
-				<div className="space-y-3">
-					<h3 className="font-heading text-sm font-semibold tracking-tight">
-						Stock transfer items ({transfer.lines.length})
-					</h3>
-					<div className="overflow-x-auto rounded-md border">
-						<table className="w-full text-sm">
-							<thead className="bg-muted/50">
-								<tr>
-									<th className="px-3 py-2 text-left font-medium">Material</th>
-									<th className="px-3 py-2 text-right font-medium">Requested</th>
-									<th className="px-3 py-2 text-right font-medium">Shipped</th>
-									<th className="px-3 py-2 text-right font-medium">Received</th>
-									<th className="px-3 py-2 text-left font-medium">UOM</th>
-								</tr>
-							</thead>
-							<tbody>
-								{transfer.lines.map((line) => (
-									<tr key={line.id} className="border-t">
-										<td className="px-3 py-2">
-											<InventoryLineMaterial id={line.materialId} />
-										</td>
-										<td className="px-3 py-2 text-right font-mono tabular-nums">
-											{line.requestedQty}
-										</td>
-										<td className="px-3 py-2 text-right font-mono tabular-nums">
-											{line.shippedQty ?? <span className="text-muted-foreground">—</span>}
-										</td>
-										<td className="px-3 py-2 text-right font-mono tabular-nums">
-											{line.receivedQty ?? <span className="text-muted-foreground">—</span>}
-										</td>
-										<td className="px-3 py-2">
-											<InventoryLineUom id={line.uomId} />
-										</td>
-									</tr>
-								))}
-							</tbody>
-						</table>
-					</div>
-				</div>
-
-				<PermissionGate permission="audit.read">
-					<PageSection title="Activity" description="Changes made to this transfer.">
-						{auditQuery.isError && auditQuery.data === undefined ? (
-							<PageError title="Could not load history" onRetry={() => void auditQuery.refetch()} />
-						) : (
-							<>
-								{auditQuery.isError && (
-									<InlineAlert variant="warning" title="History could not be refreshed">
-										<Button
-											type="button"
-											variant="outline"
-											size="sm"
-											onClick={() => void auditQuery.refetch()}
-										>
-											Try again
-										</Button>
-									</InlineAlert>
-								)}
-								<AuditTrail
-									entries={auditQuery.data?.data ?? []}
-									isLoading={auditQuery.isLoading}
-									emptyMessage="No changes recorded for this transfer yet."
-								/>
-							</>
-						)}
-					</PageSection>
-				</PermissionGate>
-			</div>
-		</PageShell>
+					<AuditTrail
+						entries={auditQuery.data?.data ?? []}
+						isLoading={auditQuery.isLoading}
+						emptyMessage="No changes recorded for this transfer yet."
+					/>
+				</>
+			)}
+		</PageSection>
 	)
 }

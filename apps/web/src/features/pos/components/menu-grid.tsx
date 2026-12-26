@@ -6,10 +6,10 @@ import { SearchIcon } from 'lucide-react'
 
 import { EmptyState } from '@/components/ikki'
 
-import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Skeleton } from '@/components/ui/skeleton'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 
 import { menuCategoryResource, menuItemResource } from '@/features/menu/api.ts'
 import type { MenuItemDto } from '@/features/menu/dto/index.ts'
@@ -62,37 +62,26 @@ export function MenuGrid({ onSelectItem }: MenuGridProps) {
 				/>
 			</div>
 
-			<div className="flex flex-wrap gap-1.5">
-				<Badge
-					variant={selectedCategoryId === null ? 'default' : 'outline'}
-					className="cursor-pointer"
-					render={
-						<button
-							type="button"
-							aria-pressed={selectedCategoryId === null}
-							onClick={() => setSelectedCategoryId(null)}
-						/>
-					}
-				>
-					All
-				</Badge>
+			<ToggleGroup
+				aria-label="Menu categories"
+				variant="outline"
+				size="lg"
+				spacing={1}
+				className="flex-wrap"
+				value={[selectedCategoryId === null ? 'all' : String(selectedCategoryId)]}
+				onValueChange={(value) => {
+					// Single select: pressing the active item again empties the value; keep the selection.
+					const next = value[0]
+					if (next !== undefined) setSelectedCategoryId(next === 'all' ? null : Number(next))
+				}}
+			>
+				<ToggleGroupItem value="all">All</ToggleGroupItem>
 				{categories.map((cat) => (
-					<Badge
-						key={cat.id}
-						variant={selectedCategoryId === cat.id ? 'default' : 'outline'}
-						className="cursor-pointer"
-						render={
-							<button
-								type="button"
-								aria-pressed={selectedCategoryId === cat.id}
-								onClick={() => setSelectedCategoryId(cat.id)}
-							/>
-						}
-					>
+					<ToggleGroupItem key={cat.id} value={String(cat.id)}>
 						{cat.name}
-					</Badge>
+					</ToggleGroupItem>
 				))}
-			</div>
+			</ToggleGroup>
 
 			<ScrollArea className="flex-1">
 				{itemsQuery.isLoading ? (
@@ -110,9 +99,9 @@ export function MenuGrid({ onSelectItem }: MenuGridProps) {
 								key={item.id}
 								type="button"
 								onClick={() => onSelectItem(item)}
-								className="flex flex-col items-start gap-1 rounded-lg border p-3 text-left transition-colors hover:bg-accent"
+								className="flex min-h-24 flex-col items-start gap-1 rounded-lg border bg-card p-3 text-left transition-colors hover:bg-accent"
 							>
-								<span className="line-clamp-2 text-xs font-medium">{item.name}</span>
+								<span className="line-clamp-2 text-sm font-medium">{item.name}</span>
 								<span className="font-mono text-xs text-muted-foreground tabular-nums">
 									Rp {Number(item.basePrice).toLocaleString('id-ID')}
 								</span>

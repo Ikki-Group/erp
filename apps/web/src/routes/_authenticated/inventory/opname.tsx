@@ -4,12 +4,13 @@ import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import type { ColumnDef } from '@tanstack/react-table'
 
-import { ArrowLeftIcon, PlusIcon } from 'lucide-react'
+import { PlusIcon } from 'lucide-react'
 import { z } from 'zod'
 
 import { useEditorLocationScope } from '@/lib/form/use-editor-location-scope'
 
 import { createEntityColumns, listSearchSchema, useResourceList } from '@/components/data-table'
+import { RecordSheet, StatusFlow } from '@/components/ikki'
 import type { DataGridFeatures } from '@/components/reui/data-grid/data-grid'
 import { AuditTrail } from '@/components/shared/audit-trail'
 import { DetailBoundary } from '@/components/shared/detail-boundary'
@@ -18,8 +19,8 @@ import { InlineAlert } from '@/components/shared/inline-alert'
 import { LocationRequiredPage } from '@/components/shared/location-required-page'
 import { PageError } from '@/components/shared/page-error'
 import { PageSection } from '@/components/shared/page-section'
-import { PageShell } from '@/components/shared/page-shell'
 import { usePermissionCheck } from '@/components/shared/permission-gate'
+import { StatusBadge } from '@/components/shared/status-badge'
 import { TableToolbar } from '@/components/shared/table-toolbar'
 
 import { Button } from '@/components/ui/button'
@@ -51,6 +52,13 @@ const labels = {
 	completed: { label: OPNAME_STATUS_LABELS.completed, variant: 'success' },
 } as const
 
+const STATUS_STEPS = OpnameStatusEnum.options.map((value) => ({
+	value,
+	label: OPNAME_STATUS_LABELS[value],
+}))
+
+const STATUS_TABS = [{ value: 'all', label: 'All' }, ...STATUS_STEPS]
+
 function OpnameRoute() {
 	const canRead = usePermissionCheck({ permission: 'opname.read' })
 	const { activeLocation } = useLocationContext()
@@ -59,17 +67,21 @@ function OpnameRoute() {
 		return (
 			<PageError title="No access" message="You do not have permission to view stock counts." />
 		)
-	// An open record stays mounted through header changes, including All Locations.
-	if (id !== undefined) return <OpnameDetailPage key={id} id={id} />
-	if (!activeLocation)
-		return (
-			<LocationRequiredPage
-				title="Stock count"
-				description="Count physical stock and compare it with system stock."
-				message="Select an active location to start a stock count."
-			/>
-		)
-	return <OpnameList key={activeLocation.id} location={activeLocation} />
+	return (
+		<>
+			{activeLocation ? (
+				<OpnameList key={activeLocation.id} location={activeLocation} />
+			) : (
+				<LocationRequiredPage
+					title="Stock count"
+					description="Count physical stock and compare it with system stock."
+					message="Select an active location to start a stock count."
+				/>
+			)}
+			{/* An open record stays mounted through header changes, including All Locations. */}
+			{id !== undefined && <OpnameDetailSheet key={id} id={id} />}
+		</>
+	)
 }
 
 function OpnameList({ location }: { location: AuthLocation }) {
@@ -134,22 +146,15 @@ function OpnameList({ location }: { location: AuthLocation }) {
 				description: 'Create a stock count to start counting physical stock.',
 			}}
 			emptyMessage="No stock counts match."
+			tabs={{
+				label: 'Status',
+				items: STATUS_TABS,
+				value: search.status ?? 'all',
+				onValueChange: (value) =>
+					list.setFilters({ status: OpnameStatusEnum.safeParse(value).data }),
+			}}
 			toolbar={
 				<TableToolbar
-					filters={[
-						{
-							key: 'status',
-							label: 'Status',
-							value: search.status,
-							onChange: (value) =>
-								list.setFilters({ status: OpnameStatusEnum.safeParse(value).data }),
-							options: Object.entries(OPNAME_STATUS_LABELS).map(([value, label]) => ({
-								value,
-								label,
-							})),
-							allLabel: 'All statuses',
-						},
-					]}
 					dateRange={{
 						key: 'createdAt',
 						label: 'Date',
@@ -170,23 +175,48 @@ function OpnameList({ location }: { location: AuthLocation }) {
 	)
 }
 
-function OpnameDetailPage({ id }: { id: number }) {
+function OpnameDetailSheet({ id }: { id: number }) {
 	const navigate = useNavigate({ from: Route.fullPath })
+	const canReadAudit = usePermissionCheck({ permission: 'audit.read' })
 	const query = useQuery({ ...opnameResource.detail.queryOptions({ id }), throwOnError: false })
+	const opname = query.data?.data
 	return (
-		<div className="space-y-4">
-			<Button
-				variant="ghost"
-				size="sm"
-				onClick={() => navigate({ search: (prev) => ({ ...prev, id: undefined }) })}
-			>
-				<ArrowLeftIcon />
-				Back to list
-			</Button>
+		<RecordSheet
+			open
+			onOpenChange={(open) => {
+				if (!open) void navigate({ search: (prev) => ({ ...prev, id: undefined }) })
+			}}
+			title={opname?.opnameNo ?? 'Stock count details'}
+			status={
+				opname && (
+					<StatusBadge variant={labels[opname.status].variant}>
+						{labels[opname.status].label}
+					</StatusBadge>
+				)
+			}
+			tabs={
+				opname && [
+					{
+						id: 'details',
+						label: 'Details',
+						content: <OpnameSession key={opname.id} opname={opname} />,
+					},
+					...(canReadAudit
+						? [{ id: 'activity', label: 'Activity', content: <OpnameActivity id={opname.id} /> }]
+						: []),
+				]
+			}
+		>
 			<DetailBoundary query={query}>
-				{(response) => <OpnameSession key={response.data.id} opname={response.data} />}
+				{(response) => (
+					<StatusFlow
+						steps={STATUS_STEPS}
+						current={response.data.status}
+						label="Stock count status"
+					/>
+				)}
 			</DetailBoundary>
-		</div>
+		</RecordSheet>
 	)
 }
 
@@ -194,25 +224,17 @@ function OpnameSession({ opname }: { opname: OpnameDetailDto }) {
 	const scope = useEditorLocationScope(opname.locationId)
 	const canUpdate = usePermissionCheck({ permission: 'opname.update' })
 	const canComplete = usePermissionCheck({ permission: 'opname.complete' })
-	const canReadAudit = usePermissionCheck({ permission: 'audit.read' })
 	const actions = useOpnameActions({})
 	if (!scope.location) return null
 	return (
-		<PageShell
-			title={opname.opnameNo}
-			description={`Status: ${OPNAME_STATUS_LABELS[opname.status]}`}
-			contentClassName="space-y-6"
-		>
-			<OpnameCountForm
-				opname={opname}
-				scope={{ ...scope, location: scope.location }}
-				canUpdate={canUpdate}
-				canComplete={canComplete}
-				completing={actions.completing}
-				onComplete={(expectedCounts) => actions.complete({ ...opname, expectedCounts })}
-			/>
-			{canReadAudit && <OpnameActivity id={opname.id} />}
-		</PageShell>
+		<OpnameCountForm
+			opname={opname}
+			scope={{ ...scope, location: scope.location }}
+			canUpdate={canUpdate}
+			canComplete={canComplete}
+			completing={actions.completing}
+			onComplete={(expectedCounts) => actions.complete({ ...opname, expectedCounts })}
+		/>
 	)
 }
 

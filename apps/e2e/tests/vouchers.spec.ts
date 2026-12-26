@@ -140,12 +140,10 @@ test.describe('Vouchers - CRUD', () => {
 
 		const row = await searchVoucher(page, code)
 
-		await page.getByRole('combobox', { name: 'Status' }).click()
-		await page.getByRole('option', { name: 'Inactive' }).click()
+		await page.getByRole('tab', { name: 'Inactive' }).click()
 		await expect(row).toBeHidden()
 
-		await page.getByRole('combobox', { name: 'Status' }).click()
-		await page.getByRole('option', { name: 'Active', exact: true }).click()
+		await page.getByRole('tab', { name: 'Active', exact: true }).click()
 		await expect(row).toBeVisible()
 	})
 

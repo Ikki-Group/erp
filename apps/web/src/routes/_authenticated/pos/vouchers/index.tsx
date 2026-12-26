@@ -57,7 +57,8 @@ function formatUsage(voucher: VoucherDto) {
 	return `${voucher.usageCount} / ${voucher.usageLimit}`
 }
 
-const STATUS_FILTER_OPTIONS = [
+const STATUS_TABS = [
+	{ label: 'All', value: 'all' },
 	{ label: 'Active', value: 'true' },
 	{ label: 'Inactive', value: 'false' },
 ] as const
@@ -224,22 +225,18 @@ function VouchersPage() {
 				description: 'Start by creating your first discount voucher.',
 			}}
 			emptyMessage="No vouchers match your search."
+			tabs={{
+				label: 'Status',
+				items: STATUS_TABS,
+				value: search.isActive ?? 'all',
+				onValueChange: (value) =>
+					list.setFilters({ isActive: value === 'all' ? undefined : (value as 'true' | 'false') }),
+			}}
 			toolbar={
 				<TableToolbar
 					searchValue={list.globalFilter}
 					onSearchChange={(value) => list.setFilters({ q: value.trim() || undefined })}
 					searchPlaceholder="Search vouchers..."
-					filters={[
-						{
-							key: 'isActive',
-							label: 'Status',
-							value: search.isActive,
-							onChange: (value) =>
-								list.setFilters({ isActive: value as 'true' | 'false' | undefined }),
-							options: STATUS_FILTER_OPTIONS,
-							allLabel: 'All',
-						},
-					]}
 				/>
 			}
 		/>

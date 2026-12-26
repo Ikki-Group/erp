@@ -175,10 +175,10 @@ function OpnameCountSession({
 					role="region"
 					aria-label="Material counts"
 					tabIndex={0}
-					className="data-table-horizontal-scroll max-w-full overflow-x-auto rounded-md border focus-visible:outline-2 focus-visible:outline-ring [&>div]:overflow-visible"
+					className="data-table-horizontal-scroll max-h-[min(36rem,60dvh)] max-w-full overflow-auto rounded-md border focus-visible:outline-2 focus-visible:outline-ring [&>div]:overflow-visible"
 				>
 					<Table>
-						<TableHeader>
+						<TableHeader className="sticky top-0 z-10 bg-card">
 							<TableRow>
 								<TableHead className="w-12">#</TableHead>
 								<TableHead>Material</TableHead>

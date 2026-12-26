@@ -20,7 +20,6 @@ import { LocationRequiredPage } from '@/components/shared/location-required-page
 import { PageError } from '@/components/shared/page-error'
 import { usePermissionCheck } from '@/components/shared/permission-gate'
 import { StatusBadge } from '@/components/shared/status-badge'
-import { TableToolbar } from '@/components/shared/table-toolbar'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -262,26 +261,23 @@ function ShiftsPage() {
 					recordCount={totalCount}
 					isLoading={listQuery.isFetching}
 					emptyMessage="No shifts found."
-					toolbar={
-						<TableToolbar
-							filters={[
-								{
-									key: 'status',
-									label: 'Status',
-									value: search.status,
-									onChange: (v) =>
-										navigate({
-											search: { ...search, page: 1, status: v as ShiftStatusEnum | undefined },
-										}),
-									options: [
-										{ label: 'Open', value: 'open' },
-										{ label: 'Closed', value: 'closed' },
-									],
-									allLabel: 'All statuses',
+					tabs={{
+						label: 'Status',
+						items: [
+							{ label: 'All', value: 'all' },
+							{ label: 'Open', value: 'open' },
+							{ label: 'Closed', value: 'closed' },
+						],
+						value: search.status ?? 'all',
+						onValueChange: (v) =>
+							navigate({
+								search: {
+									...search,
+									page: 1,
+									status: v === 'all' ? undefined : (v as ShiftStatusEnum),
 								},
-							]}
-						/>
-					}
+							}),
+					}}
 				/>
 			)}
 		</div>
