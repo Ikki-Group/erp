@@ -37,10 +37,24 @@ export type NavGroup = {
 	items: readonly NavItem[]
 }
 
+/**
+ * Five workspaces, ordered by how often a day uses them. Operations is
+ * oversight (what happened, what needs me), POS is the cashier's tools,
+ * Inventory moves stock, Catalog defines what exists, Settings is rare.
+ */
 const navGroups: readonly NavGroup[] = [
 	{
-		label: 'Overview',
-		items: [{ title: 'Dashboard', icon: GaugeIcon, href: '/' }],
+		label: 'Operations',
+		items: [
+			{ title: 'Dashboard', icon: GaugeIcon, href: '/' },
+			{
+				title: 'Order history',
+				icon: ReceiptTextIcon,
+				href: '/pos/orders',
+				anyOf: ['order.read'],
+			},
+			{ title: 'Shift', icon: ClockIcon, href: '/pos/shifts', anyOf: ['shift.read', 'shift.open'] },
+		],
 	},
 	{
 		label: 'POS',
@@ -51,13 +65,6 @@ const navGroups: readonly NavGroup[] = [
 				href: '/pos/new-order',
 				anyOf: ['order.create', 'order.read'],
 			},
-			{
-				title: 'Order history',
-				icon: ReceiptTextIcon,
-				href: '/pos/orders',
-				anyOf: ['order.read'],
-			},
-			{ title: 'Shift', icon: ClockIcon, href: '/pos/shifts', anyOf: ['shift.read', 'shift.open'] },
 			{ title: 'Tables', icon: ArmchairIcon, href: '/pos/tables', anyOf: ['table.manage'] },
 			{ title: 'Voucher', icon: TicketIcon, href: '/pos/vouchers', anyOf: ['voucher.manage'] },
 		],
@@ -87,11 +94,8 @@ const navGroups: readonly NavGroup[] = [
 		],
 	},
 	{
-		label: 'Master data',
+		label: 'Catalog',
 		items: [
-			{ title: 'Materials', icon: BoxesIcon, href: '/master/materials', anyOf: ['material.read'] },
-			{ title: 'Suppliers', icon: TruckIcon, href: '/master/suppliers', anyOf: ['supplier.read'] },
-			{ title: 'UOM', icon: RulerIcon, href: '/master/uom', anyOf: ['uom.read'] },
 			{
 				title: 'Menu',
 				icon: UtensilsCrossedIcon,
@@ -99,6 +103,9 @@ const navGroups: readonly NavGroup[] = [
 				anyOf: ['item.read', 'category.read', 'modifier.read'],
 			},
 			{ title: 'Recipes', icon: ChefHatIcon, href: '/master/recipes', anyOf: ['recipe.read'] },
+			{ title: 'Materials', icon: BoxesIcon, href: '/master/materials', anyOf: ['material.read'] },
+			{ title: 'Suppliers', icon: TruckIcon, href: '/master/suppliers', anyOf: ['supplier.read'] },
+			{ title: 'UOM', icon: RulerIcon, href: '/master/uom', anyOf: ['uom.read'] },
 			{
 				title: 'Payment methods',
 				icon: WalletIcon,
@@ -108,7 +115,7 @@ const navGroups: readonly NavGroup[] = [
 		],
 	},
 	{
-		label: 'Administration',
+		label: 'Settings',
 		items: [
 			{ title: 'Company', icon: StoreIcon, href: '/settings/company', anyOf: ['company.read'] },
 			{
@@ -127,7 +134,6 @@ const navGroups: readonly NavGroup[] = [
 		],
 	},
 ]
-
 /**
  * The sidebar's own navigation tree, filtered to what the signed-in user can
  * reach. Shared with the command menu so both stay consistent — one source

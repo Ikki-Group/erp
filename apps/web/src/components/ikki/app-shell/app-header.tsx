@@ -19,6 +19,7 @@ import { Kbd, KbdGroup } from '@/components/ui/kbd'
 import { Separator } from '@/components/ui/separator'
 import { SidebarTrigger } from '@/components/ui/sidebar'
 
+import { LocationSwitcher } from './location-switcher'
 import { useActiveNav } from './nav'
 
 export function AppHeader({
@@ -39,7 +40,11 @@ export function AppHeader({
 			{active && (
 				<Breadcrumb className="min-w-0">
 					<BreadcrumbList>
-						<BreadcrumbItem className="hidden sm:inline-flex">{active.group.label}</BreadcrumbItem>
+						<BreadcrumbItem className="hidden sm:inline-flex">
+							<span className="rounded-md bg-primary/10 px-1.5 py-0.5 text-xs font-medium text-primary">
+								{active.group.label}
+							</span>
+						</BreadcrumbItem>
 						<BreadcrumbSeparator className="hidden sm:inline-flex" />
 						<BreadcrumbItem className="min-w-0">
 							{pathname === active.item.href ? (
@@ -54,16 +59,17 @@ export function AppHeader({
 				</Breadcrumb>
 			)}
 			<div className="ml-auto flex items-center gap-2">
+				<LocationSwitcher />
 				<Button
 					variant="outline"
-					size="sm"
-					className="hidden gap-1.5 md:inline-flex"
+					className="gap-1.5 max-md:size-7 max-md:px-0"
 					onClick={onOpenCommand}
+					aria-label="Search pages"
 					aria-keyshortcuts="Meta+K Control+K"
 				>
 					<SearchIcon />
-					Search
-					<KbdGroup className="ml-1">
+					<span className="hidden md:inline">Search</span>
+					<KbdGroup className="ml-1 hidden md:inline-flex">
 						<Kbd>⌘</Kbd>
 						<Kbd>K</Kbd>
 					</KbdGroup>

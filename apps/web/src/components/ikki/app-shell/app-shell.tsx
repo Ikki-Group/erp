@@ -10,6 +10,7 @@ import type { CommandAction } from '../command-menu'
 import { AppHeader } from './app-header'
 import { AppSidebar } from './app-sidebar'
 import { useVisibleNavGroups } from './nav'
+import { PosShell } from './pos-shell'
 
 interface AppShellProps {
 	children: ReactNode
@@ -35,6 +36,23 @@ export function AppShell({ children, headerActions }: AppShellProps) {
 		})),
 	)
 
+	const commandMenu = (
+		<CommandMenu
+			open={commandOpen}
+			onOpenChange={setCommandOpen}
+			actions={actions}
+			placeholder="Search pages…"
+		/>
+	)
+	// Checkout gets its own workspace: no sidebar, location and shift always visible.
+	if (pathname === '/pos/new-order') {
+		return (
+			<>
+				<PosShell onOpenCommand={openCommand}>{children}</PosShell>
+				{commandMenu}
+			</>
+		)
+	}
 	return (
 		<SidebarProvider className="h-svh min-h-0 overflow-hidden">
 			<a
@@ -43,24 +61,19 @@ export function AppShell({ children, headerActions }: AppShellProps) {
 			>
 				Skip to content
 			</a>
-			<AppSidebar onOpenCommand={openCommand} />
+			<AppSidebar />
 			<SidebarInset className="min-h-0 overflow-hidden contain-inline-size">
 				<AppHeader onOpenCommand={openCommand} actions={headerActions} />
-				<main
+				<div
 					id="main-content"
 					tabIndex={-1}
 					data-density={pathname.startsWith('/pos/') ? 'comfortable' : undefined}
 					className="min-h-0 flex-1 overflow-y-auto p-4 contain-inline-size sm:p-6"
 				>
 					{children}
-				</main>
+				</div>
 			</SidebarInset>
-			<CommandMenu
-				open={commandOpen}
-				onOpenChange={setCommandOpen}
-				actions={actions}
-				placeholder="Search pages…"
-			/>
+			{commandMenu}
 		</SidebarProvider>
 	)
 }

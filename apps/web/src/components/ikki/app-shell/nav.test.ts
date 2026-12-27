@@ -18,7 +18,7 @@ it('resolves the breadcrumb group and item, or nothing for an unlisted path', ()
 	mocks.pathname = '/master/uom'
 	expect(renderHook(() => useActiveNav()).result.current?.item.title).toBe('UOM')
 	mocks.pathname = '/'
-	expect(renderHook(() => useActiveNav()).result.current?.group.label).toBe('Overview')
+	expect(renderHook(() => useActiveNav()).result.current?.group.label).toBe('Operations')
 	mocks.pathname = '/account'
 	expect(renderHook(() => useActiveNav()).result.current).toBeUndefined()
 })
