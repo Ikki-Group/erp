@@ -5,9 +5,7 @@ import { usePermissionCheck } from '@/components/shared/permission-gate'
 
 import { Button } from '@/components/ui/button'
 
-import { locationResource } from '@/features/location/api.ts'
 import { materialResource } from '@/features/material/api.ts'
-import { supplierResource } from '@/features/supplier/api.ts'
 import { uomResource } from '@/features/uom/api.ts'
 
 interface LabelProps {
@@ -20,8 +18,6 @@ interface LabelProps {
 const KIND_LABELS: Record<string, string> = {
 	Material: 'Material',
 	UOM: 'UOM',
-	Supplier: 'Supplier',
-	Location: 'Location',
 }
 
 function InventoryLabel({ id, kind, label, query }: LabelProps) {
@@ -77,40 +73,6 @@ export function InventoryLineUom({ id }: { id: number | null }) {
 			id={id}
 			kind="UOM"
 			label={canRead ? query.data?.data.code : undefined}
-			query={{ ...query, isError: canRead && query.isError }}
-		/>
-	)
-}
-
-export function InventoryLineSupplier({ id }: { id: number | null }) {
-	const canRead = usePermissionCheck({ permission: 'supplier.read' })
-	const query = useQuery({
-		...supplierResource.detail.queryOptions({ id: id ?? 0 }),
-		enabled: canRead && id !== null,
-		throwOnError: false,
-	})
-	return (
-		<InventoryLabel
-			id={id}
-			kind="Supplier"
-			label={canRead ? query.data?.data.name : undefined}
-			query={{ ...query, isError: canRead && query.isError }}
-		/>
-	)
-}
-
-export function InventoryLineLocation({ id }: { id: number | null }) {
-	const canRead = usePermissionCheck({ permission: 'location.read' })
-	const query = useQuery({
-		...locationResource.detail.queryOptions({ id: id ?? 0 }),
-		enabled: canRead && id !== null,
-		throwOnError: false,
-	})
-	return (
-		<InventoryLabel
-			id={id}
-			kind="Location"
-			label={canRead ? query.data?.data.name : undefined}
 			query={{ ...query, isError: canRead && query.isError }}
 		/>
 	)

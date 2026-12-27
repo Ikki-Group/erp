@@ -64,6 +64,15 @@ export const UomConversionDto = z.object({
 })
 export type UomConversionDto = z.infer<typeof UomConversionDto>
 
+/** `/uom/conversion/list` row: the conversion plus both units' code and name. */
+export const UomConversionListItemDto = z.object({
+	...UomConversionDto.shape,
+	fromUomCode: zp.str,
+	fromUomName: zp.str,
+	toUomCode: zp.str,
+	toUomName: zp.str,
+})
+export type UomConversionListItemDto = z.infer<typeof UomConversionListItemDto>
 // ─── Conversion Create ───
 
 export const UomConversionCreateDto = z.object({

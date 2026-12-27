@@ -7,7 +7,7 @@ import { createSuccessResponseSchema, zc } from '@/lib/validation/index.ts'
 
 import {
 	UomConversionCreateDto,
-	UomConversionDto,
+	UomConversionListItemDto,
 	UomCreateDto,
 	UomDto,
 	UomFilterDto,
@@ -38,7 +38,7 @@ const conversionKeys = {
 const conversionList = defineQuery({
 	method: 'get',
 	url: conversionUrls.list,
-	result: createSuccessResponseSchema(z.array(UomConversionDto)),
+	result: createSuccessResponseSchema(z.array(UomConversionListItemDto)),
 	queryKey: () => [conversionUrls.list],
 })
 

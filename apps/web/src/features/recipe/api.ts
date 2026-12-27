@@ -13,7 +13,7 @@ import {
 	HppResponseDto,
 	RecipeCreateDto,
 	RecipeDetailDto,
-	RecipeDto,
+	RecipeListItemDto,
 	RecipeFilterDto,
 	RecipeUpdateDto,
 } from './dto/index.ts'
@@ -44,7 +44,7 @@ const list = defineQuery({
 	method: 'get',
 	url: endpoint.recipe.list,
 	query: RecipeFilterDto,
-	result: createPaginatedResponseSchema(RecipeDto),
+	result: createPaginatedResponseSchema(RecipeListItemDto),
 	queryKey: (query) => keys.list(query),
 })
 

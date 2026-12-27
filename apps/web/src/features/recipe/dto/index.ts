@@ -14,6 +14,13 @@ export const RecipeDto = z.object({
 })
 export type RecipeDto = z.infer<typeof RecipeDto>
 
+/** `/recipe/list` row: the recipe plus its menu item's name and SKU. */
+export const RecipeListItemDto = z.object({
+	...RecipeDto.shape,
+	menuItemName: zp.str,
+	menuItemSku: zp.str,
+})
+export type RecipeListItemDto = z.infer<typeof RecipeListItemDto>
 export const RecipeLineDto = z.object({
 	id: zp.id,
 	recipeId: zp.id,

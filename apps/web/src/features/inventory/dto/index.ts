@@ -139,6 +139,13 @@ export const TransferDto = z.object({
 })
 export type TransferDto = z.infer<typeof TransferDto>
 
+/** List and detail header: the transfer plus both location names. */
+export const TransferListItemDto = z.object({
+	...TransferDto.shape,
+	fromLocationName: zp.str,
+	toLocationName: zp.str,
+})
+export type TransferListItemDto = z.infer<typeof TransferListItemDto>
 // ─── Response: Transfer Line ───
 
 export const TransferLineDto = z.object({
@@ -149,13 +156,16 @@ export const TransferLineDto = z.object({
 	shippedQty: zp.str.nullable(),
 	receivedQty: zp.str.nullable(),
 	uomId: zp.id,
+	materialName: zp.str,
+	materialCode: zp.str,
+	uomCode: zp.str,
 })
 export type TransferLineDto = z.infer<typeof TransferLineDto>
 
 // ─── Response: Transfer Detail ───
 
 export const TransferDetailDto = z.object({
-	...TransferDto.shape,
+	...TransferListItemDto.shape,
 	lines: z.array(TransferLineDto),
 })
 export type TransferDetailDto = z.infer<typeof TransferDetailDto>
@@ -317,6 +327,13 @@ export const ReceivingDto = z.object({
 })
 export type ReceivingDto = z.infer<typeof ReceivingDto>
 
+/** List and detail header: the receiving plus its location and supplier names. */
+export const ReceivingListItemDto = z.object({
+	...ReceivingDto.shape,
+	locationName: zp.str,
+	supplierName: zp.str,
+})
+export type ReceivingListItemDto = z.infer<typeof ReceivingListItemDto>
 // ─── Response: Receiving Line ───
 
 export const ReceivingLineDto = z.object({
@@ -326,13 +343,16 @@ export const ReceivingLineDto = z.object({
 	quantity: zp.str,
 	unitCost: zp.str,
 	uomId: zp.id,
+	materialName: zp.str,
+	materialCode: zp.str,
+	uomCode: zp.str,
 })
 export type ReceivingLineDto = z.infer<typeof ReceivingLineDto>
 
 // ─── Response: Receiving Detail ───
 
 export const ReceivingDetailDto = z.object({
-	...ReceivingDto.shape,
+	...ReceivingListItemDto.shape,
 	lines: z.array(ReceivingLineDto),
 })
 export type ReceivingDetailDto = z.infer<typeof ReceivingDetailDto>

@@ -21,9 +21,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 import { conversionResource, uomResource } from '@/features/uom/api.ts'
 import { ConversionFormBody } from '@/features/uom/components/conversion-form.tsx'
-import { UomLabel } from '@/features/uom/components/uom-label.tsx'
 import { UOM_CATEGORY_OPTIONS, UomCategoryEnum } from '@/features/uom/dto/index.ts'
-import type { UomConversionDto, UomDto } from '@/features/uom/dto/index.ts'
+import type { UomConversionListItemDto, UomDto } from '@/features/uom/dto/index.ts'
 
 const uomSearchSchema = listSearchSchema.extend({
 	category: UomCategoryEnum.optional(),
@@ -97,7 +96,7 @@ function UomPage() {
 	}, [])
 
 	const { run: handleDeleteConversion, isPending: deletingConversion } =
-		useWorkflowAction<UomConversionDto>({
+		useWorkflowAction<UomConversionListItemDto>({
 			availability: () => canDelete,
 			confirmation: () => ({
 				title: 'Delete conversion?',
@@ -239,12 +238,16 @@ function UomPage() {
 						{conversions.map((conv) => (
 							<div key={conv.id} className="flex items-start justify-between gap-3 px-3 py-2">
 								<div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-sm">
-									<UomLabel id={conv.fromUomId} />
+									<Badge variant="secondary" className="max-w-full whitespace-normal break-words">
+										{conv.fromUomName} ({conv.fromUomCode})
+									</Badge>
 									<ArrowRightIcon
 										className="size-3.5 shrink-0 text-muted-foreground"
 										aria-hidden="true"
 									/>
-									<UomLabel id={conv.toUomId} />
+									<Badge variant="secondary" className="max-w-full whitespace-normal break-words">
+										{conv.toUomName} ({conv.toUomCode})
+									</Badge>
 									<span className="min-w-0 break-all text-right font-mono tabular-nums text-muted-foreground sm:ml-auto">
 										× {conv.factor}
 									</span>

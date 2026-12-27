@@ -55,6 +55,8 @@ const detailBody = () => ({
 	receivingNo: 'RCV-7',
 	locationId: 1,
 	supplierId: 3,
+	locationName: 'Central Warehouse',
+	supplierName: 'PT Sumber Makmur',
 	status: detailStatus,
 	notes: null,
 	receivedBy: null,

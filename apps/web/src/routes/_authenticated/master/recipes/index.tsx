@@ -23,8 +23,8 @@ import { Button } from '@/components/ui/button'
 
 import type { AuthLocation } from '@/features/auth/dto/index.ts'
 import { recipeResource } from '@/features/recipe/api.ts'
-import { RecipeHppCell, RecipeMenuItemLabel } from '@/features/recipe/components/recipe-cells.tsx'
-import type { RecipeDto } from '@/features/recipe/dto/index.ts'
+import { RecipeHppCell } from '@/features/recipe/components/recipe-cells.tsx'
+import type { RecipeListItemDto } from '@/features/recipe/dto/index.ts'
 
 import { useLocationContext } from '@/providers/location-provider.tsx'
 
@@ -53,8 +53,8 @@ function RecipesRoute() {
 
 // ─── Table Columns ───
 
-const col = createEntityColumns<RecipeDto>()
-const display = createColumnHelper<DataGridFeatures, RecipeDto>()
+const col = createEntityColumns<RecipeListItemDto>()
+const display = createColumnHelper<DataGridFeatures, RecipeListItemDto>()
 
 function RecipesPage({ location }: { location: AuthLocation }) {
 	const navigate = useNavigate({ from: Route.fullPath })
@@ -67,7 +67,7 @@ function RecipesPage({ location }: { location: AuthLocation }) {
 		throwOnError: false,
 	})
 
-	const { run: handleDelete, isPending: deleting } = useWorkflowAction<RecipeDto>({
+	const { run: handleDelete, isPending: deleting } = useWorkflowAction<RecipeListItemDto>({
 		availability: () => canDelete,
 		confirmation: (recipe) => ({
 			title: 'Delete recipe?',
@@ -89,7 +89,11 @@ function RecipesPage({ location }: { location: AuthLocation }) {
 					size: 180,
 					enableSorting: false,
 					// oxlint-disable-next-line react/no-unstable-nested-components
-					cell: ({ row }) => <RecipeMenuItemLabel id={row.original.menuItemId} />,
+					cell: ({ row }) => (
+						<span className="text-sm">
+							{row.original.menuItemName} ({row.original.menuItemSku})
+						</span>
+					),
 				}),
 				col.text('yieldQty', {
 					header: rightAlignedHeader('Yield'),
@@ -127,7 +131,7 @@ function RecipesPage({ location }: { location: AuthLocation }) {
 						},
 					],
 				}),
-			] as ColumnDef<DataGridFeatures, RecipeDto>[],
+			] as ColumnDef<DataGridFeatures, RecipeListItemDto>[],
 		[canEdit, canDelete, deleting, handleDelete, location.id, navigate],
 	)
 

@@ -16,7 +16,7 @@ import {
 	StockSummaryQueryDto,
 	TransferCreateDto,
 	TransferDetailDto,
-	TransferDto,
+	TransferListItemDto,
 	TransferFilterDto,
 	TransferReceiveDto,
 	TransferShipDto,
@@ -29,7 +29,7 @@ import {
 	ReceivingConfirmDto,
 	ReceivingCreateDto,
 	ReceivingDetailDto,
-	ReceivingDto,
+	ReceivingListItemDto,
 	ReceivingFilterDto,
 } from './dto/index.ts'
 
@@ -86,7 +86,7 @@ const transferList = defineQuery({
 	method: 'get',
 	url: transferUrls.list,
 	query: TransferFilterDto,
-	result: createPaginatedResponseSchema(TransferDto),
+	result: createPaginatedResponseSchema(TransferListItemDto),
 	queryKey: (query) => transferKeys.list(query),
 })
 
@@ -256,7 +256,7 @@ const receivingList = defineQuery({
 	method: 'get',
 	url: receivingUrls.list,
 	query: ReceivingFilterDto,
-	result: createPaginatedResponseSchema(ReceivingDto),
+	result: createPaginatedResponseSchema(ReceivingListItemDto),
 	queryKey: (query) => receivingKeys.list(query),
 })
 

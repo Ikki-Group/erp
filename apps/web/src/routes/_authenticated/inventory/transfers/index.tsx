@@ -28,13 +28,8 @@ import { Button } from '@/components/ui/button'
 import { auditResource } from '@/features/audit/api.ts'
 import type { AuthLocation } from '@/features/auth/dto/index.ts'
 import { transferResource } from '@/features/inventory/api.ts'
-import {
-	InventoryLineLocation,
-	InventoryLineMaterial,
-	InventoryLineUom,
-} from '@/features/inventory/components/inventory-line-labels.tsx'
 import { TRANSFER_STATUS_LABELS, TransferStatusEnum } from '@/features/inventory/dto/index.ts'
-import type { TransferDetailDto, TransferDto } from '@/features/inventory/dto/index.ts'
+import type { TransferDetailDto, TransferListItemDto } from '@/features/inventory/dto/index.ts'
 import { useTransferActions } from '@/features/inventory/use-transfer-actions.ts'
 
 import { useLocationContext } from '@/providers/location-provider.tsx'
@@ -82,24 +77,10 @@ const STATUS_STEPS = (['requested', 'in_transit', 'received'] as const).map((val
 	label: TRANSFER_STATUS_LABELS[value],
 }))
 
-const col = createEntityColumns<TransferDto>()
+const col = createEntityColumns<TransferListItemDto>()
 
-const fromColumn: ColumnDef<DataGridFeatures, TransferDto> = {
-	accessorKey: 'fromLocationId',
-	header: 'From',
-	size: 140,
-	enableSorting: false,
-	cell: ({ row }) => <InventoryLineLocation id={row.original.fromLocationId} />,
-}
-
-const toColumn: ColumnDef<DataGridFeatures, TransferDto> = {
-	accessorKey: 'toLocationId',
-	header: 'To',
-	size: 140,
-	enableSorting: false,
-	cell: ({ row }) => <InventoryLineLocation id={row.original.toLocationId} />,
-}
-
+const fromColumn = col.text('fromLocationName', { header: 'From', size: 140, enableSorting: false })
+const toColumn = col.text('toLocationName', { header: 'To', size: 140, enableSorting: false })
 function TransfersRoute() {
 	const { activeLocation } = useLocationContext()
 	const canRead = usePermissionCheck({ permission: 'transfer.read' })
@@ -190,7 +171,7 @@ function TransfersPage({ location }: { location: AuthLocation }) {
 						},
 					],
 				}),
-			] as ColumnDef<DataGridFeatures, TransferDto>[],
+			] as ColumnDef<DataGridFeatures, TransferListItemDto>[],
 		[actions, navigate, search],
 	)
 
@@ -353,8 +334,8 @@ function TransferDetails({ transfer }: { transfer: TransferDetailDto }) {
 		<div className="space-y-6">
 			<DetailList
 				items={[
-					{ label: 'From', value: <InventoryLineLocation id={transfer.fromLocationId} /> },
-					{ label: 'To', value: <InventoryLineLocation id={transfer.toLocationId} /> },
+					{ label: 'From', value: transfer.fromLocationName },
+					{ label: 'To', value: transfer.toLocationName },
 					{
 						label: 'Status',
 						value: (
@@ -387,7 +368,7 @@ function TransferDetails({ transfer }: { transfer: TransferDetailDto }) {
 							{transfer.lines.map((line) => (
 								<tr key={line.id} className="border-t">
 									<td className="px-3 py-2">
-										<InventoryLineMaterial id={line.materialId} />
+										{line.materialName} ({line.materialCode})
 									</td>
 									<td className="px-3 py-2 text-right font-mono tabular-nums">
 										{line.requestedQty}
@@ -398,9 +379,7 @@ function TransferDetails({ transfer }: { transfer: TransferDetailDto }) {
 									<td className="px-3 py-2 text-right font-mono tabular-nums">
 										{line.receivedQty ?? <span className="text-muted-foreground">—</span>}
 									</td>
-									<td className="px-3 py-2">
-										<InventoryLineUom id={line.uomId} />
-									</td>
+									<td className="px-3 py-2">{line.uomCode}</td>
 								</tr>
 							))}
 						</tbody>

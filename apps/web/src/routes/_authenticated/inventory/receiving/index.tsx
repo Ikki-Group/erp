@@ -31,14 +31,8 @@ import { Button } from '@/components/ui/button'
 import { auditResource } from '@/features/audit/api.ts'
 import type { AuthLocation } from '@/features/auth/dto/index.ts'
 import { receivingResource } from '@/features/inventory/api.ts'
-import {
-	InventoryLineLocation,
-	InventoryLineMaterial,
-	InventoryLineSupplier,
-	InventoryLineUom,
-} from '@/features/inventory/components/inventory-line-labels.tsx'
 import { RECEIVING_STATUS_LABELS, ReceivingStatusEnum } from '@/features/inventory/dto/index.ts'
-import type { ReceivingDetailDto, ReceivingDto } from '@/features/inventory/dto/index.ts'
+import type { ReceivingDetailDto, ReceivingListItemDto } from '@/features/inventory/dto/index.ts'
 import { calculateReceivingAmounts } from '@/features/inventory/receiving-amounts.ts'
 import { useReceivingConfirmation } from '@/features/inventory/use-receiving-actions.ts'
 
@@ -83,19 +77,13 @@ const STATUS_STEPS = ReceivingStatusEnum.options.map((value) => ({
 
 const STATUS_TABS = [{ value: 'all', label: 'All' }, ...STATUS_STEPS]
 
-const col = createEntityColumns<ReceivingDto>()
+const col = createEntityColumns<ReceivingListItemDto>()
 
 function createReceivingColumns(onOpen: (id: number) => void) {
 	return [
 		col.code('receivingNo', { header: 'Goods receipt no.', size: 160, enableSorting: false }),
 		col.status('status', STATUS_LABELS, { header: 'Status', size: 130, enableSorting: false }),
-		{
-			id: 'supplier',
-			header: 'Supplier',
-			size: 180,
-			enableSorting: false,
-			cell: ({ row }) => <InventoryLineSupplier id={row.original.supplierId} />,
-		} satisfies ColumnDef<DataGridFeatures, ReceivingDto>,
+		col.text('supplierName', { header: 'Supplier', size: 180, enableSorting: false }),
 		col.text('notes', { header: 'Notes', size: 200, enableSorting: false }),
 		col.date('createdAt', { header: 'Date', size: 140, enableSorting: false }),
 		{
@@ -112,8 +100,8 @@ function createReceivingColumns(onOpen: (id: number) => void) {
 					View details
 				</Button>
 			),
-		} satisfies ColumnDef<DataGridFeatures, ReceivingDto>,
-	] as ColumnDef<DataGridFeatures, ReceivingDto>[]
+		} satisfies ColumnDef<DataGridFeatures, ReceivingListItemDto>,
+	] as ColumnDef<DataGridFeatures, ReceivingListItemDto>[]
 }
 
 function ReceivingRoute() {
@@ -342,8 +330,8 @@ function ReceivingDetailContent({ receiving }: { receiving: ReceivingDetailDto }
 		<div className="min-w-0 space-y-6">
 			<DetailList
 				items={[
-					{ label: 'Location', value: <InventoryLineLocation id={receiving.locationId} /> },
-					{ label: 'Supplier', value: <InventoryLineSupplier id={receiving.supplierId} /> },
+					{ label: 'Location', value: receiving.locationName },
+					{ label: 'Supplier', value: receiving.supplierName },
 					{
 						label: 'Status',
 						value: (
@@ -381,12 +369,10 @@ function ReceivingDetailContent({ receiving }: { receiving: ReceivingDetailDto }
 								return (
 									<tr key={line.id} className="border-t">
 										<td className="px-3 py-2">
-											<InventoryLineMaterial id={line.materialId} />
+											{line.materialName} ({line.materialCode})
 										</td>
 										<td className="px-3 py-2 text-right font-mono tabular-nums">{line.quantity}</td>
-										<td className="px-3 py-2">
-											<InventoryLineUom id={line.uomId} />
-										</td>
+										<td className="px-3 py-2">{line.uomCode}</td>
 										<td className="px-3 py-2 text-right font-mono tabular-nums">
 											{toDisplayCurrency(line.unitCost)}
 										</td>

@@ -20,6 +20,8 @@ function detail(status: Status, lines: TransferDetailDto['lines'] = []): Transfe
 		transferNo: 'TRF-7',
 		fromLocationId: 1,
 		toLocationId: 2,
+		fromLocationName: 'Central Warehouse',
+		toLocationName: 'Kedai Kopi Nusantara',
 		status,
 		notes: null,
 		requestedBy: null,
@@ -40,6 +42,9 @@ function line(materialId: number, requestedQty: string, receivedQty: string | nu
 		shippedQty: requestedQty,
 		receivedQty,
 		uomId: 1,
+		materialName: `Material ${materialId}`,
+		materialCode: `MAT-${materialId}`,
+		uomCode: 'pcs',
 	}
 }
 

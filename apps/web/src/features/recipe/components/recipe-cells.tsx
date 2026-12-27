@@ -4,21 +4,9 @@ import { CurrencyDisplay } from '@/components/shared/currency-display.tsx'
 
 import { Button } from '@/components/ui/button'
 
-import { menuItemResource } from '@/features/menu/api.ts'
-
 import { recipeResource } from '../api.ts'
 import type { RecipeDto } from '../dto/index.ts'
 import { resolveHppView } from '../hpp-view.ts'
-
-/** Resolves the canonical menu-item detail, so rows are labelled beyond any list page. */
-export function RecipeMenuItemLabel({ id }: { id: number }) {
-	const query = useQuery({
-		...menuItemResource.detail.queryOptions({ id }),
-		throwOnError: false,
-	})
-	const item = query.data?.data
-	return <span className="text-sm">{item ? `${item.name} (${item.sku})` : `#${id}`}</span>
-}
 
 /** Cost of the menu item's active recipe at the given location. */
 export function RecipeHppCell({ recipe, locationId }: { recipe: RecipeDto; locationId: number }) {
