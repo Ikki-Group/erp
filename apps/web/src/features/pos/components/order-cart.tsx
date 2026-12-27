@@ -54,7 +54,12 @@ export function OrderCart({
 	return (
 		<div className="flex h-full flex-col rounded-lg border bg-card">
 			<div className="border-b px-4 py-3">
-				<h3 className="font-heading text-sm font-semibold tracking-tight">Order</h3>
+				<h3 className="flex items-baseline justify-between font-heading text-sm font-semibold tracking-tight">
+					Order
+					<span className="text-xs font-normal text-muted-foreground tabular-nums">
+						{lines.reduce((sum, line) => sum + line.qty, 0)} items
+					</span>
+				</h3>
 			</div>
 
 			<ScrollArea className="flex-1 px-4">
@@ -180,13 +185,19 @@ export function OrderCart({
 				</div>
 
 				<Button
-					className="mt-2 w-full"
-					size="sm"
+					className="mt-3 h-11 w-full text-sm font-semibold"
+					size="lg"
 					onClick={onOpenPayment}
 					disabled={disabled || lines.length === 0}
+					aria-describedby={lines.length === 0 ? 'pay-hint' : undefined}
 				>
 					Pay
 				</Button>
+				{lines.length === 0 && (
+					<p id="pay-hint" className="mt-1.5 text-center text-xs text-muted-foreground">
+						Add an item to pay.
+					</p>
+				)}
 			</div>
 		</div>
 	)

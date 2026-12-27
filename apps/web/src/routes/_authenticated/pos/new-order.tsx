@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { toast } from '@/components/ui/toast'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 
 import { menuItemResource } from '@/features/menu/api.ts'
 import type { MenuItemDto } from '@/features/menu/dto/index.ts'
@@ -32,7 +33,7 @@ import { type CartLine, getModifierKey, OrderCart } from '@/features/pos/compone
 import { OrderReceipt } from '@/features/pos/components/order-receipt.tsx'
 import { PaymentDialog } from '@/features/pos/components/payment-dialog.tsx'
 import type { PaymentEntry } from '@/features/pos/components/payment-dialog.tsx'
-import type { OrderDetailDto } from '@/features/pos/dto/index.ts'
+import type { OrderDetailDto, OrderTypeEnum } from '@/features/pos/dto/index.ts'
 
 import { useLocationContext } from '@/providers/location-provider.tsx'
 
@@ -55,6 +56,8 @@ function NewOrderPage() {
 	})
 	const activeShift = activeShiftQuery.data?.data ?? null
 
+	// ─── Order type (kept for the next order, like a till's mode) ───
+	const [orderType, setOrderType] = useState<OrderTypeEnum>('dine_in')
 	// ─── Cart state ───
 	const [lines, setLines] = useState<CartLine[]>([])
 	const [voucherCode, setVoucherCode] = useState<string | null>(null)
@@ -151,7 +154,7 @@ function NewOrderPage() {
 		try {
 			const result = await createMut.mutateAsync({
 				locationId,
-				type: 'dine_in',
+				type: orderType,
 			})
 			const orderId = result.data.id
 			setCurrentOrderId(orderId)
@@ -160,7 +163,7 @@ function NewOrderPage() {
 			toast.add({ title: 'Failed to create order', type: 'error' })
 			return null
 		}
-	}, [currentOrderId, locationId, activeShift, createMut])
+	}, [currentOrderId, locationId, activeShift, createMut, orderType])
 
 	// ─── Voucher ───
 	const handleApplyVoucher = useCallback(async () => {
@@ -332,14 +335,39 @@ function NewOrderPage() {
 	}
 
 	return (
-		<div className="flex h-[calc(100dvh-4rem)] flex-col gap-4 p-4 lg:flex-row">
+		<div className="flex h-full min-h-[32rem] flex-col gap-4 lg:flex-row">
 			<h1 className="sr-only">New order</h1>
-			{/* Left: Menu Grid */}
-			<div className="flex-1 overflow-hidden">
-				<MenuGrid onSelectItem={handleSelectItem} onBeforeMarkSoldOut={handleBeforeMarkSoldOut} />
+			{/* Left: order type, then the menu */}
+			<div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden">
+				<div className="flex flex-wrap items-center gap-2">
+					<span id="order-type-label" className="text-xs font-medium text-muted-foreground">
+						Order type
+					</span>
+					<ToggleGroup
+						aria-labelledby="order-type-label"
+						variant="outline"
+						size="lg"
+						value={[orderType]}
+						onValueChange={(value) => {
+							// Single select. Once the order exists the type is fixed server-side.
+							const next = value[0]
+							if (next && !currentOrderId) setOrderType(next as OrderTypeEnum)
+						}}
+					>
+						<ToggleGroupItem value="dine_in" disabled={Boolean(currentOrderId)}>
+							Dine in
+						</ToggleGroupItem>
+						<ToggleGroupItem value="takeaway" disabled={Boolean(currentOrderId)}>
+							Takeaway
+						</ToggleGroupItem>
+					</ToggleGroup>
+				</div>
+				<div className="min-h-0 flex-1">
+					<MenuGrid onSelectItem={handleSelectItem} onBeforeMarkSoldOut={handleBeforeMarkSoldOut} />
+				</div>
 			</div>
 
-			{/* Right: Cart */}
+			{/* Right: cart stays put while the menu scrolls */}
 			<div className="w-full flex-shrink-0 lg:w-[380px]">
 				<OrderCart
 					lines={lines}

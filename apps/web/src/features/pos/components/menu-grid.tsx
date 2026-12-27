@@ -1,12 +1,14 @@
 import { useState } from 'react'
 
 import { useMutation, useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 
 import { cn } from 'cn'
-import { BanIcon, CircleCheckIcon, SearchIcon } from 'lucide-react'
+import { BanIcon, CircleCheckIcon, SearchIcon, UtensilsCrossedIcon } from 'lucide-react'
 
 import { EmptyState } from '@/components/ikki'
 import { CurrencyDisplay } from '@/components/shared/currency-display'
+import { PageError } from '@/components/shared/page-error'
 import { usePermissionCheck } from '@/components/shared/permission-gate'
 import { StatusBadge } from '@/components/shared/status-badge'
 
@@ -51,7 +53,7 @@ export function MenuGrid({ onSelectItem, onBeforeMarkSoldOut }: MenuGridProps) {
 		menuItemResource.list.queryOptions({
 			locationId,
 			page: 1,
-			limit: 200,
+			limit: 100,
 			categoryId: selectedCategoryId ?? undefined,
 			status: 'active',
 			q: search,
@@ -59,6 +61,7 @@ export function MenuGrid({ onSelectItem, onBeforeMarkSoldOut }: MenuGridProps) {
 	)
 
 	const canToggleAvailability = usePermissionCheck({ permission: 'item.availability' })
+	const canManageMenu = usePermissionCheck({ permission: 'item.create' })
 	const availabilityMut = useMutation(menuItemExtras.availability.mutationOptions())
 	const toggleAvailability = async (item: MenuItemDto) => {
 		const isSoldOut = !item.isSoldOut
@@ -119,8 +122,18 @@ export function MenuGrid({ onSelectItem, onBeforeMarkSoldOut }: MenuGridProps) {
 							<Skeleton key={i} className="h-24 rounded-lg" />
 						))}
 					</div>
+				) : itemsQuery.isError ? (
+					<MenuStatePanel kind="error" onRetry={() => void itemsQuery.refetch()} />
 				) : items.length === 0 ? (
-					<EmptyState title="No menu items found" />
+					<MenuStatePanel
+						kind={search.trim() !== '' || selectedCategoryId !== null ? 'no-match' : 'unconfigured'}
+						query={search.trim()}
+						canManageMenu={canManageMenu}
+						onClearFilters={() => {
+							setSearch('')
+							setSelectedCategoryId(null)
+						}}
+					/>
 				) : (
 					<div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
 						{items.map((item) => (
@@ -136,6 +149,69 @@ export function MenuGrid({ onSelectItem, onBeforeMarkSoldOut }: MenuGridProps) {
 				)}
 			</ScrollArea>
 		</div>
+	)
+}
+
+interface MenuStatePanelProps {
+	kind: 'unconfigured' | 'no-match' | 'error'
+	query?: string
+	canManageMenu?: boolean
+	onClearFilters?: () => void
+	onRetry?: () => void
+}
+
+/**
+ * The three ways the menu area can have nothing to sell, each with the next step
+ * this user can actually take: a cashier retries or clears a search, a manager can
+ * also go add items.
+ */
+export function MenuStatePanel({
+	kind,
+	query,
+	canManageMenu,
+	onClearFilters,
+	onRetry,
+}: MenuStatePanelProps) {
+	if (kind === 'error') {
+		return (
+			<PageError
+				title="The menu did not load"
+				message="Check the connection and try again. The cart is kept."
+				onRetry={onRetry}
+			/>
+		)
+	}
+	if (kind === 'no-match') {
+		return (
+			<EmptyState
+				preset="no-results"
+				title={query ? `No menu items match "${query}"` : 'No items in this category'}
+				description="Try another word or category."
+				action={
+					<Button variant="outline" onClick={onClearFilters}>
+						Clear search and category
+					</Button>
+				}
+			/>
+		)
+	}
+	return (
+		<EmptyState
+			icon={<UtensilsCrossedIcon className="size-5" />}
+			title="This location has no menu yet"
+			description={
+				canManageMenu
+					? 'Add menu items so the cashier has something to sell.'
+					: 'Ask a manager to add menu items for this location.'
+			}
+			action={
+				canManageMenu ? (
+					<Button nativeButton={false} render={<Link to="/master/menu" />}>
+						Set up the menu
+					</Button>
+				) : undefined
+			}
+		/>
 	)
 }
 
