@@ -26,6 +26,8 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Separator } from '@/components/ui/separator'
 import { Switch } from '@/components/ui/switch'
 
+import { CsvImportDemo } from './-demos/csv-import'
+
 export const Route = createFileRoute('/design-system/forms')({
 	component: FormsPage,
 })
@@ -144,6 +146,15 @@ function FormsPage() {
 				description="Drag-and-drop + click-to-browse dropzone, with picked files listed below as Attachment rows (uploading/error/done). Presentation only — the caller owns the actual upload request."
 			>
 				<FileUploadDemo />
+			</PageSection>
+			<Separator />
+			{/* ─── CSV IMPORT ─── */}
+			<PageSection
+				id="csv-import"
+				title="CSV import and reconciliation"
+				description="File Upload feeds a four-step import: preview, column mapping, duplicate handling, row-level validation, and a downloadable error report. The sample file has one of each problem. The file is parsed in your browser and the import is simulated."
+			>
+				<CsvImportDemo />
 			</PageSection>
 
 			<Separator />
