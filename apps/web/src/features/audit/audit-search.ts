@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { listSearchSchema } from '@/components/data-table'
+import { listSearchSchema } from '@/components/data-table/list-search.ts'
 
 import type { AuditLogFilterDto } from './dto/index.ts'
 

@@ -24,9 +24,9 @@ import { assignUserToLocation } from '@/features/iam/components/assign-user-dial
 import {
 	LOCATION_STAFF_STATUS_OPTIONS,
 	locationStaffColumns,
-	locationStaffSearchSchema,
 	parseLocationStaffStatus,
 } from '@/features/iam/components/location-staff-columns'
+import { locationStaffSearchSchema } from '@/features/iam/location-staff-search.ts'
 import { locationResource } from '@/features/location/api'
 import { LOCATION_TYPE_OPTIONS } from '@/features/location/dto'
 import type { LocationDto } from '@/features/location/dto'

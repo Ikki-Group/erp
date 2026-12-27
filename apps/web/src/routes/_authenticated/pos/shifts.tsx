@@ -8,11 +8,11 @@ import { LockIcon, UnlockIcon } from 'lucide-react'
 
 import {
 	CurrencyCell,
-	listSearchSchema,
 	NumericCell,
 	rightAlignedHeader,
 	useServerTable,
 } from '@/components/data-table'
+import { listSearchSchema } from '@/components/data-table/list-search.ts'
 import { EmptyState, PageHeader, ResourceGrid, tabFilterValue } from '@/components/ikki'
 import type { DataGridFeatures } from '@/components/reui/data-grid/data-grid'
 import { formDialog } from '@/components/shared/form-dialog'

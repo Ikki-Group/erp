@@ -8,12 +8,8 @@ import { format, isPast } from 'date-fns'
 import { EditIcon, PlusIcon, TrashIcon } from 'lucide-react'
 import { z } from 'zod'
 
-import {
-	listSearchSchema,
-	rightAlignedHeader,
-	TextCell,
-	useResourceList,
-} from '@/components/data-table'
+import { rightAlignedHeader, TextCell, useResourceList } from '@/components/data-table'
+import { listSearchSchema } from '@/components/data-table/list-search.ts'
 import { tabFilterValue } from '@/components/ikki'
 import type { DataGridFeatures } from '@/components/reui/data-grid/data-grid'
 import { createActionColumn } from '@/components/shared/action-column'

@@ -9,7 +9,8 @@ import { z } from 'zod'
 
 import { FormDialogFooter } from '@/lib/form/index.ts'
 
-import { createEntityColumns, listSearchSchema, useResourceList } from '@/components/data-table'
+import { createEntityColumns, useResourceList } from '@/components/data-table'
+import { listSearchSchema } from '@/components/data-table/list-search.ts'
 import type { DataGridFeatures } from '@/components/reui/data-grid/data-grid'
 import { EntityListPage } from '@/components/shared/entity-list-page'
 import { formDialog } from '@/components/shared/form-dialog'

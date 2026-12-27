@@ -13,9 +13,9 @@ import { userResource } from '@/features/iam/api.ts'
 import {
 	LOCATION_STAFF_STATUS_OPTIONS,
 	locationStaffColumns,
-	locationStaffSearchSchema,
 	parseLocationStaffStatus,
 } from '@/features/iam/components/location-staff-columns.tsx'
+import { locationStaffSearchSchema } from '@/features/iam/location-staff-search.ts'
 
 import { useLocationContext } from '@/providers/location-provider.tsx'
 

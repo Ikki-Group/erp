@@ -1,16 +1,9 @@
 import type { ColumnDef } from '@tanstack/react-table'
 
-import { z } from 'zod'
-
-import { createEntityColumns, listSearchSchema } from '@/components/data-table'
+import { createEntityColumns } from '@/components/data-table'
 import type { DataGridFeatures } from '@/components/reui/data-grid/data-grid'
 
 import type { LocationStaffListItemDto } from '@/features/iam/dto/index.ts'
-
-/** The staff endpoints filter by q/isActive only and never sort, so sort is not part of the URL. */
-export const locationStaffSearchSchema = listSearchSchema.omit({ sort: true }).extend({
-	isActive: z.coerce.number().int().min(0).max(1).optional(),
-})
 
 export const LOCATION_STAFF_STATUS_OPTIONS = [
 	{ label: 'Active', value: '1' },

@@ -7,12 +7,8 @@ import { createColumnHelper, type ColumnDef } from '@tanstack/react-table'
 import { BanIcon, EyeIcon } from 'lucide-react'
 import { z } from 'zod'
 
-import {
-	CurrencyCell,
-	listSearchSchema,
-	rightAlignedHeader,
-	useServerTable,
-} from '@/components/data-table'
+import { CurrencyCell, rightAlignedHeader, useServerTable } from '@/components/data-table'
+import { listSearchSchema } from '@/components/data-table/list-search.ts'
 import { EmptyState, PageHeader, ResourceGrid, tabFilterValue } from '@/components/ikki'
 import type { DataGridFeatures } from '@/components/reui/data-grid/data-grid'
 import type { DateRange } from '@/components/shared/date-range-filter'

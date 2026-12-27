@@ -9,7 +9,8 @@ import { z } from 'zod'
 
 import { useEditorLocationScope } from '@/lib/form/use-editor-location-scope'
 
-import { createEntityColumns, listSearchSchema, useResourceList } from '@/components/data-table'
+import { createEntityColumns, useResourceList } from '@/components/data-table'
+import { listSearchSchema } from '@/components/data-table/list-search.ts'
 import { RecordSheet, StatusFlow } from '@/components/ikki'
 import type { DataGridFeatures } from '@/components/reui/data-grid/data-grid'
 import { AuditTrail } from '@/components/shared/audit-trail'

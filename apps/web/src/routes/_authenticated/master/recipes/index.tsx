@@ -7,12 +7,8 @@ import type { ColumnDef } from '@tanstack/react-table'
 
 import { EditIcon, PlusIcon, TrashIcon } from 'lucide-react'
 
-import {
-	createEntityColumns,
-	listSearchSchema,
-	rightAlignedHeader,
-	useResourceList,
-} from '@/components/data-table'
+import { createEntityColumns, rightAlignedHeader, useResourceList } from '@/components/data-table'
+import { listSearchSchema } from '@/components/data-table/list-search.ts'
 import type { DataGridFeatures } from '@/components/reui/data-grid/data-grid'
 import { EntityListPage } from '@/components/shared/entity-list-page'
 import { LocationRequiredPage } from '@/components/shared/location-required-page'

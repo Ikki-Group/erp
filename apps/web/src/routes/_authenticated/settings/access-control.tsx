@@ -6,7 +6,7 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { ShieldCheckIcon, UserIcon } from 'lucide-react'
 import { z } from 'zod'
 
-import { listSearchSchema } from '@/components/data-table'
+import { listSearchSchema } from '@/components/data-table/list-search.ts'
 import { PageHeader } from '@/components/ikki'
 import { PageTabs, pageTabPanelId } from '@/components/shared/page-tabs'
 import type { PageTab } from '@/components/shared/page-tabs'

@@ -111,6 +111,12 @@ ReUI registry is the primary source for complex components (data grids, forms, n
 - `main.tsx` mounts `<RouterProvider router={getRouter()} />` — a plain client SPA render, **not** TanStack Start. There is no `shellComponent` and no SSR.
 - `getRouter()` (`router.tsx`) injects the `queryClient` into router context, so route `loader`s reach it as `context.queryClient`. `defaultPreload: 'intent'`, `defaultPreloadStaleTime: 0` (TanStack Query owns freshness).
 - `__root.tsx` uses `component` (the SPA `RootComponent`) and wraps the tree in `QueryClientProvider` + the app providers.
+## Bundle size
+`autoCodeSplitting` moves each route's `component` into its own chunk, but route options (`validateSearch`, `staticData`, `beforeLoad`, `loader`) and everything they import stay in the main `index-*.js` chunk, which every page loads first. Tree-shaking is global: a module lives in one chunk with every export any page uses, so one static import from the main chunk pulls the whole module and its dependencies in.
+- Route option code imports only non-UI modules: `listSearchSchema` from `@/components/data-table/list-search.ts` (not the `@/components/data-table` barrel, which brings TanStack Table and the DataGrid), feature search schemas from their own `*-search.ts` files (`features/audit/audit-search.ts`, `features/iam/location-staff-search.ts`), DTO schemas from `features/<x>/dto`. A search schema never lives next to columns or components.
+- The main chunk is about 683 kB (216 kB gzip): react-dom 206 kB, Base UI plus Floating UI about 135 kB (the root mounts `Toaster`, `TooltipProvider`, `Confirm`, `ConfirmInput` and `FormDialog`, so the shared `ui/dialog`, `ui/tooltip`, `ui/toast` modules land there), zod 90 kB, TanStack Router 66 kB, TanStack Query 35 kB, `cn` 26 kB. Vite still prints its 500 kB warning for it.
+- No vendor `manualChunks`/`advancedChunks`: they move bytes between files that all load at startup without cutting initial JS.
+- To see what is in the chunk: `bunx --bun vite build --sourcemap --outDir /tmp/ikki-web-sm`, then `bunx --bun source-map-explorer /tmp/ikki-web-sm/assets/index-*.js --no-border-checks` (neither is a project dependency).
 
 ## What the Frontend Does NOT Own
 
