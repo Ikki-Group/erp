@@ -1,4 +1,4 @@
-import { modifierGroups, modifierOptions } from '@/db/schema/menu.ts'
+import { menuItemModifiers, modifierGroups, modifierOptions } from '@/db/schema/menu.ts'
 
 import { createCrudRepo } from '@/infra/database/crud.repo.ts'
 import type { CrudRepo } from '@/infra/database/crud.repo.ts'
@@ -62,6 +62,8 @@ export interface IModifierRepo extends CrudRepo<ModifierGroupDto, GroupInsert> {
 	findOptionsByGroupId(groupId: number, db?: DbContext): Promise<ModifierOptionDto[]>
 	findOptionsByGroupIds(groupIds: number[], db?: DbContext): Promise<ModifierOptionDto[]>
 	replaceOptions(groupId: number, options: ModifierOptionInputDto[], db?: DbContext): Promise<void>
+	/** Menu items the group is assigned to. */
+	findItemIdsByGroupId(groupId: number, db?: DbContext): Promise<number[]>
 }
 
 // ─── Implementation ───
@@ -140,6 +142,13 @@ export function createModifierRepo(baseDb: DbContext): IModifierRepo {
 				}))
 				await db.insert(modifierOptions).values(values)
 			}
+		},
+		async findItemIdsByGroupId(groupId, db = baseDb) {
+			const rows = await db
+				.select({ id: menuItemModifiers.menuItemId })
+				.from(menuItemModifiers)
+				.where(eq(menuItemModifiers.modifierGroupId, groupId))
+			return rows.map((row) => row.id)
 		},
 	}
 }

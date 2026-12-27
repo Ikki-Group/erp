@@ -1,6 +1,6 @@
 import { loginAs } from '../helpers/auth.ts'
 import { createLocation, expectError, uniqueSuffix } from '../helpers/fixtures.ts'
-import { GET, POST, json } from '../helpers/request.ts'
+import { GET, POST, PUT, json } from '../helpers/request.ts'
 import { SEED_LOCATION_ID, SEED_USERS } from '../helpers/seed.ts'
 import { describe, expect, test } from 'bun:test'
 
@@ -121,5 +121,43 @@ describe('menu', () => {
 			body: { id: local.id, isSoldOut: true },
 		})
 		expect(noPermission.status).toBe(403)
+	})
+	test('modifier group edit shows on cached item and group detail', async () => {
+		const token = await loginAs(SEED_USERS.owner.username)
+		const item = await createItem(token, SEED_LOCATION_ID)
+		const name = `Suhu ${uniqueSuffix()}`
+		const created = await POST('/menu/modifier/create', {
+			token,
+			body: { locationId: SEED_LOCATION_ID, name, options: [{ name: 'Panas' }] },
+		})
+		expect(created.status).toBe(200)
+		const groupId = (await json(created)).data.id as number
+		const synced = await POST('/menu/item/modifiers/sync', {
+			token,
+			body: { menuItemId: item.id, groups: [{ groupId }] },
+		})
+		expect(synced.status).toBe(200)
+		const optionNames = async () => {
+			const itemDetail = await GET('/menu/item/detail', { token, query: { id: String(item.id) } })
+			const groupDetail = await GET('/menu/modifier/detail', {
+				token,
+				query: { id: String(groupId) },
+			})
+			type Group = { id: number; options: Array<{ name: string }> }
+			const group = (
+				await json<{ data: { modifierGroups: Group[] } }>(itemDetail)
+			).data.modifierGroups.find((g) => g.id === groupId)
+			return {
+				item: group?.options.map((o) => o.name),
+				group: (await json<{ data: Group }>(groupDetail)).data.options.map((o) => o.name),
+			}
+		}
+		expect(await optionNames()).toEqual({ item: ['Panas'], group: ['Panas'] })
+		const updated = await PUT('/menu/modifier/update', {
+			token,
+			body: { id: groupId, name, options: [{ name: 'Dingin' }] },
+		})
+		expect(updated.status).toBe(200)
+		expect(await optionNames()).toEqual({ item: ['Dingin'], group: ['Dingin'] })
 	})
 })

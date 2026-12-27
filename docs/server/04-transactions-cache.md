@@ -56,6 +56,7 @@ Two access styles exist; follow the one the neighbouring slice uses:
 - Cache read-mostly reference data (locations, UoM, roles). Do not cache transactional state such as balances inside a write path.
 - A cached finder returns `undefined` on a miss: use `getOrSetOptional` / `getOrSetWithSkip` so `undefined` is not stored.
 - Invalidate every namespace a write affects, not just its own (a recipe change may stale a material or menu view).
+  Example: a modifier-group update or delete reads its assigned item ids inside `work` (before the cascade) and passes `mutate(..., { invalidate })` that clears `modifier-group` standard keys, `modifier-group:detail:<id>` and each `menu-item-detail:byId:<itemId>`.
 - Invalidation always runs after commit, never inside the callback.
 
 ## Stock rules

@@ -27,6 +27,7 @@ import type { IModifierRepo } from './modifier.repo.ts'
 
 export class ModifierService {
 	private readonly cache: CacheService
+	private readonly itemDetailCache: CacheService
 	private readonly mutation: MutationScope
 
 	constructor(
@@ -36,6 +37,7 @@ export class ModifierService {
 		audit: AuditPort,
 	) {
 		this.cache = CacheService.createWithDefaultKeys(cacheClient, 'modifier-group')
+		this.itemDetailCache = CacheService.createWithDefaultKeys(cacheClient, 'menu-item-detail')
 		this.mutation = { uow, audit, module: 'menu', entity: 'modifier_group', invalidate: this.cache }
 	}
 
@@ -50,9 +52,24 @@ export class ModifierService {
 
 	async getByIdWithOptions(id: number): Promise<ModifierGroupWithOptionsDto | undefined> {
 		return this.cache.getOrSetWithSkip({
-			key: `${this.cache.namespace}:detail:${id}`,
+			key: this.detailKey(id),
 			factory: () => this.repo.findByIdWithOptions(id),
 		})
+	}
+
+	private detailKey(id: number): string {
+		return `${this.cache.namespace}:detail:${id}`
+	}
+
+	/** A group edit also stales its own detail key and every assigned item's composed detail. */
+	private invalidateGroup(id: number, itemIds: () => readonly number[]) {
+		return async () => {
+			await this.cache.invalidateStandard(id)
+			await this.cache.deleteFromKeys([this.detailKey(id)])
+			await this.itemDetailCache.deleteFromKeys(
+				itemIds().map((itemId) => this.itemDetailCache.keys.byId(itemId)),
+			)
+		}
 	}
 
 	// ─── Handlers ───
@@ -114,45 +131,59 @@ export class ModifierService {
 		const existing = await this.handleGetById(id, actor)
 
 		// 2. Update group, options, and audit in one transaction
-		return mutate(this.mutation, actor, async (tx) => {
-			await checkConflict({
-				db: tx,
-				table: modifierGroups,
-				pkColumn: modifierGroups.id,
-				fields: uniqueFields,
-				input: updateData,
-				excludeId: id,
-				scope: { column: modifierGroups.locationId, value: existing.locationId },
-			})
+		let itemIds: number[] = []
+		return mutate(
+			this.mutation,
+			actor,
+			async (tx) => {
+				itemIds = await this.repo.findItemIdsByGroupId(id, tx)
+				await checkConflict({
+					db: tx,
+					table: modifierGroups,
+					pkColumn: modifierGroups.id,
+					fields: uniqueFields,
+					input: updateData,
+					excludeId: id,
+					scope: { column: modifierGroups.locationId, value: existing.locationId },
+				})
 
-			const updated = await this.repo.update(id, { ...updateData, ...stampUpdate(actor.id) }, tx)
-			if (!updated) throw ModifierError.updateFailed(id)
+				const updated = await this.repo.update(id, { ...updateData, ...stampUpdate(actor.id) }, tx)
+				if (!updated) throw ModifierError.updateFailed(id)
 
-			await this.repo.replaceOptions(id, options, tx)
-			return {
-				result: updated,
-				audit: {
-					action: 'update',
-					summary: `Updated modifier group "${updateData.name ?? existing.name}"`,
-					newValues: { ...updateData, optionCount: options.length },
-				},
-			}
-		})
+				await this.repo.replaceOptions(id, options, tx)
+				return {
+					result: updated,
+					audit: {
+						action: 'update',
+						summary: `Updated modifier group "${updateData.name ?? existing.name}"`,
+						newValues: { ...updateData, optionCount: options.length },
+					},
+				}
+			},
+			{ invalidate: this.invalidateGroup(id, () => itemIds) },
+		)
 	}
 
 	async handleDelete(id: number, actor: Actor): Promise<EntityRef> {
 		// 1. Verify exists
 		const existing = await this.handleGetById(id, actor)
 
-		// 2. Delete and audit in one transaction
-		return mutate(this.mutation, actor, async (tx) => {
-			const written = await this.repo.remove(id, tx)
-			if (!written) throw ModifierError.deleteFailed(id)
+		// 2. Delete and audit in one transaction; read assignments before the cascade removes them
+		let itemIds: number[] = []
+		return mutate(
+			this.mutation,
+			actor,
+			async (tx) => {
+				itemIds = await this.repo.findItemIdsByGroupId(id, tx)
+				const written = await this.repo.remove(id, tx)
+				if (!written) throw ModifierError.deleteFailed(id)
 
-			return {
-				result: written,
-				audit: { action: 'delete', summary: `Deleted modifier group "${existing.name}"` },
-			}
-		})
+				return {
+					result: written,
+					audit: { action: 'delete', summary: `Deleted modifier group "${existing.name}"` },
+				}
+			},
+			{ invalidate: this.invalidateGroup(id, () => itemIds) },
+		)
 	}
 }
