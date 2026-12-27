@@ -43,7 +43,7 @@ Side effects go after the transaction returns. `mutate()` invalidates after comm
 
 ## Cache
 
-One BentoCache instance (`@/infra/cache`): L1 memory, plus Redis L2 and a bus when `REDIS_URL` is set, so invalidations reach every machine. Use BentoCache tags for grouped invalidation. Never track keys in-process.
+One BentoCache instance (`@/infra/cache`): L1 memory, plus Redis L2 and a bus when `REDIS_URL` is set, so invalidations reach every machine. L1 holds at most 1000 entries (`maxItems`) and 64 MiB (`maxSize: '64mb'`, summed over the serialized UTF-8 entries; the driver's `maxSize` is bytes, and a bare number means bytes). An entry over 64 MiB is not kept in L1. Use BentoCache tags for grouped invalidation. Never track keys in-process.
 
 Two access styles exist; follow the one the neighbouring slice uses:
 

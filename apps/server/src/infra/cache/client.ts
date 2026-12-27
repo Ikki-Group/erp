@@ -9,14 +9,20 @@ export interface CreateCacheOptions {
 	redis?: Redis | undefined
 	/** Max L1 entries (an item count; the driver's `maxSize` is bytes). */
 	maxItems?: number
+	/**
+	 * Max L1 bytes, summed over the serialized (UTF-8 JSON) entries. A string goes
+	 * through the `bytes` package ('64mb' = 64 MiB); a number is bytes. An entry larger
+	 * than this is not kept in L1.
+	 */
+	maxSize?: string | number
 }
 
 /**
  * Build a BentoCache instance. Exported as a factory so tests can simulate
  * several machines sharing one Redis; the app uses the singleton in index.ts.
  */
-export function createCache({ redis, maxItems = 1000 }: CreateCacheOptions = {}) {
-	const store = bentostore().useL1Layer(memoryDriver({ maxItems }))
+export function createCache({ redis, maxItems = 1000, maxSize = '64mb' }: CreateCacheOptions = {}) {
+	const store = bentostore().useL1Layer(memoryDriver({ maxItems, maxSize }))
 	return new BentoCache({
 		default: 'primary',
 		stores: {
