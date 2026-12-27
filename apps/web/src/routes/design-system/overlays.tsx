@@ -39,6 +39,8 @@ import {
 import { Separator } from '@/components/ui/separator'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
+import { TransferApprovalDemo } from './-demos/transfer-approval'
+
 export const Route = createFileRoute('/design-system/overlays')({
 	component: OverlaysPage,
 })
@@ -266,6 +268,15 @@ function OverlaysPage() {
 				description="A record opened in place over its list (inventory details, audit details): title with status, header actions, a StatusFlow, tabs whose panels stay mounted, and an optional footer pinned below the scrolling body."
 			>
 				<RecordSheetDemo />
+			</PageSection>
+			<Separator />
+			{/* ─── TRANSFER APPROVAL ─── */}
+			<PageSection
+				id="transfer-approval"
+				title="Stock-transfer approval and exceptions"
+				description="A Record Sheet that says who acts next, keeps unavailable actions visible with the reason, and records rejection and resubmission in the history. Switch the acting user to see each role's view. Simulated, nothing is saved."
+			>
+				<TransferApprovalDemo />
 			</PageSection>
 
 			<Separator />

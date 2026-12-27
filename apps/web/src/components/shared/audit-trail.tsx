@@ -39,6 +39,10 @@ const ACTION_LABELS: Record<string, string> = {
 	receive: 'Received',
 	void: 'Cancelled',
 	'close-other': 'Closed (by manager)',
+	submit: 'Submitted',
+	resubmit: 'Resubmitted',
+	approve: 'Approved',
+	reject: 'Rejected',
 	'reset-password': 'Reset password',
 }
 
@@ -52,6 +56,10 @@ const ACTION_VARIANTS: Record<string, StatusBadgeVariant> = {
 	receive: 'success',
 	void: 'destructive',
 	'close-other': 'warning',
+	submit: 'info',
+	resubmit: 'info',
+	approve: 'success',
+	reject: 'destructive',
 	'reset-password': 'info',
 } satisfies Record<string, StatusBadgeVariant>
 
