@@ -101,6 +101,8 @@ interface KpiTileProps {
 	sparkline?: readonly number[]
 	/** Shows skeleton placeholders instead of the value and description. */
 	isLoading?: boolean
+	/** The metric failed to load: shows "—" and "Could not load" instead of a value that looks healthy. */
+	isError?: boolean
 	/** Makes the whole tile a keyboard-operable button (e.g. navigate to the detail list). */
 	onClick?: () => void
 	className?: string
@@ -115,6 +117,7 @@ export function KpiTile({
 	trend,
 	sparkline,
 	isLoading = false,
+	isError = false,
 	onClick,
 	className,
 }: KpiTileProps) {
@@ -145,7 +148,7 @@ export function KpiTile({
 			<div className="flex items-start justify-between gap-3">
 				<p className="text-xs font-medium text-muted-foreground">{label}</p>
 				{icon && (
-					<IconTile variant="soft" size="sm" className={KPI_TONE_CLASS[tone]}>
+					<IconTile variant="soft" size="sm" className={KPI_TONE_CLASS[isError ? 'default' : tone]}>
 						{icon}
 					</IconTile>
 				)}
@@ -154,6 +157,11 @@ export function KpiTile({
 				<div className="space-y-2">
 					<Skeleton className="h-8 w-24" />
 					<Skeleton className="h-4 w-32" />
+				</div>
+			) : isError ? (
+				<div className="space-y-1">
+					<p className="font-heading text-2xl font-semibold tracking-tight">—</p>
+					<p className="text-xs text-muted-foreground">Could not load</p>
 				</div>
 			) : (
 				<div className="space-y-1">

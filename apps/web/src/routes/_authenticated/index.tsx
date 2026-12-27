@@ -285,6 +285,7 @@ function DashboardPage() {
 							}
 							sparkline={trends?.days.map((day) => day.orders)}
 							isLoading={trendsQuery.isLoading}
+							isError={trendsQuery.isError}
 						/>
 					)}
 					{showSales && (
@@ -300,6 +301,7 @@ function DashboardPage() {
 							// Chart coordinates only: the shape is display, never money math (ADR-0017).
 							sparkline={trends?.days.map((day) => Number(day.revenue))}
 							isLoading={trendsQuery.isLoading}
+							isError={trendsQuery.isError}
 						/>
 					)}
 				</KpiStrip>

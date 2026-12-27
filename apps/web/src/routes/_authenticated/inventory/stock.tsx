@@ -105,6 +105,7 @@ function StockPage() {
 					icon={<WalletIcon className="size-4" />}
 					description="At cost, positive balances"
 					isLoading={summaryQuery.isLoading}
+					isError={summaryQuery.isError}
 				/>
 				<KpiTile
 					label="Low stock"
@@ -113,6 +114,7 @@ function StockPage() {
 					description="Below minimum"
 					tone={summary?.counts.low ? 'warning' : 'default'}
 					isLoading={summaryQuery.isLoading}
+					isError={summaryQuery.isError}
 					onClick={() => handleStatusChange('low')}
 				/>
 				<KpiTile
@@ -122,6 +124,7 @@ function StockPage() {
 					description="Zero on hand"
 					tone={summary?.counts.out ? 'destructive' : 'default'}
 					isLoading={summaryQuery.isLoading}
+					isError={summaryQuery.isError}
 					onClick={() => handleStatusChange('out')}
 				/>
 				<KpiTile
@@ -131,6 +134,7 @@ function StockPage() {
 					description="Below zero, needs a stock count"
 					tone={summary?.counts.negative ? 'destructive' : 'default'}
 					isLoading={summaryQuery.isLoading}
+					isError={summaryQuery.isError}
 					onClick={() => handleStatusChange('negative')}
 				/>
 			</KpiStrip>

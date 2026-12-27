@@ -58,7 +58,7 @@ export function NotificationsMenu({
 						variant="ghost"
 						size="icon-sm"
 						className="relative"
-						aria-label={count > 0 ? `Notifications, ${count} new` : 'Notifications'}
+						aria-label={count > 0 ? `Notifications, ${count} waiting` : 'Notifications'}
 					/>
 				}
 			>

@@ -41,7 +41,7 @@ test.describe('Header notifications', () => {
 		const notifications = page.waitForResponse((r) => r.url().includes('/company/notifications'))
 		await page.reload()
 		await notifications
-		await page.getByRole('button', { name: /^Notifications, \d+ new$/u }).click()
+		await page.getByRole('button', { name: /^Notifications, \d+ waiting$/u }).click()
 		const row = page
 			.getByRole('dialog', { name: 'Notifications' })
 			.getByRole('link', { name: new RegExp(`draft goods receipts?.*${SEED.storeName}`, 'u') })
