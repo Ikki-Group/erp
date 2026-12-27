@@ -21,6 +21,7 @@ Open a pull request `dev` to `main` and merge it once CI passes. Do not push dir
 - GitHub Actions: `Deploy server to Fly.io` and `Deploy web to Cloudflare Pages` succeeded for the merge commit.
 - Server: `GET /health` returns `ok`, `GET /ready` returns `ready`. The Fly release shows the new version.
 - Web: open the deployed app, log in, and load one list page. Confirm it calls the real API, not localhost (the URL comes from repository variable `VITE_API_URL`, see `01-pipeline.md`).
+- Web headers: `curl -sI <web url>/` shows `Content-Security-Policy` with the API origin in `connect-src`, plus HSTS, `X-Frame-Options` and `X-Content-Type-Options`. In the app, the browser console shows no CSP violations (`01-pipeline.md`). Server: `curl -sI <api url>/health` shows the API security headers.
 - Record the release in `WORKLOG.md` with the merge commit.
 
 ## If it goes wrong

@@ -1,4 +1,6 @@
 // oxlint-disable-next-line import/no-unassigned-import
+import './lib/zod-config.ts'
+// oxlint-disable-next-line import/no-unassigned-import
 import './styles.css'
 import ReactDOM from 'react-dom/client'
 
