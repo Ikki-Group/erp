@@ -5,7 +5,7 @@ import { materials } from '@/db/schema/material.ts'
 import { cashierShifts, orders } from '@/db/schema/pos.ts'
 
 import { allOf, eq, inScope, sql } from '@/infra/database/index.ts'
-import type { DbContext, LocationScope } from '@/infra/database/index.ts'
+import type { DbContext, LocationScope, SQL } from '@/infra/database/index.ts'
 
 import type { OverviewPeopleDto, OverviewSiteDto } from './overview.contract.ts'
 
@@ -18,7 +18,7 @@ interface OverviewSiteMetrics {
 	transfersInTransit: Map<number, number>
 	draftReceivings: Map<number, number>
 	openOpnames: Map<number, number>
-	lowStock: Map<number, number>
+	stock: Map<number, OverviewSiteDto['stock']>
 	openShifts: Map<number, number>
 	sales: Map<number, { orders: number; revenue: string }>
 }
@@ -35,6 +35,7 @@ export interface IOverviewRepo {
 // ─── Implementation ───
 
 const count = sql<number>`count(*)::int`
+const countWhere = (condition: SQL) => sql<number>`(count(*) filter (where ${condition}))::int`
 
 function toMap<V>(rows: { locationId: number; value: V }[]): Map<number, V> {
 	return new Map(rows.map((r) => [r.locationId, r.value]))
@@ -91,7 +92,7 @@ export function createOverviewRepo(db: DbContext, timeZone: string): IOverviewRe
 		},
 
 		async findSiteMetrics(siteIds) {
-			const [staff, transfersFrom, transfersTo, receiving, opnames, lowStock, shifts, sales] =
+			const [staff, transfersFrom, transfersTo, receiving, opnames, stock, shifts, sales] =
 				await Promise.all([
 					db
 						.select({
@@ -134,16 +135,20 @@ export function createOverviewRepo(db: DbContext, timeZone: string): IOverviewRe
 							allOf(eq(stockOpnames.status, 'draft'), inScope(siteIds, stockOpnames.locationId)),
 						)
 						.groupBy(stockOpnames.locationId),
+					// Same rule as stockStatusOf (inventory/stock/stock.internal.ts) and
+					// notifications.repo countStock; keep in sync.
 					db
-						.select({ locationId: stockBalances.locationId, value: count })
+						.select({
+							locationId: stockBalances.locationId,
+							negative: countWhere(sql`${stockBalances.quantity} < 0`),
+							out: countWhere(sql`${stockBalances.quantity} = 0`),
+							low: countWhere(
+								sql`${stockBalances.quantity} > 0 and ${materials.minStock} is not null and ${stockBalances.quantity} < ${materials.minStock}`,
+							),
+						})
 						.from(stockBalances)
 						.innerJoin(materials, eq(materials.id, stockBalances.materialId))
-						.where(
-							allOf(
-								sql`${materials.minStock} is not null and ${stockBalances.quantity} < ${materials.minStock}`,
-								inScope(siteIds, stockBalances.locationId),
-							),
-						)
+						.where(inScope(siteIds, stockBalances.locationId))
 						.groupBy(stockBalances.locationId),
 					db
 						.select({ locationId: cashierShifts.locationId, value: count })
@@ -188,7 +193,11 @@ export function createOverviewRepo(db: DbContext, timeZone: string): IOverviewRe
 				transfersInTransit,
 				draftReceivings: toMap(receiving),
 				openOpnames: toMap(opnames),
-				lowStock: toMap(lowStock),
+				stock: new Map(
+					stock.map(
+						(r) => [r.locationId, { negative: r.negative, out: r.out, low: r.low }] as const,
+					),
+				),
 				openShifts: toMap(shifts),
 				sales: new Map(
 					sales.map((r) => [r.locationId, { orders: r.orders, revenue: r.revenue }] as const),

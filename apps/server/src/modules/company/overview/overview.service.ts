@@ -29,7 +29,7 @@ export class OverviewService {
 				transfersInTransit: metrics.transfersInTransit.get(s.id) ?? 0,
 				draftReceivings: metrics.draftReceivings.get(s.id) ?? 0,
 				openOpnames: metrics.openOpnames.get(s.id) ?? 0,
-				lowStock: metrics.lowStock.get(s.id) ?? 0,
+				stock: metrics.stock.get(s.id) ?? { negative: 0, out: 0, low: 0 },
 				openShifts: metrics.openShifts.get(s.id) ?? 0,
 				salesToday: metrics.sales.get(s.id) ?? { orders: 0, revenue: '0' },
 			})),

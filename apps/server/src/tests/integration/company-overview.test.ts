@@ -1,3 +1,8 @@
+import { stockBalances } from '@/db/schema/inventory.ts'
+import { materials } from '@/db/schema/material.ts'
+
+import { db, eq } from '@/infra/database/index.ts'
+
 import { loginAs } from '../helpers/auth.ts'
 import {
 	SEED_SUPPLIER_ID,
@@ -14,6 +19,7 @@ interface Site {
 	type: string
 	staff: number
 	draftReceivings: number
+	stock: { negative: number; out: number; low: number }
 	salesToday: { orders: number; revenue: string }
 }
 
@@ -67,6 +73,38 @@ describe('company overview', () => {
 		})
 	})
 
+	test('stock counts follow the Stock page statuses', async () => {
+		const owner = await loginAs(SEED_USERS.owner.username)
+		const locationId = await createLocation(owner, 'warehouse')
+		const uomId = (await uomIds(owner)).kg
+		// negative, out, low, low without stock rule (min unset), ok
+		const balances: { quantity: string; minStock: string | null }[] = [
+			{ quantity: '-1', minStock: '10' },
+			{ quantity: '0', minStock: null },
+			{ quantity: '1', minStock: '10' },
+			{ quantity: '1', minStock: null },
+			{ quantity: '20', minStock: '10' },
+		]
+		for (const balance of balances) {
+			const materialId = await createAssignedMaterial(owner, {
+				baseUomId: uomId,
+				locationIds: [locationId],
+			})
+			await db
+				.update(materials)
+				.set({ minStock: balance.minStock })
+				.where(eq(materials.id, materialId))
+			await db.insert(stockBalances).values({ materialId, locationId, quantity: balance.quantity })
+		}
+		const site = ((await overview(owner)).sites as Site[]).find((s) => s.id === locationId)
+		expect(site?.stock).toEqual({ negative: 1, out: 1, low: 1 })
+		const summary = await GET('/inventory/stock/summary', {
+			token: owner,
+			query: { locationId: String(locationId) },
+		})
+		const { counts } = (await json(summary)).data
+		expect({ negative: counts.negative, out: counts.out, low: counts.low }).toEqual(site!.stock)
+	})
 	test('cashier cannot read the overview', async () => {
 		const response = await GET('/company/overview', {
 			token: await loginAs(SEED_USERS.cashier.username),

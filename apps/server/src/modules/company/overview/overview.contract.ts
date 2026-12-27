@@ -29,8 +29,8 @@ const OverviewSiteDto = z.object({
 	transfersInTransit: Count,
 	draftReceivings: Count,
 	openOpnames: Count,
-	/** Balances below the material's min stock. */
-	lowStock: Count,
+	/** Balances per stock status (negative, out, low), the rule the Stock page uses. */
+	stock: z.object({ negative: Count, out: Count, low: Count }),
 	openShifts: Count,
 	/** Completed orders within the business day; revenue is a decimal string. */
 	salesToday: z.object({ orders: Count, revenue: z.string() }),
