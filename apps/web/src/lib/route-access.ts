@@ -7,6 +7,11 @@ declare module '@tanstack/react-router' {
 	interface StaticDataRouteOption {
 		/** The page needs at least one of these permissions. Owners always pass. */
 		anyOf?: readonly string[]
+		/**
+		 * Open to any signed-in user. Declares that a route without `anyOf` is open on
+		 * purpose; `check:rules` fails an `_authenticated` route with neither.
+		 */
+		public?: true
 	}
 }
 

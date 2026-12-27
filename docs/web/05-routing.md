@@ -180,7 +180,8 @@ export const Route = createFileRoute('/_authenticated/settings/audit')({
 - `lib/route-access.ts` augments `StaticDataRouteOption` with `anyOf`, and holds the shared helpers: `useEffectivePermissions()` (global permissions plus those held at the active location), `canReach(anyOf, effective)`, and `useRouteAccess()`, which requires every matched route's `anyOf` to pass.
 - `_authenticated/route.tsx` checks it once, inside `AppShell`: a denied route renders `NoPermissionPage` ("You don't have access to this page", buttons for locations where the permission is held, "Go to dashboard") instead of `<Outlet />`. The URL stays, so switching location re-runs the check.
 - The sidebar and Cmd+K (`useVisibleNavGroups` in `components/ikki/app-shell/nav.ts`) filter with the same `canReach`, so a page is listed exactly when its route opens.
-- Rule of thumb: list and detail routes take the read permission (the nav item's `anyOf`), `new` takes create, `edit` takes update. `/`, `/account` and `/demo` declare nothing.
+- Rule of thumb: list and detail routes take the read permission (the nav item's `anyOf`), `new` takes create, `edit` takes update. A page open to any signed-in user declares `staticData: { public: true }` instead: `/` (the dashboard gates each section itself), `/account` and `/demo`.
+- The guard lets a route without `anyOf` through, so `bun run check:rules` (rule `route-declares-access`) fails any `_authenticated` route file that declares neither `anyOf` nor `public`. Only the `_authenticated/route.tsx` layout is exempt.
 - This is UX, not security: the server enforces RBAC on every endpoint. In-page `PermissionGate` / `usePermissionCheck` still gate actions inside a page.
 ## App Shell Layout
 

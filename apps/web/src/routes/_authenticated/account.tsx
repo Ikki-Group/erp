@@ -13,6 +13,7 @@ import { SessionsSection } from '@/features/account/components/sessions-section.
 import { authMeQuery } from '@/features/auth/api.ts'
 
 export const Route = createFileRoute('/_authenticated/account')({
+	staticData: { public: true },
 	component: AccountPage,
 })
 

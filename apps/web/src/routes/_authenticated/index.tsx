@@ -24,6 +24,7 @@ import {
 import { useAuth } from '@/providers/auth-provider.tsx'
 import { useLocationContext } from '@/providers/location-provider.tsx'
 export const Route = createFileRoute('/_authenticated/')({
+	staticData: { public: true },
 	component: DashboardPage,
 })
 

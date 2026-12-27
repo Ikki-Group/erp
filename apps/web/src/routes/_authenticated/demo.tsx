@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 
 export const Route = createFileRoute('/_authenticated/demo')({
+	staticData: { public: true },
 	component: DemoPage,
 })
 

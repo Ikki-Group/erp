@@ -14,6 +14,8 @@ interface Rule {
 	when?: (file: string, line: string) => boolean
 	/** Files exempt from this rule, each with the reason. */
 	allow?: Record<string, string>
+	/** File-level rule: a file violates it when `pattern` matches nowhere in it. */
+	required?: boolean
 }
 
 const WEB = 'apps/web/src/**/*.{ts,tsx}'
@@ -80,6 +82,16 @@ const RULES: Rule[] = [
 		pattern: /'@\/modules\//u,
 		allow: {},
 	},
+	{
+		id: 'route-declares-access',
+		why: 'An _authenticated route declares staticData.anyOf, or staticData.public for a page open to any signed-in user; the guard lets an undeclared route through (docs/web/05-routing.md, Permission guard).',
+		globs: ['apps/web/src/routes/_authenticated/**/*.tsx'],
+		pattern: /staticData:\s*\{\s*(?:anyOf|public)\s*:/u,
+		required: true,
+		allow: {
+			'apps/web/src/routes/_authenticated/route.tsx': 'the layout that runs the guard',
+		},
+	},
 ]
 
 async function filesFor(rule: Rule): Promise<string[]> {
@@ -95,7 +107,15 @@ let failures = 0
 for (const rule of RULES) {
 	for (const file of await filesFor(rule)) {
 		if (rule.allow && file in rule.allow) continue
-		const lines = (await Bun.file(file).text()).split('\n')
+		const text = await Bun.file(file).text()
+		if (rule.required) {
+			if (!rule.pattern.test(text)) {
+				failures += 1
+				console.error(`${file}  [${rule.id}] ${rule.why}`)
+			}
+			continue
+		}
+		const lines = text.split('\n')
 		for (const [index, line] of lines.entries()) {
 			if (!rule.pattern.test(line) || (rule.when && !rule.when(file, line))) continue
 			failures += 1
