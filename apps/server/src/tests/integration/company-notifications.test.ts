@@ -163,23 +163,26 @@ describe('company notifications', () => {
 		)
 		// Seeded warehouse counts elsewhere read transfers, so this row is removed at the end.
 		const transferId = await insertInTransit(SEED_WAREHOUSE_ID, locationId)
-		await insertDraftOpname(locationId)
-		// Opened two days ago is stale; opened now is today's shift and not listed.
-		await insertOpenShift(locationId, await userId('manager'), new Date(Date.now() - 2 * DAY_MS))
-		await insertOpenShift(locationId, await userId('cashier'), new Date())
+		try {
+			await insertDraftOpname(locationId)
+			// Opened two days ago is stale; opened now is today's shift and not listed.
+			await insertOpenShift(locationId, await userId('manager'), new Date(Date.now() - 2 * DAY_MS))
+			await insertOpenShift(locationId, await userId('cashier'), new Date())
 
-		expect(await notifications(owner, { locationId: String(locationId) })).toEqual([
-			expect.objectContaining({ kind: 'negative_stock', locationId, count: 1 }),
-			expect.objectContaining({ kind: 'out_of_stock', locationId, count: 1 }),
-			expect.objectContaining({ kind: 'stale_shift', locationId, count: 1 }),
-			expect.objectContaining({ kind: 'transfer_incoming', locationId, count: 1 }),
-			expect.objectContaining({ kind: 'draft_opname', locationId, count: 1 }),
-		])
-		// The transfer counts at its destination, not at the warehouse it left.
-		expect(countOf(await notifications(warehouse), 'transfer_incoming', SEED_WAREHOUSE_ID)).toBe(
-			outgoingBefore,
-		)
-		await db.delete(transferRequests).where(eq(transferRequests.id, transferId))
+			expect(await notifications(owner, { locationId: String(locationId) })).toEqual([
+				expect.objectContaining({ kind: 'negative_stock', locationId, count: 1 }),
+				expect.objectContaining({ kind: 'out_of_stock', locationId, count: 1 }),
+				expect.objectContaining({ kind: 'stale_shift', locationId, count: 1 }),
+				expect.objectContaining({ kind: 'transfer_incoming', locationId, count: 1 }),
+				expect.objectContaining({ kind: 'draft_opname', locationId, count: 1 }),
+			])
+			// The transfer counts at its destination, not at the warehouse it left.
+			expect(countOf(await notifications(warehouse), 'transfer_incoming', SEED_WAREHOUSE_ID)).toBe(
+				outgoingBefore,
+			)
+		} finally {
+			await db.delete(transferRequests).where(eq(transferRequests.id, transferId))
+		}
 	})
 
 	test('transfer, stock count and shift kinds need their permission at the location', async () => {
