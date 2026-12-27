@@ -64,4 +64,20 @@ test.describe('POS - Sold out', () => {
 		await expect(addButton).toBeEnabled()
 		await expect(addButton).not.toContainText('Sold out')
 	})
+
+	/** The cashier takes the last portion into the cart, marks it sold out, and can still pay. */
+	test('a cart line stays payable after its item is marked sold out', async ({ page, login }) => {
+		await login(TEST_CREDENTIALS.cashier.username, TEST_CREDENTIALS.cashier.password)
+		await ensureActiveShift(page)
+		await page.goto('/pos/new-order')
+		await page.getByPlaceholder('Search menu...').fill(name)
+		await page.getByRole('button', { name: new RegExp(`^${name}`, 'u') }).click()
+		await expect(page.getByRole('button', { name: `Delete ${name}` })).toBeVisible()
+
+		await page.getByRole('button', { name: `Mark ${name} sold out` }).click()
+		await expect(page.getByText(`${name} marked sold out`)).toBeVisible()
+
+		await page.getByRole('button', { name: 'Pay' }).click()
+		await expect(dialog(page).getByRole('heading', { name: 'Payment' })).toBeVisible()
+	})
 })

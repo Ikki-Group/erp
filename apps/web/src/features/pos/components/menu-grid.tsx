@@ -24,9 +24,14 @@ import { useLocationContext } from '@/providers/location-provider.tsx'
 
 interface MenuGridProps {
 	onSelectItem: (item: MenuItemDto) => void
+	/**
+	 * Runs before an item is marked sold out. Resolves false to cancel the toggle.
+	 * The POS uses it to save the cart first, so lines already in the cart stay payable.
+	 */
+	onBeforeMarkSoldOut?: (item: MenuItemDto) => Promise<boolean>
 }
 
-export function MenuGrid({ onSelectItem }: MenuGridProps) {
+export function MenuGrid({ onSelectItem, onBeforeMarkSoldOut }: MenuGridProps) {
 	const { activeLocation } = useLocationContext()
 	const locationId = activeLocation?.id ?? 0
 
@@ -55,8 +60,9 @@ export function MenuGrid({ onSelectItem }: MenuGridProps) {
 
 	const canToggleAvailability = usePermissionCheck({ permission: 'item.availability' })
 	const availabilityMut = useMutation(menuItemExtras.availability.mutationOptions())
-	const toggleAvailability = (item: MenuItemDto) => {
+	const toggleAvailability = async (item: MenuItemDto) => {
 		const isSoldOut = !item.isSoldOut
+		if (isSoldOut && onBeforeMarkSoldOut && !(await onBeforeMarkSoldOut(item))) return
 		availabilityMut.mutate(
 			{ id: item.id, isSoldOut },
 			{
