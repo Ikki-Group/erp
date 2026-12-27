@@ -41,6 +41,8 @@ const envSchema = z.object({
 	AUTH_RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().positive().default(60),
 	/** Defaults to enabled outside NODE_ENV=test. */
 	AUTH_RATE_LIMIT_ENABLED: z.stringbool().optional(),
+	/** Key the limiter on the first X-Forwarded-For hop. Defaults to true outside production; production trusts only Fly-Client-IP. */
+	RATE_LIMIT_TRUST_FORWARDED_FOR: z.stringbool().optional(),
 
 	// Redis (optional — session store and BentoCache L2 layer; memory-only when unset; required in production)
 	REDIS_URL: z.string().optional(),

@@ -128,6 +128,50 @@ describe('rate limit', () => {
 		expect((await attempt('bob')).status).toBe(200)
 		expect((await attempt('alice', '198.51.100.1')).status).toBe(200)
 	})
+	function limiter(trustForwardedFor: boolean) {
+		const app = new Elysia()
+			.use(errorPlugin)
+			.use(
+				rateLimitPlugin({
+					name: 'test-trust',
+					max: 1,
+					windowSeconds: 60,
+					enabled: true,
+					trustForwardedFor,
+					store: createMemoryRateLimitStore(),
+				}),
+			)
+			.post('/login', () => ({ ok: true }), { rateLimit: true })
+		return (headers: Record<string, string>) =>
+			app.handle(
+				new Request('http://localhost/login', {
+					method: 'POST',
+					headers: { 'content-type': 'application/json', ...headers },
+					body: JSON.stringify({ username: 'alice', password: 'x' }),
+				}),
+			)
+	}
+	test('untrusted X-Forwarded-For cannot open a new window', async () => {
+		const attempt = limiter(false)
+		expect((await attempt({ 'x-forwarded-for': '203.0.113.1' })).status).toBe(200)
+		expect((await attempt({ 'x-forwarded-for': '203.0.113.2' })).status).toBe(429)
+	})
+	test('trusted X-Forwarded-For keys separate windows', async () => {
+		const attempt = limiter(true)
+		expect((await attempt({ 'x-forwarded-for': '203.0.113.1' })).status).toBe(200)
+		expect((await attempt({ 'x-forwarded-for': '203.0.113.2, 10.0.0.1' })).status).toBe(200)
+		expect((await attempt({ 'x-forwarded-for': '203.0.113.2' })).status).toBe(429)
+	})
+	test('Fly-Client-IP wins over X-Forwarded-For', async () => {
+		const attempt = limiter(true)
+		const fly = '198.51.100.9'
+		expect((await attempt({ 'fly-client-ip': fly, 'x-forwarded-for': '203.0.113.1' })).status).toBe(
+			200,
+		)
+		expect((await attempt({ 'fly-client-ip': fly, 'x-forwarded-for': '203.0.113.2' })).status).toBe(
+			429,
+		)
+	})
 })
 
 describe('validation errors', () => {

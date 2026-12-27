@@ -2,7 +2,7 @@ import { Elysia } from 'elysia'
 
 import { getLogger } from '@/infra/logger/index.ts'
 import { redisConnection } from '@/infra/redis/index.ts'
-import { env, isTest } from '@/shared/config/env.ts'
+import { env, isProd, isTest } from '@/shared/config/env.ts'
 import { TooManyRequestsError } from '@/shared/errors/http-error.ts'
 
 import type Redis from 'ioredis'
@@ -59,10 +59,17 @@ function createRedisRateLimitStore(redis: Redis): RateLimitStore {
 
 type RequestIpServer = { requestIP(request: Request): { address: string } | null } | null
 
-function clientIp(request: Request, server: RequestIpServer | undefined): string {
+/** Fly-Client-IP (set by Fly's proxy), then the first X-Forwarded-For hop only if trusted (client-controlled without a proxy), then the socket. */
+export function clientIp(
+	request: Request,
+	server: RequestIpServer | undefined,
+	trustForwardedFor: boolean,
+): string {
 	const fly = request.headers.get('fly-client-ip')
 	if (fly) return fly.trim()
-	const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
+	const forwarded = trustForwardedFor
+		? request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
+		: undefined
 	if (forwarded) return forwarded
 	return server?.requestIP(request)?.address ?? 'unknown'
 }
@@ -85,6 +92,8 @@ export interface RateLimitOptions {
 	/** Defaults to AUTH_RATE_LIMIT_ENABLED, else enabled outside NODE_ENV=test. */
 	enabled?: boolean
 	store?: RateLimitStore
+	/** Defaults to RATE_LIMIT_TRUST_FORWARDED_FOR, else trusted outside production. */
+	trustForwardedFor?: boolean
 }
 
 /**
@@ -95,6 +104,8 @@ export function rateLimitPlugin(options: RateLimitOptions) {
 	const max = options.max ?? env.AUTH_RATE_LIMIT_MAX
 	const windowSeconds = options.windowSeconds ?? env.AUTH_RATE_LIMIT_WINDOW_SECONDS
 	const enabled = options.enabled ?? env.AUTH_RATE_LIMIT_ENABLED ?? !isTest
+	const trustForwardedFor =
+		options.trustForwardedFor ?? env.RATE_LIMIT_TRUST_FORWARDED_FOR ?? !isProd
 	const store =
 		options.store ??
 		(redisConnection ? createRedisRateLimitStore(redisConnection) : createMemoryRateLimitStore())
@@ -103,7 +114,7 @@ export function rateLimitPlugin(options: RateLimitOptions) {
 		rateLimit: (on: boolean) => ({
 			async beforeHandle({ request, server, body, set }) {
 				if (!on || !enabled) return
-				const ip = clientIp(request, server)
+				const ip = clientIp(request, server, trustForwardedFor)
 				const key = `ratelimit:${options.name}:${ip}:${usernameOf(body)}`
 				const { count, resetSeconds } = await store.hit(key, windowSeconds)
 				if (count > max) {

@@ -29,3 +29,13 @@ describe('env REDIS_URL', () => {
 		}
 	})
 })
+describe('env RATE_LIMIT_TRUST_FORWARDED_FOR', () => {
+	test('parses a boolean string and stays optional', () => {
+		const parse = (value?: string) =>
+			resolvedEnvSchema.parse({ ...base, RATE_LIMIT_TRUST_FORWARDED_FOR: value })
+				.RATE_LIMIT_TRUST_FORWARDED_FOR
+		expect(parse('false')).toBe(false)
+		expect(parse('true')).toBe(true)
+		expect(parse(undefined)).toBeUndefined()
+	})
+})
