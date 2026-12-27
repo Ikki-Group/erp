@@ -3,7 +3,6 @@ import { useQuery } from '@tanstack/react-query'
 
 import { z } from 'zod'
 
-import { toDisplayCurrency } from '@/lib/currency.ts'
 import { useEntityForm } from '@/lib/form/index.ts'
 
 import {
@@ -15,12 +14,9 @@ import {
 import { Button } from '@/components/ui/button'
 
 import { MaterialLookupField } from '@/features/material/components/material-lookup-field.tsx'
-import { pricingResource, supplierResource } from '@/features/supplier/api.ts'
+import { pricingResource } from '@/features/supplier/api.ts'
 import { SupplierLookupField } from '@/features/supplier/components/supplier-lookup-field.tsx'
 import { UomLookupField } from '@/features/uom/components/uom-lookup-field.tsx'
-
-import { calculateReceivingAmounts } from '../receiving-amounts.ts'
-import { InventoryLineMaterial, InventoryLineUom } from './inventory-line-labels.tsx'
 
 // ─── Values / Schema ───
 
@@ -95,23 +91,9 @@ export function useReceivingWizard({ onSubmit }: UseReceivingWizardOptions) {
 
 export type ReceivingWizardForm = ReturnType<typeof useReceivingWizard>
 
-/** Cheap client-side gate for "can the user move past this step" — the Zod schema still runs at submit. */
-export function isReceivingStepValid(step: number, values: ReceivingWizardValues): boolean {
-	if (step === 1) return values.supplierId !== null
-	if (step === 2) {
-		return (
-			values.lines.length > 0 &&
-			values.lines.every(
-				(l) => l.materialId !== null && l.uomId !== null && /^\d+(\.\d+)?$/u.test(l.qty),
-			)
-		)
-	}
-	return true
-}
+// ─── Fields ───
 
-// ─── Step 1: Supplier & Notes ───
-
-export function ReceivingStepSupplier({ form }: { form: ReceivingWizardForm }) {
+export function ReceivingSupplierFields({ form }: { form: ReceivingWizardForm }) {
 	return (
 		<div className="grid gap-4">
 			<form.AppField name="supplierId">
@@ -124,15 +106,13 @@ export function ReceivingStepSupplier({ form }: { form: ReceivingWizardForm }) {
 	)
 }
 
-// ─── Step 2: Lines ───
-
-export function ReceivingStepLines({ form }: { form: ReceivingWizardForm }) {
+export function ReceivingLineFields({ form }: { form: ReceivingWizardForm }) {
 	const supplierId = useStore(form.store, (state) => state.values.supplierId)
 	const pricingQuery = useQuery({
 		...pricingResource.list.queryOptions({
 			supplierId: supplierId ?? undefined,
 			page: 1,
-			limit: 200,
+			limit: 100,
 		}),
 		enabled: supplierId !== null,
 		throwOnError: false,
@@ -200,90 +180,5 @@ export function ReceivingStepLines({ form }: { form: ReceivingWizardForm }) {
 				/>
 			)}
 		</form.AppField>
-	)
-}
-
-// ─── Step 3: Review ───
-
-export function ReceivingStepReview({ form }: { form: ReceivingWizardForm }) {
-	const values = useStore(form.store, (state) => state.values)
-	const supplierQuery = useQuery({
-		...supplierResource.detail.queryOptions({ id: values.supplierId! }),
-		enabled: values.supplierId !== null,
-		throwOnError: false,
-	})
-	const supplier = supplierQuery.data?.data
-	const amounts = calculateReceivingAmounts(values.lines)
-
-	return (
-		<div className="space-y-4">
-			<div className="rounded-md border p-4">
-				<dl className="grid grid-cols-2 gap-3 text-sm">
-					<div>
-						<dt className="text-muted-foreground">Supplier</dt>
-						<dd className="font-medium">
-							{supplier
-								? `${supplier.name} (${supplier.code})`
-								: values.supplierId !== null
-									? `#${values.supplierId}`
-									: '—'}
-						</dd>
-					</div>
-					<div>
-						<dt className="text-muted-foreground">Notes</dt>
-						<dd className="font-medium">{values.notes || '—'}</dd>
-					</div>
-				</dl>
-			</div>
-
-			<div className="overflow-x-auto rounded-md border">
-				<table className="w-full text-sm">
-					<thead className="bg-muted/50">
-						<tr>
-							<th className="px-3 py-2 text-left font-medium">Material</th>
-							<th className="px-3 py-2 text-right font-medium">Quantity</th>
-							<th className="px-3 py-2 text-left font-medium">UOM</th>
-							<th className="px-3 py-2 text-right font-medium">Unit cost</th>
-							<th className="px-3 py-2 text-right font-medium">Subtotal</th>
-						</tr>
-					</thead>
-					<tbody>
-						{values.lines.map((line, index) => (
-							<tr key={line.clientKey} className="border-t">
-								<td className="px-3 py-2">
-									<InventoryLineMaterial id={line.materialId} />
-								</td>
-								<td className="px-3 py-2 text-right font-mono tabular-nums">{line.qty}</td>
-								<td className="px-3 py-2">
-									<InventoryLineUom id={line.uomId} />
-								</td>
-								<td className="px-3 py-2 text-right font-mono tabular-nums">
-									{toDisplayCurrency(line.unitCost) || '—'}
-								</td>
-								<td className="px-3 py-2 text-right font-mono text-sm font-medium tabular-nums">
-									{amounts.subtotals[index] === undefined
-										? '—'
-										: toDisplayCurrency(amounts.subtotals[index])}
-								</td>
-							</tr>
-						))}
-					</tbody>
-					<tfoot className="border-t bg-muted/30">
-						<tr>
-							<td colSpan={4} className="px-3 py-2 text-right font-medium">
-								Total
-							</td>
-							<td className="px-3 py-2 text-right font-mono text-sm font-medium tabular-nums">
-								{amounts.total === undefined ? '—' : toDisplayCurrency(amounts.total)}
-							</td>
-						</tr>
-					</tfoot>
-				</table>
-			</div>
-
-			<form.AppForm>
-				<form.FormError />
-			</form.AppForm>
-		</div>
 	)
 }

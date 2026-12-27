@@ -21,7 +21,6 @@ test.describe('Header notifications', () => {
 		await page.goto('/inventory/receiving/new')
 		await page.getByLabel('Supplier', { exact: true }).click()
 		await page.getByRole('option', { name: /PT Kopi Nusantara/u }).click()
-		await page.getByRole('button', { name: 'Next' }).click()
 		await page.getByRole('button', { name: 'Load from supplier catalog' }).click()
 		const firstQty = page.locator('input[name="lines[0].qty"]')
 		await expect(firstQty).toBeVisible()
@@ -33,13 +32,13 @@ test.describe('Header notifications', () => {
 				.click()
 		}
 		await firstQty.fill('1')
-		await page.getByRole('button', { name: 'Next' }).click()
-		await page.getByRole('button', { name: 'Create goods receipt' }).click()
-		await expect(page.getByText('Goods receipt created.')).toBeVisible()
+		await page.getByRole('button', { name: 'Save draft receipt' }).click()
+		await expect(page.getByText('Draft goods receipt saved.')).toBeVisible()
 
-		// Counts poll (ADR-0020); a reload fetches them now instead of on the next poll.
+		// Saving opens the new draft in its review sheet, which covers the header. Counts poll
+		// (ADR-0020); a fresh load of the plain list fetches them now instead of on the next poll.
 		const notifications = page.waitForResponse((r) => r.url().includes('/company/notifications'))
-		await page.reload()
+		await page.goto('/inventory/receiving')
 		await notifications
 		await page.getByRole('button', { name: /^Notifications, \d+ waiting$/u }).click()
 		const row = page

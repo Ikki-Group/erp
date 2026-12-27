@@ -83,7 +83,7 @@ Primary-source coverage is thin (Carbon has none on purpose; Atlassian's *inline
 
 ## Rule 8 — complex forms
 
-- **Long page vs wizard by audience, not by size.** Expert, repeating users get one page with section headings and (for very long forms) anchored section nav; infrequent, linear, branchy flows get `WizardPage` (GOV.UK — Structuring forms; Carbon — Forms pattern). Receiving and transfers are the reference wizards.
+- **Long page vs wizard by audience, not by size.** Expert, repeating users get one page with section headings and (for very long forms) anchored section nav; infrequent, linear, branchy flows get `WizardPage` (GOV.UK — Structuring forms; Carbon — Forms pattern). Transfers are the reference wizard. Goods receipts moved to a single-page document editor (`DocumentLayout`: supplier, items and a sticky summary with the total) because the user is an expert who repeats it.
 - **A wizard gates *forward navigation* per step, but the schema is authoritative at submit** — a step can't be skipped by tabbing (`WizardPage` doc comment).
 - **Repeating rows** (arrays / line items) get a stable client key, a real label per row (not "row 1"), and an explicit remove action per row — `LineItemEditor` owns this; see `06-ui-patterns.md`.
 - **Conditional fields that invalidate an earlier answer** must tell the user before clearing it (USWDS — Progress easily).

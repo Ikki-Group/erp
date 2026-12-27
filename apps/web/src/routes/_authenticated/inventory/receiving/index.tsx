@@ -267,7 +267,21 @@ function ReceivingDetailSheet({ id, location }: { id: number; location: AuthLoca
 					<Button
 						size="sm"
 						disabled={confirmation.isPending}
-						onClick={() => void confirmation.run(receiving)}
+						onClick={() =>
+							void confirmation.run({
+								...receiving,
+								review: {
+									items: receiving.lines.length,
+									total: calculateReceivingAmounts(
+										receiving.lines.map((line) => ({
+											qty: line.quantity,
+											unitCost: line.unitCost,
+										})),
+									).total,
+									locationName: location.name,
+								},
+							})
+						}
 					>
 						<CheckCircleIcon />
 						Confirm

@@ -1,25 +1,17 @@
-import { useStore } from '@tanstack/react-form'
 import { useMutation } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 
 import { useUnsavedChangesGuard } from '@/lib/form/index.ts'
 
 import { LocationRequiredPage } from '@/components/shared/location-required-page.tsx'
-import { WizardPage } from '@/components/shared/wizard-page.tsx'
 
 import { toast } from '@/components/ui/toast'
 
 import { receivingResource } from '@/features/inventory/api.ts'
-import {
-	ReceivingStepLines,
-	ReceivingStepReview,
-	ReceivingStepSupplier,
-	isReceivingStepValid,
-	useReceivingWizard,
-} from '@/features/inventory/components/receiving-wizard.tsx'
+import { ReceivingEditor } from '@/features/inventory/components/receiving-editor.tsx'
+import { useReceivingWizard } from '@/features/inventory/components/receiving-fields.tsx'
 
 import { useLocationContext } from '@/providers/location-provider.tsx'
-
 export const Route = createFileRoute('/_authenticated/inventory/receiving/new')({
 	component: NewReceivingPage,
 })
@@ -37,16 +29,21 @@ function NewReceivingPage() {
 		)
 	}
 
-	return <NewReceivingWizard locationId={activeLocation.id} />
+	return <NewReceivingDocument locationId={activeLocation.id} locationName={activeLocation.name} />
 }
 
-function NewReceivingWizard({ locationId }: { locationId: number }) {
+function NewReceivingDocument({
+	locationId,
+	locationName,
+}: {
+	locationId: number
+	locationName: string
+}) {
 	const navigate = useNavigate()
 	const createMut = useMutation(receivingResource.create.mutationOptions())
-
 	const form = useReceivingWizard({
 		onSubmit: async (values) => {
-			await createMut.mutateAsync({
+			const created = await createMut.mutateAsync({
 				locationId,
 				supplierId: values.supplierId!,
 				notes: values.notes || null,
@@ -57,41 +54,20 @@ function NewReceivingWizard({ locationId }: { locationId: number }) {
 					uomId: l.uomId!,
 				})),
 			})
-			toast.add({ title: 'Goods receipt created.', type: 'success' })
-			navigate({ to: '/inventory/receiving' })
+			toast.add({ title: 'Draft goods receipt saved.', type: 'success' })
+			// Open the new draft in the list's review sheet so it can be confirmed right away.
+			void navigate({
+				to: '/inventory/receiving',
+				search: { status: 'draft', id: created.data.id },
+			})
 		},
 	})
-
 	useUnsavedChangesGuard(form)
-
-	const values = useStore(form.store, (state) => state.values)
-
 	return (
-		<form.AppForm>
-			<WizardPage
-				title="Create goods receipt"
-				description="Record goods received from suppliers."
-				form={form}
-				onCancel={() => navigate({ to: '/inventory/receiving' })}
-				submitLabel="Create goods receipt"
-				steps={[
-					{
-						title: 'Supplier',
-						content: <ReceivingStepSupplier form={form} />,
-						isValid: isReceivingStepValid(1, values),
-					},
-					{
-						title: 'Items',
-						content: <ReceivingStepLines form={form} />,
-						isValid: isReceivingStepValid(2, values),
-					},
-					{
-						title: 'Review',
-						content: <ReceivingStepReview form={form} />,
-						isValid: true,
-					},
-				]}
-			/>
-		</form.AppForm>
+		<ReceivingEditor
+			form={form}
+			locationName={locationName}
+			onCancel={() => navigate({ to: '/inventory/receiving' })}
+		/>
 	)
 }

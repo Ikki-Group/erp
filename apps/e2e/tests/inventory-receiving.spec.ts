@@ -59,17 +59,16 @@ test.describe('Inventory Receiving - Create Wizard', () => {
 			.click()
 
 		await expect(page).toHaveURL(/\/inventory\/receiving\/new/)
-		await expect(page.getByRole('heading', { name: 'Create goods receipt' })).toBeVisible()
+		await expect(page.getByRole('heading', { name: 'New goods receipt' })).toBeVisible()
 		await expect(page.getByLabel('Supplier', { exact: true })).toBeVisible()
 	})
 
-	/** Item step shows the line editor with its add-row button */
+	/** The items section sits on the same page as the supplier, with its add-row button */
 	test('shows item section with add line button', async ({ page, login }) => {
 		await login()
 		await page.goto('/inventory/receiving/new')
 
 		await chooseSupplier(page)
-		await page.getByRole('button', { name: 'Next' }).click()
 
 		await expect(page.getByRole('heading', { name: /receipt items/i })).toBeVisible()
 		await expect(page.getByRole('button', { name: /add row/i })).toBeVisible()
@@ -81,7 +80,6 @@ test.describe('Inventory Receiving - Create Wizard', () => {
 		await page.goto('/inventory/receiving/new')
 
 		await chooseSupplier(page)
-		await page.getByRole('button', { name: 'Next' }).click()
 		await page.getByRole('button', { name: /add row/i }).click()
 
 		const materialInputs = page.getByPlaceholder('Select material')

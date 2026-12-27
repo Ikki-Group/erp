@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 
 import { getActiveLocationId } from '@/lib/api/index.ts'
+import { toDisplayCurrency } from '@/lib/currency.ts'
 
 import { usePermissionCheck } from '@/components/shared/permission-gate'
 import { useWorkflowAction } from '@/components/shared/workflow-action'
@@ -10,7 +11,10 @@ import { useWorkflowAction } from '@/components/shared/workflow-action'
 import { receivingResource } from './api.ts'
 import type { ReceivingDto } from './dto/index.ts'
 
-type ReceivingRef = Pick<ReceivingDto, 'id' | 'receivingNo' | 'locationId' | 'status'>
+type ReceivingRef = Pick<ReceivingDto, 'id' | 'receivingNo' | 'locationId' | 'status'> & {
+	/** What confirming records, shown in the dialog so the user reviews it before stock moves. */
+	review?: { items: number; total: string | undefined; locationName: string }
+}
 
 const DENIED = 'You do not have permission to confirm this goods receipt.'
 const NOT_DRAFT = 'This goods receipt is no longer a draft.'
@@ -41,7 +45,9 @@ export function useReceivingConfirmation() {
 			refusal(receiving) ?? (receiving.status === 'draft' ? true : NOT_DRAFT),
 		confirmation: (receiving) => ({
 			title: 'Confirm goods receipt?',
-			description: `Goods receipt ${receiving.receivingNo} will be confirmed and stock will be updated. Continue?`,
+			description: receiving.review
+				? `${receiving.receivingNo} adds stock at ${receiving.review.locationName} for ${receiving.review.items} ${receiving.review.items === 1 ? 'item' : 'items'}${receiving.review.total === undefined ? '' : `, total value Rp ${toDisplayCurrency(receiving.review.total)}`}. Once confirmed it cannot be edited. Continue?`
+				: `Goods receipt ${receiving.receivingNo} will be confirmed and stock will be updated. Continue?`,
 			confirmLabel: 'Confirm receipt',
 		}),
 		execute: async (receiving) => {
