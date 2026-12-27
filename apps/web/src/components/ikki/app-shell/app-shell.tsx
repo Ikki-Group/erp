@@ -1,16 +1,21 @@
-import { useCallback, useLayoutEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useLayoutEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 
 import { useLocation, useNavigate } from '@tanstack/react-router'
 
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 
-import { CommandMenu, useCommandShortcut } from '../command-menu'
 import type { CommandAction } from '../command-menu'
+import { useCommandShortcut } from '../command-shortcut.ts'
 import { AppHeader } from './app-header'
 import { AppSidebar } from './app-sidebar'
 import { useVisibleNavGroups } from './nav'
 import { PosShell } from './pos-shell'
+
+// cmdk and its dialog load on the first Cmd+K or search click, not on first paint.
+const CommandMenu = lazy(() =>
+	import('../command-menu').then((module) => ({ default: module.CommandMenu })),
+)
 
 interface AppShellProps {
 	children: ReactNode
@@ -33,7 +38,12 @@ export function AppShell({ children, headerActions, sidebarTone = 'dark' }: AppS
 		}
 	}, [sidebarTone])
 	const [commandOpen, setCommandOpen] = useState(false)
-	const openCommand = useCallback(() => setCommandOpen(true), [])
+	// Mounted from the first open on, so the close animation still runs.
+	const [commandUsed, setCommandUsed] = useState(false)
+	const openCommand = useCallback(() => {
+		setCommandUsed(true)
+		setCommandOpen(true)
+	}, [])
 	useCommandShortcut(openCommand)
 	const navigate = useNavigate()
 	const pathname = useLocation({ select: (location) => location.pathname })
@@ -49,13 +59,15 @@ export function AppShell({ children, headerActions, sidebarTone = 'dark' }: AppS
 		})),
 	)
 
-	const commandMenu = (
-		<CommandMenu
-			open={commandOpen}
-			onOpenChange={setCommandOpen}
-			actions={actions}
-			placeholder="Search pages…"
-		/>
+	const commandMenu = commandUsed && (
+		<Suspense fallback={null}>
+			<CommandMenu
+				open={commandOpen}
+				onOpenChange={setCommandOpen}
+				actions={actions}
+				placeholder="Search pages…"
+			/>
+		</Suspense>
 	)
 	// Checkout gets its own workspace: no sidebar, location and shift always visible.
 	if (pathname === '/pos/new-order') {
