@@ -54,10 +54,22 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      # Runs cache-redis.test.ts (L2 and the bus across two cache instances) and backs
+      # the whole suite with Redis, as in production.
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
 
     env:
       NODE_ENV: test
       DATABASE_URL: postgres://test-user:test@localhost:5432/ikki_test
+      REDIS_URL: redis://localhost:6379
 
     steps:
       - uses: actions/checkout@v5

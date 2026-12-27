@@ -10,7 +10,7 @@ dev ──pull request──▶ main ──push──▶ CI ──success──�
 ```
 
 - Work happens on `dev`. `main` only moves through a merged pull request from `dev` (history shows "Merge pull request … from Ikki-Group/dev").
-- CI (`ci.yml`) runs on every pull request and every push to `dev` or `main`. Jobs: root `check`, `server` (format, verify, migrate + seed on Postgres 17, tests, build), `web` (verify, build), `e2e` (Playwright, after server and web).
+- CI (`ci.yml`) runs on every pull request and every push to `dev` or `main`. Jobs: root `check`, `server` (format, verify, migrate + seed on Postgres 17, tests with a Redis 7 service, build), `web` (verify, build), `e2e` (Playwright, after server and web).
 - `deploy-server.yml` and `deploy-web.yml` start from `workflow_run` of CI, only for a **push to `main`** whose CI concluded `success`, or from a manual `workflow_dispatch`. They check out the exact commit CI validated (`head_sha`).
 - Every successful push to `main` redeploys both apps. `workflow_run` cannot filter by path.
 

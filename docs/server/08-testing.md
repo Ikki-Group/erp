@@ -10,6 +10,8 @@ bun run test                   # NODE_ENV=test bun test --bail --timeout 30000
 bun test src/tests/integration/location.test.ts   # one file
 ```
 
+`cache-redis.test.ts` (L2, the bus between two cache instances, the Redis session store) skips without `REDIS_URL`. CI's server job runs a `redis:7` service and sets `REDIS_URL`, so the whole suite runs with Redis there. Locally, use a throwaway container: `docker run -d --rm --name ikki-test-redis -p 56379:6379 redis:7`, run `REDIS_URL=redis://localhost:56379 bun run test`, then `docker stop ikki-test-redis`.
+
 The preload (`src/tests/setup.ts`) refuses to run unless `NODE_ENV=test` and `DATABASE_URL` contains `test`. Integration tests need a migrated and seeded DB; run `test:db:reset` after any schema or seed change.
 
 ## Integration tests run concurrently
