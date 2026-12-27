@@ -26,6 +26,7 @@ import { uomModule } from './modules/uom/index.ts'
 import { openapiPlugin } from './server/openapi.ts'
 import { configureSessionLookup } from './server/plugins/auth.plugin.ts'
 import { errorPlugin } from './server/plugins/error.plugin.ts'
+import { securityHeadersPlugin } from './server/plugins/security-headers.plugin.ts'
 import { env } from './shared/config/env.ts'
 import { composeModules } from './shared/module/compose.ts'
 import type { ModuleContext, ModuleDescriptor } from './shared/module/registry.ts'
@@ -90,6 +91,7 @@ if (otelPlugin) base.use(otelPlugin)
 
 let composedApp: AnyElysia = base
 	.use(errorPlugin)
+	.use(securityHeadersPlugin())
 	.use(openapiPlugin)
 	.get('/health', () => ({ status: 'ok', timestamp: new Date().toISOString() }), {
 		detail: { hide: true },

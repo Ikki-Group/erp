@@ -7,6 +7,7 @@ import { uow } from '@/infra/database/index.ts'
 import { toHttpError } from '@/infra/database/pg-errors.ts'
 import { errorPlugin } from '@/server/plugins/error.plugin.ts'
 import { createMemoryRateLimitStore, rateLimitPlugin } from '@/server/plugins/rate-limit.plugin.ts'
+import { securityHeaders } from '@/server/plugins/security-headers.plugin.ts'
 
 import { loginAs } from '../helpers/auth.ts'
 import { GET, POST, json } from '../helpers/request.ts'
@@ -160,6 +161,24 @@ describe('validation errors', () => {
 	})
 })
 
+describe('security headers', () => {
+	const expected = securityHeaders(false)
+	test.each([
+		['/health', 200],
+		['/no-such-route', 404],
+		['/location/list', 401],
+	])('%s (%d) carries the API headers without HSTS', async (path, status) => {
+		const res = await GET(path)
+		expect(res.status).toBe(status)
+		for (const [name, value] of Object.entries(expected)) expect(res.headers.get(name)).toBe(value)
+		expect(res.headers.get('strict-transport-security')).toBeNull()
+	})
+	test('production adds HSTS', () => {
+		expect(securityHeaders(true)['strict-transport-security']).toBe(
+			'max-age=31536000; includeSubDomains',
+		)
+	})
+})
 describe('readiness', () => {
 	test('GET /ready returns 200 when the database is reachable', async () => {
 		const response = await GET('/ready')

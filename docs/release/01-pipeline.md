@@ -31,7 +31,7 @@ dev ──pull request──▶ main ──push──▶ CI ──success──�
 ## Environment and secrets
 
 - Server env is validated in `apps/server/src/shared/config/env.ts`. In production `DATABASE_URL`, `REDIS_URL` and `CORS_ORIGINS` are required (`CORS_ORIGINS` must name the web origin; `*` only if set explicitly). `REDIS_URL` is required because the auth rate limiter and the L2 cache would otherwise diverge across Fly machines; outside production it is optional and the cache is L1 memory only. Full list: `apps/server/.env.example`.
-- Security headers: neither the server nor the web build sets them (no HSTS, CSP, `X-Content-Type-Options`, `Referrer-Policy`, frame options). Add them at the edge: Cloudflare Pages `_headers` or a Transform Rule for the web, Fly or Cloudflare for the API. The web build ships no source maps and strips the TanStack devtools (`removeDevtoolsOnBuild`).
+- Security headers: the API sets `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY` and a locked-down CSP on every response, errors included, plus HSTS in production (`server/plugins/security-headers.plugin.ts`; `/openapi` skips CSP and frame options). The web build sets none yet; add them at the edge (Cloudflare Pages `_headers` or a Transform Rule). The web build ships no source maps and strips the TanStack devtools (`removeDevtoolsOnBuild`).
 - Runtime env on Fly is set on the Fly app (`flyctl secrets`), not from the repo. Changing it restarts machines.
 - Local and test secrets are encrypted in `fnox.toml` (profiles `dev`, `test`, `production`; see `docs/secrets/`). Never print or commit plaintext.
 - GitHub repository secrets in use: `FLY_API_TOKEN`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
