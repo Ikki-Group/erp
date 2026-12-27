@@ -1,6 +1,6 @@
 import { loginAs } from '../helpers/auth.ts'
 import { createLocation, expectError, uniqueSuffix } from '../helpers/fixtures.ts'
-import { GET, POST, PUT, json } from '../helpers/request.ts'
+import { DELETE, GET, POST, PUT, json } from '../helpers/request.ts'
 import { SEED_LOCATION_ID, SEED_USERS } from '../helpers/seed.ts'
 import { describe, expect, test } from 'bun:test'
 
@@ -159,5 +159,43 @@ describe('menu', () => {
 		})
 		expect(updated.status).toBe(200)
 		expect(await optionNames()).toEqual({ item: ['Dingin'], group: ['Dingin'] })
+	})
+
+	test('modifier group delete clears it from the cached item detail', async () => {
+		const token = await loginAs(SEED_USERS.owner.username)
+		const item = await createItem(token, SEED_LOCATION_ID)
+		const created = await POST('/menu/modifier/create', {
+			token,
+			body: {
+				locationId: SEED_LOCATION_ID,
+				name: `Gula ${uniqueSuffix()}`,
+				options: [{ name: 'Normal' }],
+			},
+		})
+		expect(created.status).toBe(200)
+		const groupId = (await json(created)).data.id as number
+		const synced = await POST('/menu/item/modifiers/sync', {
+			token,
+			body: { menuItemId: item.id, groups: [{ groupId }] },
+		})
+		expect(synced.status).toBe(200)
+		const groupIds = async () => {
+			const detail = await GET('/menu/item/detail', { token, query: { id: String(item.id) } })
+			type Detail = { data: { modifierGroups: Array<{ id: number }> } }
+			return (await json<Detail>(detail)).data.modifierGroups.map((g) => g.id)
+		}
+		// The first read fills the item detail cache with the group.
+		expect(await groupIds()).toEqual([groupId])
+		const removed = await DELETE('/menu/modifier/remove', {
+			token,
+			query: { id: String(groupId) },
+		})
+		expect(removed.status).toBe(200)
+		expect(await groupIds()).toEqual([])
+		const groupDetail = await GET('/menu/modifier/detail', {
+			token,
+			query: { id: String(groupId) },
+		})
+		expect(groupDetail.status).toBe(404)
 	})
 })
