@@ -3,7 +3,7 @@
 # Single-command E2E test runner.
 # Usage: ./scripts/test-e2e.sh [playwright args...]
 #
-# 1. Resets + seeds the test database (fnox profile `test`, see docs/secrets/)
+# 1. Resets + seeds the test database (fnox profile `test`, or TEST_DATABASE_URL if set; see docs/e2e/01-running.md)
 # 2. Starts server (port 4101) and web (port 4102) in background
 # 3. Runs Playwright tests
 # 4. Cleans up background processes on exit

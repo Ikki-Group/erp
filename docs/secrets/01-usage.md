@@ -11,6 +11,8 @@ Use the normal scripts. They load the right profile.
 | `bun run test:e2e` (root)                    | `test`       |
 | `db:migrate:prod`                            | `production` |
 
+With `--profile test`, a set `TEST_DATABASE_URL` overrides `DATABASE_URL` (local throwaway database, `docs/e2e/01-running.md`).
+
 Run any other command with secrets: `scripts/with-secrets.sh --profile dev -- <command>`. Put the options before `--`; everything after it is the command.
 
 ## What is stored

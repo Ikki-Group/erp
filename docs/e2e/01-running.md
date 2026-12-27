@@ -19,6 +19,15 @@ bun run test:e2e:debug           # same script, inspector
 
 Locally the `test` profile points at a remote test database, and the run wipes it. In CI it is a Postgres 17 service container (`ci.yml`, job `e2e`, which runs after the server and web jobs).
 
+## Use a local test database
+Set `TEST_DATABASE_URL` and every `--profile test` command (`test:e2e`, server `test`, `test:db:reset`) uses it as `DATABASE_URL` instead of the fnox value. The name must contain `test`.
+```
+createdb -h localhost ikki_mywork_test
+export TEST_DATABASE_URL=postgres://$USER@localhost:5432/ikki_mywork_test
+bun run test:e2e
+dropdb -h localhost ikki_mywork_test   # when done
+```
+CI is unchanged: its e2e job sets `DATABASE_URL` for a Postgres 17 service and runs without fnox.
 Rate limiting is off in this setup (`AUTH_RATE_LIMIT_ENABLED=false`, and `NODE_ENV=test` disables it by default), so repeated logins do not get throttled.
 
 ## Run against the dev stack
