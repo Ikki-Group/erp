@@ -7,6 +7,8 @@ import {
 	zc,
 } from '@/lib/validation/index.ts'
 
+import { recipeResource } from '@/features/recipe/api.ts'
+
 import {
 	MenuCategoryCreateDto,
 	MenuCategoryDto,
@@ -36,6 +38,8 @@ export const menuItemResource = defineResource({
 	filter: MenuItemFilterDto,
 	create: MenuItemCreateDto,
 	update: MenuItemUpdateDto,
+	// Recipe list, detail and by-menu-item reads carry the menu item name and SKU.
+	updateInvalidates: [recipeResource.keys.all()],
 })
 
 // ─── Menu Item Detail (composed with category + modifiers) ───

@@ -8,7 +8,7 @@ import type { ApiClient } from './client.ts'
 import { defineMutation, defineQuery } from './endpoint.ts'
 import type { FreshnessTier } from './freshness.ts'
 import { createResourceKeys } from './resource-keys.ts'
-import type { HttpMethod } from './types.ts'
+import type { HttpMethod, QueryKey } from './types.ts'
 import type { ZodType } from 'zod'
 
 type IdLike = string | number | boolean | null | undefined
@@ -65,6 +65,11 @@ export interface DefineResourceConfig<
 	 * location, and location-switch invalidation targets these keys precisely.
 	 */
 	locationScoped?: boolean
+	/**
+	 * Extra keys `update` invalidates, for other resources' reads that embed this
+	 * entity's fields (a rename must refresh the lists that show the name).
+	 */
+	updateInvalidates?: ReadonlyArray<QueryKey>
 }
 
 /**
@@ -127,7 +132,11 @@ export function defineResource<
 		url: urls.update,
 		body: update,
 		result: createSuccessResponseSchema(zc.RecordId),
-		invalidates: [keys.lists(), (args) => keys.detail({ id: extractId(args) })],
+		invalidates: [
+			keys.lists(),
+			(args) => keys.detail({ id: extractId(args) }),
+			...(config.updateInvalidates ?? []),
+		],
 		client,
 	})
 

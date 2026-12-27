@@ -245,6 +245,8 @@ export const locationResource = defineResource({
 // locationResource.keys    → { lists(), list(q), details(), detail(q) }
 ```
 
+When another resource's reads embed this entity's fields (an enriched list row carries its name), pass `updateInvalidates` so a rename refreshes them. The UOM update invalidates the conversion list, and the menu item update invalidates every recipe read.
+
 ## Validation
 
 All three boundaries are validated with Zod:

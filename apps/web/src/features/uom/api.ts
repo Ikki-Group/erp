@@ -14,6 +14,15 @@ import {
 	UomUpdateDto,
 } from './dto/index.ts'
 
+// ─── Conversion Keys ───
+
+const conversionUrls = endpoint.uom.conversion
+
+const conversionKeys = {
+	lists: () => [conversionUrls.list] as const,
+	list: () => [conversionUrls.list] as const,
+}
+
 // ─── Unit Resource (CRUD) ───
 
 export const uomResource = defineResource({
@@ -24,16 +33,11 @@ export const uomResource = defineResource({
 	filter: UomFilterDto,
 	create: UomCreateDto,
 	update: UomUpdateDto,
+	// Conversion rows carry both units' code and name.
+	updateInvalidates: [conversionKeys.lists()],
 })
 
 // ─── Conversion Endpoints ───
-
-const conversionUrls = endpoint.uom.conversion
-
-const conversionKeys = {
-	lists: () => [conversionUrls.list] as const,
-	list: () => [conversionUrls.list] as const,
-}
 
 const conversionList = defineQuery({
 	method: 'get',
