@@ -29,6 +29,8 @@ Schema lives in `src/db/schema/<domain>.ts` (`core`, `iam`, `material`, `invento
 7. Update DTOs, repo mapper (`toDto`), contract, and any web DTO that mirrors the change.
 
 Never edit an applied migration. Add a new one. Never edit `src/db/migrations/meta/*` by hand.
+## Data migrations
+When deployed rows must change (e.g. a new permission for existing system roles), `bunx --bun drizzle-kit generate --custom --name <name>` creates an empty migration plus its `meta/` entries; write the SQL in it. Make it idempotent (guard with `NOT (... ? ...)`, `WHERE NOT EXISTS`) and mirror the change in `scripts/seeds/`. Example: `0018_grant_item_availability.sql`, tested in `src/tests/integration/role-permission-migration.test.ts`. A permission grant reaches signed-in users only after the auth access cache expires (`AUTH_CACHE_TTL_SECONDS`, 60 s).
 
 ## Production migrations
 
