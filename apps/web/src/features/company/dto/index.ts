@@ -55,7 +55,8 @@ export const CompanyOverviewSiteDto = z.object({
 	transfersInTransit: count,
 	draftReceivings: count,
 	openOpnames: count,
-	lowStock: count,
+	/** Balances per Stock page status at this site. */
+	stock: z.object({ negative: count, out: count, low: count }),
 	openShifts: count,
 	salesToday: z.object({ orders: count, revenue: zp.str }),
 })

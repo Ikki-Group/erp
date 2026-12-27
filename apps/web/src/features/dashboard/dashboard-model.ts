@@ -59,6 +59,9 @@ export interface DashboardModel {
 
 export interface AttentionCounts {
 	lowStock: number
+	/** Balances at zero and below zero; the overview reports them, list fallbacks do not. */
+	outOfStock?: number
+	negativeStock?: number
 	draftReceivings: number
 	transfersInTransit: number
 	openStockCounts: number
@@ -90,6 +93,27 @@ export function buildAttentionItems(input: {
 			: `${n} ${n === 1 ? 'location' : 'locations'}. Pick one to open the list.`
 	}
 	const items: AttentionItem[] = []
+	const { negativeStock = 0, outOfStock = 0 } = counts
+	if (access.stock && negativeStock > 0) {
+		items.push({
+			key: 'negative-stock',
+			label: negativeStock === 1 ? 'Material below zero' : 'Materials below zero',
+			detail: detail('negativeStock', 'Sold past the stock; receive or count it'),
+			count: negativeStock,
+			tone: 'destructive',
+			link: { to: '/inventory/stock', status: 'negative' },
+		})
+	}
+	if (access.stock && outOfStock > 0) {
+		items.push({
+			key: 'out-of-stock',
+			label: outOfStock === 1 ? 'Material out of stock' : 'Materials out of stock',
+			detail: detail('outOfStock', 'Receive or transfer stock in'),
+			count: outOfStock,
+			tone: 'destructive',
+			link: { to: '/inventory/stock', status: 'out' },
+		})
+	}
 	if (access.stock && counts.lowStock > 0) {
 		items.push({
 			key: 'low-stock',

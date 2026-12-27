@@ -37,8 +37,6 @@ function DashboardPage() {
 	// Real-time query configuration
 	const REFETCH_INTERVAL_MS = 30000 // 30 seconds
 	const STALE_TIME_MS = 20000 // 20 seconds
-	// `zq.pagination` caps `limit` at 100, so 100 is the most the scan can read.
-	const STOCK_SCAN_LIMIT = 100
 
 	// ─── Aggregate counts across every accessible location ───
 	// `/company/overview` already returns per-site counts, so consolidated mode
@@ -80,20 +78,19 @@ function DashboardPage() {
 	const hereReceiving = usePermissionCheck({ permission: 'receiving.read' })
 	const canAudit = usePermissionCheck({ permission: 'audit.read' })
 
-	// ─── Low stock (materials below their minimum at the active location) ───
-	// ponytail: reads only the first STOCK_SCAN_LIMIT balances and filters
-	// client-side; a location with more balances under-reports. Fine for a
-	// dashboard glance — a server-side "low stock" count endpoint is the upgrade
-	// path. The card marks the list as partial when the cap is hit.
+	// ─── Low stock at the active location (server filter, same rule as the Stock page Low tab) ───
 	const stockQuery = useQuery({
-		...stockBalanceList.queryOptions({ page: 1, limit: STOCK_SCAN_LIMIT, locationId: locationId! }),
+		...stockBalanceList.queryOptions({
+			page: 1,
+			limit: 1,
+			locationId: locationId!,
+			status: 'low',
+		}),
 		enabled: locationId !== undefined && hereStock,
 		refetchInterval: REFETCH_INTERVAL_MS,
 		staleTime: STALE_TIME_MS,
 	})
-	const lowStockItems = (stockQuery.data?.data ?? []).filter(
-		(b) => b.minStock !== null && Number(b.quantity) < Number(b.minStock),
-	)
+	const lowStockListCount = stockQuery.data?.meta?.total
 
 	// ─── Transfers in transit (either direction) at the active location ───
 	const transfersQuery = useQuery({
@@ -149,7 +146,10 @@ function DashboardPage() {
 	// Prefer the overview aggregate; fall back to the list-page totals while the
 	// call is loading or when the caller lacks `company.read`.
 	const hasOverview = scopedSites.length > 0 || (canReadOverview && overviewQuery.isSuccess)
-	const lowStockCount = hasOverview ? sumSites((site) => site.lowStock) : lowStockItems.length
+	const lowStockCount = hasOverview ? sumSites((site) => site.stock.low) : (lowStockListCount ?? 0)
+	// Out and negative balances come from the overview only.
+	const outOfStockCount = hasOverview ? sumSites((site) => site.stock.out) : 0
+	const negativeStockCount = hasOverview ? sumSites((site) => site.stock.negative) : 0
 	const transfersInTransitCount = hasOverview
 		? sumSites((site) => site.transfersInTransit)
 		: (inTransitCount ?? 0)
@@ -190,12 +190,22 @@ function DashboardPage() {
 				transfersQuery.isLoading ||
 				opnameQuery.isLoading ||
 				receivingQuery.isLoading))
-	const attentionError = !hasOverview && overviewQuery.isError
+	// At a location the list totals stand in for a failed overview, so only their errors count.
+	const attentionError =
+		!hasOverview &&
+		(stockQuery.isError ||
+			transfersQuery.isError ||
+			opnameQuery.isError ||
+			receivingQuery.isError ||
+			(overviewQuery.isError &&
+				!(locationId !== undefined && (hereStock || hereTransfer || hereOpname || hereReceiving))))
 	const affected = (pick: (site: (typeof scopedSites)[number]) => number) =>
 		scopedSites.filter((site) => pick(site) > 0).length
 	const attentionItems = buildAttentionItems({
 		counts: {
 			lowStock: lowStockCount,
+			outOfStock: outOfStockCount,
+			negativeStock: negativeStockCount,
 			draftReceivings: draftReceivingCountTotal,
 			transfersInTransit: transfersInTransitCount,
 			openStockCounts: openOpnameCount,
@@ -204,7 +214,9 @@ function DashboardPage() {
 		isConsolidated,
 		affectedLocations: hasOverview
 			? {
-					lowStock: affected((site) => site.lowStock),
+					lowStock: affected((site) => site.stock.low),
+					outOfStock: affected((site) => site.stock.out),
+					negativeStock: affected((site) => site.stock.negative),
 					draftReceivings: affected((site) => site.draftReceivings),
 					transfersInTransit: affected((site) => site.transfersInTransit),
 					openStockCounts: affected((site) => site.openOpnames),
@@ -260,7 +272,12 @@ function DashboardPage() {
 	return (
 		<DashboardView
 			model={model}
-			onRetryAttention={() => void overviewQuery.refetch()}
+			onRetryAttention={() => {
+				if (canReadOverview) void overviewQuery.refetch()
+				for (const query of [stockQuery, transfersQuery, opnameQuery, receivingQuery]) {
+					if (query.isError) void query.refetch()
+				}
+			}}
 			primaryAction={
 				canCreateOrder && !isConsolidated ? (
 					<Button nativeButton={false} render={<Link to="/pos/new-order" />}>

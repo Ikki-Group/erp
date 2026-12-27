@@ -189,7 +189,7 @@ function SiteRow({
 				<Metric label="In transit" value={site.transfersInTransit} />
 				<Metric label="Draft goods receipts" value={site.draftReceivings} />
 				<Metric label="Open stock counts" value={site.openOpnames} />
-				<Metric label="Low stock" value={site.lowStock} warn={site.lowStock > 0} />
+				<Metric label="Low stock" value={site.stock.low} warn={site.stock.low > 0} />
 				<Metric label="Open shifts" value={site.openShifts} />
 				<Metric label="Orders today" value={site.salesToday.orders} />
 				<Metric

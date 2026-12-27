@@ -6,6 +6,7 @@ import { Area, AreaChart } from 'recharts'
 
 import { IconTile } from '@/components/reui/icon-tile'
 
+import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { ChartContainer } from '@/components/ui/chart'
 import type { ChartConfig } from '@/components/ui/chart'
@@ -103,7 +104,9 @@ interface KpiTileProps {
 	isLoading?: boolean
 	/** The metric failed to load: shows "—" and "Could not load" instead of a value that looks healthy. */
 	isError?: boolean
-	/** Makes the whole tile a keyboard-operable button (e.g. navigate to the detail list). */
+	/** With `isError`, shows a "Try again" button that calls this (e.g. refetch the source query). */
+	onRetry?: () => void
+	/** Makes the whole tile a keyboard-operable button (e.g. navigate to the detail list). Ignored while `isError`. */
 	onClick?: () => void
 	className?: string
 }
@@ -118,9 +121,12 @@ export function KpiTile({
 	sparkline,
 	isLoading = false,
 	isError = false,
-	onClick,
+	onRetry,
+	onClick: onTileClick,
 	className,
 }: KpiTileProps) {
+	// An errored tile is not a button, so the retry button never nests in one.
+	const onClick = isError ? undefined : onTileClick
 	return (
 		<Card
 			size="sm"
@@ -162,6 +168,11 @@ export function KpiTile({
 				<div className="space-y-1">
 					<p className="font-heading text-3xl font-semibold tracking-tight">—</p>
 					<p className="text-xs text-muted-foreground">Could not load</p>
+					{onRetry && (
+						<Button variant="ghost" size="xs" className="-ml-2" onClick={onRetry}>
+							Try again
+						</Button>
+					)}
 				</div>
 			) : (
 				<div className="space-y-1">

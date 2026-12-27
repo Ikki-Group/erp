@@ -106,6 +106,7 @@ function StockPage() {
 					description="At cost, positive balances"
 					isLoading={summaryQuery.isLoading}
 					isError={summaryQuery.isError}
+					onRetry={() => void summaryQuery.refetch()}
 				/>
 				<KpiTile
 					label="Low stock"
@@ -115,6 +116,7 @@ function StockPage() {
 					tone={summary?.counts.low ? 'warning' : 'default'}
 					isLoading={summaryQuery.isLoading}
 					isError={summaryQuery.isError}
+					onRetry={() => void summaryQuery.refetch()}
 					onClick={() => handleStatusChange('low')}
 				/>
 				<KpiTile
@@ -125,6 +127,7 @@ function StockPage() {
 					tone={summary?.counts.out ? 'destructive' : 'default'}
 					isLoading={summaryQuery.isLoading}
 					isError={summaryQuery.isError}
+					onRetry={() => void summaryQuery.refetch()}
 					onClick={() => handleStatusChange('out')}
 				/>
 				<KpiTile
@@ -135,6 +138,7 @@ function StockPage() {
 					tone={summary?.counts.negative ? 'destructive' : 'default'}
 					isLoading={summaryQuery.isLoading}
 					isError={summaryQuery.isError}
+					onRetry={() => void summaryQuery.refetch()}
 					onClick={() => handleStatusChange('negative')}
 				/>
 			</KpiStrip>

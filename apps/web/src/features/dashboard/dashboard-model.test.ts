@@ -31,3 +31,17 @@ it('is empty on a quiet day and names affected locations in All locations mode',
 	})
 	expect(first?.detail).toBe('2 locations. Pick one to open the list.')
 })
+
+it('puts negative and out-of-stock rows first, linked to their Stock tab', () => {
+	const items = buildAttentionItems({
+		counts: { ...counts, negativeStock: 1, outOfStock: 2 },
+		access: all,
+		isConsolidated: false,
+	})
+	expect(items.slice(0, 3).map((item) => [item.key, item.count, item.tone])).toEqual([
+		['negative-stock', 1, 'destructive'],
+		['out-of-stock', 2, 'destructive'],
+		['low-stock', 3, 'warning'],
+	])
+	expect(items[1]?.link).toEqual({ to: '/inventory/stock', status: 'out' })
+})

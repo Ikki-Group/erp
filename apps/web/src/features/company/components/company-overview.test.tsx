@@ -62,7 +62,7 @@ const site = {
 	transfersInTransit: 1,
 	draftReceivings: 2,
 	openOpnames: 0,
-	lowStock: 3,
+	stock: { negative: 0, out: 0, low: 3 },
 	openShifts: 1,
 	salesToday: { orders: 12, revenue: '1250000' },
 } satisfies CompanyOverviewDto['sites'][number]
