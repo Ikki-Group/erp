@@ -12,17 +12,18 @@ Live preview: **`/design-system`** — a multi-page catalog shell (its own left 
 | --- | --- |
 | `/design-system/foundations` | Type scale, control height, comfortable density, primary, spacing, radius, elevation |
 | `/design-system` (index) | Component selection guide, ERP recipes, input-aware density, theme tokens, typography |
-| `/design-system/buttons` | Button variants/sizes, raw Badge, Loading Button, Action Menu, Dropdown Menu, Permission Gate |
-| `/design-system/forms` | Form-engine fields, raw Checkbox/Radio/Switch, Date Range Filter, Async Combobox, Currency Input, File Upload, Crud Form |
+| `/design-system/buttons` | Button variants/sizes, button states (rest, hover, focus, pressed, loading, disabled), Outline vs Secondary vs Ghost, dense icon-only actions, raw Badge, Loading Button, Action Menu, Dropdown Menu, Permission Gate |
+| `/design-system/forms` | Form-engine fields, raw Checkbox/Radio/Switch, Date Range Filter, Async Combobox, Currency Input, File Upload, CSV import and reconciliation, Crud Form |
 | `/design-system/data-display` | KPI Tiles, Icon Tiles, Card, Data Card, Detail List, Settings Rows, Status Flow, Status Badges, Segmented Bar, Currency Display, Relative Time, Audit Trail, Avatar |
-| `/design-system/tables` | Resource Grid (status tabs, loading, no-results, error), Cell Templates, Compact layout (pinned columns), Empty states, Table Toolbar, Advanced Filters, Simple Table, Entity List Page (pattern) |
+| `/design-system/tables` | Resource Grid (status tabs, loading, no-results, error), Cell Templates, Compact layout (pinned columns), Empty states, Bulk actions, Table Toolbar, Advanced Filters, Simple Table, Editable stock count, Entity List Page (pattern) |
 | `/design-system/feedback` | Inline Alerts, Inline Tip, Toast, Empty State, Page Error, Page Skeleton |
-| `/design-system/overlays` | Confirm Dialog, Confirm/Confirm Input (react-call), Form Dialog, Unsaved Changes Dialog, Tooltip, Popover, Record Sheet, Command Palette (`CommandMenu`) |
+| `/design-system/overlays` | Confirm Dialog, Confirm/Confirm Input (react-call), Form Dialog, Unsaved Changes Dialog, Tooltip, Popover, Record Sheet, Stock-transfer approval and exceptions, Command Palette (`CommandMenu`) |
 | `/design-system/navigation` | Page Tabs, Breadcrumb, App Header, Sidebar |
 | `/design-system/charts` | Area/Line/Bar/stacked charts, Chart Switch |
 
-To add a page: create `routes/design-system/<name>.tsx` (own `PageHeader` + one or more `PageSection`s) and add one entry to the `NAV_GROUPS` array in `routes/design-system/route.tsx` — the shell itself never needs another change. Keep each page's mock data colocated in that file; don't thread shared mock data through the shell.
+To add a page: create `routes/design-system/<name>.tsx` (own `PageHeader` + one or more `PageSection`s) and add one entry to the `NAV_GROUPS` array in `routes/design-system/route.tsx` — the shell itself never needs another change. Keep each page's mock data colocated: in the route file, or for a large interactive example in `routes/design-system/-demos/<name>.tsx` (the `-` prefix keeps it out of the route tree). Don't thread shared mock data through the shell.
 
+The sidebar marks only the exact route with `aria-current` (`/design-system` is a prefix of every catalog route, so links use `activeOptions={{ exact: true }}`). `SidebarInset` is the page's one `main`; the skip link targets a plain `div` inside it.
 The catalog sidebar searches component names and task keywords. Foundation sections and ERP recipe links provide deep links to examples. Catalog data is illustrative. Interactive examples must demonstrate the behavior they claim: category filters affect rows, quantities and units remain independent, and chart-type switches preserve datasets.
 
 ## Visual rules
