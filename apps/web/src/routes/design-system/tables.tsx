@@ -32,6 +32,9 @@ import {
 	TableRow,
 } from '@/components/ui/table'
 
+import { BulkActionsDemo } from './-demos/bulk-actions'
+import { StockCountDemo } from './-demos/stock-count'
+
 export const Route = createFileRoute('/design-system/tables')({
 	component: TablesPage,
 })
@@ -225,6 +228,16 @@ function TablesPage() {
 
 			<Separator />
 
+			<PageSection
+				id="bulk-actions"
+				title="Bulk actions"
+				description="Select rows, then act on them together. Ticking the header selects this page only; a separate step selects every matching record. The bar shows the count and scope, the action asks for confirmation, and failures stay selected so they can be retried. Simulated outcomes, nothing is saved."
+			>
+				<BulkActionsDemo />
+			</PageSection>
+
+			<Separator />
+
 			{/* ─── CELL TEMPLATES ─── */}
 			<PageSection
 				title="Cell Templates"
@@ -347,6 +360,16 @@ function TablesPage() {
 				description="Plain HTML table primitives (Table/TableHeader/TableRow/TableCell) — for small static or editable-row tables that don't need ResourceGrid's sorting/filtering/pagination (e.g. the entry grid for a stock count). Reach for ResourceGrid above for anything query-backed."
 			>
 				<SimpleTableDemo />
+			</PageSection>
+
+			<Separator />
+
+			<PageSection
+				id="stock-count"
+				title="Editable stock count"
+				description="Counted quantities edited in place: units stay visible, variance is calculated from exact decimals, arrow keys and Enter move between rows, Escape reverts a cell, and a failed save keeps what was typed. Simulated save."
+			>
+				<StockCountDemo />
 			</PageSection>
 
 			<Separator />
