@@ -63,9 +63,18 @@ export function MenuGrid({ onSelectItem, onBeforeMarkSoldOut }: MenuGridProps) {
 	const canToggleAvailability = usePermissionCheck({ permission: 'item.availability' })
 	const canManageMenu = usePermissionCheck({ permission: 'item.create' })
 	const availabilityMut = useMutation(menuItemExtras.availability.mutationOptions())
+	// The item whose cart is being saved before it is marked sold out; its toggle stays disabled.
+	const [preparingId, setPreparingId] = useState<number | null>(null)
 	const toggleAvailability = async (item: MenuItemDto) => {
 		const isSoldOut = !item.isSoldOut
-		if (isSoldOut && onBeforeMarkSoldOut && !(await onBeforeMarkSoldOut(item))) return
+		if (isSoldOut && onBeforeMarkSoldOut) {
+			setPreparingId(item.id)
+			try {
+				if (!(await onBeforeMarkSoldOut(item))) return
+			} finally {
+				setPreparingId(null)
+			}
+		}
 		availabilityMut.mutate(
 			{ id: item.id, isSoldOut },
 			{
@@ -142,7 +151,10 @@ export function MenuGrid({ onSelectItem, onBeforeMarkSoldOut }: MenuGridProps) {
 								item={item}
 								onSelect={onSelectItem}
 								onToggleAvailability={canToggleAvailability ? toggleAvailability : undefined}
-								toggling={availabilityMut.isPending && availabilityMut.variables?.id === item.id}
+								toggling={
+									preparingId === item.id ||
+									(availabilityMut.isPending && availabilityMut.variables?.id === item.id)
+								}
 							/>
 						))}
 					</div>

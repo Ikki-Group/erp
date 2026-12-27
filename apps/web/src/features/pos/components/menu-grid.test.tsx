@@ -1,10 +1,32 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 
 import type { MenuItemDto } from '@/features/menu/dto/index.ts'
 
-import { MenuTile } from './menu-grid'
+import { MenuGrid, MenuTile } from './menu-grid'
+
+const mocks = vi.hoisted(() => ({
+	items: [] as unknown[],
+	mutate: vi.fn<(variables: unknown) => void>(),
+}))
+vi.mock('@tanstack/react-query', async (importOriginal) => ({
+	...(await importOriginal<typeof import('@tanstack/react-query')>()),
+	useQuery: (options: { kind: string }) => ({
+		isLoading: false,
+		data: { data: options.kind === 'items' ? mocks.items : [] },
+	}),
+	useMutation: () => ({ mutate: mocks.mutate, isPending: false, variables: undefined }),
+}))
+vi.mock('@/features/menu/api.ts', () => ({
+	menuCategoryResource: { list: { queryOptions: () => ({ kind: 'categories' }) } },
+	menuItemResource: { list: { queryOptions: () => ({ kind: 'items' }) } },
+	menuItemExtras: { availability: { mutationOptions: () => ({}) } },
+}))
+vi.mock('@/components/shared/permission-gate', () => ({ usePermissionCheck: () => true }))
+vi.mock('@/providers/location-provider.tsx', () => ({
+	useLocationContext: () => ({ activeLocation: { id: 1 } }),
+}))
 
 const item = (isSoldOut: boolean): MenuItemDto => ({
 	id: 7,
@@ -66,4 +88,26 @@ it('toggles availability with a sibling button named for the next state', () => 
 		/>,
 	)
 	expect(screen.getByRole('button', { name: 'Mark Espresso available' })).toBeTruthy()
+})
+
+it('saves the cart once when the sold-out toggle is clicked twice', async () => {
+	mocks.items = [item(false)]
+	let finish: (ok: boolean) => void = () => {}
+	const onBefore = vi.fn<(item: MenuItemDto) => Promise<boolean>>(
+		() =>
+			new Promise((resolve) => {
+				finish = resolve
+			}),
+	)
+	render(
+		<MenuGrid onSelectItem={vi.fn<(item: MenuItemDto) => void>()} onBeforeMarkSoldOut={onBefore} />,
+	)
+	const toggle = screen.getByRole<HTMLButtonElement>('button', { name: 'Mark Espresso sold out' })
+	fireEvent.click(toggle)
+	fireEvent.click(toggle)
+	expect(onBefore).toHaveBeenCalledOnce()
+	expect(toggle.disabled).toBe(true)
+	await act(async () => finish(true))
+	expect(mocks.mutate).toHaveBeenCalledOnce()
+	expect(toggle.disabled).toBe(false)
 })

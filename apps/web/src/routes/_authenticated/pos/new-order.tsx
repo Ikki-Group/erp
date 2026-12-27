@@ -206,21 +206,31 @@ function NewOrderPage() {
 	// Saves the cart as the order's lines. The server compares a sold-out item's
 	// quantity with the saved lines, so this runs before Pay and before an item
 	// in the cart is marked sold out (a cart that holds the item stays payable).
-	const syncCart = useCallback(async (): Promise<number | null> => {
-		const orderId = await createOrderIfNeeded()
-		if (!orderId) return null
-		await linesSyncMut.mutateAsync({
-			orderId,
-			lines: lines.map((l) => ({
-				menuItemId: l.menuItemId,
-				qty: l.qty,
-				modifierOptionIds: l.modifierOptionIds.length > 0 ? l.modifierOptionIds : undefined,
-				notes: l.notes,
-			})),
+	// Single flight: a call while a save runs (Pay during a sold-out toggle, a
+	// double click) shares that save instead of creating a second order.
+	const syncInFlight = useRef<Promise<number | null> | null>(null)
+	const syncCart = useCallback((): Promise<number | null> => {
+		if (syncInFlight.current) return syncInFlight.current
+		const run = async () => {
+			const orderId = await createOrderIfNeeded()
+			if (!orderId) return null
+			await linesSyncMut.mutateAsync({
+				orderId,
+				lines: lines.map((l) => ({
+					menuItemId: l.menuItemId,
+					qty: l.qty,
+					modifierOptionIds: l.modifierOptionIds.length > 0 ? l.modifierOptionIds : undefined,
+					notes: l.notes,
+				})),
+			})
+			return orderId
+		}
+		const pending = run().finally(() => {
+			syncInFlight.current = null
 		})
-		return orderId
+		syncInFlight.current = pending
+		return pending
 	}, [createOrderIfNeeded, linesSyncMut, lines])
-
 	const handleBeforeMarkSoldOut = useCallback(
 		async (item: MenuItemDto): Promise<boolean> => {
 			if (!lines.some((l) => l.menuItemId === item.id)) return true
