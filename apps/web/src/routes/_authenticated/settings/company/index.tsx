@@ -44,9 +44,7 @@ function CompanyOverviewPage() {
 					description="Company overview"
 					actions={canUpdate ? <EditButton /> : undefined}
 				>
-					<DetailSection title="Company profile">
-						<ProfileDetails settings={settings.data} />
-					</DetailSection>
+					<ProfileDetails settings={settings.data} />
 					<DetailBoundary query={overviewQuery} error={renderError}>
 						{(overview) => (
 							<OverviewBody
@@ -78,21 +76,32 @@ function EditButton() {
 function ProfileDetails({ settings }: { settings: CompanySettingsDto }) {
 	const empty = <span className="text-muted-foreground">—</span>
 	return (
-		<SettingsGroup>
-			<SettingsRow label="Name">
-				<span className="font-medium">{settings.name}</span>
-			</SettingsRow>
-			<SettingsRow label="Address">{settings.address || empty}</SettingsRow>
-			<SettingsRow label="Phone">{settings.phone || empty}</SettingsRow>
-			<SettingsRow label="Email">{settings.email || empty}</SettingsRow>
-			<SettingsRow label="Tax ID">{settings.taxId || empty}</SettingsRow>
-			<SettingsRow label="Tax rate">{`${settings.taxRate}%`}</SettingsRow>
-			<SettingsRow label="Currency">{`${settings.currencyCode} (${settings.currencySymbol})`}</SettingsRow>
-			<SettingsRow label="Receipt footer">{settings.receiptFooter || empty}</SettingsRow>
-		</SettingsGroup>
+		<>
+			<DetailSection title="Identity" description="Shown on receipts and documents.">
+				<SettingsGroup>
+					<SettingsRow label="Name">
+						<span className="font-medium">{settings.name}</span>
+					</SettingsRow>
+					<SettingsRow label="Address">{settings.address || empty}</SettingsRow>
+					<SettingsRow label="Phone">{settings.phone || empty}</SettingsRow>
+					<SettingsRow label="Email">{settings.email || empty}</SettingsRow>
+				</SettingsGroup>
+			</DetailSection>
+			<DetailSection title="Tax and currency" description="Applied to every order.">
+				<SettingsGroup>
+					<SettingsRow label="Tax ID">{settings.taxId || empty}</SettingsRow>
+					<SettingsRow label="Tax rate">{`${settings.taxRate}%`}</SettingsRow>
+					<SettingsRow label="Currency">{`${settings.currencyCode} (${settings.currencySymbol})`}</SettingsRow>
+				</SettingsGroup>
+			</DetailSection>
+			<DetailSection title="Receipt" description="Printed below the order total.">
+				<SettingsGroup>
+					<SettingsRow label="Footer text">{settings.receiptFooter || empty}</SettingsRow>
+				</SettingsGroup>
+			</DetailSection>
+		</>
 	)
 }
-
 function OverviewBody({
 	overview,
 	currencySymbol,

@@ -61,7 +61,7 @@ Built in OKLCH from the shadcn zinc base color (light and dark values in `styles
 
 ### Hierarchy
 
-- **Page title** (`font-semibold`, `text-lg`/18px, `tracking-tight`): one per page — `PageHeader`, `FormPage`, `WizardPage`, `NotFound`.
+- **Page title** (`font-semibold`, `text-xl`/20px, `sm:text-2xl`/24px, `tracking-tight`): one per page — `PageHeader`, `FormPage`, `WizardPage`, `NotFound`.
 - **Section/panel title** (`font-semibold`, `text-sm`/14px, `tracking-tight`): `PageSection`, card/dialog/alert titles, and any ad-hoc grouping heading.
 - **Body** (`text-sm`/14px for prose, buttons, inputs, menu items and table cells): paragraph text, table cells, form controls.
 - **Micro** (`text-xs`/12px): kbd hints, chart ticks and captions. No arbitrary `text-[..]` sizes.
@@ -164,7 +164,7 @@ Extensions beyond 30% should generally become solid fills instead (`bg-X text-X-
 
 ### Navigation (Sidebar)
 
-- **Style:** the zinc `--sidebar` surface in both themes, collapsible to an icon rail with tooltips (`components/ikki/app-shell/app-sidebar.tsx`). The header holds the location switcher and search; the footer holds the user menu.
+- **Style:** the zinc `--sidebar` surface in both themes, collapsible to an icon rail with tooltips (`components/ikki/app-shell/app-sidebar.tsx`). Five workspaces: Operations, POS, Inventory, Catalog, Settings; the group holding the current page gets a dot and a bolder label, and the header shows it as a chip. The location switcher and the one global search live in the app header (not the sidebar); the footer holds the user menu. `/pos/new-order` leaves the sidebar for a checkout shell (`pos-shell.tsx`) with location, shift and search in its header.
 - **Default / Hover:** `sidebar-foreground` text; hover fills `sidebar-accent`.
 - **Active:** `bg-sidebar-primary` + `font-medium` + `text-sidebar-primary-foreground` (emerald), the One-Primary Rule's "selected" case, distinct from hover's `sidebar-accent`. It is applied through a `data-active:` className in the ikki wrapper (`app-sidebar.tsx`); `components/ui/sidebar.tsx` stays 1:1 with the registry.
 - **Active sub-item:** stays on the lighter `sidebar-accent` treatment, one tier below the top-level active state — a deliberate hierarchy, not an oversight.

@@ -15,6 +15,8 @@ export interface DetailPageProps {
 	status?: ReactNode
 	actions?: ReactNode
 	children: ReactNode
+	/** `readable` (default) caps the page for label-value content; `wide` is for full tables. */
+	width?: 'readable' | 'wide'
 	className?: string
 }
 
@@ -26,10 +28,11 @@ export function DetailPage({
 	status,
 	actions,
 	children,
+	width = 'readable',
 	className,
 }: DetailPageProps) {
 	return (
-		<div className={cn('space-y-6', className)}>
+		<div className={cn('space-y-6', width === 'readable' && 'max-w-5xl', className)}>
 			{breadcrumbs}
 			<div className="flex flex-col items-start justify-between gap-4 sm:flex-row">
 				<PageHeader title={title} description={description} count={count} className="min-w-0" />

@@ -36,7 +36,7 @@ export function PageHeader({
 					<Heading
 						className={cn(
 							'font-heading font-semibold tracking-tight',
-							level === 1 ? 'text-lg' : 'text-base',
+							level === 1 ? 'text-xl sm:text-2xl' : 'text-base',
 						)}
 					>
 						{title}

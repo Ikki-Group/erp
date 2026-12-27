@@ -10,7 +10,9 @@ test.describe('Company Settings - View & Edit', () => {
 		await page.goto('/settings/company')
 
 		await expect(page.getByText('Company overview')).toBeVisible()
-		await expect(page.getByRole('heading', { name: 'Company profile' })).toBeVisible()
+		await expect(page.getByRole('heading', { name: 'Identity' })).toBeVisible()
+		await expect(page.getByRole('heading', { name: 'Tax and currency' })).toBeVisible()
+		await expect(page.getByRole('heading', { name: 'Receipt', exact: true })).toBeVisible()
 		await expect(page.getByRole('heading', { name: 'Business locations' })).toBeVisible()
 	})
 

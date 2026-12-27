@@ -160,12 +160,12 @@ export function KpiTile({
 				</div>
 			) : isError ? (
 				<div className="space-y-1">
-					<p className="font-heading text-2xl font-semibold tracking-tight">—</p>
+					<p className="font-heading text-3xl font-semibold tracking-tight">—</p>
 					<p className="text-xs text-muted-foreground">Could not load</p>
 				</div>
 			) : (
 				<div className="space-y-1">
-					<p className="font-heading text-2xl font-semibold tracking-tight tabular-nums">
+					<p className="font-heading text-3xl font-semibold tracking-tight tabular-nums">
 						{typeof value === 'number' ? value.toLocaleString('id-ID') : value}
 					</p>
 					{description && <p className="text-xs text-muted-foreground">{description}</p>}
