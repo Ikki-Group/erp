@@ -60,7 +60,7 @@ function createRedisRateLimitStore(redis: Redis): RateLimitStore {
 type RequestIpServer = { requestIP(request: Request): { address: string } | null } | null
 
 /** Fly-Client-IP (set by Fly's proxy), then the first X-Forwarded-For hop only if trusted (client-controlled without a proxy), then the socket. */
-export function clientIp(
+function clientIp(
 	request: Request,
 	server: RequestIpServer | undefined,
 	trustForwardedFor: boolean,
