@@ -1,3 +1,5 @@
+import type { ComponentProps } from 'react'
+
 import { cn } from 'cn'
 import { Bar, BarChart as RechartsBarChart, CartesianGrid, XAxis, YAxis } from 'recharts'
 
@@ -10,6 +12,24 @@ import {
 	type ChartConfig,
 } from '@/components/ui/chart'
 
+type TooltipFormatter = ComponentProps<typeof ChartTooltipContent>['formatter']
+
+/** Tooltip row with the series label and the caller's exact value. */
+function tooltipFormatter(
+	config: ChartConfig,
+	valueFormatter: BarChartProps['valueFormatter'],
+): TooltipFormatter {
+	if (!valueFormatter) return undefined
+	return (value, name, item) => (
+		<div className="flex w-full items-center justify-between gap-4">
+			<span className="text-muted-foreground">{config[String(name)]?.label ?? name}</span>
+			<span className="font-mono font-medium whitespace-nowrap tabular-nums">
+				{valueFormatter(Number(value), (item?.payload ?? {}) as Record<string, unknown>)}
+			</span>
+		</div>
+	)
+}
+
 interface BarChartProps {
 	data: Record<string, unknown>[]
 	config: ChartConfig
@@ -20,6 +40,12 @@ interface BarChartProps {
 	showGrid?: boolean
 	showLegend?: boolean
 	className?: string
+	/** Tick text for the value axis, e.g. compact money. Defaults to the raw number. */
+	tickFormatter?: (value: number) => string
+	/** Width reserved for value-axis ticks so long labels never wrap. */
+	valueAxisWidth?: number
+	/** Exact value shown in the tooltip; receives the row so it can use a pre-formatted field. */
+	valueFormatter?: (value: number, row: Record<string, unknown>) => string
 	/** Name the measure and grouping; link an exact-value alternative with aria-describedby. */
 	'aria-label'?: string
 	'aria-describedby'?: string
@@ -35,6 +61,9 @@ export function BarChart({
 	showGrid = true,
 	showLegend = false,
 	className,
+	tickFormatter,
+	valueAxisWidth,
+	valueFormatter,
 	'aria-label': ariaLabel = 'Grafik batang',
 	'aria-describedby': ariaDescribedBy,
 }: BarChartProps) {
@@ -57,15 +86,29 @@ export function BarChart({
 							axisLine={false}
 							tickMargin={8}
 						/>
-						<XAxis type="number" tickLine={false} axisLine={false} tickMargin={8} />
+						<XAxis
+							type="number"
+							tickLine={false}
+							axisLine={false}
+							tickMargin={8}
+							tickFormatter={tickFormatter}
+						/>
 					</>
 				) : (
 					<>
 						<XAxis dataKey={xAxisKey} tickLine={false} axisLine={false} tickMargin={8} />
-						<YAxis tickLine={false} axisLine={false} tickMargin={8} />
+						<YAxis
+							tickLine={false}
+							axisLine={false}
+							tickMargin={8}
+							tickFormatter={tickFormatter}
+							width={valueAxisWidth}
+						/>
 					</>
 				)}
-				<ChartTooltip content={<ChartTooltipContent />} />
+				<ChartTooltip
+					content={<ChartTooltipContent formatter={tooltipFormatter(config, valueFormatter)} />}
+				/>
 				{showLegend && <ChartLegend content={<ChartLegendContent />} />}
 				{dataKeys.map((key) => (
 					<Bar
