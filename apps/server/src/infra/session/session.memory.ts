@@ -5,14 +5,15 @@ import type { CreateSessionInput, SessionData, SessionStore } from '@/shared/aut
 
 export interface MemorySessionStoreOptions {
 	ttlSeconds: number
-	maxSize?: number
+	/** Max sessions held (an item count; the driver's `maxSize` is bytes). */
+	maxItems?: number
 }
 
-function createBento(maxSize: number) {
+function createBento(maxItems: number) {
 	return new BentoCache({
 		default: 'memory',
 		stores: {
-			memory: bentostore().useL1Layer(memoryDriver({ maxSize })),
+			memory: bentostore().useL1Layer(memoryDriver({ maxItems })),
 		},
 	})
 }
@@ -24,7 +25,7 @@ export class MemorySessionStore implements SessionStore {
 
 	constructor(options: MemorySessionStoreOptions = { ttlSeconds: 7 * 24 * 60 * 60 }) {
 		this.ttlSeconds = options.ttlSeconds
-		this.bento = createBento(options.maxSize ?? 1000)
+		this.bento = createBento(options.maxItems ?? 1000)
 	}
 
 	async get(sessionId: string): Promise<SessionData | undefined> {

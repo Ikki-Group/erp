@@ -25,4 +25,11 @@ describe('MemorySessionStore', () => {
 		expect(await store.get('active-b')).toBeUndefined()
 		expect(await store.get('other-user')).toBeDefined()
 	})
+
+	test('keeps many sessions (the cap counts items, not bytes)', async () => {
+		const store = new MemorySessionStore({ ttlSeconds: 60 })
+		const expiresAt = new Date(Date.now() + 30_000)
+		for (let i = 0; i < 50; i++) await store.create({ id: `session-${i}`, userId: i, expiresAt })
+		expect(await store.get('session-0')).toEqual({ id: 'session-0', userId: 0, expiresAt })
+	})
 })
