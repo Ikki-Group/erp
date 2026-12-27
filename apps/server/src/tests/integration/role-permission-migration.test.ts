@@ -30,14 +30,12 @@ describe('migration 0018 grant item.availability', () => {
 				.update(roles)
 				.set({ permissions: original.filter((p) => p !== PERMISSION) })
 				.where(eq(roles.id, cashier.id))
-			await db
-				.insert(roles)
-				.values({
-					code: customCode,
-					name: customCode,
-					isSystem: false,
-					permissions: customPermissions,
-				})
+			await db.insert(roles).values({
+				code: customCode,
+				name: customCode,
+				isSystem: false,
+				permissions: customPermissions,
+			})
 
 			await runMigration()
 			await runMigration()
