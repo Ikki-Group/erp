@@ -38,7 +38,7 @@ vi.mock(import('@tanstack/react-query'), async (importOriginal) => ({
 		const kind = kindOf(options.queryKey)
 		const enabled = options.enabled !== false
 		mocks.enabled[kind] = enabled
-		mocks.refetch[kind] ??= vi.fn()
+		mocks.refetch[kind] ??= vi.fn<() => void>()
 		const result = enabled ? (mocks.results[kind] ?? {}) : {}
 		return {
 			data: result.data,
