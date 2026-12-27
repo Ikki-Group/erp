@@ -16,7 +16,9 @@ function isoDate(date: Date) {
 async function pickDate(page: Page, label: string, date: Date) {
 	await page.getByLabel(label).click()
 	const popover = page.locator('[data-slot="popover-content"]').filter({ visible: true })
-	const cell = popover.locator(`[data-day="${isoDate(date)}"] button`)
+	// Two months render side by side; the second one repeats the first one's last days as
+	// outside days (`data-outside`), so skip those or the same date matches twice.
+	const cell = popover.locator(`[data-day="${isoDate(date)}"]:not([data-outside]) button`)
 	for (let i = 0; i < 12 && !(await cell.isVisible()); i++) {
 		await popover
 			.getByRole('button', { name: 'Next month' })
