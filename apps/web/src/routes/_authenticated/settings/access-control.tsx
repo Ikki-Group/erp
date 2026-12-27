@@ -25,6 +25,7 @@ const searchSchema = listSearchSchema.extend({
 })
 
 export const Route = createFileRoute('/_authenticated/settings/access-control')({
+	staticData: { anyOf: ['iam.read'] },
 	validateSearch: searchSchema,
 	component: AccessControlPage,
 })

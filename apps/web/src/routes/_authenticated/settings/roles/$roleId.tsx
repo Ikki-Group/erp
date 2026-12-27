@@ -14,6 +14,7 @@ import { RoleDetails, RoleFormFields, useRoleForm } from '@/features/iam/compone
 import type { RoleDto } from '@/features/iam/dto/index.ts'
 
 export const Route = createFileRoute('/_authenticated/settings/roles/$roleId')({
+	staticData: { anyOf: ['iam.read'] },
 	component: RoleDetailPage,
 })
 

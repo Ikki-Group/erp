@@ -9,6 +9,7 @@ import {
 } from '@/features/location/components/location-form'
 
 export const Route = createFileRoute('/_authenticated/settings/locations/new')({
+	staticData: { anyOf: ['location.create'] },
 	component: NewLocationPage,
 })
 

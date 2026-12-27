@@ -38,6 +38,7 @@ import type { OrderDetailDto, OrderTypeEnum } from '@/features/pos/dto/index.ts'
 import { useLocationContext } from '@/providers/location-provider.tsx'
 
 export const Route = createFileRoute('/_authenticated/pos/new-order')({
+	staticData: { anyOf: ['order.create', 'order.read'] },
 	component: NewOrderPage,
 })
 

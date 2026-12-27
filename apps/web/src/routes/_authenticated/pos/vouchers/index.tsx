@@ -38,6 +38,7 @@ const vouchersSearchSchema = listSearchSchema.extend({
 })
 
 export const Route = createFileRoute('/_authenticated/pos/vouchers/')({
+	staticData: { anyOf: ['voucher.manage'] },
 	validateSearch: vouchersSearchSchema,
 	component: VouchersPage,
 })

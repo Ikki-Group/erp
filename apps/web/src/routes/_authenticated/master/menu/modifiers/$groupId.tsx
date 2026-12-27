@@ -9,6 +9,7 @@ import { modifierGroupResource } from '@/features/menu/api.ts'
 import { ModifierGroupEditorPage } from '@/features/menu/components/modifier-group-editor-page.tsx'
 
 export const Route = createFileRoute('/_authenticated/master/menu/modifiers/$groupId')({
+	staticData: { anyOf: ['modifier.read'] },
 	component: EditModifierGroupPage,
 })
 

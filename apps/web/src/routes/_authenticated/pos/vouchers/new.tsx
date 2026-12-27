@@ -9,6 +9,7 @@ import { voucherResource } from '@/features/pos/api.ts'
 import { VoucherFormFields, useVoucherForm } from '@/features/pos/components/voucher-form.tsx'
 
 export const Route = createFileRoute('/_authenticated/pos/vouchers/new')({
+	staticData: { anyOf: ['voucher.manage'] },
 	component: NewVoucherPage,
 })
 

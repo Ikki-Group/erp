@@ -26,6 +26,7 @@ import type { TableDto } from '@/features/pos/dto/index.ts'
 import { useLocationContext } from '@/providers/location-provider.tsx'
 
 export const Route = createFileRoute('/_authenticated/pos/tables/')({
+	staticData: { anyOf: ['table.manage'] },
 	validateSearch: listSearchSchema,
 	component: TablesPage,
 })

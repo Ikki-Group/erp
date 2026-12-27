@@ -40,6 +40,7 @@ const menuSearchSchema = listSearchSchema.omit({ sort: true }).extend({
 	status: MenuItemStatusEnum.optional().catch(undefined),
 })
 export const Route = createFileRoute('/_authenticated/master/menu/')({
+	staticData: { anyOf: ['item.read', 'category.read', 'modifier.read'] },
 	validateSearch: menuSearchSchema,
 	component: MenuRoute,
 })

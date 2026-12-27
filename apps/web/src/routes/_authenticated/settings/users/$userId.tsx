@@ -29,6 +29,7 @@ import type { UserDetailDto } from '@/features/iam/dto/index.ts'
 import { useUserEditor } from '@/features/iam/use-user-editor'
 
 export const Route = createFileRoute('/_authenticated/settings/users/$userId')({
+	staticData: { anyOf: ['iam.read'] },
 	validateSearch: z.object({ mode: z.literal('edit').optional() }),
 	component: UserPage,
 })

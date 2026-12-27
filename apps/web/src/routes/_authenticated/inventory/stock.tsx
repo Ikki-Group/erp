@@ -37,6 +37,7 @@ const stockSearchSchema = z.object({
 })
 
 export const Route = createFileRoute('/_authenticated/inventory/stock')({
+	staticData: { anyOf: ['stock.read'] },
 	validateSearch: stockSearchSchema,
 	component: StockPage,
 })

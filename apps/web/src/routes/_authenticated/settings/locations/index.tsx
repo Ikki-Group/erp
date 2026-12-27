@@ -34,6 +34,7 @@ const searchSchema = listSearchSchema.extend({
 })
 
 export const Route = createFileRoute('/_authenticated/settings/locations/')({
+	staticData: { anyOf: ['location.read'] },
 	validateSearch: searchSchema,
 	component: LocationsPage,
 })

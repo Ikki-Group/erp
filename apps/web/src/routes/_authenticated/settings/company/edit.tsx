@@ -13,6 +13,7 @@ import { CompanyFormFields, useCompanyForm } from '@/features/company/components
 import type { CompanySettingsDto } from '@/features/company/dto/index.ts'
 
 export const Route = createFileRoute('/_authenticated/settings/company/edit')({
+	staticData: { anyOf: ['company.update'] },
 	component: CompanySettingsPage,
 })
 

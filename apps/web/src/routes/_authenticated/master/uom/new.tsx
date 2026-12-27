@@ -5,6 +5,7 @@ import { EntityEditorPage } from '@/components/shared/entity-editor-page.tsx'
 import { UomFormFields, useUomForm } from '@/features/uom/components/uom-form.tsx'
 
 export const Route = createFileRoute('/_authenticated/master/uom/new')({
+	staticData: { anyOf: ['uom.create'] },
 	component: NewUomPage,
 })
 

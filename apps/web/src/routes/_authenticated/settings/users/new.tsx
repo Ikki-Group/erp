@@ -6,6 +6,7 @@ import { UserFormFields } from '@/features/iam/components/user-form'
 import { useUserEditor } from '@/features/iam/use-user-editor'
 
 export const Route = createFileRoute('/_authenticated/settings/users/new')({
+	staticData: { anyOf: ['iam.create'] },
 	component: NewUserPage,
 })
 

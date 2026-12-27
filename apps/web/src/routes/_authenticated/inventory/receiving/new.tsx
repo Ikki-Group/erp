@@ -13,6 +13,7 @@ import { useReceivingWizard } from '@/features/inventory/components/receiving-fi
 
 import { useLocationContext } from '@/providers/location-provider.tsx'
 export const Route = createFileRoute('/_authenticated/inventory/receiving/new')({
+	staticData: { anyOf: ['receiving.create'] },
 	component: NewReceivingPage,
 })
 

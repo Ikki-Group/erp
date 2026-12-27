@@ -33,6 +33,7 @@ import { useLocationContext } from '@/providers/location-provider.tsx'
 const recipesSearchSchema = listSearchSchema.omit({ q: true, sort: true })
 
 export const Route = createFileRoute('/_authenticated/master/recipes/')({
+	staticData: { anyOf: ['recipe.read'] },
 	validateSearch: recipesSearchSchema,
 	component: RecipesRoute,
 })

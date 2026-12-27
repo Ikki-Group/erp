@@ -46,6 +46,7 @@ const ordersSearchSchema = listSearchSchema
 	.extend({ pageSize: z.coerce.number().int().min(1).max(100).catch(20).default(20) })
 
 export const Route = createFileRoute('/_authenticated/pos/orders')({
+	staticData: { anyOf: ['order.read'] },
 	validateSearch: ordersSearchSchema,
 	component: OrdersPage,
 })

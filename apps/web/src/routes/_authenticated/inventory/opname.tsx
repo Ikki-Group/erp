@@ -43,6 +43,7 @@ const opnameSearchSchema = listSearchSchema.omit({ q: true, sort: true }).extend
 	id: z.coerce.number().int().positive().optional().catch(undefined),
 })
 export const Route = createFileRoute('/_authenticated/inventory/opname')({
+	staticData: { anyOf: ['opname.read', 'opname.create'] },
 	validateSearch: opnameSearchSchema,
 	component: OpnameRoute,
 })

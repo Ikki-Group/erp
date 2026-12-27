@@ -5,6 +5,7 @@ import { EntityEditorPage } from '@/components/shared/entity-editor-page'
 import { SupplierFormFields, useSupplierForm } from '@/features/supplier/components/supplier-form'
 
 export const Route = createFileRoute('/_authenticated/master/suppliers/new')({
+	staticData: { anyOf: ['supplier.create'] },
 	component: NewSupplierPage,
 })
 

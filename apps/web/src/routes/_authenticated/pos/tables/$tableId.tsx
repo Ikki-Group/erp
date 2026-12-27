@@ -15,6 +15,7 @@ import {
 import type { TableDto } from '@/features/pos/dto/index.ts'
 
 export const Route = createFileRoute('/_authenticated/pos/tables/$tableId')({
+	staticData: { anyOf: ['table.manage'] },
 	component: EditTablePage,
 })
 

@@ -54,6 +54,7 @@ const receivingSearchSchema = listSearchSchema.omit({ q: true, sort: true }).ext
 })
 
 export const Route = createFileRoute('/_authenticated/inventory/receiving/')({
+	staticData: { anyOf: ['receiving.read'] },
 	validateSearch: receivingSearchSchema,
 	component: ReceivingRoute,
 })

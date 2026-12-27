@@ -12,6 +12,7 @@ import {
 import type { SupplierDto } from '@/features/supplier/dto/index.ts'
 
 export const Route = createFileRoute('/_authenticated/master/suppliers/$supplierId')({
+	staticData: { anyOf: ['supplier.read'] },
 	component: EditSupplierPage,
 })
 

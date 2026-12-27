@@ -26,6 +26,7 @@ const suppliersSearchSchema = listSearchSchema.extend({
 })
 
 export const Route = createFileRoute('/_authenticated/master/suppliers/')({
+	staticData: { anyOf: ['supplier.read'] },
 	validateSearch: suppliersSearchSchema,
 	component: SuppliersPage,
 })

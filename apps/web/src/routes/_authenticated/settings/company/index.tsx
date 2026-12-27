@@ -19,6 +19,7 @@ import { companyDetail, companyOverview } from '@/features/company/api.ts'
 import type { CompanyOverviewDto, CompanySettingsDto } from '@/features/company/dto/index.ts'
 
 export const Route = createFileRoute('/_authenticated/settings/company/')({
+	staticData: { anyOf: ['company.read'] },
 	component: CompanyOverviewPage,
 })
 

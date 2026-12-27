@@ -9,6 +9,7 @@ import { UomFormFields, useUomForm } from '@/features/uom/components/uom-form.ts
 import type { UomDto } from '@/features/uom/dto/index.ts'
 
 export const Route = createFileRoute('/_authenticated/master/uom/$uomId')({
+	staticData: { anyOf: ['uom.read'] },
 	component: EditUomPage,
 })
 

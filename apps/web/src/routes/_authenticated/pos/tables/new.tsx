@@ -12,6 +12,7 @@ import { TableFormFields, useTableForm } from '@/features/pos/components/table-f
 import { useLocationContext } from '@/providers/location-provider.tsx'
 
 export const Route = createFileRoute('/_authenticated/pos/tables/new')({
+	staticData: { anyOf: ['table.manage'] },
 	component: NewTablePage,
 })
 

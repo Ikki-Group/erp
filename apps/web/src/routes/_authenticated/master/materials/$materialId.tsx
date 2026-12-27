@@ -16,6 +16,7 @@ import {
 import type { MaterialDto } from '@/features/material/dto/index.ts'
 
 export const Route = createFileRoute('/_authenticated/master/materials/$materialId')({
+	staticData: { anyOf: ['material.read'] },
 	component: EditMaterialPage,
 })
 

@@ -33,6 +33,7 @@ import type { LocationDto } from '@/features/location/dto'
 import { useLocationDelete } from '@/features/location/use-location-delete'
 
 export const Route = createFileRoute('/_authenticated/settings/locations/$locationId/')({
+	staticData: { anyOf: ['location.read'] },
 	validateSearch: locationStaffSearchSchema,
 	component: LocationDetailRoute,
 })

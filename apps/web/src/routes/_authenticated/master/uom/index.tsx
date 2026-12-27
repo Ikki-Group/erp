@@ -29,6 +29,7 @@ const uomSearchSchema = listSearchSchema.extend({
 })
 
 export const Route = createFileRoute('/_authenticated/master/uom/')({
+	staticData: { anyOf: ['uom.read'] },
 	validateSearch: uomSearchSchema,
 	component: UomPage,
 })

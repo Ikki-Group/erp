@@ -5,6 +5,7 @@ import { EntityEditorPage } from '@/components/shared/entity-editor-page'
 import { MaterialFormFields, useMaterialForm } from '@/features/material/components/material-form'
 
 export const Route = createFileRoute('/_authenticated/master/materials/new')({
+	staticData: { anyOf: ['material.create'] },
 	component: NewMaterialPage,
 })
 

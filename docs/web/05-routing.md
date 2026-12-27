@@ -169,6 +169,19 @@ navigate({ to: redirectTo || '/', replace: true })
 
 A forced logout (expired/revoked session, `AuthProvider`'s global `onAuthError`) sets the same `redirect` param from the current URL before navigating to `/login`, so re-authenticating after a mid-session kickout also returns the user to where they were — paired with a toast ("Sesi berakhir") so the bounce isn't silent.
 
+## Permission guard
+A route declares the permissions it needs in `staticData`; the user needs at least one of them (owners always pass):
+```tsx
+export const Route = createFileRoute('/_authenticated/settings/audit')({
+	staticData: { anyOf: ['audit.read'] },
+	component: AuditPage,
+})
+```
+- `lib/route-access.ts` augments `StaticDataRouteOption` with `anyOf`, and holds the shared helpers: `useEffectivePermissions()` (global permissions plus those held at the active location), `canReach(anyOf, effective)`, and `useRouteAccess()`, which requires every matched route's `anyOf` to pass.
+- `_authenticated/route.tsx` checks it once, inside `AppShell`: a denied route renders `NoPermissionPage` ("You don't have access to this page", buttons for locations where the permission is held, "Go to dashboard") instead of `<Outlet />`. The URL stays, so switching location re-runs the check.
+- The sidebar and Cmd+K (`useVisibleNavGroups` in `components/ikki/app-shell/nav.ts`) filter with the same `canReach`, so a page is listed exactly when its route opens.
+- Rule of thumb: list and detail routes take the read permission (the nav item's `anyOf`), `new` takes create, `edit` takes update. `/`, `/account` and `/demo` declare nothing.
+- This is UX, not security: the server enforces RBAC on every endpoint. In-page `PermissionGate` / `usePermissionCheck` still gate actions inside a page.
 ## App Shell Layout
 
 The `_authenticated` layout renders the persistent app shell:

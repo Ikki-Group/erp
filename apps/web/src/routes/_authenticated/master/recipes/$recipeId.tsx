@@ -7,6 +7,7 @@ import { recipeResource } from '@/features/recipe/api.ts'
 import { RecipeEditorPage } from '@/features/recipe/components/recipe-editor-page.tsx'
 
 export const Route = createFileRoute('/_authenticated/master/recipes/$recipeId')({
+	staticData: { anyOf: ['recipe.read'] },
 	component: EditRecipePage,
 })
 

@@ -7,6 +7,7 @@ import { menuItemExtras } from '@/features/menu/api.ts'
 import { MenuItemEditorPage } from '@/features/menu/components/menu-item-editor-page.tsx'
 
 export const Route = createFileRoute('/_authenticated/master/menu/items/$itemId')({
+	staticData: { anyOf: ['item.read'] },
 	component: EditMenuItemPage,
 })
 

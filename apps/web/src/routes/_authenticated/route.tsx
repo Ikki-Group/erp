@@ -1,9 +1,11 @@
 import { Outlet, createFileRoute, isRedirect, redirect, useLocation } from '@tanstack/react-router'
 
+import { useRouteAccess } from '@/lib/route-access.ts'
 import { queryClient } from '@/lib/tanstack-query.ts'
 
 import { AppShell } from '@/components/ikki'
 import { AppBootScreen } from '@/components/shared/app-boot-screen.tsx'
+import { NoPermissionPage } from '@/components/shared/no-permission-page.tsx'
 import { NotFound } from '@/components/shared/not-found'
 
 import { NoAccessLayout, NoAccessScreen } from '@/features/account/components/no-access.tsx'
@@ -58,8 +60,14 @@ function AuthenticatedLayout() {
 	return (
 		<LocationProvider locations={locations}>
 			<AppShell headerActions={<HeaderNotifications />}>
-				<Outlet />
+				<GuardedOutlet />
 			</AppShell>
 		</LocationProvider>
 	)
+}
+
+/** Inside LocationProvider so the check sees the active location's permissions. */
+function GuardedOutlet() {
+	const access = useRouteAccess()
+	return access.allowed ? <Outlet /> : <NoPermissionPage anyOf={access.denied} />
 }

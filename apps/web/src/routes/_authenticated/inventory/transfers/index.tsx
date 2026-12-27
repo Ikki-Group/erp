@@ -48,6 +48,7 @@ const transfersSearchSchema = listSearchSchema.omit({ q: true, sort: true }).ext
 type TransfersSearch = z.infer<typeof transfersSearchSchema>
 
 export const Route = createFileRoute('/_authenticated/inventory/transfers/')({
+	staticData: { anyOf: ['transfer.read'] },
 	validateSearch: transfersSearchSchema,
 	component: TransfersRoute,
 })

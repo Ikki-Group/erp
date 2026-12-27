@@ -15,6 +15,7 @@ import {
 import type { VoucherDto } from '@/features/pos/dto/index.ts'
 
 export const Route = createFileRoute('/_authenticated/pos/vouchers/$voucherId')({
+	staticData: { anyOf: ['voucher.manage'] },
 	component: EditVoucherPage,
 })
 

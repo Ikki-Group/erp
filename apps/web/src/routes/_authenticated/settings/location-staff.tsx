@@ -20,6 +20,7 @@ import {
 import { useLocationContext } from '@/providers/location-provider.tsx'
 
 export const Route = createFileRoute('/_authenticated/settings/location-staff')({
+	staticData: { anyOf: ['location-staff.read'] },
 	validateSearch: locationStaffSearchSchema,
 	component: LocationStaffRoute,
 })

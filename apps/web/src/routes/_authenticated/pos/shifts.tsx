@@ -39,6 +39,7 @@ const shiftSearchSchema = listSearchSchema.omit({ q: true }).extend({
 })
 
 export const Route = createFileRoute('/_authenticated/pos/shifts')({
+	staticData: { anyOf: ['shift.read', 'shift.open'] },
 	validateSearch: shiftSearchSchema,
 	component: ShiftsPage,
 })

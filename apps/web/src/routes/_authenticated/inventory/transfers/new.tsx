@@ -22,6 +22,7 @@ import {
 import { useLocationContext } from '@/providers/location-provider.tsx'
 
 export const Route = createFileRoute('/_authenticated/inventory/transfers/new')({
+	staticData: { anyOf: ['transfer.create'] },
 	component: NewTransferPage,
 })
 

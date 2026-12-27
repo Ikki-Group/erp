@@ -38,6 +38,7 @@ const materialsSearchSchema = listSearchSchema.extend({
 })
 
 export const Route = createFileRoute('/_authenticated/master/materials/')({
+	staticData: { anyOf: ['material.read'] },
 	validateSearch: materialsSearchSchema,
 	component: MaterialsPage,
 })

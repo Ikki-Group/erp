@@ -8,6 +8,7 @@ import { paymentMethodResource } from '@/features/payment-method/api.ts'
 import { PaymentMethodEditor } from '@/features/payment-method/components/payment-method-editor.tsx'
 
 export const Route = createFileRoute('/_authenticated/master/payment-methods/$paymentMethodId')({
+	staticData: { anyOf: ['payment-method.read'] },
 	component: EditPaymentMethodPage,
 })
 

@@ -5,6 +5,7 @@ import { usePermissionCheck } from '@/components/shared/permission-gate.tsx'
 import { PaymentMethodEditor } from '@/features/payment-method/components/payment-method-editor.tsx'
 
 export const Route = createFileRoute('/_authenticated/master/payment-methods/new')({
+	staticData: { anyOf: ['payment-method.create'] },
 	component: NewPaymentMethodPage,
 })
 

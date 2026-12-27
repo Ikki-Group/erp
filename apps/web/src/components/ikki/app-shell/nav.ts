@@ -23,8 +23,7 @@ import {
 	type LucideIcon,
 } from 'lucide-react'
 
-import { useAuth } from '@/providers/auth-provider.tsx'
-import { useLocationContext } from '@/providers/location-provider.tsx'
+import { canReach, useEffectivePermissions } from '@/lib/route-access.ts'
 export type NavItem = {
 	title: string
 	icon: LucideIcon
@@ -140,24 +139,11 @@ const navGroups: readonly NavGroup[] = [
  * of truth for "where can I go".
  */
 export function useVisibleNavGroups(): readonly NavGroup[] {
-	const { access, globalPermissions, isOwner, permissions } = useAuth()
-	const { activeLocation } = useLocationContext()
-
-	const effectivePermissions = new Set([
-		...globalPermissions,
-		...permissions,
-		...(activeLocation ? (access[String(activeLocation.id)] ?? []) : []),
-	])
-
+	const effective = useEffectivePermissions()
 	return navGroups
 		.map((group) => ({
 			...group,
-			items: group.items.filter(
-				(item) =>
-					isOwner ||
-					!item.anyOf ||
-					item.anyOf.some((permission) => effectivePermissions.has(permission)),
-			),
+			items: group.items.filter((item) => canReach(item.anyOf, effective)),
 		}))
 		.filter((group) => group.items.length > 0)
 }

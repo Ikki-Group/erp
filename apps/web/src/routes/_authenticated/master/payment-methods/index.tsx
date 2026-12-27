@@ -28,6 +28,7 @@ const paymentMethodsSearchSchema = listSearchSchema.extend({
 })
 
 export const Route = createFileRoute('/_authenticated/master/payment-methods/')({
+	staticData: { anyOf: ['payment-method.read'] },
 	validateSearch: paymentMethodsSearchSchema,
 	component: PaymentMethodsPage,
 })

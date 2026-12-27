@@ -13,6 +13,7 @@ import {
 import type { LocationDto } from '@/features/location/dto'
 
 export const Route = createFileRoute('/_authenticated/settings/locations/$locationId/edit')({
+	staticData: { anyOf: ['location.update'] },
 	component: EditLocationPage,
 })
 

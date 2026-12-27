@@ -18,6 +18,7 @@ import { auditColumns } from '@/features/audit/components/audit-table.tsx'
 import type { AuditLogDto } from '@/features/audit/dto/index.ts'
 
 export const Route = createFileRoute('/_authenticated/settings/audit')({
+	staticData: { anyOf: ['audit.read'] },
 	validateSearch: auditSearchSchema,
 	component: AuditPage,
 })
