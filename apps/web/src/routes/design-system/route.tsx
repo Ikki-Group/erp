@@ -88,13 +88,15 @@ const NAV_GROUPS: readonly NavGroup[] = [
 				title: 'Buttons & Actions',
 				href: '/design-system/buttons',
 				icon: MousePointerClickIcon,
-				keywords: 'loading primary secondary destructive icon',
+				keywords:
+					'loading primary secondary destructive icon outline ghost hover focus pressed disabled states hit area',
 			},
 			{
 				title: 'Forms & Inputs',
 				href: '/design-system/forms',
 				icon: SlidersHorizontalIcon,
-				keywords: 'quantity unit uom currency validation date supplier combobox',
+				keywords:
+					'quantity unit uom currency validation date supplier combobox csv import upload mapping reconciliation error report',
 			},
 			{
 				title: 'Cards',
@@ -113,7 +115,8 @@ const NAV_GROUPS: readonly NavGroup[] = [
 				title: 'Tables',
 				href: '/design-system/tables',
 				icon: TableIcon,
-				keywords: 'filter search pagination cell list inventory resource grid tabs pinned empty',
+				keywords:
+					'filter search pagination cell list inventory resource grid tabs pinned empty bulk selection stock count variance editable',
 			},
 			{
 				title: 'Feedback',
@@ -125,7 +128,8 @@ const NAV_GROUPS: readonly NavGroup[] = [
 				title: 'Overlays',
 				href: '/design-system/overlays',
 				icon: SquareStackIcon,
-				keywords: 'dialog confirmation cancel unsaved command tooltip sheet record',
+				keywords:
+					'dialog confirmation cancel unsaved command tooltip sheet record transfer approval reject exception',
 			},
 			{
 				title: 'Navigation',
@@ -195,12 +199,17 @@ function DesignSystemLayout() {
 							<SidebarGroupContent>
 								<SidebarMenu>
 									{group.items.map((item) => {
+										// Exact match: "/design-system" is a prefix of every catalog route.
 										const isActive = location.pathname === item.href
 										return (
 											<SidebarMenuItem key={item.href}>
 												<SidebarMenuButton
 													render={
-														<Link to={item.href} aria-current={isActive ? 'page' : undefined} />
+														<Link
+															to={item.href}
+															activeOptions={{ exact: true }}
+															aria-current={isActive ? 'page' : undefined}
+														/>
 													}
 													isActive={isActive}
 													tooltip={item.title}
@@ -230,7 +239,11 @@ function DesignSystemLayout() {
 					<Breadcrumb>
 						<BreadcrumbList>
 							<BreadcrumbItem>
-								<BreadcrumbLink render={<Link to="/design-system" />}>Design System</BreadcrumbLink>
+								<BreadcrumbLink
+									render={<Link to="/design-system" activeOptions={{ exact: true }} />}
+								>
+									Design System
+								</BreadcrumbLink>
 							</BreadcrumbItem>
 							<BreadcrumbSeparator />
 							<BreadcrumbItem>
@@ -242,11 +255,11 @@ function DesignSystemLayout() {
 						<ThemeToggle />
 					</div>
 				</header>
-				<main id="catalog-content" tabIndex={-1} className="min-w-0 flex-1 outline-none">
+				<div id="catalog-content" tabIndex={-1} className="min-w-0 flex-1 outline-none">
 					<div className="mx-auto max-w-5xl space-y-10 px-4 py-8 sm:px-6 sm:py-10">
 						<Outlet />
 					</div>
-				</main>
+				</div>
 			</SidebarInset>
 		</SidebarProvider>
 	)
