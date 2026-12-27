@@ -68,11 +68,13 @@ const TONE_BADGE = { warning: 'warning', destructive: 'destructive', info: 'info
 export function DashboardView({
 	model,
 	primaryAction,
+	onRetrySales,
 	onRetryAttention,
 }: {
 	model: DashboardModel
 	/** The role's main next step, e.g. "New order". */
 	primaryAction?: ReactNode
+	onRetrySales?: () => void
 	onRetryAttention?: () => void
 }) {
 	const { sales, attention, sites, activity } = model
@@ -105,7 +107,7 @@ export function DashboardView({
 				{primaryAction && <div className="flex shrink-0 items-center gap-2">{primaryAction}</div>}
 			</header>
 
-			{sales && <HeroMetrics sales={sales} />}
+			{sales && <HeroMetrics sales={sales} onRetry={onRetrySales} />}
 
 			{attention && <AttentionQueue attention={attention} onRetry={onRetryAttention} />}
 
@@ -135,7 +137,7 @@ export function DashboardView({
 
 // ─── Hero: Sales today and Orders today carry the page ───
 
-function HeroMetrics({ sales }: { sales: SalesModel }) {
+function HeroMetrics({ sales, onRetry }: { sales: SalesModel; onRetry?: () => void }) {
 	if (sales.state === 'loading') {
 		return (
 			<div className="grid gap-4 sm:grid-cols-2">
@@ -145,7 +147,15 @@ function HeroMetrics({ sales }: { sales: SalesModel }) {
 		)
 	}
 	if (sales.state === 'error') {
-		return <p className="text-sm text-destructive">Could not load today's sales.</p>
+		return (
+			<div className="flex items-center gap-3 text-sm">
+				<span className="text-destructive">Could not load today's sales.</span>
+				<Button variant="outline" size="sm" onClick={onRetry}>
+					<RefreshCwIcon />
+					Try again
+				</Button>
+			</div>
+		)
 	}
 	const ordersTrend: KpiTrend | undefined =
 		sales.ordersYesterday === null

@@ -68,16 +68,23 @@ The rule that matters: **anything that functions as a title — regardless of HT
 
 `KpiTile` (`components/ikki/kpi-strip.tsx`, inside a `KpiStrip`) takes these optional props beyond `label`/`value`/`icon`/`description`:
 
-- `tone`: `'default' | 'success' | 'warning' | 'info' | 'destructive'` — tints the icon tile to match the metric's meaning. Pick it from what the metric *means*, not from a hardcoded `text-*` class on the icon — the icon alone does nothing without it (`IconTile`'s `soft` variant takes its color from the tile, not the glyph). The dashboard's "Low stock" tile is the reference: `warning` when any balance in scope is low, out or negative (`/company/overview` site `stock`), `default` otherwise.
+- `tone`: `'default' | 'success' | 'warning' | 'info' | 'destructive'` — tints the icon tile to match the metric's meaning. Pick it from what the metric *means*, not from a hardcoded `text-*` class on the icon — the icon alone does nothing without it (`IconTile`'s `soft` variant takes its color from the tile, not the glyph).
 - `isLoading`: shows skeleton bars in place of value/description. Prefer this over embedding a loading sentinel (`'…'`) in the `value` string.
 - `isError` / `onRetry`: the source failed. The tile shows "—" and "Could not load" instead of a value that looks healthy; with `onRetry` it adds a ghost `xs` "Try again" button (refetch the source query). While `isError`, `onClick` is ignored so the retry button never nests in a tile button.
 - `onClick`: makes the whole tile a keyboard-operable button (`role="button"`, `tabIndex`, Enter/Space, focus-visible ring) — the same accessibility pattern already used for clickable table rows (`reui/data-grid`). Use it to link a metric to its detail list; don't wrap `KpiTile` in a second interactive element.
 - `trend`: `{ label, direction: 'up' | 'down' | 'flat', caption? }` — a signed change with an arrow under the value (`+3 vs yesterday`, `−3.0% vs prior 7 days`). The label carries the meaning; the success/destructive/muted tint only reinforces it. Percent changes come from the server as strings (`/company/trends`); `features/company/trends.ts` turns them into a trend without number math.
 - `sparkline`: `readonly number[]` (two points or more) — a decorative `ui/chart` area in `--primary` under the value, `aria-hidden`, no axes or tooltip. Money series become chart coordinates only (ADR-0017); the value and trend carry the exact figures.
 
-`KpiStrip columns` is `4`, `5` or `6` (`6` = three per row on laptops, six on wide screens; the dashboard uses it when all six tiles show).
+`KpiStrip columns` is `4`, `5` or `6` (`6` = three per row on laptops, six on wide screens).
 
-`DataCard` (`components/shared/data-card.tsx`) shares the same `KpiTone` type and `KPI_TONE_CLASS` tint via its own optional `icon`/`tone` pair, so a page's stat tiles and content cards read as one family instead of two unrelated styles.
+`DataCard` (`components/shared/data-card.tsx`) shares the same `KpiTone` type and `KPI_TONE_CLASS` tint (`components/ikki/kpi-tone.ts`) via its own optional `icon`/`tone` pair, so a page's stat tiles and content cards read as one family instead of two unrelated styles.
+
+## Dashboard
+
+The dashboard (`routes/_authenticated/index.tsx`, `features/dashboard/*`) shows sales hero figures, a "Needs attention" queue, a sales trend, a location comparison and recent activity. It follows two rules, covered by `routes/_authenticated/index.test.tsx`:
+
+- A count (a queue row, the sales figures in All locations mode) shows when its permission is held at any location. A per-location read (the stock, transfer, stock count and receipt list totals) runs only with the permission at the active location, so it never answers 403.
+- A count that could not load shows an error with "Try again", never 0 or "Nothing needs attention". At a location a list total stands in for a failed `/company/overview`; a kind with no list running there takes the overview's error. Retry refetches the overview and every failed list. The one 0 left is the case with no source at all (no `company.read`, All locations), where no request is made.
 
 ## Verifying a change
 

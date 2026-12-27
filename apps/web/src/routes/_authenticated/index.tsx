@@ -190,15 +190,22 @@ function DashboardPage() {
 				transfersQuery.isLoading ||
 				opnameQuery.isLoading ||
 				receivingQuery.isLoading))
-	// At a location the list totals stand in for a failed overview, so only their errors count.
+	// At a location a list total stands in for a failed overview. A kind the user may see
+	// without its list running here has only the overview, so a failed overview is an
+	// error for it, never a silent 0.
+	const listRuns = (here: boolean) => locationId !== undefined && here
+	const overviewOnly =
+		(canStock && !listRuns(hereStock)) ||
+		(canTransfer && !listRuns(hereTransfer)) ||
+		(canOpname && !listRuns(hereOpname)) ||
+		(canReceiving && !listRuns(hereReceiving))
 	const attentionError =
 		!hasOverview &&
 		(stockQuery.isError ||
 			transfersQuery.isError ||
 			opnameQuery.isError ||
 			receivingQuery.isError ||
-			(overviewQuery.isError &&
-				!(locationId !== undefined && (hereStock || hereTransfer || hereOpname || hereReceiving))))
+			(overviewQuery.isError && overviewOnly))
 	const affected = (pick: (site: (typeof scopedSites)[number]) => number) =>
 		scopedSites.filter((site) => pick(site) > 0).length
 	const attentionItems = buildAttentionItems({
@@ -272,6 +279,7 @@ function DashboardPage() {
 	return (
 		<DashboardView
 			model={model}
+			onRetrySales={() => void trendsQuery.refetch()}
 			onRetryAttention={() => {
 				if (canReadOverview) void overviewQuery.refetch()
 				for (const query of [stockQuery, transfersQuery, opnameQuery, receivingQuery]) {
