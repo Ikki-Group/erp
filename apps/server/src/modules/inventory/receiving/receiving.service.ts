@@ -23,7 +23,7 @@ import type {
 	ReceivingConfirmDto,
 	ReceivingCreateDto,
 	ReceivingDetailDto,
-	ReceivingDto,
+	ReceivingListItemDto,
 	ReceivingFilterDto,
 	ReceivingUpdateDto,
 } from './receiving.contract.ts'
@@ -304,7 +304,7 @@ export class ReceivingService {
 	async handleList(
 		filter: ReceivingFilterDto,
 		actor: Actor,
-	): Promise<WithPaginationResult<ReceivingDto>> {
+	): Promise<WithPaginationResult<ReceivingListItemDto>> {
 		return this.repo.findPage(filter, actor.allowedLocations())
 	}
 

@@ -56,6 +56,15 @@ export const UomConversionDto = z.object({
 	...zc.AuditBasic.shape,
 })
 export type UomConversionDto = z.infer<typeof UomConversionDto>
+/** List row: the conversion plus both units' code and name, so the list needs no per-row lookup. */
+export const UomConversionListItemDto = z.object({
+	...UomConversionDto.shape,
+	fromUomCode: zp.str,
+	fromUomName: zp.str,
+	toUomCode: zp.str,
+	toUomName: zp.str,
+})
+export type UomConversionListItemDto = z.infer<typeof UomConversionListItemDto>
 
 // ─── Conversion Create ───
 

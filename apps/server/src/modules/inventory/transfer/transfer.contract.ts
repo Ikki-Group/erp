@@ -20,6 +20,13 @@ export const TransferDto = z.object({
 	...zc.AuditBasic.shape,
 })
 export type TransferDto = z.infer<typeof TransferDto>
+/** List and detail header: the transfer plus both location names. */
+export const TransferListItemDto = z.object({
+	...TransferDto.shape,
+	fromLocationName: zp.str,
+	toLocationName: zp.str,
+})
+export type TransferListItemDto = z.infer<typeof TransferListItemDto>
 
 // ─── Response: Transfer Line ───
 
@@ -32,13 +39,16 @@ export const TransferLineDto = z.object({
 	shippedCostPrice: zp.str.nullable(),
 	receivedQty: zp.str.nullable(),
 	uomId: zp.id,
+	materialName: zp.str,
+	materialCode: zp.str,
+	uomCode: zp.str,
 })
 export type TransferLineDto = z.infer<typeof TransferLineDto>
 
 // ─── Response: Transfer Detail (with lines) ───
 
 export const TransferDetailDto = z.object({
-	...TransferDto.shape,
+	...TransferListItemDto.shape,
 	lines: z.array(TransferLineDto),
 })
 export type TransferDetailDto = z.infer<typeof TransferDetailDto>

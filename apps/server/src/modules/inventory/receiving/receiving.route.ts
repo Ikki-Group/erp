@@ -11,7 +11,7 @@ import {
 	ReceivingCreateDto,
 	ReceivingDetailDto,
 	ReceivingDetailQueryDto,
-	ReceivingDto,
+	ReceivingListItemDto,
 	ReceivingFilterDto,
 	ReceivingUpdateDto,
 } from './receiving.contract.ts'
@@ -32,7 +32,7 @@ export function createReceivingRoute(service: ReceivingService) {
 			},
 			{
 				query: ReceivingFilterDto,
-				response: zRes.paginated(ReceivingDto),
+				response: zRes.paginated(ReceivingListItemDto),
 				permission: 'receiving.read',
 				detail: { summary: 'List receivings' },
 			},

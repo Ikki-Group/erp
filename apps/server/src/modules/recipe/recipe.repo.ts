@@ -14,7 +14,12 @@ import type { DbContext, LocationScope } from '@/infra/database/index.ts'
 import type { WithPaginationResult } from '@/shared/types/pagination.ts'
 import type { EntityRef } from '@/shared/types/utils.ts'
 
-import type { RecipeDto, RecipeFilterDto, RecipeLineDto } from './recipe.contract.ts'
+import type {
+	RecipeDto,
+	RecipeFilterDto,
+	RecipeLineDto,
+	RecipeListItemDto,
+} from './recipe.contract.ts'
 
 // ─── Types ───
 
@@ -76,7 +81,7 @@ export interface IRecipeRepo {
 		filter: RecipeFilterDto,
 		scope: LocationScope,
 		db?: DbContext,
-	): Promise<WithPaginationResult<RecipeDto>>
+	): Promise<WithPaginationResult<RecipeListItemDto>>
 	findLinesByRecipeId(recipeId: number, db?: DbContext): Promise<RecipeLineDto[]>
 	insert(data: RecipeInsert, db?: DbContext): Promise<EntityRef | undefined>
 	update(id: number, data: RecipeUpdate, db?: DbContext): Promise<EntityRef | undefined>
@@ -116,7 +121,7 @@ export class RecipeRepo implements IRecipeRepo {
 		filter: RecipeFilterDto,
 		scope: LocationScope,
 		db: DbContext = this.db,
-	): Promise<WithPaginationResult<RecipeDto>> {
+	): Promise<WithPaginationResult<RecipeListItemDto>> {
 		const { limit, offset } = toLimitOffset(filter)
 
 		const conditions = and(
@@ -135,6 +140,8 @@ export class RecipeRepo implements IRecipeRepo {
 				updatedAt: recipes.updatedAt,
 				createdBy: recipes.createdBy,
 				updatedBy: recipes.updatedBy,
+				menuItemName: menuItems.name,
+				menuItemSku: menuItems.sku,
 				rowCount: sql<number>`count(*) over()`.as('row_count'),
 			})
 			.from(recipes)
@@ -146,7 +153,11 @@ export class RecipeRepo implements IRecipeRepo {
 
 		const total = rows[0]?.rowCount ?? 0
 		return {
-			data: rows.map((row) => toRecipeDto(row)),
+			data: rows.map((row) => ({
+				...toRecipeDto(row),
+				menuItemName: row.menuItemName,
+				menuItemSku: row.menuItemSku,
+			})),
 			meta: buildPaginationMeta(filter.page, filter.limit, total),
 		}
 	}

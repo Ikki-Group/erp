@@ -21,6 +21,7 @@ import type {
 	ConvertResponseDto,
 	UomConversionCreateDto,
 	UomConversionDto,
+	UomConversionListItemDto,
 	UomCreateDto,
 	UomDto,
 	UomFilterDto,
@@ -171,8 +172,9 @@ export class UomService {
 
 	// ─── Conversion Handlers ───
 
-	async handleConversionList(): Promise<UomConversionDto[]> {
-		return this.getAllConversions()
+	/** Uncached: a small admin table, and a cached copy would also go stale on a unit rename. */
+	async handleConversionList(): Promise<UomConversionListItemDto[]> {
+		return this.repo.findConversionList()
 	}
 
 	async handleConversionCreate(data: UomConversionCreateDto, actor: Actor): Promise<EntityRef> {

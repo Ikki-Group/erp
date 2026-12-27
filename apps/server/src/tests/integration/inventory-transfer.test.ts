@@ -1,3 +1,8 @@
+import { locations } from '@/db/schema/core.ts'
+import { materials } from '@/db/schema/material.ts'
+
+import { db, eq } from '@/infra/database/index.ts'
+
 import { loginAs } from '../helpers/auth.ts'
 import {
 	createAssignedMaterial,
@@ -82,6 +87,43 @@ describe('inventory/transfer', () => {
 			quantity: 4,
 			costPrice: 1000,
 		})
+	})
+
+	test('list and detail carry location, material and unit names', async () => {
+		const materialId = await stockedMaterial('3')
+		const transferId = await requestTransfer(materialId, '2')
+		const locationName = async (id: number) =>
+			(await db.select({ name: locations.name }).from(locations).where(eq(locations.id, id)))[0]!
+				.name
+		const [material] = await db
+			.select({ name: materials.name, code: materials.code })
+			.from(materials)
+			.where(eq(materials.id, materialId))
+		const names = {
+			fromLocationName: await locationName(fromLocationId),
+			toLocationName: await locationName(toLocationId),
+		}
+		const list = await GET('/inventory/transfer/list', {
+			token,
+			query: { page: '1', limit: '100', locationId: String(fromLocationId) },
+		})
+		expect(list.status).toBe(200)
+		const row = (await json(list)).data.find((t: { id: number }) => t.id === transferId)
+		expect(row).toMatchObject(names)
+		const detail = await GET('/inventory/transfer/detail', {
+			token,
+			query: { id: String(transferId) },
+		})
+		const data = (await json(detail)).data
+		expect(data).toMatchObject(names)
+		expect(data.lines).toEqual([
+			expect.objectContaining({
+				materialId,
+				materialName: material!.name,
+				materialCode: material!.code,
+				uomCode: 'pcs',
+			}),
+		])
 	})
 
 	test('partial receipts keep the transfer in transit until fully received', async () => {

@@ -1,3 +1,7 @@
+import { menuItems } from '@/db/schema/menu.ts'
+
+import { db, eq } from '@/infra/database/index.ts'
+
 import { loginAs } from '../helpers/auth.ts'
 import {
 	createAssignedMaterial,
@@ -173,6 +177,26 @@ describe('recipe', () => {
 		})
 		await expectError(again, 400, 'ORDER_NOT_VOIDABLE')
 		expect((await stockBalance(token, coffeeId, store.locationId))?.quantity).toBe(2000)
+	})
+
+	test('list rows carry the menu item name and SKU', async () => {
+		const { store, recipeId } = await recipeSetup()
+		const [item] = await db
+			.select({ name: menuItems.name, sku: menuItems.sku })
+			.from(menuItems)
+			.where(eq(menuItems.id, store.menuItemId))
+		const res = await GET('/recipe/list', {
+			token,
+			query: { page: '1', limit: '10', menuItemId: String(store.menuItemId) },
+		})
+		expect(res.status).toBe(200)
+		expect((await json(res)).data).toEqual([
+			expect.objectContaining({
+				id: recipeId,
+				menuItemName: item!.name,
+				menuItemSku: item!.sku,
+			}),
+		])
 	})
 
 	test('a new recipe replaces the active one for its menu item', async () => {

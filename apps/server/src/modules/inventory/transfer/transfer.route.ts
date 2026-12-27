@@ -10,7 +10,7 @@ import {
 	TransferCreateDto,
 	TransferDetailDto,
 	TransferDetailQueryDto,
-	TransferDto,
+	TransferListItemDto,
 	TransferFilterDto,
 	TransferReceiveDto,
 	TransferShipDto,
@@ -32,7 +32,7 @@ export function createTransferRoute(service: TransferService) {
 			},
 			{
 				query: TransferFilterDto,
-				response: zRes.paginated(TransferDto),
+				response: zRes.paginated(TransferListItemDto),
 				permission: 'transfer.read',
 				detail: { summary: 'List transfers' },
 			},

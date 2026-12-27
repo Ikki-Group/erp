@@ -1,4 +1,10 @@
+import { getTableColumns } from 'drizzle-orm'
+import { alias } from 'drizzle-orm/pg-core'
+
+import { locations } from '@/db/schema/core.ts'
 import { transferLines, transferRequests } from '@/db/schema/inventory.ts'
+import { materials } from '@/db/schema/material.ts'
+import { uoms } from '@/db/schema/uom.ts'
 
 import {
 	allOf,
@@ -21,6 +27,7 @@ import type {
 	TransferDto,
 	TransferFilterDto,
 	TransferLineDto,
+	TransferListItemDto,
 	TransferStatusEnum,
 } from './transfer.contract.ts'
 
@@ -28,7 +35,11 @@ import type {
 
 type TransferRow = typeof transferRequests.$inferSelect
 type TransferInsert = typeof transferRequests.$inferInsert
-type TransferLineRow = typeof transferLines.$inferSelect
+type TransferLineRow = typeof transferLines.$inferSelect & {
+	materialName: string
+	materialCode: string
+	uomCode: string
+}
 type TransferLineInsert = typeof transferLines.$inferInsert
 
 function toTransferDto(row: TransferRow): TransferDto {
@@ -57,6 +68,27 @@ function toTransferLineDto(row: TransferLineRow): TransferLineDto {
 		shippedCostPrice: row.shippedCostPrice,
 		receivedQty: row.receivedQty,
 		uomId: row.uomId,
+		materialName: row.materialName,
+		materialCode: row.materialCode,
+		uomCode: row.uomCode,
+	}
+}
+
+const fromLocation = alias(locations, 'from_location')
+const toLocation = alias(locations, 'to_location')
+const listItemColumns = {
+	...getTableColumns(transferRequests),
+	fromLocationName: fromLocation.name,
+	toLocationName: toLocation.name,
+}
+
+function toTransferListItemDto(
+	row: TransferRow & { fromLocationName: string; toLocationName: string },
+): TransferListItemDto {
+	return {
+		...toTransferDto(row),
+		fromLocationName: row.fromLocationName,
+		toLocationName: row.toLocationName,
 	}
 }
 
@@ -70,7 +102,7 @@ export interface ITransferRepo {
 		filter: TransferFilterDto,
 		scope: LocationScope,
 		db?: DbContext,
-	): Promise<WithPaginationResult<TransferDto>>
+	): Promise<WithPaginationResult<TransferListItemDto>>
 	insert(data: TransferInsert, db?: DbContext): Promise<EntityRef | undefined>
 	updateStatus(
 		id: number,
@@ -103,8 +135,16 @@ export class TransferRepo implements ITransferRepo {
 		id: number,
 		db: DbContext = this.db,
 	): Promise<TransferDetailDto | undefined> {
-		const transfer = await this.findById(id, db)
-		if (!transfer) return undefined
+		const row = await db
+			.select(listItemColumns)
+			.from(transferRequests)
+			.innerJoin(fromLocation, eq(fromLocation.id, transferRequests.fromLocationId))
+			.innerJoin(toLocation, eq(toLocation.id, transferRequests.toLocationId))
+			.where(eq(transferRequests.id, id))
+			.limit(1)
+			.then(takeFirst)
+		if (!row) return undefined
+		const transfer = toTransferListItemDto(row)
 
 		const lines = await this.findLinesByTransferId(id, db)
 		return { ...transfer, lines }
@@ -114,26 +154,18 @@ export class TransferRepo implements ITransferRepo {
 		filter: TransferFilterDto,
 		scope: LocationScope,
 		db: DbContext = this.db,
-	): Promise<WithPaginationResult<TransferDto>> {
+	): Promise<WithPaginationResult<TransferListItemDto>> {
 		const where = this.#buildWhere(filter, scope)
 		const { limit, offset } = toLimitOffset(filter)
 
 		const rows = await db
 			.select({
-				id: transferRequests.id,
-				transferNo: transferRequests.transferNo,
-				fromLocationId: transferRequests.fromLocationId,
-				toLocationId: transferRequests.toLocationId,
-				status: transferRequests.status,
-				notes: transferRequests.notes,
-				requestedBy: transferRequests.requestedBy,
-				createdAt: transferRequests.createdAt,
-				updatedAt: transferRequests.updatedAt,
-				createdBy: transferRequests.createdBy,
-				updatedBy: transferRequests.updatedBy,
+				...listItemColumns,
 				rowCount: sql<number>`count(*) over()`.as('row_count'),
 			})
 			.from(transferRequests)
+			.innerJoin(fromLocation, eq(fromLocation.id, transferRequests.fromLocationId))
+			.innerJoin(toLocation, eq(toLocation.id, transferRequests.toLocationId))
 			.where(where)
 			.orderBy(sql`${transferRequests.createdAt} desc`)
 			.limit(limit)
@@ -141,7 +173,7 @@ export class TransferRepo implements ITransferRepo {
 
 		const total = rows[0]?.rowCount ?? 0
 		return {
-			data: rows.map((row) => toTransferDto(row)),
+			data: rows.map((row) => toTransferListItemDto(row)),
 			meta: buildPaginationMeta(filter.page, filter.limit, total),
 		}
 	}
@@ -178,9 +210,17 @@ export class TransferRepo implements ITransferRepo {
 		db: DbContext = this.db,
 	): Promise<TransferLineDto[]> {
 		const rows = await db
-			.select()
+			.select({
+				...getTableColumns(transferLines),
+				materialName: materials.name,
+				materialCode: materials.code,
+				uomCode: uoms.code,
+			})
 			.from(transferLines)
+			.innerJoin(materials, eq(materials.id, transferLines.materialId))
+			.innerJoin(uoms, eq(uoms.id, transferLines.uomId))
 			.where(eq(transferLines.transferId, transferId))
+			.orderBy(transferLines.id)
 		return rows.map(toTransferLineDto)
 	}
 

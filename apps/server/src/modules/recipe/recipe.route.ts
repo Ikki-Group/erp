@@ -10,8 +10,8 @@ import {
 	HppResponseDto,
 	RecipeCreateDto,
 	RecipeDetailDto,
-	RecipeDto,
 	RecipeFilterDto,
+	RecipeListItemDto,
 	RecipeUpdateDto,
 } from './recipe.contract.ts'
 import type { RecipeService } from './recipe.service.ts'
@@ -33,7 +33,7 @@ export function createRecipeRoute(recipeService: RecipeService) {
 				},
 				{
 					query: RecipeFilterDto,
-					response: zRes.paginated(RecipeDto),
+					response: zRes.paginated(RecipeListItemDto),
 					permission: 'recipe.read',
 					detail: { summary: 'List recipes' },
 				},

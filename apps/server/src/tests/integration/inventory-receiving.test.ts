@@ -1,3 +1,9 @@
+import { locations } from '@/db/schema/core.ts'
+import { materials } from '@/db/schema/material.ts'
+import { suppliers } from '@/db/schema/supplier.ts'
+
+import { db, eq } from '@/infra/database/index.ts'
+
 import { loginAs } from '../helpers/auth.ts'
 import {
 	SEED_SUPPLIER_ID,
@@ -70,6 +76,50 @@ describe('inventory/receiving', () => {
 
 		const detail = await GET('/inventory/receiving/detail', { token, query: { id: String(first) } })
 		expect((await json(detail)).data.status).toBe('confirmed')
+	})
+
+	test('list and detail carry location, supplier, material and unit names', async () => {
+		const materialId = await createAssignedMaterial(token, {
+			baseUomId: uom.g,
+			locationIds: [locationId],
+		})
+		const receivingId = await createDraft([
+			{ materialId, qty: '1', unitCost: '1000', uomId: uom.kg },
+		])
+		const [location] = await db
+			.select({ name: locations.name })
+			.from(locations)
+			.where(eq(locations.id, locationId))
+		const [supplier] = await db
+			.select({ name: suppliers.name })
+			.from(suppliers)
+			.where(eq(suppliers.id, SEED_SUPPLIER_ID))
+		const [material] = await db
+			.select({ name: materials.name, code: materials.code })
+			.from(materials)
+			.where(eq(materials.id, materialId))
+		const names = { locationName: location!.name, supplierName: supplier!.name }
+		const list = await GET('/inventory/receiving/list', {
+			token,
+			query: { page: '1', limit: '100', locationId: String(locationId) },
+		})
+		expect(list.status).toBe(200)
+		const row = (await json(list)).data.find((r: { id: number }) => r.id === receivingId)
+		expect(row).toMatchObject(names)
+		const detail = await GET('/inventory/receiving/detail', {
+			token,
+			query: { id: String(receivingId) },
+		})
+		const data = (await json(detail)).data
+		expect(data).toMatchObject(names)
+		expect(data.lines).toEqual([
+			expect.objectContaining({
+				materialId,
+				materialName: material!.name,
+				materialCode: material!.code,
+				uomCode: 'kg',
+			}),
+		])
 	})
 
 	test('confirming twice is rejected and does not add stock again', async () => {

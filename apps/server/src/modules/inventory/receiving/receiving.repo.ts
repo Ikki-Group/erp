@@ -1,4 +1,10 @@
+import { getTableColumns } from 'drizzle-orm'
+
+import { locations } from '@/db/schema/core.ts'
 import { receivingLines, receivings } from '@/db/schema/inventory.ts'
+import { materials } from '@/db/schema/material.ts'
+import { suppliers } from '@/db/schema/supplier.ts'
+import { uoms } from '@/db/schema/uom.ts'
 
 import {
 	allOf,
@@ -21,6 +27,7 @@ import type {
 	ReceivingDto,
 	ReceivingFilterDto,
 	ReceivingLineDto,
+	ReceivingListItemDto,
 	ReceivingStatusEnum,
 } from './receiving.contract.ts'
 
@@ -28,7 +35,11 @@ import type {
 
 type ReceivingRow = typeof receivings.$inferSelect
 type ReceivingInsert = typeof receivings.$inferInsert
-type ReceivingLineRow = typeof receivingLines.$inferSelect
+type ReceivingLineRow = typeof receivingLines.$inferSelect & {
+	materialName: string
+	materialCode: string
+	uomCode: string
+}
 type ReceivingLineInsert = typeof receivingLines.$inferInsert
 
 function toReceivingDto(row: ReceivingRow): ReceivingDto {
@@ -55,6 +66,25 @@ function toReceivingLineDto(row: ReceivingLineRow): ReceivingLineDto {
 		quantity: row.quantity,
 		unitCost: row.unitCost,
 		uomId: row.uomId,
+		materialName: row.materialName,
+		materialCode: row.materialCode,
+		uomCode: row.uomCode,
+	}
+}
+
+const listItemColumns = {
+	...getTableColumns(receivings),
+	locationName: locations.name,
+	supplierName: suppliers.name,
+}
+
+function toReceivingListItemDto(
+	row: ReceivingRow & { locationName: string; supplierName: string },
+): ReceivingListItemDto {
+	return {
+		...toReceivingDto(row),
+		locationName: row.locationName,
+		supplierName: row.supplierName,
 	}
 }
 
@@ -68,7 +98,7 @@ export interface IReceivingRepo {
 		filter: ReceivingFilterDto,
 		scope: LocationScope,
 		db?: DbContext,
-	): Promise<WithPaginationResult<ReceivingDto>>
+	): Promise<WithPaginationResult<ReceivingListItemDto>>
 	insert(data: ReceivingInsert, db?: DbContext): Promise<EntityRef | undefined>
 	update(id: number, data: Partial<ReceivingInsert>, db?: DbContext): Promise<EntityRef | undefined>
 	updateStatus(
@@ -101,8 +131,16 @@ export class ReceivingRepo implements IReceivingRepo {
 		id: number,
 		db: DbContext = this.db,
 	): Promise<ReceivingDetailDto | undefined> {
-		const receiving = await this.findById(id, db)
-		if (!receiving) return undefined
+		const row = await db
+			.select(listItemColumns)
+			.from(receivings)
+			.innerJoin(locations, eq(locations.id, receivings.locationId))
+			.innerJoin(suppliers, eq(suppliers.id, receivings.supplierId))
+			.where(eq(receivings.id, id))
+			.limit(1)
+			.then(takeFirst)
+		if (!row) return undefined
+		const receiving = toReceivingListItemDto(row)
 
 		const lines = await this.findLinesByReceivingId(id, db)
 		return { ...receiving, lines }
@@ -112,26 +150,18 @@ export class ReceivingRepo implements IReceivingRepo {
 		filter: ReceivingFilterDto,
 		scope: LocationScope,
 		db: DbContext = this.db,
-	): Promise<WithPaginationResult<ReceivingDto>> {
+	): Promise<WithPaginationResult<ReceivingListItemDto>> {
 		const where = this.#buildWhere(filter, scope)
 		const { limit, offset } = toLimitOffset(filter)
 
 		const rows = await db
 			.select({
-				id: receivings.id,
-				receivingNo: receivings.receivingNo,
-				locationId: receivings.locationId,
-				supplierId: receivings.supplierId,
-				status: receivings.status,
-				notes: receivings.notes,
-				receivedBy: receivings.receivedBy,
-				createdAt: receivings.createdAt,
-				updatedAt: receivings.updatedAt,
-				createdBy: receivings.createdBy,
-				updatedBy: receivings.updatedBy,
+				...listItemColumns,
 				rowCount: sql<number>`count(*) over()`.as('row_count'),
 			})
 			.from(receivings)
+			.innerJoin(locations, eq(locations.id, receivings.locationId))
+			.innerJoin(suppliers, eq(suppliers.id, receivings.supplierId))
 			.where(where)
 			.orderBy(sql`${receivings.createdAt} desc`)
 			.limit(limit)
@@ -139,7 +169,7 @@ export class ReceivingRepo implements IReceivingRepo {
 
 		const total = rows[0]?.rowCount ?? 0
 		return {
-			data: rows.map((row) => toReceivingDto(row)),
+			data: rows.map((row) => toReceivingListItemDto(row)),
 			meta: buildPaginationMeta(filter.page, filter.limit, total),
 		}
 	}
@@ -197,9 +227,17 @@ export class ReceivingRepo implements IReceivingRepo {
 		db: DbContext = this.db,
 	): Promise<ReceivingLineDto[]> {
 		const rows = await db
-			.select()
+			.select({
+				...getTableColumns(receivingLines),
+				materialName: materials.name,
+				materialCode: materials.code,
+				uomCode: uoms.code,
+			})
 			.from(receivingLines)
+			.innerJoin(materials, eq(materials.id, receivingLines.materialId))
+			.innerJoin(uoms, eq(uoms.id, receivingLines.uomId))
 			.where(eq(receivingLines.receivingId, receivingId))
+			.orderBy(receivingLines.id)
 		return rows.map(toReceivingLineDto)
 	}
 

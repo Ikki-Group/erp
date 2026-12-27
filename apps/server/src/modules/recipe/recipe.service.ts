@@ -28,6 +28,7 @@ import type {
 	RecipeDto,
 	RecipeFilterDto,
 	RecipeLineDto,
+	RecipeListItemDto,
 	RecipeUpdateDto,
 } from './recipe.contract.ts'
 import { RecipeError } from './recipe.internal.ts'
@@ -99,7 +100,7 @@ export class RecipeService {
 	async handleList(
 		filter: RecipeFilterDto,
 		actor: Actor,
-	): Promise<WithPaginationResult<RecipeDto>> {
+	): Promise<WithPaginationResult<RecipeListItemDto>> {
 		return this.repo.findPage(filter, actor.allowedLocations())
 	}
 

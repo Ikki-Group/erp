@@ -19,7 +19,7 @@ import type { MaterialApi } from '@/modules/material/index.ts'
 import type {
 	TransferCreateDto,
 	TransferDetailDto,
-	TransferDto,
+	TransferListItemDto,
 	TransferFilterDto,
 	TransferReceiveDto,
 	TransferShipDto,
@@ -308,7 +308,7 @@ export class TransferService {
 	async handleList(
 		filter: TransferFilterDto,
 		actor: Actor,
-	): Promise<WithPaginationResult<TransferDto>> {
+	): Promise<WithPaginationResult<TransferListItemDto>> {
 		return this.repo.findPage(filter, actor.allowedLocations())
 	}
 

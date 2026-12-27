@@ -9,7 +9,7 @@ import {
 	ConvertRequestDto,
 	ConvertResponseDto,
 	UomConversionCreateDto,
-	UomConversionDto,
+	UomConversionListItemDto,
 	UomCreateDto,
 	UomDto,
 	UomFilterDto,
@@ -27,7 +27,7 @@ export function createUomRoute(service: UomService) {
 		schemas: { filter: UomFilterDto, dto: UomDto, create: UomCreateDto, update: UomUpdateDto },
 	})
 		.get('/conversion/list', async () => res.ok(await service.handleConversionList()), {
-			response: zRes.ok(z.array(UomConversionDto)),
+			response: zRes.ok(z.array(UomConversionListItemDto)),
 			permission: 'uom.read',
 			detail: { tags: ['UoM Conversions'], summary: 'List unit conversions' },
 		})

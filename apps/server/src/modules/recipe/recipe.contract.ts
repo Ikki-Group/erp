@@ -13,6 +13,13 @@ export const RecipeDto = z.object({
 	...zc.AuditBasic.shape,
 })
 export type RecipeDto = z.infer<typeof RecipeDto>
+/** List row: the recipe plus its menu item's name and SKU, so the list needs no per-row lookup. */
+export const RecipeListItemDto = z.object({
+	...RecipeDto.shape,
+	menuItemName: zp.str,
+	menuItemSku: zp.str,
+})
+export type RecipeListItemDto = z.infer<typeof RecipeListItemDto>
 
 export const RecipeLineDto = z.object({
 	id: zp.id,

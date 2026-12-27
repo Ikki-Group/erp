@@ -21,6 +21,13 @@ export const ReceivingDto = z.object({
 })
 export type ReceivingDto = z.infer<typeof ReceivingDto>
 
+/** List and detail header: the receiving plus its location and supplier names. */
+export const ReceivingListItemDto = z.object({
+	...ReceivingDto.shape,
+	locationName: zp.str,
+	supplierName: zp.str,
+})
+export type ReceivingListItemDto = z.infer<typeof ReceivingListItemDto>
 // ─── Response: Receiving Line ───
 
 export const ReceivingLineDto = z.object({
@@ -30,13 +37,16 @@ export const ReceivingLineDto = z.object({
 	quantity: zp.str,
 	unitCost: zp.str,
 	uomId: zp.id,
+	materialName: zp.str,
+	materialCode: zp.str,
+	uomCode: zp.str,
 })
 export type ReceivingLineDto = z.infer<typeof ReceivingLineDto>
 
 // ─── Response: Receiving Detail (with lines) ───
 
 export const ReceivingDetailDto = z.object({
-	...ReceivingDto.shape,
+	...ReceivingListItemDto.shape,
 	lines: z.array(ReceivingLineDto),
 })
 export type ReceivingDetailDto = z.infer<typeof ReceivingDetailDto>
