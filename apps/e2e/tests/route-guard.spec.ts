@@ -11,13 +11,17 @@ test.describe('Route permission guard', () => {
 		await page.goto('/settings/access-control')
 		await expect(page.getByRole('heading', { name: noAccess })).toBeVisible()
 		await expect(page.getByRole('heading', { name: 'Access control' })).toBeHidden()
-		await expect(page.getByRole('link', { name: 'Access control' })).toHaveCount(0)
+		// The header breadcrumb still names the page; the sidebar has no link to it.
+		const accessLinks = page.getByRole('link', { name: 'Access control' })
+		const breadcrumb = page.getByRole('navigation', { name: 'breadcrumb' })
+		await expect(accessLinks).toHaveCount(1)
+		await expect(breadcrumb.getByRole('link', { name: 'Access control' })).toHaveCount(1)
 		// The app shell stays: the sidebar still lists what the cashier can reach.
 		await expect(page.getByRole('link', { name: 'New order' })).toBeVisible()
 
 		await page.goto('/master/materials/new')
 		await expect(page.getByRole('heading', { name: noAccess })).toBeVisible()
-		await page.getByRole('link', { name: 'Go to dashboard' }).click()
+		await page.getByRole('button', { name: 'Go to dashboard' }).click()
 		await expect(page).toHaveURL(/\/$/u)
 	})
 
