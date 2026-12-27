@@ -12,8 +12,8 @@ import {
 	TruckIcon,
 } from 'lucide-react'
 
-import { NotificationsMenu } from '@/components/ikki'
-import type { NotificationMenuItem } from '@/components/ikki'
+import { NotificationsMenu } from '@/components/ikki/app-shell'
+import type { NotificationMenuItem } from '@/components/ikki/app-shell'
 
 import { companyNotifications } from '@/features/company/api.ts'
 import type { CompanyNotificationsDto, NotificationKindEnum } from '@/features/company/dto/index.ts'

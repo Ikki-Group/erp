@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { lazy, Suspense, type ReactNode } from 'react'
 
 import { Link, linkOptions } from '@tanstack/react-router'
 
@@ -15,11 +15,12 @@ import {
 
 import { toDisplayCurrency } from '@/lib/currency.ts'
 
-import { BarChart } from '@/components/charts/bar-chart'
-import { NumericCell } from '@/components/data-table'
-import type { KpiTrend } from '@/components/ikki'
-import { EmptyState } from '@/components/ikki'
-import { AuditTrail, CurrencyDisplay, StatusBadge } from '@/components/shared'
+import { NumericCell } from '@/components/data-table/cell'
+import { EmptyState } from '@/components/ikki/empty-state'
+import type { KpiTrend } from '@/components/ikki/kpi-strip'
+import { AuditTrail } from '@/components/shared/audit-trail'
+import { CurrencyDisplay } from '@/components/shared/currency-display'
+import { StatusBadge } from '@/components/shared/status-badge'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -35,6 +36,11 @@ import type {
 	SalesModel,
 	SiteSales,
 } from './dashboard-model.ts'
+
+// Recharts is the largest dependency on this page; the chart loads after the first paint.
+const BarChart = lazy(() =>
+	import('@/components/charts/bar-chart').then((module) => ({ default: module.BarChart })),
+)
 
 const revenueChartConfig: ChartConfig = { revenue: { label: 'Sales', color: 'var(--primary)' } }
 const ordersChartConfig: ChartConfig = { orders: { label: 'Orders', color: 'var(--primary)' } }
@@ -332,17 +338,19 @@ function SalesTrend({ sales }: { sales: SalesModel }) {
 				/>
 			) : (
 				<div className="rounded-xl bg-card p-4 ring-1 ring-foreground/10">
-					<BarChart
-						aria-label="Sales per day, last 7 days"
-						data={rows}
-						config={revenueChartConfig}
-						xAxisKey="name"
-						dataKeys={['revenue']}
-						className="h-56"
-						valueAxisWidth={52}
-						tickFormatter={compactRupiah}
-						valueFormatter={(_value, row) => String(row.label)}
-					/>
+					<Suspense fallback={<Skeleton className="h-56 w-full" />}>
+						<BarChart
+							aria-label="Sales per day, last 7 days"
+							data={rows}
+							config={revenueChartConfig}
+							xAxisKey="name"
+							dataKeys={['revenue']}
+							className="h-56"
+							valueAxisWidth={52}
+							tickFormatter={compactRupiah}
+							valueFormatter={(_value, row) => String(row.label)}
+						/>
+					</Suspense>
 					<ExactValues
 						caption="Sales per day"
 						headers={['Day', 'Orders', 'Sales']}
@@ -375,14 +383,16 @@ function LocationComparison({ sites }: { sites: readonly SiteSales[] }) {
 				</p>
 			) : (
 				<div className="rounded-xl bg-card p-4 ring-1 ring-foreground/10">
-					<BarChart
-						aria-label="Orders today by location"
-						data={sites.map((site) => ({ name: site.name, orders: site.orders }))}
-						config={ordersChartConfig}
-						xAxisKey="name"
-						dataKeys={['orders']}
-						className="h-48"
-					/>
+					<Suspense fallback={<Skeleton className="h-48 w-full" />}>
+						<BarChart
+							aria-label="Orders today by location"
+							data={sites.map((site) => ({ name: site.name, orders: site.orders }))}
+							config={ordersChartConfig}
+							xAxisKey="name"
+							dataKeys={['orders']}
+							className="h-48"
+						/>
+					</Suspense>
 					<ExactValues
 						caption="Orders and sales today by location"
 						headers={['Location', 'Orders', 'Sales']}

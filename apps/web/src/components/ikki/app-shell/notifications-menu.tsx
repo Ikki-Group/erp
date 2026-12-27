@@ -19,8 +19,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 
 import { EmptyState } from '../empty-state'
-import { KPI_TONE_CLASS } from '../kpi-strip'
-import type { KpiTone } from '../kpi-strip'
+import { KPI_TONE_CLASS, type KpiTone } from '../kpi-tone.ts'
 
 export interface NotificationMenuItem {
 	id: string

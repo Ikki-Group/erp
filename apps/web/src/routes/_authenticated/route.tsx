@@ -3,7 +3,7 @@ import { Outlet, createFileRoute, isRedirect, redirect, useLocation } from '@tan
 import { useRouteAccess } from '@/lib/route-access.ts'
 import { queryClient } from '@/lib/tanstack-query.ts'
 
-import { AppShell } from '@/components/ikki'
+import { AppShell } from '@/components/ikki/app-shell'
 import { AppBootScreen } from '@/components/shared/app-boot-screen.tsx'
 import { NoPermissionPage } from '@/components/shared/no-permission-page.tsx'
 import { NotFound } from '@/components/shared/not-found'

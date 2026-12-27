@@ -11,15 +11,8 @@ import { Card } from '@/components/ui/card'
 import { ChartContainer } from '@/components/ui/chart'
 import type { ChartConfig } from '@/components/ui/chart'
 import { Skeleton } from '@/components/ui/skeleton'
-export type KpiTone = 'default' | 'success' | 'warning' | 'info' | 'destructive'
-/** Icon tint per tone. Shared with `DataCard` so cards and KPI tiles read as one family. */
-export const KPI_TONE_CLASS: Record<KpiTone, string> = {
-	default: 'text-primary',
-	success: 'text-success',
-	warning: 'text-warning',
-	info: 'text-info',
-	destructive: 'text-destructive',
-}
+
+import { KPI_TONE_CLASS, type KpiTone } from './kpi-tone.ts'
 /** Change versus a comparison period. The label carries the meaning; color only reinforces it. */
 export interface KpiTrend {
 	/** e.g. `+12.5%` or `+3`. */

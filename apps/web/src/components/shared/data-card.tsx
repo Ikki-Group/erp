@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 import { cn } from 'cn'
 
-import { KPI_TONE_CLASS, type KpiTone } from '@/components/ikki/kpi-strip'
+import { KPI_TONE_CLASS, type KpiTone } from '@/components/ikki/kpi-tone.ts'
 import { IconTile } from '@/components/reui/icon-tile'
 
 export interface DataCardProps {
