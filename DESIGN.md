@@ -130,7 +130,7 @@ One base radius (`--radius: 0.5rem` / 8px) drives the whole scale via `calc()` â
 - **Primary:** solid `bg-primary`/`text-primary-foreground`, `hover:bg-primary/80` (a translucency fade, not a different hue).
 - **Secondary:** `bg-secondary` fill, hover blends 5% of the foreground into it via `color-mix` rather than jumping to a fixed darker swatch.
 - **Outline / Ghost:** border-only or borderless, filling to `bg-muted`/`bg-input` on hover and `aria-expanded`.
-- **Destructive:** soft-wash by default (`bg-destructive/10 text-destructive`), not a solid red button â€” follows the `-foreground` rule's soft-wash branch.
+- **Destructive:** soft fill by default, not a solid red button. The button uses the opaque `destructive-soft` / `destructive-soft-hover` / `destructive-soft-foreground` tokens (red-50/100 with red-800 in light, red-950 with red-50 in dark; at least 6.8:1 rest and hover), because text in the same hue over a translucent wash measured only 4.0:1 light and 2.5:1 dark. Badges and alerts keep the translucent wash.
 - **States:** a 2px `ring-ring/30` focus ring; a 1px downward nudge (`translate-y-px`) on `:active` for solid tactile feedback, suppressed on menu-trigger buttons.
 
 ### Chips / Badges

@@ -85,6 +85,9 @@
 	--color-success-foreground: var(--success-foreground);
 	--color-success: var(--success);
 	--color-destructive-foreground: var(--destructive-foreground);
+	--color-destructive-soft: var(--destructive-soft);
+	--color-destructive-soft-hover: var(--destructive-soft-hover);
+	--color-destructive-soft-foreground: var(--destructive-soft-foreground);
 }
 
 :root {
@@ -123,6 +126,10 @@
 
 	/* ReUI extended tokens (reui.io/docs/styling) */
 	--destructive-foreground: var(--color-red-800);
+	/* Soft destructive button: opaque so contrast does not depend on the surface behind it (>= 4.5:1 rest and hover). */
+	--destructive-soft: var(--color-red-50);
+	--destructive-soft-hover: var(--color-red-100);
+	--destructive-soft-foreground: var(--color-red-800);
 	--info: var(--color-violet-500);
 	--info-foreground: var(--color-violet-900);
 	--success: var(--color-emerald-500);
@@ -168,6 +175,9 @@
 
 	/* ReUI extended tokens (reui.io/docs/styling) */
 	--destructive-foreground: var(--color-red-600);
+	--destructive-soft: var(--color-red-950);
+	--destructive-soft-hover: oklch(0.31 0.105 26);
+	--destructive-soft-foreground: var(--color-red-50);
 	--info: var(--color-violet-500);
 	--info-foreground: var(--color-violet-600);
 	--success: var(--color-emerald-500);
@@ -270,6 +280,13 @@
 	[data-slot='menubar'] {
 		height: auto;
 		min-height: 3.375rem;
+	}
+	/* Buttons reserve a 44px target in layout (WCAG 2.5.8 AAA, Apple HIG). Inline link buttons keep their text size. */
+	[data-slot='button']:not([data-variant='link']) {
+		min-height: 2.75rem;
+	}
+	[data-slot='button']:not([data-variant='link']):has(> svg:only-child) {
+		min-width: 2.75rem;
 	}
 }
 
