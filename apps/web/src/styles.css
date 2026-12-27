@@ -188,6 +188,27 @@
 	--invert-foreground: var(--color-zinc-50);
 }
 
+/*
+ * Dark sidebar tone (AppShell `sidebarTone="dark"`, the default): the sidebar keeps
+ * the dark theme's sidebar tokens in light mode too (ref-001). After `.dark` so it
+ * wins at equal specificity; set on <html> so the portaled mobile sheet gets it.
+ */
+[data-sidebar-tone='dark'] {
+	--sidebar: oklch(0.21 0.006 285.885);
+	--sidebar-foreground: oklch(0.985 0 0);
+	--sidebar-primary: var(--color-emerald-500);
+	--sidebar-primary-foreground: var(--color-emerald-950);
+	--sidebar-accent: oklch(0.274 0.006 286.033);
+	--sidebar-accent-foreground: oklch(0.985 0 0);
+	--sidebar-border: oklch(1 0 0 / 10%);
+	--sidebar-ring: var(--color-emerald-500);
+}
+
+/* Dark scrollbars and native controls inside the sidebar only, not the page. */
+[data-sidebar-tone='dark'] [data-sidebar='sidebar'] {
+	color-scheme: dark;
+}
+
 @layer base {
 	* {
 		@apply border-border outline-ring/50;

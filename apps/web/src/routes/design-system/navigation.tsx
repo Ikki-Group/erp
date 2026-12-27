@@ -130,9 +130,20 @@ function NavigationPage() {
 			{/* ─── SIDEBAR ─── */}
 			<PageSection
 				title="Sidebar"
-				description="The app shell's primary nav — zinc surface, emerald active item. Shown here as the real component without its viewport-pinned/mobile behavior, for a bounded preview — see that responsive pattern live in this catalog's own nav by resizing the window."
+				description='The app shell&apos;s primary nav with an emerald active item. AppShell defaults to the dark tone (a dark sidebar in both themes, ref-001); sidebarTone="theme" follows the page theme. Shown as the real component without its viewport-pinned/mobile behavior.'
 			>
-				<SidebarNavDemo />
+				<div className="flex flex-wrap gap-6">
+					<div className="space-y-2">
+						<p className="text-xs text-muted-foreground">sidebarTone=&quot;dark&quot; (default)</p>
+						<div data-sidebar-tone="dark">
+							<SidebarNavDemo />
+						</div>
+					</div>
+					<div className="space-y-2">
+						<p className="text-xs text-muted-foreground">sidebarTone=&quot;theme&quot;</p>
+						<SidebarNavDemo />
+					</div>
+				</div>
 			</PageSection>
 		</div>
 	)

@@ -53,12 +53,14 @@ export function UserMenu() {
 						}
 					>
 						<Avatar size="sm">
-							<AvatarFallback>{initials}</AvatarFallback>
+							<AvatarFallback className="bg-sidebar-accent text-sidebar-accent-foreground">
+								{initials}
+							</AvatarFallback>
 						</Avatar>
 						<span className="grid min-w-0 flex-1 text-left leading-tight">
 							<span className="truncate text-sm font-medium">{name}</span>
 							{user?.email && (
-								<span className="truncate text-xs text-muted-foreground">{user.email}</span>
+								<span className="truncate text-xs text-sidebar-foreground/70">{user.email}</span>
 							)}
 						</span>
 						<ChevronsUpDownIcon className="ml-auto" />

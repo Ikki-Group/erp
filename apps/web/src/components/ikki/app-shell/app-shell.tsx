@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useLayoutEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 
 import { useLocation, useNavigate } from '@tanstack/react-router'
@@ -16,9 +16,22 @@ interface AppShellProps {
 	children: ReactNode
 	/** Header controls rendered before the theme toggle (e.g. notifications). */
 	headerActions?: ReactNode
+	/**
+	 * `dark` (default, ref-001): a dark sidebar in both themes. `theme`: the sidebar
+	 * follows the page theme. Set on <html> because the mobile sidebar is a portaled sheet.
+	 */
+	sidebarTone?: 'dark' | 'theme'
 }
 
-export function AppShell({ children, headerActions }: AppShellProps) {
+export function AppShell({ children, headerActions, sidebarTone = 'dark' }: AppShellProps) {
+	// Layout effect: applied before the first paint, so a light sidebar never flashes.
+	useLayoutEffect(() => {
+		const root = document.documentElement
+		root.dataset.sidebarTone = sidebarTone
+		return () => {
+			delete root.dataset.sidebarTone
+		}
+	}, [sidebarTone])
 	const [commandOpen, setCommandOpen] = useState(false)
 	const openCommand = useCallback(() => setCommandOpen(true), [])
 	useCommandShortcut(openCommand)

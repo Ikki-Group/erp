@@ -19,7 +19,7 @@ Live preview: **`/design-system`** — a multi-page catalog shell (its own left 
 | `/design-system/tables` | Resource Grid (status tabs, loading, no-results, error), Cell Templates, Compact layout (pinned columns), Empty states, Bulk actions, Table Toolbar, Advanced Filters, Simple Table, Editable stock count, Entity List Page (pattern) |
 | `/design-system/feedback` | Inline Alerts, Inline Tip, Toast, Empty State, Page Error, Page Skeleton |
 | `/design-system/overlays` | Confirm Dialog, Confirm/Confirm Input (react-call), Form Dialog, Unsaved Changes Dialog, Tooltip, Popover, Record Sheet, Stock-transfer approval and exceptions, Command Palette (`CommandMenu`) |
-| `/design-system/navigation` | Page Tabs, Breadcrumb, App Header, Sidebar |
+| `/design-system/navigation` | Page Tabs, Breadcrumb, App Header, Sidebar (both tones: `dark` default and `theme`) |
 | `/design-system/charts` | Area/Line/Bar/stacked charts, Chart Switch |
 
 To add a page: create `routes/design-system/<name>.tsx` (own `PageHeader` + one or more `PageSection`s) and add one entry to the `NAV_GROUPS` array in `routes/design-system/route.tsx` — the shell itself never needs another change. Keep each page's mock data colocated: in the route file, or for a large interactive example in `routes/design-system/-demos/<name>.tsx` (the `-` prefix keeps it out of the route tree). Don't thread shared mock data through the shell.

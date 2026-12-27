@@ -31,7 +31,7 @@ export function AppSidebar() {
 		<Sidebar collapsible="icon">
 			<SidebarHeader>
 				<div className="flex h-8 items-center gap-2 px-2 group-data-[collapsible=icon]:px-0">
-					<Logo showText={false} />
+					<Logo variant="transparent" showText={false} />
 					<span className="truncate text-sm font-semibold group-data-[collapsible=icon]:hidden">
 						Ikki ERP
 					</span>
