@@ -41,6 +41,7 @@ The guard only sees locations the request names. Everything below is the service
 - Do not trust a `locationId` in the body for a record you load by id. Authorize against the stored record's location.
 - A read model that combines several permissions, or must work in the web's All-locations mode (no location named), uses `permission: 'auth.me'` on the route and checks each real permission in the service with `actor.assertCan(locationId, perm)` / `actor.allowedLocations(perm)`. Examples: `GET /company/trends` (`order.read`), `GET /company/notifications` (one permission per kind, ADR-0020).
 - Never skip the check because the route guard "already did it".
+- Names joined into a document are part of that document. A user who may read a goods receipt (`receiving.read`) or a transfer (`transfer.read`) sees the supplier and location names on it (`supplierName`, `locationName`, `fromLocationName`, `toLocationName`) and the material names on its lines, without `supplier.read`, `location.read` or `material.read`. Owner decision, 2026-12-28. Those permissions still gate the supplier, location and material endpoints themselves.
 
 ## Active location
 
