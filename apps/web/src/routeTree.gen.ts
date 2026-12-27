@@ -27,6 +27,7 @@ import { Route as DesignSystemFoundationsRouteImport } from './routes/design-sys
 import { Route as DesignSystemNavigationRouteImport } from './routes/design-system/navigation'
 import { Route as DesignSystemOverlaysRouteImport } from './routes/design-system/overlays'
 import { Route as DesignSystemTablesRouteImport } from './routes/design-system/tables'
+import { Route as DesignSystemWorkspacesRouteImport } from './routes/design-system/workspaces'
 import { Route as AuthenticatedInventoryOpnameRouteImport } from './routes/_authenticated/inventory/opname'
 import { Route as AuthenticatedInventoryStockRouteImport } from './routes/_authenticated/inventory/stock'
 import { Route as AuthenticatedPosNewOrderRouteImport } from './routes/_authenticated/pos/new-order'
@@ -162,6 +163,11 @@ const DesignSystemOverlaysRoute = DesignSystemOverlaysRouteImport.update({
 const DesignSystemTablesRoute = DesignSystemTablesRouteImport.update({
   id: '/tables',
   path: '/tables',
+  getParentRoute: () => DesignSystemRouteRoute,
+} as any)
+const DesignSystemWorkspacesRoute = DesignSystemWorkspacesRouteImport.update({
+  id: '/workspaces',
+  path: '/workspaces',
   getParentRoute: () => DesignSystemRouteRoute,
 } as any)
 const AuthenticatedInventoryOpnameRoute =
@@ -467,6 +473,7 @@ export interface FileRoutesByFullPath {
   '/design-system/navigation': typeof DesignSystemNavigationRoute
   '/design-system/overlays': typeof DesignSystemOverlaysRoute
   '/design-system/tables': typeof DesignSystemTablesRoute
+  '/design-system/workspaces': typeof DesignSystemWorkspacesRoute
   '/design-system/': typeof DesignSystemIndexRoute
   '/inventory/opname': typeof AuthenticatedInventoryOpnameRoute
   '/inventory/stock': typeof AuthenticatedInventoryStockRoute
@@ -532,6 +539,7 @@ export interface FileRoutesByTo {
   '/design-system/navigation': typeof DesignSystemNavigationRoute
   '/design-system/overlays': typeof DesignSystemOverlaysRoute
   '/design-system/tables': typeof DesignSystemTablesRoute
+  '/design-system/workspaces': typeof DesignSystemWorkspacesRoute
   '/design-system': typeof DesignSystemIndexRoute
   '/inventory/opname': typeof AuthenticatedInventoryOpnameRoute
   '/inventory/stock': typeof AuthenticatedInventoryStockRoute
@@ -600,6 +608,7 @@ export interface FileRoutesById {
   '/design-system/navigation': typeof DesignSystemNavigationRoute
   '/design-system/overlays': typeof DesignSystemOverlaysRoute
   '/design-system/tables': typeof DesignSystemTablesRoute
+  '/design-system/workspaces': typeof DesignSystemWorkspacesRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/design-system/': typeof DesignSystemIndexRoute
   '/_authenticated/inventory/opname': typeof AuthenticatedInventoryOpnameRoute
@@ -669,6 +678,7 @@ export interface FileRouteTypes {
     | '/design-system/navigation'
     | '/design-system/overlays'
     | '/design-system/tables'
+    | '/design-system/workspaces'
     | '/design-system/'
     | '/inventory/opname'
     | '/inventory/stock'
@@ -734,6 +744,7 @@ export interface FileRouteTypes {
     | '/design-system/navigation'
     | '/design-system/overlays'
     | '/design-system/tables'
+    | '/design-system/workspaces'
     | '/design-system'
     | '/inventory/opname'
     | '/inventory/stock'
@@ -801,6 +812,7 @@ export interface FileRouteTypes {
     | '/design-system/navigation'
     | '/design-system/overlays'
     | '/design-system/tables'
+    | '/design-system/workspaces'
     | '/_authenticated/'
     | '/design-system/'
     | '/_authenticated/inventory/opname'
@@ -985,6 +997,13 @@ declare module '@tanstack/react-router' {
       path: '/tables'
       fullPath: '/design-system/tables'
       preLoaderRoute: typeof DesignSystemTablesRouteImport
+      parentRoute: typeof DesignSystemRouteRoute
+    }
+    '/design-system/workspaces': {
+      id: '/design-system/workspaces'
+      path: '/workspaces'
+      fullPath: '/design-system/workspaces'
+      preLoaderRoute: typeof DesignSystemWorkspacesRouteImport
       parentRoute: typeof DesignSystemRouteRoute
     }
     '/_authenticated/inventory/opname': {
@@ -1483,6 +1502,7 @@ interface DesignSystemRouteRouteChildren {
   DesignSystemNavigationRoute: typeof DesignSystemNavigationRoute
   DesignSystemOverlaysRoute: typeof DesignSystemOverlaysRoute
   DesignSystemTablesRoute: typeof DesignSystemTablesRoute
+  DesignSystemWorkspacesRoute: typeof DesignSystemWorkspacesRoute
   DesignSystemIndexRoute: typeof DesignSystemIndexRoute
 }
 
@@ -1497,6 +1517,7 @@ const DesignSystemRouteRouteChildren: DesignSystemRouteRouteChildren = {
   DesignSystemNavigationRoute: DesignSystemNavigationRoute,
   DesignSystemOverlaysRoute: DesignSystemOverlaysRoute,
   DesignSystemTablesRoute: DesignSystemTablesRoute,
+  DesignSystemWorkspacesRoute: DesignSystemWorkspacesRoute,
   DesignSystemIndexRoute: DesignSystemIndexRoute,
 }
 

@@ -6,6 +6,7 @@ import {
 	BarChart3Icon,
 	BoxesIcon,
 	CompassIcon,
+	LayoutDashboardIcon,
 	LayoutGridIcon,
 	MousePointerClickIcon,
 	MessageSquareWarningIcon,
@@ -90,6 +91,13 @@ const NAV_GROUPS: readonly NavGroup[] = [
 				icon: MousePointerClickIcon,
 				keywords:
 					'loading primary secondary destructive icon outline ghost hover focus pressed disabled states hit area',
+			},
+			{
+				title: 'Workspaces',
+				href: '/design-system/workspaces',
+				icon: LayoutDashboardIcon,
+				keywords:
+					'dashboard shell pos checkout back office list detail receipt document editor needs attention',
 			},
 			{
 				title: 'Forms & Inputs',

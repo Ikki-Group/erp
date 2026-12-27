@@ -13,6 +13,7 @@ Live preview: **`/design-system`** — a multi-page catalog shell (its own left 
 | `/design-system/foundations` | Type scale, control height, comfortable density, primary, spacing, radius, elevation |
 | `/design-system` (index) | Component selection guide, ERP recipes, input-aware density, theme tokens, typography |
 | `/design-system/buttons` | Button variants/sizes, button states (rest, hover, focus, pressed, loading, disabled), Outline vs Secondary vs Ghost, dense icon-only actions, raw Badge, Loading Button, Action Menu, Dropdown Menu, Permission Gate |
+| `/design-system/workspaces` | The three workspaces: operations dashboard (data sets, scope, loading, error, cashier-limited), POS checkout (menu states, persistent cart), transaction document (goods receipt) |
 | `/design-system/forms` | Form-engine fields, raw Checkbox/Radio/Switch, Date Range Filter, Async Combobox, Currency Input, File Upload, CSV import and reconciliation, Crud Form |
 | `/design-system/data-display` | KPI Tiles, Icon Tiles, Card, Data Card, Detail List, Settings Rows, Status Flow, Status Badges, Segmented Bar, Currency Display, Relative Time, Audit Trail, Avatar |
 | `/design-system/tables` | Resource Grid (status tabs, loading, no-results, error), Cell Templates, Compact layout (pinned columns), Empty states, Bulk actions, Table Toolbar, Advanced Filters, Simple Table, Editable stock count, Entity List Page (pattern) |
@@ -54,7 +55,7 @@ Five deliberate text tiers covering structural headings down to field labels, ap
 
 | Tier | Class | Used for |
 | --- | --- | --- |
-| Page title | `font-heading text-lg font-semibold tracking-tight` | `PageHeader`/`FormPage`/`WizardPage`/`NotFound` h1 — one per page |
+| Page title | `font-heading text-xl sm:text-2xl font-semibold tracking-tight` | `PageHeader`/`FormPage`/`WizardPage`/`NotFound` h1 — one per page |
 | Section/panel title | `font-heading text-sm font-semibold tracking-tight` | `PageSection`, `CardTitle`, `DialogTitle`, `AlertDialogTitle`, `FrameTitle`, `AlertTitle`, `DataCard`, `EmptyState`/`PageError` titles, and any ad-hoc `<h2>`/`<h3>` grouping a form/panel |
 | Body | `text-sm` prose, controls and cells | Paragraph text, table cells, form controls |
 | Micro | `text-xs` (12px) | kbd hints, chart ticks only |
