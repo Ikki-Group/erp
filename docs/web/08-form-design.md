@@ -8,7 +8,7 @@ Each rule cites the primary source that owns it; the full evidence is in `docs/r
 
 | Context | Use when | Implementation |
 | --- | --- | --- |
-| **Full page** | Creating or editing an entity; more than about six fields; the task deserves its own URL and a back button | `EntityEditorPage` (wraps `FormPage`, adds form context, inline `FormError`, unsaved-changes guard) |
+| **Full page** | Creating or editing an entity; more than about six fields; the task deserves its own URL | `EntityEditorPage` (wraps `FormPage`, adds form context, inline `FormError`, unsaved-changes guard) |
 | **Section view ↔ edit** | One group of fields on an otherwise read-only page, where losing the surrounding context would hurt | a local toggle + `useEntityForm`; keep a committed baseline and reset on cancel |
 | **Dialog** | A short, one-decision task (roughly ≤5 fields) launched from a list, not repeated often | `formDialog({ content })` + `FormRoot` + `FormDialogFooter` |
 | **Sheet / drawer** | The same short task, but the user benefits from staying beside the page (pickers, filters, previews) | `Sheet` or `Drawer` + `FormRoot` + that container's footer |
@@ -20,8 +20,10 @@ A dialog interrupts, so it costs attention (M3 — Dialogs; Carbon — Modal usa
 
 - **Single column.** Multi-column layouts interrupt the vertical scan and are the most common source of mis-filled fields. Use two or three fields on one row only when they are short and logically one answer (`city / state / postcode`) (NN/g — Web Form Design; Carbon — Forms pattern; USWDS — Form). In this codebase, `grid sm:grid-cols-2` is only for that case — not to save vertical space.
 - **Labels above the field, always visible.** Never use a placeholder as the label (GOV.UK — Text input; Carbon; Atlassian). The field adapters already do this (`TextField`, `SelectField`, …) — don't bypass them.
-- **Hint text sits between the label and the control**, stays visible while editing, and is one short sentence (Carbon — Forms pattern; GOV.UK — Text input). Use `description` on the adapter, not placeholder text.
-- **Group with titled sections.** A form with more than ~8 fields groups them into sections with a heading, keeping related fields together and unrelated ones apart (USWDS — Form; Atlassian — Form usage). Use `PageSection`, a card, or a `<fieldset>`/`<legend>` for a group that shares one question.
+- **Hint text sits between the label and the control**, stays visible while editing, and is one short sentence (Carbon — Forms pattern; GOV.UK — Text input). Use `description` on the adapter, not placeholder text. Add a hint only when the format or a consequence is not obvious ("EAN-13, the 13 digits printed under the bars", "Inactive materials are hidden from recipes"); "Required. Enter the name." is noise.
+- **Group with titled sections.** A full-page form groups its fields into `FormSection`s, keeping related fields together and unrelated ones apart (USWDS — Form; Atlassian — Form usage). A `FormSection` is the two-column settings grammar, not a card: on `lg+` a 16rem title column sits beside the fields column (`lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-x-12`), sections are separated by a hairline `border-t` and `py-8`, and below `lg` the title stacks above the fields. No icon, no card. Give a section a `description` only when it adds a fact the title does not (a consequence, a constraint); never restate the title. A section holding a wide table or line items may use `layout="stacked"`. Use a `<fieldset>`/`<legend>` for a group inside a section that shares one question.
+- **Two-option choice = compact radio group.** A choice between two visible options (Store / Warehouse, Company-wide / Per location) is an inline `RadioGroup` (`flex flex-wrap gap-x-6 gap-y-2`) inside a `<fieldset>`, not a select.
+- **Empty state inside a section = one muted line.** When a section has nothing to list, render one `text-sm text-muted-foreground` line with the action beside it ("No locations yet. Add location"). `EmptyState` is only for a whole list or page that is empty.
 - **Width matches expected content.** Don't stretch a code, quantity, or date field to full width; size the control to the answer (GOV.UK — Text input; Carbon). Wide fields invite over-filling.
 - **Reveal conditionally, don't disable.** When a field only applies after a choice, show it after the choice rather than showing a greyed-out field (Carbon — Forms pattern; GOV.UK — Structuring forms).
 
@@ -34,6 +36,7 @@ Order is fixed: **label → hint (`description`) → control → error.** Everyt
 - `aria-invalid` → set when there is an error, which swaps the input border/halo to `destructive` in `DESIGN.md`'s input contract.
 - Errors render as `text-xs text-destructive`, deduped by `formatFieldError`.
 
+- **Optional fields** end their label string with ` (optional)`; the adapters render that suffix muted next to the label through `FieldLabelText` (`lib/form/field-label.tsx`), and it stays part of the accessible name.
 - **Placeholders supplement, never replace.** Keep them as an example (`"MAT-001"`), and only when the format isn't obvious (Carbon — Forms pattern; NN/g).
 - **Autofill matters.** Set `autoComplete` on identity/contact fields (`email`, `tel`, `name`, `street-address`, `postal-code`) — WCAG 2.2 1.3.5 is AA (GOV.UK — Text input). `TextField` passes native props through, so `autoComplete` is available; use it.
 - **Avoid `type="number"` and `maxlength`.** Both hide feedback and behave badly on touch; use a text field with `inputMode` plus a counter when a limit matters (GOV.UK — Text input). The numeric adapters wrap a real number control for quantities — that is deliberate, not a violation.
@@ -50,7 +53,7 @@ Order is fixed: **label → hint (`description`) → control → error.** Everyt
 ## Rule 4 — actions
 
 - **One primary, labelled with its verb.** "Save changes"/"Create material", not "Submit" (Carbon — Forms pattern; Atlassian — Form usage). Secondary (Cancel) is visually quieter and never the primary colour.
-- **Placement is consistent, not copied per screen.** Full-page: Cancel then primary, both right-aligned in a sticky footer (`FormPage`). Dialog/sheet: primary at the trailing edge, Cancel to its left (`FormDialogFooter`). Keeping the primary trailing everywhere is the system's one deviation from Carbon's left-primary in-page rule, and is deliberate — one convention beats two.
+- **Placement is consistent, not copied per screen.** Full-page: one action bar at the bottom of the form, aligned to the form column, Cancel then primary, right-aligned (`FormPage`). It has a `bg-background` surface and a hairline top border, and is `sticky` so it only pins when the form is taller than the viewport; a short form shows it in flow. Dialog/sheet: primary at the trailing edge, Cancel to its left (`FormDialogFooter`). Keeping the primary trailing everywhere is the system's one deviation from Carbon's left-primary in-page rule, and is deliberate — one convention beats two.
 - **No Reset / Clear.** It costs data and is almost never what the user wants (NN/g — Website Forms Usability). Use Cancel.
 - **Destructive actions are not the primary.** They get a confirmation (`useWorkflowAction` / `confirm`) and the soft-wash destructive treatment (see `DESIGN.md`) (Carbon — Modal usage; Atlassian — Form usage).
 - **Feedback while submitting.** The button swaps its label for spinner + label and disables, so a double-submit is impossible (Carbon — Forms pattern; Atlassian — Form usage). `LoadingButton` / `FormDialogFooter` do this.
@@ -58,7 +61,8 @@ Order is fixed: **label → hint (`description`) → control → error.** Everyt
 
 ## Rule 5 — full-page forms
 
-- One column, sections, sticky footer, back affordance at the top-left. `EntityEditorPage` provides all of it — don't rebuild it.
+- Readable width (`max-w-4xl`, left-aligned with the header), `FormSection`s, the action bar at the bottom. `EntityEditorPage` provides all of it — don't rebuild it.
+- The back affordance is the header breadcrumb. No Back button in the page header or the action bar; Cancel leaves the form.
 - Long forms keep the footer pinned and scroll the body; the header stays put.
 - The page owns submit state, the form-level error, and the unsaved guard. A feature only supplies fields and the mutation (see `06-ui-patterns.md`).
 
@@ -66,7 +70,7 @@ Order is fixed: **label → hint (`description`) → control → error.** Everyt
 
 Primary-source coverage is thin (Carbon has none on purpose; Atlassian's *inline edit* is the only real spec), so these rules are ours, modelled on Atlassian:
 
-- **Read and edit views share layout, type, and spacing** — only the values become controls. A layout jump on toggle reads as a different page (Atlassian — Inline edit usage).
+- **Read and edit views share layout, type, and spacing** — only the values become controls. A layout jump on toggle reads as a different page (Atlassian — Inline edit usage). Detail pages use `DetailSection` (the same component as `FormSection`) with `SettingsRow`s, and the edit page uses `FormSection`s with the same titles and fields.
 - **A visible Edit affordance sits with the section heading** (or an "Edit" link per group), and the section gives a hover/focus cue that it is editable.
 - **Save and Cancel stay visible while editing.** Cancel reverts to the committed baseline (`form.reset()`), never to empty.
 - **Esc cancels; Enter saves** where the form is unambiguous. Warn before discarding pending edits.
@@ -117,7 +121,7 @@ Reset/Clear; placeholder-as-label; validating an untouched field on blur; a summ
 | Validate entered-invalid on blur, required on submit | Schema runs `onChange`+`onSubmit`; adapters reveal only once touched. |
 | Don't disable submit for "incomplete" | Done: `FormPage` and `FormDialogFooter` disable only while submitting. A failed save is retried with the same submit button. |
 | Error summary on submit for long forms | Not built. Add when a real long form needs it. |
-| Required/optional convention | "(opsional)" in the label of optional fields. |
+| Required/optional convention | " (optional)" at the end of the label; `FieldLabelText` renders it muted. |
 | Field width matches content | Size via `className` (`sm:max-w-*`) or a fixed grid column. |
-| Section view ↔ edit | No shared component; model on Rule 6 when the first real case lands. |
-| Titled sections | `FormSection` (card + icon header) and `FormAside` via `FormPage` `aside`. All full-page forms use it. |
+| Section view ↔ edit | Full-page detail and edit share the section grammar (`DetailSection` = `FormSection`). No in-place toggle component; model on Rule 6 when the first real case lands. |
+| Titled sections | `FormSection` (two-column on `lg+`, hairline dividers, no card, no icon). All full-page forms use it. There is no aside. |

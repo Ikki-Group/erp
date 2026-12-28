@@ -18,9 +18,9 @@ Import from `@/components/ikki`. Files in `components/shared` import the ikki fi
 | `PageHeader`                                                                         | `page-header.tsx`                  | `ui/badge` (count)                                                       |
 | `EmptyState` (`first-run`, `no-results`)                                             | `empty-state.tsx`                  | `ui/empty`, `reui/icon-tile`                                             |
 | `ResourceGrid`                                                                       | `resource-grid.tsx`                | `reui/data-grid`, `ui/tabs`                                              |
-| `KpiStrip`, `KpiTile` (trend, sparkline)                                             | `kpi-strip.tsx`                    | `ui/card`, `reui/icon-tile`, `ui/skeleton`, `ui/chart`                   |
+| `KpiStrip`, `KpiTile` (trend, sparkline)                                             | `kpi-strip.tsx`                    | `ui/card`, `ui/button`, `ui/skeleton`, `ui/chart`                        |
 | `RecordSheet`                                                                        | `record-sheet.tsx`                 | `ui/sheet`, `ui/tabs`                                                    |
 | `StatusFlow`                                                                         | `status-flow.tsx`                  | `reui/stepper`                                                           |
-| `SettingsGroup`, `SettingsRow`                                                       | `settings-row.tsx`                 | `ui/card`, `ui/item`                                                     |
+| `SettingsGroup`, `SettingsRow`                                                       | `settings-row.tsx`                 | nothing (native `dl`, 12rem label column)                                |
 
 Every export is shown on a `/design-system` page.

@@ -54,7 +54,7 @@ function FormsPage() {
 			{/* ─── CHECKBOX, RADIO & SWITCH ─── */}
 			<PageSection
 				title="Checkbox, Radio & Switch"
-				description="Use checkboxes for independent choices, radios for one choice from a visible set, and switches for on/off settings. The SwitchField adapter adds a label, hint, and validation inside a form."
+				description="Use checkboxes for independent choices, radios for one choice from a visible set, and switches for on/off settings. A two-option choice is a compact inline radio group, not a select. The SwitchField adapter adds a label, hint, and validation inside a form."
 			>
 				<div className="grid gap-8 sm:grid-cols-3">
 					<div className="space-y-3">
@@ -73,19 +73,25 @@ function FormsPage() {
 						</label>
 					</div>
 
-					<div className="space-y-3">
-						<p className="text-xs font-medium text-muted-foreground">Radio Group</p>
-						<RadioGroup defaultValue="store" aria-label="Location type">
-							<label className="flex items-center gap-2 text-sm">
+					<fieldset className="space-y-3">
+						<legend className="text-xs font-medium text-muted-foreground">
+							Radio Group (two options, inline)
+						</legend>
+						<RadioGroup
+							defaultValue="store"
+							aria-label="Location type"
+							className="flex flex-wrap gap-x-6 gap-y-2"
+						>
+							<label className="flex items-center gap-2 text-sm pointer-coarse:min-h-11">
 								<RadioGroupItem value="store" />
 								Store
 							</label>
-							<label className="flex items-center gap-2 text-sm">
+							<label className="flex items-center gap-2 text-sm pointer-coarse:min-h-11">
 								<RadioGroupItem value="warehouse" />
 								Warehouse
 							</label>
 						</RadioGroup>
-					</div>
+					</fieldset>
 
 					<div className="space-y-3">
 						<p className="text-xs font-medium text-muted-foreground">Switch</p>
@@ -163,7 +169,7 @@ function FormsPage() {
 			{/* ─── CRUD FORM ─── */}
 			<PageSection
 				title="Validation & Form Layout"
-				description="Submit the empty form to see recoverable errors, then enter a code, name, and category. This client-only example displays validated values below; it does not save a material. The sticky footer stays within the demo."
+				description="FormPage stacks FormSections separated by hairlines: on lg+ each section puts its title in a 16rem column beside the fields, below lg the title sits above them. The action bar (Cancel, then the primary action) closes the form and sticks to the bottom only when the form is taller than its container. Submit the empty form to see recoverable errors. Nothing is saved."
 			>
 				<FormPageDemo />
 			</PageSection>
@@ -437,29 +443,34 @@ const materialDemoSchema = z.object({
 	category: z
 		.string()
 		.refine((value) => value === 'raw' || value === 'packaging', 'Choose a category.'),
+	barcode: z.string(),
+	active: z.boolean(),
 })
+
+type MaterialDemoValues = z.input<typeof materialDemoSchema>
 
 // -- Form page demo --
 function FormPageDemo() {
-	const [submittedValues, setSubmittedValues] = useState<{
-		code: string
-		name: string
-		category: string
-	} | null>(null)
+	const [submittedValues, setSubmittedValues] = useState<MaterialDemoValues | null>(null)
 	const form = useAppForm({
-		defaultValues: { code: '', name: '', category: '' },
+		defaultValues: {
+			code: '',
+			name: '',
+			category: '',
+			barcode: '',
+			active: true,
+		} as MaterialDemoValues,
 		validators: { onChange: materialDemoSchema, onSubmit: materialDemoSchema },
 		onSubmit: ({ value }) => setSubmittedValues({ ...value }),
 	})
 
 	return (
-		<div className="max-h-105 overflow-y-auto rounded-lg border">
+		<div className="max-h-120 overflow-y-auto rounded-lg border">
 			<form.AppForm>
 				<FormPage
 					level={2}
 					className="p-6"
-					title="Validate Material Details"
-					description="Required fields: code, name, and category. No backend request is made."
+					title="New material"
 					form={form}
 					submitLabel="Validate details"
 					cancelLabel="Reset example"
@@ -468,62 +479,69 @@ function FormPageDemo() {
 						setSubmittedValues(null)
 					}}
 				>
-					<FormSection title="Material">
+					<FormSection title="Details">
 						<div className="grid gap-4 sm:grid-cols-2">
 							<form.AppField name="code">
-								{(field) => (
-									<field.TextField
-										label="Code"
-										placeholder="MAT-001"
-										description="Required. Use the material's reference code."
-									/>
-								)}
+								{(field) => <field.TextField label="Code" placeholder="MAT-001" />}
 							</form.AppField>
 							<form.AppField name="name">
-								{(field) => (
-									<field.TextField
-										label="Name"
-										placeholder="Coffee Beans"
-										description="Required. Enter the material's display name."
-									/>
-								)}
-							</form.AppField>
-							<form.AppField name="category">
-								{(field) => (
-									<field.SelectField
-										label="Category"
-										options={[
-											{ label: 'Raw Material', value: 'raw' },
-											{ label: 'Packaging', value: 'packaging' },
-										]}
-										placeholder="Select category"
-										description="Required. Choose the material category."
-									/>
-								)}
+								{(field) => <field.TextField label="Name" placeholder="Coffee Beans" />}
 							</form.AppField>
 						</div>
-						<div aria-live="polite" className="mt-4 rounded-md bg-muted/40 p-3 text-sm">
+						<form.AppField name="category">
+							{(field) => (
+								<field.SelectField
+									label="Category"
+									options={[
+										{ label: 'Raw Material', value: 'raw' },
+										{ label: 'Packaging', value: 'packaging' },
+									]}
+									placeholder="Select category"
+								/>
+							)}
+						</form.AppField>
+						<form.AppField name="barcode">
+							{(field) => (
+								<field.TextField
+									label="Barcode (optional)"
+									placeholder="8991234567890"
+									description="EAN-13, the 13 digits printed under the bars."
+								/>
+							)}
+						</form.AppField>
+					</FormSection>
+					<FormSection title="Status">
+						<form.AppField name="active">
+							{(field) => (
+								<field.SwitchField
+									label="Active"
+									description="Inactive materials are hidden from recipes and purchasing."
+								/>
+							)}
+						</form.AppField>
+						<div aria-live="polite" className="text-sm">
 							{submittedValues ? (
-								<>
-									<p className="font-medium">Last validated values — local only, not saved</p>
-									<dl className="mt-2 space-y-1 text-xs">
-										<div className="flex gap-2">
-											<dt>Code:</dt>
-											<dd className="break-all font-mono">{submittedValues.code}</dd>
-										</div>
-										<div className="flex gap-2">
-											<dt>Name:</dt>
-											<dd className="min-w-0 break-words">{submittedValues.name}</dd>
-										</div>
-										<div className="flex gap-2">
-											<dt>Category:</dt>
-											<dd>{submittedValues.category === 'raw' ? 'Raw Material' : 'Packaging'}</dd>
-										</div>
-									</dl>
-								</>
+								<dl className="grid gap-1 rounded-md bg-muted/40 p-3 text-xs">
+									<div className="flex gap-2">
+										<dt className="text-muted-foreground">Code</dt>
+										<dd className="break-all font-mono">{submittedValues.code}</dd>
+									</div>
+									<div className="flex gap-2">
+										<dt className="text-muted-foreground">Name</dt>
+										<dd className="min-w-0 break-words">{submittedValues.name}</dd>
+									</div>
+									<div className="flex gap-2">
+										<dt className="text-muted-foreground">Category</dt>
+										<dd>{submittedValues.category === 'raw' ? 'Raw Material' : 'Packaging'}</dd>
+									</div>
+									<div className="flex gap-2">
+										<dt className="text-muted-foreground">Active</dt>
+										<dd>{submittedValues.active ? 'Yes' : 'No'}</dd>
+									</div>
+								</dl>
 							) : (
 								<p className="text-muted-foreground">
-									No values submitted yet. Validate details to display them here.
+									Validated values appear here. Nothing is saved.
 								</p>
 							)}
 						</div>

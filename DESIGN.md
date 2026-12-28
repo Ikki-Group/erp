@@ -61,8 +61,8 @@ Built in OKLCH from the shadcn zinc base color (light and dark values in `styles
 
 ### Hierarchy
 
-- **Page title** (`font-semibold`, `text-xl`/20px, `sm:text-2xl`/24px, `tracking-tight`): one per page — `PageHeader`, `FormPage`, `WizardPage`, `NotFound`.
-- **Section/panel title** (`font-semibold`, `text-sm`/14px, `tracking-tight`): `PageSection`, card/dialog/alert titles, and any ad-hoc grouping heading.
+- **Page title** (`font-semibold`, `text-xl`/20px at every breakpoint, `tracking-tight`): one per page, always through `PageHeader`, which `FormPage`, `DetailPage`, `WizardPage` and `PageShell` render. A catalog demo embedded in another page passes `level={2}` (`h2`, `text-base`). The 404 numeral in `NotFound` is the one `text-2xl` exception.
+- **Section/panel title** (`font-semibold`, `text-sm`/14px, `tracking-tight`): `FormSection`/`DetailSection`, `PageSection`, card/dialog/alert titles, and any ad-hoc grouping heading.
 - **Body** (`text-sm`/14px for prose, buttons, inputs, menu items and table cells): paragraph text, table cells, form controls.
 - **Micro** (`text-xs`/12px): kbd hints, chart ticks and captions. No arbitrary `text-[..]` sizes.
 - **Caption/meta** (`text-xs`, `text-muted-foreground`): descriptions under a title, field hints, timestamps.
@@ -78,6 +78,12 @@ Built in OKLCH from the shadcn zinc base color (light and dark values in `styles
 
 Controls use the shadcn size scale: buttons and inputs default to `h-8` (32px), with `h-6` (24px), `h-7` (28px) and `h-9` (36px) for the smaller and larger variants, and cards use a `--card-spacing` custom property (16px default, 12px in the `sm` card variant) that every card-adjacent part (header/content/footer) shares, so tightening a card's density is one variable change. Numeric table columns are right-aligned with `font-mono tabular-nums`; text columns stay left-aligned. The sidebar is a fixed 16rem (18rem on mobile, as an overlay sheet), collapsible to a 3rem icon rail. Dialogs cap at `sm` max-width (desktop) and go full-width minus a 2rem gutter below that — there is no wide/full-screen dialog variant in the current system.
 
+**Page width.** Two widths, both left-aligned with the page header and the app header edge (never centered with `mx-auto`). Readable is `max-w-4xl` (56rem): forms, detail and settings pages (`FormPage`, `DetailPage` default `width="readable"`). Wide is the full content width: lists, tables and dashboards (`DetailPage width="wide"` for a detail page that is mostly a table).
+
+**Spacing scale.** Layout uses five steps: 4, 8, 16, 32 and 48px (Tailwind `1`, `2`, `4`, `8`, `12`). Field gap and title-to-content are 16px (`gap-4`); sections are `py-8` with a hairline `border-t` between them; page blocks are 32px apart (`space-y-8`); the section title column sits 48px from the fields on `lg+` (`gap-x-12`). Avoid half steps in new code.
+
+**Section grammar.** Form and detail pages are a stack of sections, not cards. On `lg+` each `FormSection`/`DetailSection` is two columns: a 16rem title column (title, optional description, optional actions) and the content column (`lg:grid-cols-[16rem_minmax(0,1fr)]`). Below `lg` the title sits above the content. A section with a wide table or list uses `layout="stacked"` (title row above full-width content). Label-value rows inside a detail section use a 12rem label column (`SettingsRow`).
+
 **Density modes:** the back office is compact: controls sit at `h-8` (32px) and tables use dense rows. POS is comfortable: the shell sets `data-density="comfortable"` on its `<main>` for `/pos/*`, and `styles.css` gives buttons, inputs, selects, comboboxes, toggles, tabs, number fields and menu items at least 44px (`2.75rem`) height, and icon buttons at least 44px width. The rule also reaches dialogs, sheets, drawers and popups that portal to `body` while a POS page is open. There is no per-user density setting.
 
 **Dark mode** follows the system theme by default. The theme toggle sits in the header, and the user menu keeps the Light, Dark and System choice.
@@ -92,7 +98,7 @@ Controls use the shadcn size scale: buttons and inputs default to `h-8` (32px), 
 
 ## Elevation & Depth
 
-Flat by default. Inline, in-flow surfaces (`Card`, `KpiTile`, `DataCard`, the `ResourceGrid` frame) carry exactly one edge treatment — the registry card's `ring-1 ring-foreground/10` — and no shadow, because stacking a shadow on a ringed surface reads as a muddy double edge. Shadow is spent only on things that actually float above page content: dialogs, sheets, popovers, dropdowns, menus, comboboxes, hover cards, and toasts. Every one of those pairs its shadow with a 1px `ring-foreground/10` — the shadow carries the lift, the ring carries the crisp edge the shadow alone would blur.
+Flat by default. Inline, in-flow surfaces (`Card`, `KpiTile`, `DataCard`, the `ResourceGrid` frame) are plain titled surfaces with no icon tile in their header, and carry exactly one edge treatment — the registry card's `ring-1 ring-foreground/10` — and no shadow, because stacking a shadow on a ringed surface reads as a muddy double edge. Shadow is spent only on things that actually float above page content: dialogs, sheets, popovers, dropdowns, menus, comboboxes, hover cards, and toasts. Every one of those pairs its shadow with a 1px `ring-foreground/10` — the shadow carries the lift, the ring carries the crisp edge the shadow alone would blur.
 
 ### Shadow Vocabulary
 
@@ -141,6 +147,8 @@ One base radius (`--radius: 0.5rem` / 8px) drives the whole scale via `calc()` �
 
 ### Cards / Containers
 
+- **Use:** cards hold real objects: KPI tiles, list items, dashboard panels (`DataCard`), chart panels. Form sections and detail sections are never cards; they are hairline-divided `FormSection`/`DetailSection`s on the page background.
+- **Header:** title, optional muted meta line, optional action on the right. No icon tile in a card header.
 - **Corner Style:** `rounded-lg` (8px).
 - **Background:** `bg-card` (pure white in light mode) on the warm-paper page background.
 - **Shadow Strategy:** none — see Elevation. A single ring or border is the only edge treatment.
@@ -204,20 +212,20 @@ Three horizontal bands rather than one undifferentiated padded box: a `bg-muted/
 
 Every authenticated page is one of these. Do not hand-build a page header, a location gate, a stat row or a form card.
 
-| Page             | Template (`components/shared`, `components/ikki`) | Notes                                                                                  |
-| ---------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| List             | `EntityListPage`                                  | Built on `ResourceGrid`; optional status `tabs`. `embedded` inside a tab panel (`h2`). |
-| Create / edit    | `EntityEditorPage` + `FormSection`                | `aside={<FormAside />}` for guidance on `lg+`; never put required info there.          |
-| Detail           | `DetailPage` + `DetailSection`                    |                                                                                        |
-| Detail in place  | `RecordSheet` (+ `StatusFlow`)                    | Right sheet over its list, same `?id=` URL. Receiving, transfers, stock count, audit.  |
-| Settings detail  | `SettingsGroup` + `SettingsRow`                   | Company, location and user detail. Label beside value; stacked on phones.              |
-| Wizard           | `WizardPage`                                      | Receiving, transfers.                                                                  |
-| Needs a location | `LocationRequiredPage`                            | Offers one-click location buttons.                                                     |
-| Anything else    | `PageShell`                                       | One `h1` per page.                                                                     |
-| Stat row         | `KpiStrip` + `KpiTile`                            | Two per row on phones, four, five or six on desktop; optional trend and sparkline.     |
-| Card with header | `DataCard`                                        | Same family as `FormSection`.                                                          |
+| Page             | Template (`components/shared`, `components/ikki`)    | Notes                                                                                     |
+| ---------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| List             | `EntityListPage`                                     | Built on `ResourceGrid`; optional status `tabs`. `embedded` inside a tab panel (`h2`).    |
+| Create / edit    | `EntityEditorPage` + `FormSection`                   | Two-column sections on `lg+`, no aside, no Back button; one action bar at the bottom.     |
+| Detail           | `DetailPage` + `DetailSection`                       | Same grammar as `FormSection`, so view and edit share one layout.                         |
+| Detail in place  | `RecordSheet` (+ `StatusFlow`)                       | Right sheet over its list, same `?id=` URL. Receiving, transfers, stock count, audit.     |
+| Settings detail  | `SettingsGroup` + `SettingsRow` in a `DetailSection` | Company, location, user and role detail. 12rem label column; stacked on phones.           |
+| Wizard           | `WizardPage`                                         | Receiving, transfers.                                                                     |
+| Needs a location | `LocationRequiredPage`                               | Offers one-click location buttons.                                                        |
+| Anything else    | `PageShell`                                          | One `h1` per page.                                                                        |
+| Stat row         | `KpiStrip` + `KpiTile`                               | No icons. Two per row on phones, four, five or six on desktop; optional trend, sparkline. |
+| Card with header | `DataCard`                                           | Dashboard and chart panels only; not for form or detail sections.                         |
 
-Forms follow `docs/web/08-form-design.md`. Submit is never disabled for invalid input, only while a request is in flight. Mark optional fields with "(opsional)" in the label, not the placeholder.
+Forms follow `docs/web/08-form-design.md`. Submit is never disabled for invalid input, only while a request is in flight. Mark optional fields with " (optional)" at the end of the label string, not the placeholder; the field adapters render it muted (`FieldLabelText`).
 
 ## Stack (match it, do not reinvent)
 

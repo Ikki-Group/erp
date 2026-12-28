@@ -4,7 +4,9 @@ import { createFileRoute } from '@tanstack/react-router'
 
 import { AlertTriangleIcon, BoxesIcon, ShoppingCartIcon } from 'lucide-react'
 
-import { CurrencyCell, NumericCell } from '@/components/data-table'
+import { useAppForm } from '@/lib/form/index.ts'
+
+import { NumericCell } from '@/components/data-table'
 import {
 	KpiStrip,
 	KpiTile,
@@ -20,6 +22,7 @@ import {
 	DataCard,
 	DetailList,
 	DetailSection,
+	FormSection,
 	PageSection,
 	RelativeTime,
 	SegmentedBar,
@@ -56,7 +59,7 @@ function DataDisplayPage() {
 			{/* ─── KPI TILES ─── */}
 			<PageSection
 				title="KPI Tiles"
-				description="Dashboard-style metric display in a KpiStrip. tone tints the value to match the metric's meaning; isLoading shows a skeleton; onClick makes the whole tile an actionable, keyboard-operable button. trend shows a signed change with an arrow (text first, color second); sparkline draws a decorative series shape. columns={6} fits six tiles (three per row on laptops)."
+				description="Dashboard metrics in a KpiStrip, with no icons. tone tints the value only when the number itself needs attention; a caption appears only when it adds a fact; isLoading shows a skeleton; onClick makes the whole tile an actionable, keyboard-operable button. trend shows a signed change with an arrow (text first, color second); sparkline draws a decorative series shape. columns={6} fits six tiles (three per row on laptops)."
 			>
 				<KpiStrip columns={6}>
 					<KpiTile
@@ -69,7 +72,6 @@ function DataDisplayPage() {
 						label="Revenue"
 						value="Rp 42.8M"
 						description="This month"
-						tone="success"
 						trend={{ label: '−3.2%', direction: 'down', caption: 'vs last month' }}
 						sparkline={[44, 46, 43, 45, 41, 42, 42.8]}
 					/>
@@ -83,15 +85,9 @@ function DataDisplayPage() {
 						label="Transfers in transit"
 						value={3}
 						description="2 arriving today"
-						tone="info"
 						trend={{ label: '0', direction: 'flat', caption: 'vs last week' }}
 					/>
-					<KpiTile
-						label="Negative stock"
-						value={1}
-						description="Count it before the next order"
-						tone="destructive"
-					/>
+					<KpiTile label="Negative stock" value={1} />
 					<KpiTile label="Materials" value="" isLoading />
 				</KpiStrip>
 			</PageSection>
@@ -100,7 +96,7 @@ function DataDisplayPage() {
 			{/* ─── ICON TILES ─── */}
 			<PageSection
 				title="Icon Tiles"
-				description="Bordered icon chips used inside KpiTile, EmptyState, and PageError instead of a plain icon. Recolor with a text-* class — soft/solid derive their fill from currentColor."
+				description="Bordered icon chips used in EmptyState, PageError and notification rows. Not for card headers, form or detail sections, or KPI tiles. Recolor with a text-* class — soft/solid derive their fill from currentColor."
 			>
 				<div className="space-y-4">
 					<div className="flex flex-wrap items-end gap-4">
@@ -148,7 +144,7 @@ function DataDisplayPage() {
 			{/* ─── CARD ─── */}
 			<PageSection
 				title="Card"
-				description="Base primitive — Header/Title/Description/Content/Footer slots. DataCard (below) is a themed convenience wrapper for the common title+content shape."
+				description="Base primitive with Header/Title/Description/Content/Footer slots, for a real object such as a list item. DataCard (below) is the titled wrapper for dashboard panels."
 			>
 				<Card className="max-w-sm">
 					<CardHeader>
@@ -176,37 +172,38 @@ function DataDisplayPage() {
 			>
 				<div className="grid gap-4 lg:grid-cols-2">
 					<DataCard
-						title="Material Info"
-						description="Basic information about the material."
+						title="Top materials by usage"
+						description="Last 7 days"
 						actions={
-							<Button variant="outline" size="sm">
-								Edit
+							<Button variant="ghost" size="sm">
+								View all
 							</Button>
 						}
 					>
-						<DetailList
-							items={[
-								{ label: 'Supplier', value: 'PT Sumber Jaya' },
-								{ label: 'Last Price / kg', value: <CurrencyCell value={85000} /> },
-								{ label: 'Stock', value: <NumericCell value={24.5} unit="kg" /> },
-								{ label: 'Avg Cost / kg', value: <CurrencyCell value={82340} /> },
-							]}
-						/>
+						<ul className="divide-y text-sm">
+							{[
+								{ name: 'Coffee Beans (Arabica)', used: 18.2, unit: 'kg' },
+								{ name: 'Fresh Milk', used: 42, unit: 'L' },
+								{ name: 'Palm Sugar', used: 6.5, unit: 'kg' },
+							].map((row) => (
+								<li key={row.name} className="flex items-center justify-between gap-4 py-2">
+									<span className="min-w-0 truncate">{row.name}</span>
+									<NumericCell value={row.used} unit={row.unit} />
+								</li>
+							))}
+						</ul>
 					</DataCard>
-
-					<DataCard title="Low Stock" description="Needs attention soon.">
-						<div className="flex items-center gap-2 text-sm font-medium text-warning">
-							<AlertTriangleIcon className="size-3.5 shrink-0" />
-							<span>7 materials below minimum stock</span>
-						</div>
+					<DataCard title="Low stock">
+						<p className="text-sm text-muted-foreground">7 materials are below minimum stock.</p>
 					</DataCard>
 				</div>
 			</PageSection>
-
 			<Separator />
-
 			{/* ─── DETAIL LIST ─── */}
-			<PageSection title="Detail List" description="Key-value pairs for detail pages.">
+			<PageSection
+				title="Detail List"
+				description="Compact key-value grid for sheets and compact panels. Full detail pages use DetailSection with SettingsRow."
+			>
 				<DetailList
 					items={[
 						{ label: 'Code', value: <span className="font-mono">MAT-001</span> },
@@ -225,20 +222,23 @@ function DataDisplayPage() {
 			{/* ─── SETTINGS ROWS ─── */}
 			<PageSection
 				title="Settings Rows"
-				description="SettingsGroup + SettingsRow for settings detail pages (company, location, user): label beside its value or control, stacked on phones."
+				description="A detail page is DetailSection + SettingsGroup/SettingsRow: a 12rem label column with the value beside it, stacked on phones. The edit page uses a FormSection with the same title and fields, so view and edit share one layout and only the controls change."
 			>
-				<DetailSection title="Company profile">
-					<SettingsGroup>
-						<SettingsRow label="Name">Kopi Nusantara</SettingsRow>
-						<SettingsRow label="Tax rate" description="Applied to every POS order.">
-							11%
-						</SettingsRow>
-						<SettingsRow label="Currency">IDR (Rp)</SettingsRow>
-						<SettingsRow label="Status">
-							<StatusBadge variant="success">Active</StatusBadge>
-						</SettingsRow>
-					</SettingsGroup>
-				</DetailSection>
+				<div className="max-w-4xl">
+					<DetailSection title="Company profile">
+						<SettingsGroup>
+							<SettingsRow label="Name">Kopi Nusantara</SettingsRow>
+							<SettingsRow label="Tax rate" description="Applied to every POS order.">
+								11%
+							</SettingsRow>
+							<SettingsRow label="Currency">IDR (Rp)</SettingsRow>
+							<SettingsRow label="Status">
+								<StatusBadge variant="success">Active</StatusBadge>
+							</SettingsRow>
+						</SettingsGroup>
+					</DetailSection>
+					<CompanyProfileFormDemo />
+				</div>
 			</PageSection>
 
 			<Separator />
@@ -484,5 +484,41 @@ function AuditTrailDemo() {
 				emptyMessage="No changes recorded for this material yet."
 			/>
 		</div>
+	)
+}
+
+// -- Edit counterpart of the Company profile detail section (same title and fields) --
+function CompanyProfileFormDemo() {
+	const form = useAppForm({
+		defaultValues: {
+			name: 'Kopi Nusantara',
+			taxRate: 11 as number | null,
+			currency: 'IDR (Rp)',
+			active: true,
+		},
+	})
+
+	return (
+		<form.AppForm>
+			<FormSection title="Company profile">
+				<form.AppField name="name">{(field) => <field.TextField label="Name" />}</form.AppField>
+				<form.AppField name="taxRate">
+					{(field) => (
+						<field.NumberField
+							label="Tax rate (%)"
+							min={0}
+							max={100}
+							description="Applied to every POS order."
+						/>
+					)}
+				</form.AppField>
+				<form.AppField name="currency">
+					{(field) => <field.TextField label="Currency" disabled />}
+				</form.AppField>
+				<form.AppField name="active">
+					{(field) => <field.SwitchField label="Active" />}
+				</form.AppField>
+			</FormSection>
+		</form.AppForm>
 	)
 }

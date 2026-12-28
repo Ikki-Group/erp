@@ -14,7 +14,7 @@ Live preview: **`/design-system`** — a multi-page catalog shell (its own left 
 | `/design-system` (index) | Component selection guide, ERP recipes, input-aware density, theme tokens, typography |
 | `/design-system/buttons` | Button variants/sizes, button states (rest, hover, focus, pressed, loading, disabled), Outline vs Secondary vs Ghost, dense icon-only actions, raw Badge, Loading Button, Action Menu, Dropdown Menu, Permission Gate |
 | `/design-system/workspaces` | The three workspaces: operations dashboard (data sets, scope, loading, error, cashier-limited), POS checkout (menu states, persistent cart), transaction document (goods receipt) |
-| `/design-system/forms` | Form-engine fields, raw Checkbox/Radio/Switch, Date Range Filter, Async Combobox, Currency Input, File Upload, CSV import and reconciliation, Crud Form |
+| `/design-system/forms` | Form-engine fields, raw Checkbox/Radio/Switch, Date Range Filter, Async Combobox, Currency Input, File Upload, CSV import and reconciliation, Validation & Form Layout (`FormPage` + `FormSection`) |
 | `/design-system/data-display` | KPI Tiles, Icon Tiles, Card, Data Card, Detail List, Settings Rows, Status Flow, Status Badges, Segmented Bar, Currency Display, Relative Time, Audit Trail, Avatar |
 | `/design-system/tables` | Resource Grid (status tabs, loading, no-results, error), Cell Templates, Compact layout (pinned columns), Empty states, Bulk actions, Table Toolbar, Advanced Filters, Simple Table, Editable stock count, Entity List Page (pattern) |
 | `/design-system/feedback` | Inline Alerts, Inline Tip, Toast, Empty State, Page Error, Page Skeleton |
@@ -55,8 +55,8 @@ Five deliberate text tiers covering structural headings down to field labels, ap
 
 | Tier | Class | Used for |
 | --- | --- | --- |
-| Page title | `font-heading text-xl sm:text-2xl font-semibold tracking-tight` | `PageHeader`/`FormPage`/`WizardPage`/`NotFound` h1 — one per page |
-| Section/panel title | `font-heading text-sm font-semibold tracking-tight` | `PageSection`, `CardTitle`, `DialogTitle`, `AlertDialogTitle`, `FrameTitle`, `AlertTitle`, `DataCard`, `EmptyState`/`PageError` titles, and any ad-hoc `<h2>`/`<h3>` grouping a form/panel |
+| Page title | `font-heading text-xl font-semibold tracking-tight` | `PageHeader` h1 (rendered by `FormPage`/`DetailPage`/`WizardPage`/`PageShell`) — one per page |
+| Section/panel title | `font-heading text-sm font-semibold tracking-tight` | `FormSection`/`DetailSection`, `PageSection`, `CardTitle`, `DialogTitle`, `AlertDialogTitle`, `FrameTitle`, `AlertTitle`, `DataCard`, `EmptyState`/`PageError` titles, and any ad-hoc `<h2>`/`<h3>` grouping a form/panel |
 | Body | `text-sm` prose, controls and cells | Paragraph text, table cells, form controls |
 | Micro | `text-xs` (12px) | kbd hints, chart ticks only |
 | Caption/meta | `text-xs text-muted-foreground` | Descriptions under a title, field hints, timestamps |
@@ -66,9 +66,9 @@ The rule that matters: **anything that functions as a title — regardless of HT
 
 ## KPI tiles
 
-`KpiTile` (`components/ikki/kpi-strip.tsx`, inside a `KpiStrip`) takes these optional props beyond `label`/`value`/`icon`/`description`:
+`KpiTile` (`components/ikki/kpi-strip.tsx`, inside a `KpiStrip`) takes these optional props beyond `label`/`value`/`description`. It has no icon; the label names the metric. Give it a `description` caption only when the caption adds a fact ("2 arriving today"), not a restatement.
 
-- `tone`: `'default' | 'success' | 'warning' | 'info' | 'destructive'` — tints the icon tile to match the metric's meaning. Pick it from what the metric *means*, not from a hardcoded `text-*` class on the icon — the icon alone does nothing without it (`IconTile`'s `soft` variant takes its color from the tile, not the glyph).
+- `tone`: `'default' | 'success' | 'warning' | 'info' | 'destructive'` — tints the value when it is not `default` (and not errored). Use it only when the number itself needs attention (low stock, negative stock); most tiles stay `default`.
 - `isLoading`: shows skeleton bars in place of value/description. Prefer this over embedding a loading sentinel (`'…'`) in the `value` string.
 - `isError` / `onRetry`: the source failed. The tile shows "—" and "Could not load" instead of a value that looks healthy; with `onRetry` it adds a ghost `xs` "Try again" button (refetch the source query). While `isError`, `onClick` is ignored so the retry button never nests in a tile button.
 - `onClick`: makes the whole tile a keyboard-operable button (`role="button"`, `tabIndex`, Enter/Space, focus-visible ring) — the same accessibility pattern already used for clickable table rows (`reui/data-grid`). Use it to link a metric to its detail list; don't wrap `KpiTile` in a second interactive element.
@@ -77,7 +77,7 @@ The rule that matters: **anything that functions as a title — regardless of HT
 
 `KpiStrip columns` is `4`, `5` or `6` (`6` = three per row on laptops, six on wide screens).
 
-`DataCard` (`components/shared/data-card.tsx`) shares the same `KpiTone` type and `KPI_TONE_CLASS` tint (`components/ikki/kpi-tone.ts`) via its own optional `icon`/`tone` pair, so a page's stat tiles and content cards read as one family instead of two unrelated styles.
+`DataCard` (`components/shared/data-card.tsx`) is the titled card for dashboard and chart panels: `title`, optional muted `description`, optional `actions` on the right, then content. It has no icon or tone. Form and detail pages use `FormSection`/`DetailSection`, not `DataCard`.
 
 ## Dashboard
 

@@ -7,12 +7,12 @@ import { ArrowRightIcon, BoxesIcon, ShoppingCartIcon, TrendingUpIcon } from 'luc
 
 import { CurrencyCell, NumericCell } from '@/components/data-table'
 import { PageHeader } from '@/components/ikki'
-import { IconTile } from '@/components/reui/icon-tile'
 import { PageSection } from '@/components/shared'
 
 import { Button } from '@/components/ui/button'
 import {
 	Card,
+	CardAction,
 	CardContent,
 	CardDescription,
 	CardFooter,
@@ -32,7 +32,7 @@ function CardsPage() {
 		<div className="space-y-10">
 			<PageHeader
 				title="Cards"
-				description="Group related information, not every individual field. Use DataCard for titled data sections and KpiTile for metrics. All values below are illustrative."
+				description="Cards hold real objects: KPI tiles, list items and dashboard panels. Form and detail sections are not cards; they use FormSection and DetailSection. All values below are illustrative."
 			/>
 
 			{/* ─── BASIC CARD ─── */}
@@ -69,30 +69,24 @@ function CardsPage() {
 				description="Different content structures for various use cases."
 			>
 				<div className="grid items-start gap-4 lg:grid-cols-2">
-					{/* Icon + Title + Action */}
+					{/* Title + Meta + Action */}
 					<Card className="max-w-sm">
-						<CardHeader className="flex flex-row items-center justify-between">
-							<div className="flex items-center gap-3">
-								<IconTile variant="soft" size="sm">
-									<BoxesIcon className="size-4" />
-								</IconTile>
-								<div>
-									<CardTitle className="text-sm">Materials</CardTitle>
-									<CardDescription className="text-xs">Total in inventory</CardDescription>
-								</div>
-							</div>
-							<Button
-								variant="ghost"
-								size="icon-xs"
-								aria-label="View materials table pattern"
-								nativeButton={false}
-								render={<Link to="/design-system/tables" />}
-							>
-								<ArrowRightIcon />
-							</Button>
+						<CardHeader>
+							<CardTitle className="text-sm">Materials</CardTitle>
+							<CardDescription className="text-xs">248 active · 7 below minimum</CardDescription>
+							<CardAction>
+								<Button
+									variant="ghost"
+									size="icon-xs"
+									aria-label="View materials table pattern"
+									nativeButton={false}
+									render={<Link to="/design-system/tables" />}
+								>
+									<ArrowRightIcon />
+								</Button>
+							</CardAction>
 						</CardHeader>
 					</Card>
-
 					{/* Metric Display */}
 					<Card className="max-w-sm">
 						<CardHeader>

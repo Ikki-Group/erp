@@ -12,12 +12,18 @@ export const Route = createFileRoute('/design-system/foundations')({
 
 const TYPE_SCALE = [
 	{
-		token: 'text-lg',
-		px: 18,
-		use: 'Page title (semibold, tracking-tight)',
-		cls: 'text-lg font-semibold tracking-tight',
+		token: 'text-xl',
+		px: 20,
+		use: 'Page title, one per page (semibold, tracking-tight)',
+		cls: 'text-xl font-semibold tracking-tight',
 	},
-	{ token: 'text-sm', px: 14, use: 'Section title (semibold), body prose', cls: 'text-sm' },
+	{
+		token: 'text-sm',
+		px: 14,
+		use: 'Section title (semibold)',
+		cls: 'text-sm font-semibold tracking-tight',
+	},
+	{ token: 'text-sm', px: 14, use: 'Body prose', cls: 'text-sm' },
 	{ token: 'text-sm', px: 13, use: 'Controls, menu items, table cells', cls: 'text-sm' },
 	{ token: 'text-xs', px: 12, use: 'Captions, hints, timestamps', cls: 'text-xs' },
 	{
@@ -35,7 +41,22 @@ const CONTROL_HEIGHTS = [
 	{ name: 'lg', token: 'h-9', px: 36, button: 'lg', icon: 'icon-lg' },
 ] as const
 
-const SPACING = [1, 2, 3, 4, 6, 8, 12] as const
+const SPACING = [
+	{ step: 1, use: 'Icon to text, label to hint' },
+	{ step: 2, use: 'Label to control, button groups' },
+	{ step: 4, use: 'Field gap, title to content' },
+	{ step: 8, use: 'Section padding (py-8), page block gap' },
+	{ step: 12, use: 'Title column to fields on lg+ (gap-x-12)' },
+] as const
+
+const PAGE_WIDTHS = [
+	{
+		token: 'max-w-4xl · 56rem',
+		use: 'Readable: forms, detail and settings pages',
+		cls: 'w-full max-w-[56%]',
+	},
+	{ token: 'none · wide', use: 'Lists and tables use the full content width', cls: 'w-full' },
+] as const
 
 const RADII = [
 	{ token: 'rounded-sm', use: 'Kbd, small chips' },
@@ -147,15 +168,39 @@ function FoundationsPage() {
 			<PageSection
 				id="spacing"
 				title="Spacing"
-				description="4px base. Use 1, 2, 3, 4, 6, 8 and 12; avoid half steps (1.5, 2.5) in new code."
+				description="Layout uses five steps: 4, 8, 16, 32 and 48px (gap-1, 2, 4, 8, 12). Avoid half steps (1.5, 2.5) in new code."
 			>
-				<div className="space-y-2 rounded-lg border bg-card p-4">
-					{SPACING.map((n) => (
-						<div key={n} className="flex items-center gap-3">
-							<code className="w-24 font-mono text-xs text-muted-foreground">
-								{n} · {n * 4}px
+				<div className="divide-y rounded-lg border bg-card">
+					{SPACING.map(({ step, use }) => (
+						<div
+							key={step}
+							className="grid items-center gap-2 px-4 py-3 sm:grid-cols-[10rem_4rem_1fr]"
+						>
+							<code className="font-mono text-xs text-muted-foreground">
+								gap-{step} · {step * 4}px
 							</code>
-							<div className="h-3 rounded-sm bg-primary/70" style={{ width: `${n * 4}px` }} />
+							<div className="h-3 rounded-sm bg-primary/70" style={{ width: `${step * 4}px` }} />
+							<p className="text-xs text-muted-foreground">{use}</p>
+						</div>
+					))}
+				</div>
+			</PageSection>
+			<PageSection
+				id="page-width"
+				title="Page width"
+				description="Two widths, both left-aligned to the page header edge; never centered with mx-auto."
+			>
+				<div className="divide-y rounded-lg border bg-card">
+					{PAGE_WIDTHS.map((row) => (
+						<div
+							key={row.token}
+							className="grid items-center gap-2 px-4 py-3 sm:grid-cols-[10rem_1fr]"
+						>
+							<code className="font-mono text-xs text-muted-foreground">{row.token}</code>
+							<div className="space-y-1">
+								<div className={`h-3 rounded-sm bg-primary/70 ${row.cls}`} />
+								<p className="text-xs text-muted-foreground">{row.use}</p>
+							</div>
 						</div>
 					))}
 				</div>
