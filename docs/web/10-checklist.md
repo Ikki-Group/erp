@@ -15,7 +15,7 @@ Tick through the one that matches. Details live in the numbered docs.
 
 ## New form
 
-- [ ] Follows `08-form-design.md`: labels above, hints between label and control, submit never disabled for invalid input, "(opsional)" on optional fields.
+- [ ] Follows `08-form-design.md`: labels above, hints between label and control, submit never disabled for invalid input, " (optional)" at the end of optional field labels, `FormSection` two-column sections, no Back button (the breadcrumb goes back).
 - [ ] Built on `useAppForm`, `useEntityForm`, `useEntityEditor` and `EntityEditorPage` (`09-component-guide.md`). Do not duplicate their error handling or unsaved-changes guard.
 - [ ] Quantities and money stay decimal strings end to end. Money uses `CurrencyField`; quantity with a unit uses `NumberInputGroupField`.
 - [ ] Relation fields use the shared lookup fields, not a first-page fetch.
