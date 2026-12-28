@@ -1,4 +1,3 @@
-import { PhoneIcon, TruckIcon, WalletIcon } from 'lucide-react'
 import { z } from 'zod'
 
 import { isApiError } from '@/lib/api'
@@ -110,8 +109,8 @@ export type SupplierForm = ReturnType<typeof useSupplierForm>
 export function SupplierFormFields({ form }: { form: SupplierForm }) {
 	return (
 		<>
-			<FormSection title="Details" icon={<TruckIcon />}>
-				<div className="grid gap-5 sm:grid-cols-[12rem_minmax(0,1fr)]">
+			<FormSection title="Details">
+				<div className="grid gap-4 sm:grid-cols-[12rem_minmax(0,1fr)]">
 					<form.AppField name="code">
 						{(field) => <field.TextField label="Code" placeholder="e.g. SUP-001" />}
 					</form.AppField>
@@ -127,26 +126,20 @@ export function SupplierFormFields({ form }: { form: SupplierForm }) {
 				</div>
 			</FormSection>
 
-			<FormSection
-				title="Contact"
-				description="Optional. Your purchasing team uses these details to reach the supplier."
-				icon={<PhoneIcon />}
-			>
-				<div className="grid gap-5 sm:grid-cols-2">
-					<form.AppField name="contactPerson">
-						{(field) => <field.TextField label="Contact person (optional)" autoComplete="name" />}
-					</form.AppField>
-					<form.AppField name="phone">
-						{(field) => (
-							<field.TextField
-								label="Phone (optional)"
-								type="tel"
-								inputMode="tel"
-								autoComplete="tel"
-							/>
-						)}
-					</form.AppField>
-				</div>
+			<FormSection title="Contact">
+				<form.AppField name="contactPerson">
+					{(field) => <field.TextField label="Contact person (optional)" autoComplete="name" />}
+				</form.AppField>
+				<form.AppField name="phone">
+					{(field) => (
+						<field.TextField
+							label="Phone (optional)"
+							type="tel"
+							inputMode="tel"
+							autoComplete="tel"
+						/>
+					)}
+				</form.AppField>
 				<form.AppField name="email">
 					{(field) => (
 						<field.TextField
@@ -162,7 +155,7 @@ export function SupplierFormFields({ form }: { form: SupplierForm }) {
 				</form.AppField>
 			</FormSection>
 
-			<FormSection title="Payment and status" icon={<WalletIcon />}>
+			<FormSection title="Payment and status">
 				<form.AppField name="paymentTerms">
 					{(field) => (
 						<field.TextField

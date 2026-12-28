@@ -5,11 +5,7 @@ import { DetailBoundary } from '@/components/shared/detail-boundary'
 import { EntityEditorPage } from '@/components/shared/entity-editor-page'
 
 import { locationResource } from '@/features/location/api'
-import {
-	LocationFormFields,
-	locationFormAside,
-	useLocationForm,
-} from '@/features/location/components/location-form'
+import { LocationFormFields, useLocationForm } from '@/features/location/components/location-form'
 import type { LocationDto } from '@/features/location/dto'
 
 export const Route = createFileRoute('/_authenticated/settings/locations/$locationId/edit')({
@@ -42,9 +38,8 @@ function EditLocationForm({ location, onDone }: { location: LocationDto; onDone:
 
 	return (
 		<EntityEditorPage
-			aside={locationFormAside}
 			title="Edit location"
-			description={`Update the details for ${location.name}.`}
+			description={location.name}
 			form={form}
 			className="max-w-5xl"
 			submitLabel="Save changes"

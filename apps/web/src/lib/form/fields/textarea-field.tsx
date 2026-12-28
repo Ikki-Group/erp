@@ -7,6 +7,7 @@ import { Textarea } from '@/components/ui/textarea'
 
 import { useFieldContext } from '../contexts.ts'
 import { formatFieldError } from '../field-error.tsx'
+import { FieldLabelText } from '../field-label.tsx'
 
 export interface TextareaFieldProps extends Omit<ComponentProps<'textarea'>, 'value' | 'onChange'> {
 	label: string
@@ -29,7 +30,9 @@ export function TextareaField({
 
 	return (
 		<div className={cn('space-y-1.5', wrapperClassName)}>
-			<Label htmlFor={fieldId}>{label}</Label>
+			<Label htmlFor={fieldId}>
+				<FieldLabelText label={label} />
+			</Label>
 			<Textarea
 				id={fieldId}
 				name={field.name}

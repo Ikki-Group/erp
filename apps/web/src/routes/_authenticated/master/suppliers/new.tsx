@@ -17,7 +17,6 @@ function NewSupplierPage() {
 	return (
 		<EntityEditorPage
 			title="Create supplier"
-			description="Create a new supplier."
 			form={form}
 			submitLabel="Create supplier"
 			onCancel={onDone}

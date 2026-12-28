@@ -15,13 +15,7 @@ function NewUomPage() {
 	const form = useUomForm({ onSaved: onDone })
 
 	return (
-		<EntityEditorPage
-			title="Add UOM"
-			description="Create a new unit of measure."
-			form={form}
-			submitLabel="Create UOM"
-			onCancel={onDone}
-		>
+		<EntityEditorPage title="Add UOM" form={form} submitLabel="Create UOM" onCancel={onDone}>
 			<UomFormFields form={form} />
 		</EntityEditorPage>
 	)

@@ -36,7 +36,7 @@ export function PageHeader({
 					<Heading
 						className={cn(
 							'font-heading font-semibold tracking-tight',
-							level === 1 ? 'text-xl sm:text-2xl' : 'text-base',
+							level === 1 ? 'text-xl' : 'text-base',
 						)}
 					>
 						{title}
@@ -47,7 +47,7 @@ export function PageHeader({
 						</Badge>
 					)}
 				</div>
-				{description && <p className="text-xs text-muted-foreground">{description}</p>}
+				{description && <p className="text-sm text-muted-foreground">{description}</p>}
 			</div>
 			{actions && <div className="flex flex-wrap items-center gap-2 sm:shrink-0">{actions}</div>}
 		</div>

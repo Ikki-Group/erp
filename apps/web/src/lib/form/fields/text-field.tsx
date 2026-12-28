@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label'
 
 import { useFieldContext } from '../contexts.ts'
 import { formatFieldError } from '../field-error.tsx'
+import { FieldLabelText } from '../field-label.tsx'
 
 export interface TextFieldProps extends Omit<ComponentProps<'input'>, 'value' | 'onChange'> {
 	label: string
@@ -37,7 +38,9 @@ export function TextField({
 
 	return (
 		<div className={cn('space-y-1.5', wrapperClassName)}>
-			<Label htmlFor={fieldId}>{label}</Label>
+			<Label htmlFor={fieldId}>
+				<FieldLabelText label={label} />
+			</Label>
 			<div className="relative">
 				<Input
 					id={fieldId}

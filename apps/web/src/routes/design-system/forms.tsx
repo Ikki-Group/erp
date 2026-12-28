@@ -13,10 +13,11 @@ import { useAppForm } from '@/lib/form/index.ts'
 import { PageHeader } from '@/components/ikki'
 import {
 	AsyncCombobox,
-	CrudForm,
 	CurrencyInput,
 	DateRangeFilter,
 	FileUpload,
+	FormPage,
+	FormSection,
 	PageSection,
 } from '@/components/shared'
 import type { AsyncComboboxOption, FileUploadItem } from '@/components/shared'
@@ -164,7 +165,7 @@ function FormsPage() {
 				title="Validation & Form Layout"
 				description="Submit the empty form to see recoverable errors, then enter a code, name, and category. This client-only example displays validated values below; it does not save a material. The sticky footer stays within the demo."
 			>
-				<CrudFormDemo />
+				<FormPageDemo />
 			</PageSection>
 		</div>
 	)
@@ -438,8 +439,8 @@ const materialDemoSchema = z.object({
 		.refine((value) => value === 'raw' || value === 'packaging', 'Choose a category.'),
 })
 
-// -- Crud Form demo (FormPage via its CrudForm alias) --
-function CrudFormDemo() {
+// -- Form page demo --
+function FormPageDemo() {
 	const [submittedValues, setSubmittedValues] = useState<{
 		code: string
 		name: string
@@ -454,7 +455,8 @@ function CrudFormDemo() {
 	return (
 		<div className="max-h-105 overflow-y-auto rounded-lg border">
 			<form.AppForm>
-				<CrudForm
+				<FormPage
+					level={2}
 					className="p-6"
 					title="Validate Material Details"
 					description="Required fields: code, name, and category. No backend request is made."
@@ -466,65 +468,67 @@ function CrudFormDemo() {
 						setSubmittedValues(null)
 					}}
 				>
-					<div className="grid gap-4 sm:grid-cols-2">
-						<form.AppField name="code">
-							{(field) => (
-								<field.TextField
-									label="Code"
-									placeholder="MAT-001"
-									description="Required. Use the material's reference code."
-								/>
+					<FormSection title="Material">
+						<div className="grid gap-4 sm:grid-cols-2">
+							<form.AppField name="code">
+								{(field) => (
+									<field.TextField
+										label="Code"
+										placeholder="MAT-001"
+										description="Required. Use the material's reference code."
+									/>
+								)}
+							</form.AppField>
+							<form.AppField name="name">
+								{(field) => (
+									<field.TextField
+										label="Name"
+										placeholder="Coffee Beans"
+										description="Required. Enter the material's display name."
+									/>
+								)}
+							</form.AppField>
+							<form.AppField name="category">
+								{(field) => (
+									<field.SelectField
+										label="Category"
+										options={[
+											{ label: 'Raw Material', value: 'raw' },
+											{ label: 'Packaging', value: 'packaging' },
+										]}
+										placeholder="Select category"
+										description="Required. Choose the material category."
+									/>
+								)}
+							</form.AppField>
+						</div>
+						<div aria-live="polite" className="mt-4 rounded-md bg-muted/40 p-3 text-sm">
+							{submittedValues ? (
+								<>
+									<p className="font-medium">Last validated values — local only, not saved</p>
+									<dl className="mt-2 space-y-1 text-xs">
+										<div className="flex gap-2">
+											<dt>Code:</dt>
+											<dd className="break-all font-mono">{submittedValues.code}</dd>
+										</div>
+										<div className="flex gap-2">
+											<dt>Name:</dt>
+											<dd className="min-w-0 break-words">{submittedValues.name}</dd>
+										</div>
+										<div className="flex gap-2">
+											<dt>Category:</dt>
+											<dd>{submittedValues.category === 'raw' ? 'Raw Material' : 'Packaging'}</dd>
+										</div>
+									</dl>
+								</>
+							) : (
+								<p className="text-muted-foreground">
+									No values submitted yet. Validate details to display them here.
+								</p>
 							)}
-						</form.AppField>
-						<form.AppField name="name">
-							{(field) => (
-								<field.TextField
-									label="Name"
-									placeholder="Coffee Beans"
-									description="Required. Enter the material's display name."
-								/>
-							)}
-						</form.AppField>
-						<form.AppField name="category">
-							{(field) => (
-								<field.SelectField
-									label="Category"
-									options={[
-										{ label: 'Raw Material', value: 'raw' },
-										{ label: 'Packaging', value: 'packaging' },
-									]}
-									placeholder="Select category"
-									description="Required. Choose the material category."
-								/>
-							)}
-						</form.AppField>
-					</div>
-					<div aria-live="polite" className="mt-4 rounded-md bg-muted/40 p-3 text-sm">
-						{submittedValues ? (
-							<>
-								<p className="font-medium">Last validated values — local only, not saved</p>
-								<dl className="mt-2 space-y-1 text-xs">
-									<div className="flex gap-2">
-										<dt>Code:</dt>
-										<dd className="break-all font-mono">{submittedValues.code}</dd>
-									</div>
-									<div className="flex gap-2">
-										<dt>Name:</dt>
-										<dd className="min-w-0 break-words">{submittedValues.name}</dd>
-									</div>
-									<div className="flex gap-2">
-										<dt>Category:</dt>
-										<dd>{submittedValues.category === 'raw' ? 'Raw Material' : 'Packaging'}</dd>
-									</div>
-								</dl>
-							</>
-						) : (
-							<p className="text-muted-foreground">
-								No values submitted yet. Validate details to display them here.
-							</p>
-						)}
-					</div>
-				</CrudForm>
+						</div>
+					</FormSection>
+				</FormPage>
 			</form.AppForm>
 		</div>
 	)

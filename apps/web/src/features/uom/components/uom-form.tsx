@@ -1,4 +1,3 @@
-import { RulerIcon } from 'lucide-react'
 import { z } from 'zod'
 
 import { useEntityEditor } from '@/lib/form/index.ts'
@@ -65,8 +64,8 @@ export type UomForm = ReturnType<typeof useUomForm>
 
 export function UomFormFields({ form }: { form: UomForm }) {
 	return (
-		<FormSection title="UOM" icon={<RulerIcon />}>
-			<div className="grid gap-5 sm:grid-cols-[10rem_minmax(0,1fr)]">
+		<FormSection title="UOM">
+			<div className="grid gap-4 sm:grid-cols-[10rem_minmax(0,1fr)]">
 				<form.AppField name="code">
 					{(field) => <field.TextField label="Code" placeholder="e.g. kg" />}
 				</form.AppField>

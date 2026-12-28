@@ -18,9 +18,7 @@ export function PaymentMethodEditor({
 	return (
 		<EntityEditorPage
 			title={method ? 'Edit payment method' : 'Add payment method'}
-			description={
-				method ? `Update the details for ${method.name}.` : 'Create a new payment method.'
-			}
+			description={method?.name}
 			form={form}
 			submitLabel={method ? 'Save changes' : 'Create payment method'}
 			onCancel={onDone}

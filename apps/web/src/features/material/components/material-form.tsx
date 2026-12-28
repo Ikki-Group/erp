@@ -1,4 +1,3 @@
-import { BoxesIcon, PackageIcon, RulerIcon } from 'lucide-react'
 import { z } from 'zod'
 
 import { useEntityEditor } from '@/lib/form/use-entity-editor'
@@ -113,55 +112,42 @@ interface MaterialFormFieldsProps {
 export function MaterialFormFields({ form }: MaterialFormFieldsProps) {
 	return (
 		<>
-			<FormSection
-				title="Details"
-				description="The code and name used in stock, recipes, and purchasing."
-				icon={<PackageIcon />}
-			>
-				<div className="grid gap-5 sm:grid-cols-2">
+			<FormSection title="Details">
+				<div className="grid gap-4 sm:grid-cols-2">
 					<form.AppField name="code">
 						{(field) => <field.TextField label="Code" placeholder="e.g. MAT-001" />}
 					</form.AppField>
-					<form.AppField name="type">
-						{(field) => <field.SelectField label="Type" options={[...MATERIAL_TYPE_OPTIONS]} />}
+					<form.AppField name="name">
+						{(field) => <field.TextField label="Name" placeholder="e.g. Wheat flour" />}
 					</form.AppField>
 				</div>
-				<form.AppField name="name">
-					{(field) => <field.TextField label="Name" placeholder="e.g. Wheat flour" />}
+				<form.AppField name="type">
+					{(field) => <field.SelectField label="Type" options={[...MATERIAL_TYPE_OPTIONS]} />}
 				</form.AppField>
 				<form.AppField name="categoryId">
 					{() => (
-						<CategoryLookupField
-							label="Category (optional)"
-							placeholder="Select category..."
-							description="Leave empty for no category."
-						/>
+						<CategoryLookupField label="Category (optional)" placeholder="Select category..." />
 					)}
 				</form.AppField>
 			</FormSection>
-
 			<FormSection
 				title="Unit of measure"
-				description="Purchasing, stock, and recipe units use the base unit when left empty."
-				icon={<RulerIcon />}
+				description="Purchasing, stock and recipe units use the base unit when left empty."
 			>
 				<form.AppField name="baseUomId">
 					{() => <UomLookupField label="Base unit" placeholder="Select unit..." />}
 				</form.AppField>
-				<div className="grid gap-5 sm:grid-cols-3">
-					<form.AppField name="defaultPurchaseUomId">
-						{() => <UomLookupField label="Purchasing (optional)" placeholder="Same as base" />}
-					</form.AppField>
-					<form.AppField name="defaultStockUomId">
-						{() => <UomLookupField label="Stock (optional)" placeholder="Same as base" />}
-					</form.AppField>
-					<form.AppField name="defaultRecipeUomId">
-						{() => <UomLookupField label="Recipe (optional)" placeholder="Same as base" />}
-					</form.AppField>
-				</div>
+				<form.AppField name="defaultPurchaseUomId">
+					{() => <UomLookupField label="Purchasing (optional)" placeholder="Same as base" />}
+				</form.AppField>
+				<form.AppField name="defaultStockUomId">
+					{() => <UomLookupField label="Stock (optional)" placeholder="Same as base" />}
+				</form.AppField>
+				<form.AppField name="defaultRecipeUomId">
+					{() => <UomLookupField label="Recipe (optional)" placeholder="Same as base" />}
+				</form.AppField>
 			</FormSection>
-
-			<FormSection title="Stock and status" icon={<BoxesIcon />}>
+			<FormSection title="Stock and status">
 				<form.AppField name="minStock">
 					{(field) => (
 						<field.TextField

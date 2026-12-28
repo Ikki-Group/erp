@@ -47,7 +47,6 @@ function NewTablePage() {
 	return (
 		<EntityEditorPage
 			title="Add table"
-			description="Create a new table for this location."
 			form={form}
 			submitLabel="Create table"
 			onCancel={() => navigate({ to: '/pos/tables' })}

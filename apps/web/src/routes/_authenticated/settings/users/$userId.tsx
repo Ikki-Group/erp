@@ -263,7 +263,7 @@ function EditUserForm({ user, onDone }: EditUserFormProps) {
 	return (
 		<EntityEditorPage
 			title="Edit user"
-			description={`Update the details and access assignments for ${user.name}.`}
+			description={user.name}
 			form={form}
 			submitLabel="Save changes"
 			onCancel={onDone}

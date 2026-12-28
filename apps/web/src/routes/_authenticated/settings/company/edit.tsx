@@ -74,7 +74,6 @@ function CompanySettingsForm({
 	return (
 		<EntityEditorPage
 			title="Company settings"
-			description="Manage your company profile and tax settings."
 			form={form}
 			submitLabel="Save changes"
 			onCancel={() => window.history.back()}

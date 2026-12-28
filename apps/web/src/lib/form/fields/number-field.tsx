@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label'
 
 import { useFieldContext } from '../contexts.ts'
 import { formatFieldError } from '../field-error.tsx'
+import { FieldLabelText } from '../field-label.tsx'
 
 export interface NumberFieldProps {
 	id?: string
@@ -48,7 +49,9 @@ export function NumberField({
 
 	return (
 		<div className={cn('space-y-1.5', className)}>
-			<Label htmlFor={fieldId}>{label}</Label>
+			<Label htmlFor={fieldId}>
+				<FieldLabelText label={label} />
+			</Label>
 			<NumberFieldPrimitive
 				id={fieldId}
 				name={field.name}

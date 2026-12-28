@@ -29,6 +29,8 @@ export type NavItem = {
 	icon: LucideIcon
 	href: string
 	anyOf?: readonly string[]
+	/** Extra path prefixes that belong to this item (routes outside its `href`). */
+	also?: readonly string[]
 }
 
 export type NavGroup = {
@@ -128,6 +130,7 @@ const navGroups: readonly NavGroup[] = [
 				icon: ShieldCheckIcon,
 				href: '/settings/access-control',
 				anyOf: ['iam.read'],
+				also: ['/settings/users', '/settings/roles'],
 			},
 			{ title: 'Audit log', icon: HistoryIcon, href: '/settings/audit', anyOf: ['audit.read'] },
 		],
@@ -148,9 +151,14 @@ export function useVisibleNavGroups(): readonly NavGroup[] {
 		.filter((group) => group.items.length > 0)
 }
 
-/** Dashboard (`/`) only matches exactly; other items also match nested detail routes. */
-export function isNavItemActive(pathname: string, href: string): boolean {
-	return href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`)
+/** Dashboard (`/`) only matches exactly; other items also match nested detail routes and their `also` prefixes. */
+export function isNavItemActive(
+	pathname: string,
+	href: string,
+	also: readonly string[] = [],
+): boolean {
+	if (href === '/') return pathname === '/'
+	return [href, ...also].some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))
 }
 
 /**
@@ -160,7 +168,9 @@ export function isNavItemActive(pathname: string, href: string): boolean {
 export function useActiveNav(): { group: NavGroup; item: NavItem } | undefined {
 	const pathname = useLocation({ select: (location) => location.pathname })
 	for (const group of navGroups) {
-		const item = group.items.find((candidate) => isNavItemActive(pathname, candidate.href))
+		const item = group.items.find((candidate) =>
+			isNavItemActive(pathname, candidate.href, candidate.also),
+		)
 		if (item) return { group, item }
 	}
 	return undefined

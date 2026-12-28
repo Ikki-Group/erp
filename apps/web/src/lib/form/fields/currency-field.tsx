@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label'
 
 import { useFieldContext } from '../contexts.ts'
 import { formatFieldError } from '../field-error.tsx'
+import { FieldLabelText } from '../field-label.tsx'
 
 export interface CurrencyFieldProps {
 	id?: string
@@ -51,7 +52,9 @@ export function CurrencyField({
 
 	return (
 		<div className={cn('space-y-1.5', className)}>
-			<Label htmlFor={fieldId}>{label}</Label>
+			<Label htmlFor={fieldId}>
+				<FieldLabelText label={label} />
+			</Label>
 			<InputGroup>
 				{prefix && (
 					<InputGroupAddon className="self-stretch border-r py-0 pr-2">

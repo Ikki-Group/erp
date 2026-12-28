@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 
 import { cn } from 'cn'
-import { ChevronRightIcon, SearchIcon, ShieldCheckIcon, XIcon } from 'lucide-react'
+import { ChevronRightIcon, SearchIcon, XIcon } from 'lucide-react'
 import { z } from 'zod'
 
 import { formatFieldError } from '@/lib/form/field-error'
@@ -13,7 +13,6 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 
 import { roleResource } from '../api.ts'
 import { PERMISSION_GROUPS, RoleCreateDto } from '../dto/index.ts'
@@ -150,10 +149,6 @@ function PermissionsPicker({ value, onChange, readOnly }: PermissionsPickerProps
 	return (
 		<div className="space-y-2">
 			<div className="flex flex-wrap items-center justify-between gap-2">
-				<div>
-					<Label>Permissions</Label>
-					<p className="text-xs text-muted-foreground">Choose what this role can do.</p>
-				</div>
 				<Badge variant={selectedCount > 0 ? 'secondary' : 'outline'}>
 					{selectedCount}/{totalPermissions} selected
 				</Badge>
@@ -275,8 +270,8 @@ function PermissionsPicker({ value, onChange, readOnly }: PermissionsPickerProps
 export function RoleFormFields({ form }: { form: RoleForm }) {
 	return (
 		<>
-			<FormSection title="Role" icon={<ShieldCheckIcon />}>
-				<div className="grid gap-5 sm:grid-cols-2">
+			<FormSection title="Role">
+				<div className="grid gap-4 sm:grid-cols-2">
 					<form.AppField name="code">
 						{(field) => <field.TextField label="Code" placeholder="e.g. manager" />}
 					</form.AppField>
@@ -295,7 +290,8 @@ export function RoleFormFields({ form }: { form: RoleForm }) {
 						/>
 					)}
 				</form.AppField>
-
+			</FormSection>
+			<FormSection title="Permissions">
 				<form.AppField name="permissions">
 					{(field) => {
 						const error = field.state.meta.isTouched

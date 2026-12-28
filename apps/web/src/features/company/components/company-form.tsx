@@ -1,4 +1,3 @@
-import { Building2Icon, PrinterIcon, ReceiptIcon } from 'lucide-react'
 import { z } from 'zod'
 
 import { useEntityEditor } from '@/lib/form/use-entity-editor.ts'
@@ -123,7 +122,7 @@ export type CompanyForm = EntityForm<CompanyFormValues>
 export function CompanyFormFields({ form }: { form: CompanyForm }) {
 	return (
 		<>
-			<FormSection title="Company info" icon={<Building2Icon />}>
+			<FormSection title="Company info">
 				<form.AppField name="name">
 					{(field) => (
 						<field.TextField
@@ -133,30 +132,28 @@ export function CompanyFormFields({ form }: { form: CompanyForm }) {
 						/>
 					)}
 				</form.AppField>
-				<div className="grid gap-5 sm:grid-cols-2">
-					<form.AppField name="email">
-						{(field) => (
-							<field.TextField
-								label="Email"
-								placeholder="info@company.com"
-								type="email"
-								inputMode="email"
-								autoComplete="email"
-							/>
-						)}
-					</form.AppField>
-					<form.AppField name="phone">
-						{(field) => (
-							<field.TextField
-								label="Phone"
-								placeholder="+62 812 3456 7890"
-								type="tel"
-								inputMode="tel"
-								autoComplete="tel"
-							/>
-						)}
-					</form.AppField>
-				</div>
+				<form.AppField name="email">
+					{(field) => (
+						<field.TextField
+							label="Email"
+							placeholder="info@company.com"
+							type="email"
+							inputMode="email"
+							autoComplete="email"
+						/>
+					)}
+				</form.AppField>
+				<form.AppField name="phone">
+					{(field) => (
+						<field.TextField
+							label="Phone"
+							placeholder="+62 812 3456 7890"
+							type="tel"
+							inputMode="tel"
+							autoComplete="tel"
+						/>
+					)}
+				</form.AppField>
 				<form.AppField name="address">
 					{(field) => (
 						<field.TextareaField
@@ -169,24 +166,22 @@ export function CompanyFormFields({ form }: { form: CompanyForm }) {
 				</form.AppField>
 			</FormSection>
 
-			<FormSection title="Tax and currency" icon={<ReceiptIcon />}>
-				<div className="grid gap-5 sm:grid-cols-2">
-					<form.AppField name="taxId">
-						{(field) => <field.TextField label="Tax ID" placeholder="00.000.000.0-000.000" />}
-					</form.AppField>
-					<form.AppField name="taxRate">
-						{(field) => (
-							<field.TextField
-								label="Tax rate (%)"
-								placeholder="11"
-								inputMode="decimal"
-								className="text-right font-mono tabular-nums"
-								description="Default tax rate for transactions."
-							/>
-						)}
-					</form.AppField>
-				</div>
-				<div className="grid gap-5 sm:grid-cols-2">
+			<FormSection title="Tax and currency">
+				<form.AppField name="taxId">
+					{(field) => <field.TextField label="Tax ID" placeholder="00.000.000.0-000.000" />}
+				</form.AppField>
+				<form.AppField name="taxRate">
+					{(field) => (
+						<field.TextField
+							label="Tax rate (%)"
+							placeholder="11"
+							inputMode="decimal"
+							className="text-right font-mono tabular-nums"
+							description="Default tax rate for transactions."
+						/>
+					)}
+				</form.AppField>
+				<div className="grid gap-4 sm:grid-cols-2">
 					<form.AppField name="currencyCode">
 						{(field) => <field.TextField label="Currency code" placeholder="IDR" />}
 					</form.AppField>
@@ -196,7 +191,7 @@ export function CompanyFormFields({ form }: { form: CompanyForm }) {
 				</div>
 			</FormSection>
 
-			<FormSection title="Receipt" icon={<PrinterIcon />}>
+			<FormSection title="Receipt">
 				<form.AppField name="receiptFooter">
 					{(field) => (
 						<field.TextareaField

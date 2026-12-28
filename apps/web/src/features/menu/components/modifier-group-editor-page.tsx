@@ -49,7 +49,7 @@ function ModifierGroupEditor({
 	return (
 		<EntityEditorPage
 			title={group ? 'Edit modifier group' : 'Add modifier group'}
-			description={group ? `Edit "${group.name}".` : 'Create a modifier group for this location.'}
+			description={group?.name}
 			form={form}
 			submitLabel="Save changes"
 			cancelLabel="Cancel"

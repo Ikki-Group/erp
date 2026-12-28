@@ -1,4 +1,3 @@
-import { CalendarRangeIcon, PercentIcon, TicketIcon } from 'lucide-react'
 import { z } from 'zod'
 
 import { useEntityForm } from '@/lib/form/index.ts'
@@ -99,44 +98,41 @@ export type VoucherForm = ReturnType<typeof useVoucherForm>
 export function VoucherFormFields({ form }: { form: VoucherForm }) {
 	return (
 		<>
-			<FormSection title="Voucher" icon={<TicketIcon />}>
-				<div className="grid gap-5 sm:grid-cols-2">
+			<FormSection title="Voucher">
+				<div className="grid gap-4 sm:grid-cols-2">
 					<form.AppField name="code">
 						{(field) => <field.TextField label="Code" placeholder="e.g. DISC20" />}
 					</form.AppField>
-					<form.AppField name="type">
-						{(field) => <field.SelectField label="Type" options={[...VOUCHER_TYPE_OPTIONS]} />}
+					<form.AppField name="name">
+						{(field) => <field.TextField label="Name" placeholder="e.g. 20% off all items" />}
 					</form.AppField>
 				</div>
-				<form.AppField name="name">
-					{(field) => <field.TextField label="Name" placeholder="e.g. 20% off all items" />}
+				<form.AppField name="type">
+					{(field) => <field.SelectField label="Type" options={[...VOUCHER_TYPE_OPTIONS]} />}
 				</form.AppField>
 			</FormSection>
-
-			<FormSection title="Discount" icon={<PercentIcon />}>
-				<div className="grid gap-5 sm:grid-cols-2">
-					<form.Subscribe selector={(state) => state.values.type}>
-						{(type) => (
-							<form.AppField name="value">
-								{(field) =>
-									type === 'percentage' ? (
-										<field.TextField
-											label="Value (%)"
-											placeholder="e.g. 20"
-											inputMode="decimal"
-											className="text-right font-mono tabular-nums"
-										/>
-									) : (
-										<field.CurrencyField label="Value" />
-									)
-								}
-							</form.AppField>
-						)}
-					</form.Subscribe>
-					<form.AppField name="minPurchase">
-						{(field) => <field.CurrencyField label="Minimum purchase (optional)" />}
-					</form.AppField>
-				</div>
+			<FormSection title="Discount">
+				<form.Subscribe selector={(state) => state.values.type}>
+					{(type) => (
+						<form.AppField name="value">
+							{(field) =>
+								type === 'percentage' ? (
+									<field.TextField
+										label="Value (%)"
+										placeholder="e.g. 20"
+										inputMode="decimal"
+										className="text-right font-mono tabular-nums"
+									/>
+								) : (
+									<field.CurrencyField label="Value" />
+								)
+							}
+						</form.AppField>
+					)}
+				</form.Subscribe>
+				<form.AppField name="minPurchase">
+					{(field) => <field.CurrencyField label="Minimum purchase (optional)" />}
+				</form.AppField>
 				<form.Subscribe selector={(state) => state.values.type}>
 					{(type) =>
 						type === 'percentage' && (
@@ -153,8 +149,8 @@ export function VoucherFormFields({ form }: { form: VoucherForm }) {
 				</form.Subscribe>
 			</FormSection>
 
-			<FormSection title="Validity and usage" icon={<CalendarRangeIcon />}>
-				<div className="grid gap-5 sm:grid-cols-2">
+			<FormSection title="Validity and usage">
+				<div className="grid gap-4 sm:grid-cols-2">
 					<form.AppField name="validFrom">
 						{(field) => <field.DatePickerField label="Valid from" />}
 					</form.AppField>

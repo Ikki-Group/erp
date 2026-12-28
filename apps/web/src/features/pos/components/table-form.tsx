@@ -1,4 +1,3 @@
-import { ArmchairIcon } from 'lucide-react'
 import { z } from 'zod'
 
 import { useEntityForm } from '@/lib/form/index.ts'
@@ -50,22 +49,20 @@ export type TableForm = ReturnType<typeof useTableForm>
 
 export function TableFormFields({ form }: { form: TableForm }) {
 	return (
-		<FormSection title="Table" icon={<ArmchairIcon />}>
-			<div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_8rem]">
-				<form.AppField name="number">
-					{(field) => <field.TextField label="Number / name" placeholder="e.g. T-01 or Table 1" />}
-				</form.AppField>
-				<form.AppField name="capacity">
-					{(field) => (
-						<field.TextField
-							label="Capacity"
-							placeholder="4"
-							inputMode="numeric"
-							className="text-right font-mono tabular-nums"
-						/>
-					)}
-				</form.AppField>
-			</div>
+		<FormSection title="Table">
+			<form.AppField name="number">
+				{(field) => <field.TextField label="Number / name" placeholder="e.g. T-01 or Table 1" />}
+			</form.AppField>
+			<form.AppField name="capacity">
+				{(field) => (
+					<field.TextField
+						label="Capacity"
+						placeholder="4"
+						inputMode="numeric"
+						className="text-right font-mono tabular-nums sm:max-w-32"
+					/>
+				)}
+			</form.AppField>
 			<form.AppField name="isActive">
 				{(field) => (
 					<field.SwitchField label="Active" description="Inactive tables do not appear in POS." />

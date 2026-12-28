@@ -50,7 +50,7 @@ function MenuItemEditor({
 	return (
 		<EntityEditorPage
 			title={item ? 'Edit menu item' : 'Add menu item'}
-			description={item ? `Edit "${item.name}".` : 'Create a menu item for this location.'}
+			description={item?.name}
 			form={form}
 			submitLabel="Save changes"
 			cancelLabel="Cancel"

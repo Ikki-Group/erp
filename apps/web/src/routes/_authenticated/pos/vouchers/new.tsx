@@ -39,7 +39,6 @@ function NewVoucherPage() {
 	return (
 		<EntityEditorPage
 			title="Add voucher"
-			description="Create a new discount voucher."
 			form={form}
 			submitLabel="Create voucher"
 			onCancel={() => navigate({ to: '/pos/vouchers' })}

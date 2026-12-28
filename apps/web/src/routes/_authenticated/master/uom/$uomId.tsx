@@ -47,7 +47,7 @@ function EditUomForm({ unit, onDone }: EditUomFormProps) {
 	return (
 		<EntityEditorPage
 			title="Edit UOM"
-			description={`Update the details for ${unit.name}.`}
+			description={unit.name}
 			form={form}
 			submitLabel="Save changes"
 			onCancel={onDone}

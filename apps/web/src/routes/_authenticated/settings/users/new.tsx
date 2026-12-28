@@ -19,7 +19,6 @@ function NewUserPage() {
 	return (
 		<EntityEditorPage
 			title="Create user"
-			description="Create a new user account."
 			form={form}
 			submitLabel={mode === 'create' ? 'Create user' : 'Save remaining changes'}
 			onCancel={onDone}

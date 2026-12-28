@@ -7,6 +7,7 @@ import { Switch } from '@/components/ui/switch'
 
 import { useFieldContext } from '../contexts.ts'
 import { formatFieldError } from '../field-error.tsx'
+import { FieldLabelText } from '../field-label.tsx'
 
 export interface SwitchFieldProps {
 	id?: string
@@ -29,7 +30,9 @@ export function SwitchField({ id, label, description, disabled, className }: Swi
 	return (
 		<div className={cn('flex items-center justify-between gap-3', className)}>
 			<div className="space-y-0.5">
-				<Label htmlFor={fieldId}>{label}</Label>
+				<Label htmlFor={fieldId}>
+					<FieldLabelText label={label} />
+				</Label>
 				{description && (
 					<p id={`${fieldId}-description`} className="text-xs text-muted-foreground">
 						{description}

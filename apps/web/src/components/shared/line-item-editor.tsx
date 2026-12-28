@@ -31,6 +31,8 @@ interface LineItemEditorProps<T extends LineItem> {
 	addLabel?: string
 	/** Rows that cannot be removed (their remove buttons are disabled). Defaults to 0. */
 	minRows?: number
+	/** Visually hides the heading (kept for screen readers) when a surrounding section already titles the list. */
+	hideLabel?: boolean
 }
 
 /** Owns array interaction and layout; callers keep their fields and business rules. */
@@ -47,6 +49,7 @@ export function LineItemEditor<T extends LineItem>({
 	emptyMessage,
 	addLabel = 'Add row',
 	minRows = 0,
+	hideLabel = false,
 }: LineItemEditorProps<T>) {
 	const id = useId()
 	const error = formatFieldError(errors)
@@ -79,7 +82,7 @@ export function LineItemEditor<T extends LineItem>({
 			className="min-w-0 space-y-3"
 		>
 			<div className="flex flex-wrap items-center justify-between gap-3">
-				<h3 id={`${id}-label`} className="text-sm font-medium">
+				<h3 id={`${id}-label`} className={cn('text-sm font-medium', hideLabel && 'sr-only')}>
 					{label}
 				</h3>
 				<div className="flex flex-wrap gap-2">
@@ -96,11 +99,7 @@ export function LineItemEditor<T extends LineItem>({
 					</Button>
 				</div>
 			</div>
-			{rows.length === 0 && (
-				<p className="rounded-md border border-dashed p-4 text-center text-sm text-muted-foreground">
-					{emptyMessage}
-				</p>
-			)}
+			{rows.length === 0 && <p className="text-sm text-muted-foreground">{emptyMessage}</p>}
 			<div className="space-y-3">
 				{rows.map((row, index) => (
 					<fieldset key={row.clientKey} className="min-w-0 rounded-md border p-3">

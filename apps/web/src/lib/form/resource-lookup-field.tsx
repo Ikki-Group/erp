@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label'
 
 import { useFieldContext } from './contexts.ts'
 import { formatFieldError } from './field-error.tsx'
+import { FieldLabelText } from './field-label.tsx'
 import { useResourceLookup } from './use-resource-lookup.ts'
 import type { ResourceLookupAdapter } from './use-resource-lookup.ts'
 
@@ -50,7 +51,9 @@ export function ResourceLookupField<TEntity extends { id: number }>({
 
 	return (
 		<div className="min-w-0 space-y-1.5">
-			<Label htmlFor={id}>{label}</Label>
+			<Label htmlFor={id}>
+				<FieldLabelText label={label} />
+			</Label>
 			<AsyncCombobox
 				id={id}
 				name={field.name}

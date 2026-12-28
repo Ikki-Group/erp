@@ -13,6 +13,7 @@ import {
 
 import { useFieldContext } from '../contexts.ts'
 import { formatFieldError } from '../field-error.tsx'
+import { FieldLabelText } from '../field-label.tsx'
 
 export interface SelectFieldOption {
 	label: string
@@ -50,7 +51,9 @@ export function SelectField({
 
 	return (
 		<div className={cn('space-y-1.5', className)}>
-			<Label htmlFor={fieldId}>{label}</Label>
+			<Label htmlFor={fieldId}>
+				<FieldLabelText label={label} />
+			</Label>
 			<Select
 				items={options}
 				name={field.name}

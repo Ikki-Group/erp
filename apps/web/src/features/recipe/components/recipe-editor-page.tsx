@@ -46,7 +46,7 @@ function RecipeEditor({
 	return (
 		<EntityEditorPage
 			title={recipe ? 'Edit recipe' : 'Add recipe'}
-			description={recipe ? `Edit "${recipe.name}".` : 'Define the recipe (BOM) for a menu item.'}
+			description={recipe?.name}
 			form={form}
 			submitLabel="Save changes"
 			cancelLabel="Cancel"

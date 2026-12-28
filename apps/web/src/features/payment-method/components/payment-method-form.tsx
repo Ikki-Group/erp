@@ -1,4 +1,3 @@
-import { WalletCardsIcon } from 'lucide-react'
 import { z } from 'zod'
 
 import { useEntityEditor } from '@/lib/form/use-entity-editor.ts'
@@ -81,17 +80,17 @@ export function usePaymentMethodForm({
 
 export function PaymentMethodFormFields({ form }: { form: PaymentMethodForm }) {
 	return (
-		<FormSection title="Payment method" icon={<WalletCardsIcon />}>
-			<div className="grid gap-5 sm:grid-cols-2">
+		<FormSection title="Payment method">
+			<div className="grid gap-4 sm:grid-cols-2">
 				<form.AppField name="code">
 					{(field) => <field.TextField label="Code" placeholder="e.g. CASH" />}
 				</form.AppField>
-				<form.AppField name="type">
-					{(field) => <field.SelectField label="Type" options={[...PAYMENT_METHOD_TYPE_OPTIONS]} />}
+				<form.AppField name="name">
+					{(field) => <field.TextField label="Name" placeholder="e.g. Cash" />}
 				</form.AppField>
 			</div>
-			<form.AppField name="name">
-				{(field) => <field.TextField label="Name" placeholder="e.g. Cash" />}
+			<form.AppField name="type">
+				{(field) => <field.SelectField label="Type" options={[...PAYMENT_METHOD_TYPE_OPTIONS]} />}
 			</form.AppField>
 			<form.AppField name="isActive">
 				{(field) => (

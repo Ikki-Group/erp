@@ -40,7 +40,7 @@ export function AppSidebar() {
 			<SidebarContent>
 				{visibleGroups.map((group) => {
 					const isCurrentWorkspace = group.items.some((item) =>
-						isNavItemActive(pathname, item.href),
+						isNavItemActive(pathname, item.href, item.also),
 					)
 					return (
 						<SidebarGroup key={group.label}>
@@ -61,7 +61,7 @@ export function AppSidebar() {
 									{group.items.map((item) => (
 										<SidebarMenuItem key={item.title}>
 											<SidebarMenuButton
-												isActive={isNavItemActive(pathname, item.href)}
+												isActive={isNavItemActive(pathname, item.href, item.also)}
 												tooltip={item.title}
 												className={`h-10 text-sm md:h-8 md:text-xs ${ACTIVE_ITEM_CLASS}`}
 												render={<Link to={item.href} />}

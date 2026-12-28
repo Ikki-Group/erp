@@ -17,7 +17,6 @@ function NewMaterialPage() {
 	return (
 		<EntityEditorPage
 			title="Create material"
-			description="Create a new material."
 			form={form}
 			submitLabel="Create material"
 			onCancel={onDone}

@@ -2,8 +2,8 @@ import { useQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 
 import { DetailBoundary } from '@/components/shared/detail-boundary.tsx'
+import { FormSection } from '@/components/shared/form-section.tsx'
 import { PageError } from '@/components/shared/page-error.tsx'
-import { PageSection } from '@/components/shared/page-section.tsx'
 import { PageShell } from '@/components/shared/page-shell.tsx'
 
 import { MyAccessSection } from '@/features/account/components/my-access-section.tsx'
@@ -34,38 +34,31 @@ function AccountPage() {
 		<PageShell
 			title="My account"
 			description="Manage your profile, password, and signed-in devices."
-			className="mx-auto max-w-2xl"
+			className="max-w-4xl"
 		>
 			<DetailBoundary query={query} error={renderAccountError}>
 				{(response) => (
-					<div className="space-y-8">
-						<PageSection title="Profile" description="How your team sees you.">
-							<div className="rounded-lg border p-4">
-								<ProfileForm
-									key={response.data.user.id}
-									profile={response.data.user}
-									username={response.data.user.username}
-								/>
-							</div>
-						</PageSection>
-						<PageSection
+					<>
+						<FormSection title="Profile">
+							<ProfileForm
+								key={response.data.user.id}
+								profile={response.data.user}
+								username={response.data.user.username}
+							/>
+						</FormSection>
+						<FormSection
 							title="Change password"
 							description="Changing your password signs you out of other devices."
 						>
-							<div className="rounded-lg border p-4">
-								<PasswordSection />
-							</div>
-						</PageSection>
-						<PageSection
-							title="Active sessions"
-							description="Devices currently signed in to your account."
-						>
+							<PasswordSection />
+						</FormSection>
+						<FormSection title="Active sessions">
 							<SessionsSection />
-						</PageSection>
-						<PageSection title="My access" description="Your work locations and roles.">
+						</FormSection>
+						<FormSection title="My access">
 							<MyAccessSection me={response.data} />
-						</PageSection>
-					</div>
+						</FormSection>
+					</>
 				)}
 			</DetailBoundary>
 		</PageShell>

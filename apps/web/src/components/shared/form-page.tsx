@@ -5,7 +5,6 @@ import type { AnyFormApi } from '@tanstack/react-form'
 import { useRouter } from '@tanstack/react-router'
 
 import { cn } from 'cn'
-import { ArrowLeftIcon } from 'lucide-react'
 
 import { PageHeader } from '@/components/ikki/page-header'
 import { LoadingButton } from '@/components/shared/loading-button'
@@ -19,15 +18,15 @@ export interface FormPageProps {
 	form: AnyFormApi
 	/** Extra actions rendered next to the primary submit button (e.g. "Delete"). */
 	actions?: ReactNode
-	/** The form body — field groups, sections, whatever the entity needs. */
+	/** The form body: `FormSection`s, each owning its own spacing and divider. */
 	children: ReactNode
 	onCancel?: () => void
 	submitLabel?: string
 	cancelLabel?: string
 	/** Renders the form as a read-only detail page without a submit action. */
 	readOnly?: boolean
-	/** Guidance column beside the form on `lg+` (use `FormAside`). Widens the page. */
-	aside?: ReactNode
+	/** `2` only when the page is embedded in another page (catalog demos), so that page keeps one `h1`. */
+	level?: 1 | 2
 	className?: string
 }
 
@@ -42,7 +41,7 @@ export function FormPage({
 	submitLabel = 'Save changes',
 	cancelLabel = 'Cancel',
 	readOnly = false,
-	aside,
+	level,
 	className,
 }: FormPageProps) {
 	const router = useRouter()
@@ -56,60 +55,41 @@ export function FormPage({
 		router.history.back()
 	}
 
-	const body = (
-		<form
-			onSubmit={(e) => {
-				e.preventDefault()
-				e.stopPropagation()
-				void form.handleSubmit()
-			}}
-			className="min-w-0 space-y-6"
-		>
-			{children}
-
-			{/* Read-only pages have no footer: the top "Back" is the only way out.
-			    Negative bottom offset cancels <main>'s padding (p-4 sm:p-6) so the bar sits flush with the viewport edge. */}
-			{(!readOnly || actions) && (
-				<div className="sticky -bottom-4 z-10 flex flex-wrap items-center justify-end gap-2 border-t bg-background pt-4 pb-4 max-sm:*:flex-1 sm:-bottom-6 sm:pb-6">
-					{actions}
-					{!readOnly && (
-						<>
-							<Button
-								type="button"
-								variant="outline"
-								onClick={handleCancel}
-								disabled={isSubmitting}
-							>
-								{cancelLabel}
-							</Button>
-							<LoadingButton type="submit" loading={isSubmitting}>
-								{submitLabel}
-							</LoadingButton>
-						</>
-					)}
-				</div>
-			)}
-		</form>
-	)
-
 	return (
-		<div className={cn('mx-auto space-y-6 pb-20', aside ? 'max-w-5xl' : 'max-w-2xl', className)}>
-			<div className="space-y-1">
-				<Button variant="ghost" size="sm" className="-ml-2 gap-1.5" onClick={handleCancel}>
-					<ArrowLeftIcon />
-					Back
-				</Button>
-				<PageHeader title={title} description={description} />
-			</div>
-
-			{aside ? (
-				<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-start">
-					{body}
-					<aside className="hidden lg:sticky lg:top-0 lg:block">{aside}</aside>
-				</div>
-			) : (
-				body
-			)}
+		<div className={cn('max-w-4xl space-y-8', className)}>
+			<PageHeader title={title} description={description} level={level} />
+			<form
+				onSubmit={(e) => {
+					e.preventDefault()
+					e.stopPropagation()
+					void form.handleSubmit()
+				}}
+				className="min-w-0"
+			>
+				{children}
+				{/* Read-only pages have no footer: the breadcrumb is the way back.
+				    Negative bottom offset cancels <main>'s padding (p-4 sm:p-6) so the bar sits flush with the viewport edge. */}
+				{(!readOnly || actions) && (
+					<div className="sticky -bottom-4 z-10 flex flex-wrap items-center justify-end gap-2 border-t bg-background py-4 max-sm:*:flex-1 sm:-bottom-6 sm:pb-6">
+						{actions}
+						{!readOnly && (
+							<>
+								<Button
+									type="button"
+									variant="outline"
+									onClick={handleCancel}
+									disabled={isSubmitting}
+								>
+									{cancelLabel}
+								</Button>
+								<LoadingButton type="submit" loading={isSubmitting}>
+									{submitLabel}
+								</LoadingButton>
+							</>
+						)}
+					</div>
+				)}
+			</form>
 		</div>
 	)
 }

@@ -11,6 +11,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 
 import { useFieldContext } from '../contexts.ts'
 import { formatFieldError } from '../field-error.tsx'
+import { FieldLabelText } from '../field-label.tsx'
 
 export interface DatePickerFieldProps {
 	id?: string
@@ -54,7 +55,9 @@ export function DatePickerField({
 
 	return (
 		<div className={cn('space-y-1.5', className)}>
-			<Label htmlFor={fieldId}>{label}</Label>
+			<Label htmlFor={fieldId}>
+				<FieldLabelText label={label} />
+			</Label>
 			<Popover open={open} onOpenChange={setOpen}>
 				<PopoverTrigger
 					render={

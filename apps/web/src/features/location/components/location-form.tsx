@@ -1,9 +1,8 @@
-import { Building2Icon, MapPinIcon, PhoneIcon, PowerIcon } from 'lucide-react'
 import { z } from 'zod'
 
 import { useEntityEditor } from '@/lib/form/use-entity-editor'
 
-import { FormAside, FormSection } from '@/components/shared/form-section'
+import { FormSection } from '@/components/shared/form-section'
 
 import { locationResource } from '../api.ts'
 import { LOCATION_TYPE_OPTIONS, LocationCreateDto, LocationTypeEnum } from '../dto/index.ts'
@@ -85,48 +84,20 @@ export type LocationForm = ReturnType<typeof useLocationForm>
 export function LocationFormFields({ form }: { form: LocationForm }) {
 	return (
 		<>
-			<FormSection
-				title="Location details"
-				description="Use a clear name and a short code your team can recognize."
-				icon={<MapPinIcon />}
-			>
-				<form.AppField name="name">
-					{(field) => (
-						<field.TextField
-							label="Name"
-							placeholder="e.g. Kemang Store"
-							description="The name shown across your workspace."
-						/>
-					)}
-				</form.AppField>
-
-				<div className="grid gap-5 sm:grid-cols-2">
+			<FormSection title="Location details">
+				<div className="grid gap-4 sm:grid-cols-2">
 					<form.AppField name="code">
-						{(field) => (
-							<field.TextField
-								label="Code"
-								placeholder="e.g. LOC-001"
-								description="A unique internal reference."
-							/>
-						)}
+						{(field) => <field.TextField label="Code" placeholder="e.g. LOC-001" />}
 					</form.AppField>
-					<form.AppField name="type">
-						{(field) => (
-							<field.SelectField
-								label="Type"
-								options={[...LOCATION_TYPE_OPTIONS]}
-								description="Helps your team see how this location is used."
-							/>
-						)}
+					<form.AppField name="name">
+						{(field) => <field.TextField label="Name" placeholder="e.g. Kemang Store" />}
 					</form.AppField>
 				</div>
+				<form.AppField name="type">
+					{(field) => <field.SelectField label="Type" options={[...LOCATION_TYPE_OPTIONS]} />}
+				</form.AppField>
 			</FormSection>
-
-			<FormSection
-				title="Contact details"
-				description="Optional. Helps your team reach this location quickly."
-				icon={<PhoneIcon />}
-			>
+			<FormSection title="Contact details">
 				<form.AppField name="address">
 					{(field) => <field.TextField label="Address (optional)" autoComplete="street-address" />}
 				</form.AppField>
@@ -143,7 +114,7 @@ export function LocationFormFields({ form }: { form: LocationForm }) {
 				</form.AppField>
 			</FormSection>
 
-			<FormSection title="Status" icon={<PowerIcon />}>
+			<FormSection title="Status">
 				<form.AppField name="isActive">
 					{(field) => (
 						<field.SwitchField
@@ -156,15 +127,3 @@ export function LocationFormFields({ form }: { form: LocationForm }) {
 		</>
 	)
 }
-
-export const locationFormAside = (
-	<FormAside
-		icon={<Building2Icon />}
-		title="A location is a workplace"
-		description="Stores and warehouses keep stock, materials, and daily operations organized by location."
-		tips={[
-			'Keep codes short and consistent.',
-			'Deactivate a location instead of deleting its history.',
-		]}
-	/>
-)

@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/u
 
 import { useFieldContext } from '../contexts.ts'
 import { formatFieldError } from '../field-error.tsx'
+import { FieldLabelText } from '../field-label.tsx'
 import { idToString, toId } from '../transform.ts'
 
 export interface IdSelectFieldOption {
@@ -69,7 +70,9 @@ export function IdSelectField({
 
 	return (
 		<div className={cn('space-y-1.5', className)}>
-			<Label htmlFor={fieldId}>{label}</Label>
+			<Label htmlFor={fieldId}>
+				<FieldLabelText label={label} />
+			</Label>
 			<Select
 				name={field.name}
 				value={idToString(field.state.value)}

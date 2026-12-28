@@ -15,13 +15,7 @@ function NewRolePage() {
 	const form = useRoleForm({ onSaved: onDone })
 
 	return (
-		<EntityEditorPage
-			title="Create role"
-			description="Create a new role with specific permissions."
-			form={form}
-			submitLabel="Create role"
-			onCancel={onDone}
-		>
+		<EntityEditorPage title="Create role" form={form} submitLabel="Create role" onCancel={onDone}>
 			<RoleFormFields form={form} />
 		</EntityEditorPage>
 	)

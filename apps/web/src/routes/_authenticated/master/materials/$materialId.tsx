@@ -4,7 +4,7 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { AuditTrail } from '@/components/shared/audit-trail.tsx'
 import { DetailBoundary } from '@/components/shared/detail-boundary.tsx'
 import { EntityEditorPage } from '@/components/shared/entity-editor-page'
-import { PageSection } from '@/components/shared/page-section.tsx'
+import { FormSection } from '@/components/shared/form-section'
 import { usePermissionCheck } from '@/components/shared/permission-gate.tsx'
 
 import { auditResource } from '@/features/audit/api.ts'
@@ -60,7 +60,7 @@ function EditMaterialForm({ material, onDone }: EditMaterialFormProps) {
 	return (
 		<EntityEditorPage
 			title="Edit material"
-			description={`Update the details for ${material.name}.`}
+			description={material.name}
 			form={form}
 			submitLabel="Save changes"
 			onCancel={onDone}
@@ -68,13 +68,13 @@ function EditMaterialForm({ material, onDone }: EditMaterialFormProps) {
 			<MaterialFormFields form={form} />
 
 			{canReadAudit && (
-				<PageSection title="Activity" description="Recent changes to this material.">
+				<FormSection title="Activity">
 					<AuditTrail
 						entries={auditQuery.data?.data ?? []}
 						isLoading={auditQuery.isLoading}
 						emptyMessage="No changes recorded for this material yet."
 					/>
-				</PageSection>
+				</FormSection>
 			)}
 		</EntityEditorPage>
 	)

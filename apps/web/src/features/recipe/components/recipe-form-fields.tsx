@@ -1,5 +1,3 @@
-import { ChefHatIcon } from 'lucide-react'
-
 import type { PinnedEditorLocationScope } from '@/lib/form/use-editor-location-scope.ts'
 
 import { FormSection } from '@/components/shared/form-section'
@@ -54,7 +52,7 @@ export function RecipeFormFields({ form, scope, menuItemLocked, readOnly }: Reci
 				</InlineAlert>
 			)}
 			<fieldset disabled={readOnly} className="contents">
-				<FormSection title="Recipe" icon={<ChefHatIcon />}>
+				<FormSection title="Recipe">
 					<form.AppField name="menuItemId">
 						{() => (
 							<MenuItemLookupField
@@ -71,69 +69,74 @@ export function RecipeFormFields({ form, scope, menuItemLocked, readOnly }: Reci
 						)}
 					</form.AppField>
 
-					<div className="grid gap-5 sm:grid-cols-2">
-						<form.AppField name="name">
-							{(field) => (
-								<field.TextField label="Recipe name" placeholder="e.g. Standard iced milk coffee" />
-							)}
-						</form.AppField>
-						<form.AppField name="yieldQty">
-							{(field) => (
-								<field.TextField
-									label="Yield quantity"
-									placeholder="e.g. 1"
-									inputMode="decimal"
-									className="text-right font-mono tabular-nums"
-								/>
-							)}
-						</form.AppField>
-					</div>
+					<form.AppField name="name">
+						{(field) => (
+							<field.TextField label="Recipe name" placeholder="e.g. Standard iced milk coffee" />
+						)}
+					</form.AppField>
+					<form.AppField name="yieldQty">
+						{(field) => (
+							<field.TextField
+								label="Yield quantity"
+								placeholder="e.g. 1"
+								inputMode="decimal"
+								className="text-right font-mono tabular-nums sm:max-w-48"
+							/>
+						)}
+					</form.AppField>
 				</FormSection>
-				<form.AppField name="lines" mode="array">
-					{(linesField) => (
-						<LineItemEditor
-							label="Materials"
-							addLabel="Add material"
-							rows={linesField.state.value}
-							createRow={createRecipeLine}
-							onAdd={(row) => linesField.pushValue(row)}
-							onRemove={(index) => linesField.removeValue(index)}
-							errors={linesField.state.meta.errors}
-							fieldCount={3}
-							minRows={1}
-							emptyMessage="No materials yet. Add at least one material."
-							renderFields={(_, index) => (
-								<>
-									<form.AppField name={`lines[${index}].materialId`}>
-										{() => (
-											<MaterialLookupField
-												label="Material"
-												placeholder="Select a material..."
-												locationId={location.id}
-												disabled={frozen}
-											/>
-										)}
-									</form.AppField>
-									<form.AppField name={`lines[${index}].quantity`}>
-										{(field) => (
-											<field.TextField
-												label="Quantity"
-												placeholder="0.5"
-												inputMode="decimal"
-												className="text-right font-mono tabular-nums"
-											/>
-										)}
-									</form.AppField>
-									<form.AppField name={`lines[${index}].uomId`}>
-										{() => (
-											<UomLookupField label="UOM" placeholder="Select a UOM..." disabled={frozen} />
-										)}
-									</form.AppField>
-								</>
-							)}
-						/>
-					)}
-				</form.AppField>
+				<FormSection title="Materials">
+					<form.AppField name="lines" mode="array">
+						{(linesField) => (
+							<LineItemEditor
+								label="Materials"
+								hideLabel
+								addLabel="Add material"
+								rows={linesField.state.value}
+								createRow={createRecipeLine}
+								onAdd={(row) => linesField.pushValue(row)}
+								onRemove={(index) => linesField.removeValue(index)}
+								errors={linesField.state.meta.errors}
+								fieldCount={3}
+								minRows={1}
+								emptyMessage="No materials yet. Add at least one material."
+								renderFields={(_, index) => (
+									<>
+										<form.AppField name={`lines[${index}].materialId`}>
+											{() => (
+												<MaterialLookupField
+													label="Material"
+													placeholder="Select a material..."
+													locationId={location.id}
+													disabled={frozen}
+												/>
+											)}
+										</form.AppField>
+										<form.AppField name={`lines[${index}].quantity`}>
+											{(field) => (
+												<field.TextField
+													label="Quantity"
+													placeholder="0.5"
+													inputMode="decimal"
+													className="text-right font-mono tabular-nums"
+												/>
+											)}
+										</form.AppField>
+										<form.AppField name={`lines[${index}].uomId`}>
+											{() => (
+												<UomLookupField
+													label="UOM"
+													placeholder="Select a UOM..."
+													disabled={frozen}
+												/>
+											)}
+										</form.AppField>
+									</>
+								)}
+							/>
+						)}
+					</form.AppField>
+				</FormSection>
 			</fieldset>
 		</div>
 	)

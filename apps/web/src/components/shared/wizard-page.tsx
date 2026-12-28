@@ -114,7 +114,7 @@ export function WizardPage({
 	}
 
 	return (
-		<div className={cn('mx-auto max-w-3xl space-y-6 pb-20', className)}>
+		<div className={cn('max-w-4xl space-y-8', className)}>
 			<div className="space-y-1">
 				<Button variant="ghost" size="sm" className="-ml-2 gap-1.5" onClick={handleCancel}>
 					<ArrowLeftIcon />

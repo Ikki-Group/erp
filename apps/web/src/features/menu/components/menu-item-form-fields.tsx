@@ -1,5 +1,3 @@
-import { UtensilsIcon } from 'lucide-react'
-
 import type { PinnedEditorLocationScope } from '@/lib/form/use-editor-location-scope.ts'
 
 import { FormSection } from '@/components/shared/form-section'
@@ -58,42 +56,38 @@ export function MenuItemFormFields({
 				</InlineAlert>
 			)}
 			<fieldset disabled={readOnly} className="contents">
-				<FormSection title="Menu item" icon={<UtensilsIcon />}>
-					<div className="grid gap-5 sm:grid-cols-2">
+				<FormSection title="Menu item">
+					<div className="grid gap-4 sm:grid-cols-2">
 						<form.AppField name="sku">
 							{(field) => <field.TextField label="SKU" placeholder="e.g. MNU-001" />}
 						</form.AppField>
-						<form.AppField name="status">
-							{(field) => (
-								<field.SelectField label="Status" options={MENU_ITEM_STATUS_FIELD_OPTIONS} />
-							)}
+						<form.AppField name="name">
+							{(field) => <field.TextField label="Name" placeholder="e.g. Iced milk coffee" />}
 						</form.AppField>
 					</div>
-
-					<form.AppField name="name">
-						{(field) => <field.TextField label="Name" placeholder="e.g. Iced milk coffee" />}
+					<form.AppField name="status">
+						{(field) => (
+							<field.SelectField label="Status" options={MENU_ITEM_STATUS_FIELD_OPTIONS} />
+						)}
 					</form.AppField>
-
-					<div className="grid gap-5 sm:grid-cols-2">
-						<form.AppField name="basePrice">
-							{(field) => <field.CurrencyField label="Base price" />}
-						</form.AppField>
-						<form.AppField name="categoryId">
-							{() => (
-								<MenuCategoryLookupField
-									label="Category"
-									locationId={location.id}
-									known={knownCategory}
-									disabled={frozen || !canReadCategories}
-									description={
-										canReadCategories
-											? 'Leave empty for a menu item without a category.'
-											: 'You do not have permission to view categories. The current category is kept.'
-									}
-								/>
-							)}
-						</form.AppField>
-					</div>
+					<form.AppField name="basePrice">
+						{(field) => <field.CurrencyField label="Base price" />}
+					</form.AppField>
+					<form.AppField name="categoryId">
+						{() => (
+							<MenuCategoryLookupField
+								label="Category"
+								locationId={location.id}
+								known={knownCategory}
+								disabled={frozen || !canReadCategories}
+								description={
+									canReadCategories
+										? undefined
+										: 'You do not have permission to view categories. The current category is kept.'
+								}
+							/>
+						)}
+					</form.AppField>
 				</FormSection>
 			</fieldset>
 		</div>

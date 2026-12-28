@@ -76,7 +76,7 @@ function EditRoleForm({ role, onDone }: RolePageProps) {
 	return (
 		<EntityEditorPage
 			title="Edit role"
-			description={`Update permissions for ${role.name}.`}
+			description={role.name}
 			form={form}
 			submitLabel="Save changes"
 			onCancel={onDone}

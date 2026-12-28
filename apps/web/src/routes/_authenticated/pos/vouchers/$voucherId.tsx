@@ -69,7 +69,7 @@ function EditVoucherForm({ voucher, onDone }: EditVoucherFormProps) {
 	return (
 		<EntityEditorPage
 			title="Edit voucher"
-			description={`Update ${voucher.code}.`}
+			description={voucher.code}
 			form={form}
 			submitLabel="Save changes"
 			onCancel={onDone}

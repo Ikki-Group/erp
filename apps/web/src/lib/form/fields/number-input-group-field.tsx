@@ -11,6 +11,7 @@ import { NumberInputGroup, NumberInputGroupAddon } from '@/components/ui/number-
 
 import { useFieldContext } from '../contexts.ts'
 import { formatFieldError, type FieldErrors } from '../field-error.tsx'
+import { FieldLabelText } from '../field-label.tsx'
 
 export interface NumberInputGroupAddonFieldProps extends Omit<
 	NumberInputGroupAddonProps,
@@ -50,7 +51,9 @@ export function NumberInputGroupAddonField({
 
 	return (
 		<div className={cn('space-y-1.5', className)}>
-			<Label htmlFor={fieldId}>{label}</Label>
+			<Label htmlFor={fieldId}>
+				<FieldLabelText label={label} />
+			</Label>
 			<NumberInputGroupAddon
 				id={fieldId}
 				name={field.name}
@@ -168,7 +171,9 @@ export function NumberInputGroupField({
 
 	return (
 		<div className={cn('space-y-1.5', className)}>
-			<Label htmlFor={fieldId}>{label}</Label>
+			<Label htmlFor={fieldId}>
+				<FieldLabelText label={label} />
+			</Label>
 			<NumberInputGroup
 				id={fieldId}
 				name={quantityField.name}

@@ -1,5 +1,3 @@
-import { SlidersHorizontalIcon } from 'lucide-react'
-
 import type { PinnedEditorLocationScope } from '@/lib/form/use-editor-location-scope.ts'
 
 import { FormSection } from '@/components/shared/form-section'
@@ -46,22 +44,19 @@ export function ModifierGroupFormFields({ form, scope, readOnly }: ModifierGroup
 				</InlineAlert>
 			)}
 			<fieldset disabled={readOnly} className="contents">
-				<FormSection title="Modifier group" icon={<SlidersHorizontalIcon />}>
+				<FormSection title="Modifier group">
 					<form.AppField name="name">
 						{(field) => <field.TextField label="Group name" placeholder="e.g. Sugar level, Size" />}
 					</form.AppField>
-
-					<div className="grid gap-5 sm:grid-cols-2">
-						<form.AppField name="selectionType">
-							{(field) => (
-								<field.SelectField label="Selection type" options={[...SELECTION_TYPE_OPTIONS]} />
-							)}
-						</form.AppField>
-						<div className="flex items-end pb-1">
-							<form.AppField name="isRequired">
-								{(field) => <field.SwitchField label="Required" className="w-full" />}
-							</form.AppField>
-						</div>
+					<form.AppField name="selectionType">
+						{(field) => (
+							<field.SelectField label="Selection type" options={[...SELECTION_TYPE_OPTIONS]} />
+						)}
+					</form.AppField>
+					<form.AppField name="isRequired">
+						{(field) => <field.SwitchField label="Required" />}
+					</form.AppField>
+					<div className="grid gap-4 sm:grid-cols-2">
 						<form.AppField name="minSelect">
 							{(field) => <field.NumberField label="Min. selections" min={0} />}
 						</form.AppField>
@@ -76,52 +71,55 @@ export function ModifierGroupFormFields({ form, scope, readOnly }: ModifierGroup
 						</form.AppField>
 					</div>
 				</FormSection>
-				<form.AppField name="options" mode="array">
-					{(optionsField) => (
-						<LineItemEditor
-							label="Options"
-							addLabel="Add option"
-							rows={optionsField.state.value}
-							createRow={() =>
-								createModifierOption(nextModifierSortOrder(optionsField.state.value))
-							}
-							onAdd={(row) => optionsField.pushValue(row)}
-							onRemove={(index) => optionsField.removeValue(index)}
-							errors={optionsField.state.meta.errors}
-							fieldCount={3}
-							minRows={1}
-							emptyMessage="No options yet. Add at least one option."
-							renderFields={(_, index) => (
-								<>
-									<form.AppField name={`options[${index}].name`}>
-										{(field) => <field.TextField label="Name" placeholder="e.g. Regular" />}
-									</form.AppField>
-									<form.AppField name={`options[${index}].priceAdjustment`}>
-										{(field) => (
-											<field.TextField
-												label="Price (+/-)"
-												placeholder="0"
-												inputMode="decimal"
-												className="text-right font-mono tabular-nums"
-											/>
-										)}
-									</form.AppField>
-									<form.AppField name={`options[${index}].sortOrder`}>
-										{(field) => <field.NumberField label="Sort order" min={0} />}
-									</form.AppField>
-									<div className="flex flex-wrap gap-x-6 gap-y-2 sm:col-span-2 lg:col-span-3">
-										<form.AppField name={`options[${index}].isDefault`}>
-											{(field) => <field.SwitchField label="Default" />}
+				<FormSection title="Options">
+					<form.AppField name="options" mode="array">
+						{(optionsField) => (
+							<LineItemEditor
+								label="Options"
+								hideLabel
+								addLabel="Add option"
+								rows={optionsField.state.value}
+								createRow={() =>
+									createModifierOption(nextModifierSortOrder(optionsField.state.value))
+								}
+								onAdd={(row) => optionsField.pushValue(row)}
+								onRemove={(index) => optionsField.removeValue(index)}
+								errors={optionsField.state.meta.errors}
+								fieldCount={3}
+								minRows={1}
+								emptyMessage="No options yet. Add at least one option."
+								renderFields={(_, index) => (
+									<>
+										<form.AppField name={`options[${index}].name`}>
+											{(field) => <field.TextField label="Name" placeholder="e.g. Regular" />}
 										</form.AppField>
-										<form.AppField name={`options[${index}].isActive`}>
-											{(field) => <field.SwitchField label="Active" />}
+										<form.AppField name={`options[${index}].priceAdjustment`}>
+											{(field) => (
+												<field.TextField
+													label="Price (+/-)"
+													placeholder="0"
+													inputMode="decimal"
+													className="text-right font-mono tabular-nums"
+												/>
+											)}
 										</form.AppField>
-									</div>
-								</>
-							)}
-						/>
-					)}
-				</form.AppField>
+										<form.AppField name={`options[${index}].sortOrder`}>
+											{(field) => <field.NumberField label="Sort order" min={0} />}
+										</form.AppField>
+										<div className="flex flex-wrap gap-x-6 gap-y-2 sm:col-span-2 lg:col-span-3">
+											<form.AppField name={`options[${index}].isDefault`}>
+												{(field) => <field.SwitchField label="Default" />}
+											</form.AppField>
+											<form.AppField name={`options[${index}].isActive`}>
+												{(field) => <field.SwitchField label="Active" />}
+											</form.AppField>
+										</div>
+									</>
+								)}
+							/>
+						)}
+					</form.AppField>
+				</FormSection>
 			</fieldset>
 		</div>
 	)

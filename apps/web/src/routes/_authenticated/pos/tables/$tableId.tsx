@@ -63,7 +63,7 @@ function EditTableForm({ table, onDone }: EditTableFormProps) {
 	return (
 		<EntityEditorPage
 			title="Edit table"
-			description={`Update table ${table.number}.`}
+			description={table.number}
 			form={form}
 			submitLabel="Save changes"
 			onCancel={onDone}
