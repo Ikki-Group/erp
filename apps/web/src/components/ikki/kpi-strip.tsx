@@ -4,8 +4,6 @@ import { cn } from 'cn'
 import { ArrowDownRightIcon, ArrowUpRightIcon, MinusIcon } from 'lucide-react'
 import { Area, AreaChart } from 'recharts'
 
-import { IconTile } from '@/components/reui/icon-tile'
-
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { ChartContainer } from '@/components/ui/chart'
@@ -86,8 +84,7 @@ interface KpiTileProps {
 	/** A number is formatted id-ID; pass a node (e.g. `CurrencyDisplay`) for money. */
 	value: ReactNode
 	description?: ReactNode
-	icon?: ReactNode
-	/** Tints the icon tile to match the metric's meaning. Defaults to the brand color. */
+	/** Tints the value to match the metric's meaning; `default` leaves it in the foreground color. */
 	tone?: KpiTone
 	/** Change versus a comparison period, shown under the value. */
 	trend?: KpiTrend
@@ -108,7 +105,6 @@ export function KpiTile({
 	label,
 	value,
 	description,
-	icon,
 	tone = 'default',
 	trend,
 	sparkline,
@@ -144,14 +140,7 @@ export function KpiTile({
 				className,
 			)}
 		>
-			<div className="flex items-start justify-between gap-3">
-				<p className="text-xs font-medium text-muted-foreground">{label}</p>
-				{icon && (
-					<IconTile variant="soft" size="sm" className={KPI_TONE_CLASS[isError ? 'default' : tone]}>
-						{icon}
-					</IconTile>
-				)}
-			</div>
+			<p className="text-xs font-medium text-muted-foreground">{label}</p>
 			{isLoading ? (
 				<div className="space-y-2">
 					<Skeleton className="h-8 w-24" />
@@ -159,7 +148,7 @@ export function KpiTile({
 				</div>
 			) : isError ? (
 				<div className="space-y-1">
-					<p className="font-heading text-3xl font-semibold tracking-tight">—</p>
+					<p className="font-heading text-2xl font-semibold tracking-tight">—</p>
 					<p className="text-xs text-muted-foreground">Could not load</p>
 					{onRetry && (
 						<Button variant="ghost" size="xs" className="-ml-2" onClick={onRetry}>
@@ -169,7 +158,12 @@ export function KpiTile({
 				</div>
 			) : (
 				<div className="space-y-1">
-					<p className="font-heading text-3xl font-semibold tracking-tight tabular-nums">
+					<p
+						className={cn(
+							'font-heading text-2xl font-semibold tracking-tight tabular-nums',
+							tone !== 'default' && KPI_TONE_CLASS[tone],
+						)}
+					>
 						{typeof value === 'number' ? value.toLocaleString('id-ID') : value}
 					</p>
 					{description && <p className="text-xs text-muted-foreground">{description}</p>}

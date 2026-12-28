@@ -7,6 +7,8 @@ import { z } from 'zod'
 import { formatFieldError } from '@/lib/form/field-error'
 import { useEntityEditor } from '@/lib/form/use-entity-editor'
 
+import { SettingsGroup, SettingsRow } from '@/components/ikki/settings-row'
+import { DetailSection } from '@/components/shared/detail-page'
 import { FormSection } from '@/components/shared/form-section'
 
 import { Badge } from '@/components/ui/badge'
@@ -320,22 +322,21 @@ export function RoleFormFields({ form }: { form: RoleForm }) {
 /** Presentation only: viewing a system role never creates an editing session or mutation. */
 export function RoleDetails({ role }: { role: RoleDto }) {
 	return (
-		<div className="grid gap-5">
-			<dl className="grid gap-4 sm:grid-cols-2">
-				<div className="space-y-1">
-					<dt className="text-xs text-muted-foreground">Code</dt>
-					<dd className="break-words font-mono text-sm">{role.code}</dd>
-				</div>
-				<div className="space-y-1">
-					<dt className="text-xs text-muted-foreground">Name</dt>
-					<dd className="break-words text-sm">{role.name}</dd>
-				</div>
-				<div className="space-y-1 sm:col-span-2">
-					<dt className="text-xs text-muted-foreground">Description</dt>
-					<dd className="whitespace-pre-wrap break-words text-sm">{role.description || '—'}</dd>
-				</div>
-			</dl>
-			<PermissionsPicker value={role.permissions} readOnly />
-		</div>
+		<>
+			<DetailSection title="Role">
+				<SettingsGroup>
+					<SettingsRow label="Code">
+						<span className="font-mono">{role.code}</span>
+					</SettingsRow>
+					<SettingsRow label="Name">{role.name}</SettingsRow>
+					<SettingsRow label="Description">
+						<span className="whitespace-pre-wrap">{role.description || '—'}</span>
+					</SettingsRow>
+				</SettingsGroup>
+			</DetailSection>
+			<DetailSection title="Permissions">
+				<PermissionsPicker value={role.permissions} readOnly />
+			</DetailSection>
+		</>
 	)
 }

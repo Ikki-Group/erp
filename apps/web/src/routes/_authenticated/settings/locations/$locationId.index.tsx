@@ -100,14 +100,6 @@ function LocationDetail({ location }: { location: LocationDto }) {
 			}
 			actions={
 				<div className="flex flex-wrap gap-2">
-					<Button
-						variant="outline"
-						size="sm"
-						onClick={() => navigate({ to: '/settings/locations' })}
-					>
-						<ArrowLeftIcon />
-						Back
-					</Button>
 					{deletion.canDelete && (
 						<Button
 							variant="destructive"
@@ -172,6 +164,7 @@ function AssignedUsersSection({
 	return (
 		<DetailSection
 			title="Assigned users"
+			layout="stacked"
 			actions={
 				canAssign ? (
 					<Button

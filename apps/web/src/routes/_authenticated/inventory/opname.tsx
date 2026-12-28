@@ -247,7 +247,7 @@ function OpnameActivity({ id }: { id: number }) {
 	})
 	const entries = query.data?.data
 	return (
-		<PageSection title="Activity" description="Changes made to these stock counts.">
+		<PageSection title="Activity">
 			{query.isError && (
 				<InlineAlert
 					variant="warning"

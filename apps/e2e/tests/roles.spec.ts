@@ -138,7 +138,11 @@ test.describe('Roles - CRUD', () => {
 
 		await expect(page).toHaveURL(/\/settings\/roles\/\d+$/)
 		await expect(page.getByRole('heading', { name: 'System role details' })).toBeVisible()
-		await expect(page.getByRole('button', { name: 'Back' })).toBeVisible()
+		await expect(
+			page
+				.getByRole('navigation', { name: 'breadcrumb' })
+				.getByRole('link', { name: 'Access control' }),
+		).toBeVisible()
 		await expect(page.getByRole('button', { name: 'Save changes' })).toHaveCount(0)
 	})
 })

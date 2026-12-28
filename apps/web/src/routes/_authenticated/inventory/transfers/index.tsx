@@ -399,7 +399,7 @@ function TransferActivity({ transferId }: { transferId: number }) {
 	})
 
 	return (
-		<PageSection title="Activity" description="Changes made to this transfer.">
+		<PageSection title="Activity">
 			{auditQuery.isError && auditQuery.data === undefined ? (
 				<PageError title="Could not load history" onRetry={() => void auditQuery.refetch()} />
 			) : (

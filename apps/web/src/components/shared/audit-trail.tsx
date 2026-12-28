@@ -1,8 +1,6 @@
 import { cn } from 'cn'
 import { format } from 'date-fns'
-import { HistoryIcon } from 'lucide-react'
 
-import { EmptyState } from '@/components/ikki/empty-state'
 import {
 	Timeline,
 	TimelineContent,
@@ -97,13 +95,7 @@ export function AuditTrail({
 	}
 
 	if (entries.length === 0) {
-		return (
-			<EmptyState
-				title="No activity yet"
-				description={emptyMessage}
-				icon={<HistoryIcon className="size-5" />}
-			/>
-		)
+		return <p className="text-sm text-muted-foreground">{emptyMessage}</p>
 	}
 
 	return (

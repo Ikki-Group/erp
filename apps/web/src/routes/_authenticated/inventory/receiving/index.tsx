@@ -410,7 +410,7 @@ function ReceivingActivity({ receivingId }: { receivingId: number }) {
 	const entries = query.data?.data
 
 	return (
-		<PageSection title="Activity" description="Changes made to this goods receipt.">
+		<PageSection title="Activity">
 			{query.isError && (
 				<InlineAlert
 					variant="warning"

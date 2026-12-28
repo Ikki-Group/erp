@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 import { createFileRoute } from '@tanstack/react-router'
 
-import { AlertTriangleIcon, BoxesIcon, ShoppingCartIcon, TruckIcon, WalletIcon } from 'lucide-react'
+import { AlertTriangleIcon, BoxesIcon, ShoppingCartIcon } from 'lucide-react'
 
 import { CurrencyCell, NumericCell } from '@/components/data-table'
 import {
@@ -19,6 +19,7 @@ import {
 	CurrencyDisplay,
 	DataCard,
 	DetailList,
+	DetailSection,
 	PageSection,
 	RelativeTime,
 	SegmentedBar,
@@ -55,20 +56,18 @@ function DataDisplayPage() {
 			{/* ─── KPI TILES ─── */}
 			<PageSection
 				title="KPI Tiles"
-				description="Dashboard-style metric display in a KpiStrip. tone tints the icon to match the metric's meaning; isLoading shows a skeleton; onClick makes the whole tile an actionable, keyboard-operable button. trend shows a signed change with an arrow (text first, color second); sparkline draws a decorative series shape. columns={6} fits six tiles (three per row on laptops)."
+				description="Dashboard-style metric display in a KpiStrip. tone tints the value to match the metric's meaning; isLoading shows a skeleton; onClick makes the whole tile an actionable, keyboard-operable button. trend shows a signed change with an arrow (text first, color second); sparkline draws a decorative series shape. columns={6} fits six tiles (three per row on laptops)."
 			>
 				<KpiStrip columns={6}>
 					<KpiTile
 						label="Total Orders"
 						value={1284}
-						icon={<ShoppingCartIcon className="size-4" />}
 						trend={{ label: '+12', direction: 'up', caption: 'vs yesterday' }}
 						sparkline={[160, 172, 168, 181, 190, 176, 188]}
 					/>
 					<KpiTile
 						label="Revenue"
 						value="Rp 42.8M"
-						icon={<WalletIcon className="size-4" />}
 						description="This month"
 						tone="success"
 						trend={{ label: '−3.2%', direction: 'down', caption: 'vs last month' }}
@@ -77,14 +76,12 @@ function DataDisplayPage() {
 					<KpiTile
 						label="Low Stock"
 						value="7"
-						icon={<AlertTriangleIcon className="size-4" />}
 						tone="warning"
 						onClick={() => alert('Would navigate to /inventory/stock')}
 					/>
 					<KpiTile
 						label="Transfers in transit"
 						value={3}
-						icon={<TruckIcon className="size-4" />}
 						description="2 arriving today"
 						tone="info"
 						trend={{ label: '0', direction: 'flat', caption: 'vs last week' }}
@@ -92,11 +89,10 @@ function DataDisplayPage() {
 					<KpiTile
 						label="Negative stock"
 						value={1}
-						icon={<AlertTriangleIcon className="size-4" />}
 						description="Count it before the next order"
 						tone="destructive"
 					/>
-					<KpiTile label="Materials" value="" icon={<BoxesIcon className="size-4" />} isLoading />
+					<KpiTile label="Materials" value="" isLoading />
 				</KpiStrip>
 			</PageSection>
 			<Separator />
@@ -176,7 +172,7 @@ function DataDisplayPage() {
 			{/* ─── DATA CARD ─── */}
 			<PageSection
 				title="Data Card"
-				description="Titled card section for grouped content. icon/tone pair with KpiTile's tone tints — same visual family."
+				description="Titled card section for grouped content. Use it for dashboard panels."
 			>
 				<div className="grid gap-4 lg:grid-cols-2">
 					<DataCard
@@ -198,12 +194,7 @@ function DataDisplayPage() {
 						/>
 					</DataCard>
 
-					<DataCard
-						title="Low Stock"
-						description="Needs attention soon."
-						icon={<AlertTriangleIcon className="size-4" />}
-						tone="warning"
-					>
+					<DataCard title="Low Stock" description="Needs attention soon.">
 						<div className="flex items-center gap-2 text-sm font-medium text-warning">
 							<AlertTriangleIcon className="size-3.5 shrink-0" />
 							<span>7 materials below minimum stock</span>
@@ -236,8 +227,8 @@ function DataDisplayPage() {
 				title="Settings Rows"
 				description="SettingsGroup + SettingsRow for settings detail pages (company, location, user): label beside its value or control, stacked on phones."
 			>
-				<div className="max-w-2xl">
-					<SettingsGroup title="Company profile">
+				<DetailSection title="Company profile">
+					<SettingsGroup>
 						<SettingsRow label="Name">Kopi Nusantara</SettingsRow>
 						<SettingsRow label="Tax rate" description="Applied to every POS order.">
 							11%
@@ -247,7 +238,7 @@ function DataDisplayPage() {
 							<StatusBadge variant="success">Active</StatusBadge>
 						</SettingsRow>
 					</SettingsGroup>
-				</div>
+				</DetailSection>
 			</PageSection>
 
 			<Separator />

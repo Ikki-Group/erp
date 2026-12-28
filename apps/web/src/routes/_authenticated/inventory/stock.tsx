@@ -3,16 +3,7 @@ import { useCallback, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 
-import {
-	AlertTriangleIcon,
-	ArrowLeftIcon,
-	BoxesIcon,
-	CircleMinusIcon,
-	HistoryIcon,
-	PackageIcon,
-	PackageXIcon,
-	WalletIcon,
-} from 'lucide-react'
+import { ArrowLeftIcon, BoxesIcon, HistoryIcon, PackageIcon } from 'lucide-react'
 import { z } from 'zod'
 
 import { EmptyState, KpiStrip, KpiTile, PageHeader } from '@/components/ikki'
@@ -103,7 +94,6 @@ function StockPage() {
 				<KpiTile
 					label="Stock value"
 					value={summary ? <CurrencyDisplay value={summary.stockValue} /> : '—'}
-					icon={<WalletIcon className="size-4" />}
 					description="At cost, positive balances"
 					isLoading={summaryQuery.isLoading}
 					isError={summaryQuery.isError}
@@ -112,8 +102,6 @@ function StockPage() {
 				<KpiTile
 					label="Low stock"
 					value={summary?.counts.low ?? 0}
-					icon={<AlertTriangleIcon className="size-4" />}
-					description="Below minimum"
 					tone={summary?.counts.low ? 'warning' : 'default'}
 					isLoading={summaryQuery.isLoading}
 					isError={summaryQuery.isError}
@@ -123,8 +111,6 @@ function StockPage() {
 				<KpiTile
 					label="Out of stock"
 					value={summary?.counts.out ?? 0}
-					icon={<PackageXIcon className="size-4" />}
-					description="Zero on hand"
 					tone={summary?.counts.out ? 'destructive' : 'default'}
 					isLoading={summaryQuery.isLoading}
 					isError={summaryQuery.isError}
@@ -134,7 +120,6 @@ function StockPage() {
 				<KpiTile
 					label="Negative stock"
 					value={summary?.counts.negative ?? 0}
-					icon={<CircleMinusIcon className="size-4" />}
 					description="Below zero, needs a stock count"
 					tone={summary?.counts.negative ? 'destructive' : 'default'}
 					isLoading={summaryQuery.isLoading}

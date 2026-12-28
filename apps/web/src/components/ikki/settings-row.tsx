@@ -1,11 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { cn } from 'cn'
-
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from '@/components/ui/item'
-
-/** One setting: label (and optional hint) beside its value or control; stacked below `sm`. */
+/** One setting: label (and optional hint) in a 12rem column with the value beside it; stacked below `sm`. */
 export function SettingsRow({
 	label,
 	description,
@@ -18,39 +14,22 @@ export function SettingsRow({
 	className?: string
 }) {
 	return (
-		<Item
-			size="sm"
-			className={cn(
-				'flex-col items-stretch gap-1 rounded-none sm:flex-row sm:items-center sm:gap-4',
-				className,
-			)}
-		>
-			<ItemContent className="sm:max-w-1/3">
-				<ItemTitle role="term" className="text-muted-foreground">
-					{label}
-				</ItemTitle>
-				{description && <ItemDescription>{description}</ItemDescription>}
-			</ItemContent>
-			<ItemActions
-				role="definition"
-				className="min-w-0 text-sm font-medium break-words sm:flex-1 sm:justify-end sm:text-right"
-			>
-				{children}
-			</ItemActions>
-		</Item>
+		<div className={cn('grid gap-1 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-4', className)}>
+			<dt className="text-sm text-muted-foreground">
+				{label}
+				{description && <span className="block text-xs">{description}</span>}
+			</dt>
+			<dd className="min-w-0 text-sm break-words">{children}</dd>
+		</div>
 	)
 }
-
-/** A card of `SettingsRow`s separated by hairlines. */
-export function SettingsGroup({ title, children }: { title?: string; children: ReactNode }) {
-	return (
-		<Card size="sm">
-			{title && (
-				<CardHeader>
-					<CardTitle>{title}</CardTitle>
-				</CardHeader>
-			)}
-			<CardContent className={cn('divide-y p-0', title && 'border-t')}>{children}</CardContent>
-		</Card>
-	)
+/** A label-value list of `SettingsRow`s; the enclosing section supplies the title. */
+export function SettingsGroup({
+	children,
+	className,
+}: {
+	children: ReactNode
+	className?: string
+}) {
+	return <dl className={cn('grid gap-3', className)}>{children}</dl>
 }

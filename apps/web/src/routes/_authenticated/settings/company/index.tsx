@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 
 import { cn } from 'cn'
-import { Building2Icon, PencilIcon, ShieldIcon, UserCheckIcon, UserXIcon } from 'lucide-react'
+import { PencilIcon } from 'lucide-react'
 
 import { KpiStrip, KpiTile, SettingsGroup, SettingsRow } from '@/components/ikki'
 import { DetailBoundary, DetailPage, DetailSection } from '@/components/shared'
@@ -119,7 +119,6 @@ function OverviewBody({
 					label="Locations"
 					value={locations.total}
 					description={`${plural(locations.stores, 'store')}, ${plural(locations.warehouses, 'warehouse')}, ${locations.inactive} inactive`}
-					icon={<Building2Icon />}
 				/>
 				{people && (
 					<>
@@ -127,20 +126,17 @@ function OverviewBody({
 							label="People"
 							value={people.activeUsers}
 							description={`Active users, ${people.inactiveUsers} inactive`}
-							icon={<UserCheckIcon />}
 							onClick={() => navigate({ to: '/settings/access-control', search: { tab: 'users' } })}
 						/>
 						<KpiTile
 							label="No access"
 							value={people.usersWithoutAccess}
 							description="Active users with no assignment"
-							icon={<UserXIcon />}
 							tone={people.usersWithoutAccess > 0 ? 'warning' : 'default'}
 						/>
 						<KpiTile
 							label="Roles"
 							value={people.roles}
-							icon={<ShieldIcon />}
 							onClick={() => navigate({ to: '/settings/access-control', search: { tab: 'roles' } })}
 						/>
 					</>
@@ -148,6 +144,7 @@ function OverviewBody({
 			</KpiStrip>
 			<DetailSection
 				title="Business locations"
+				layout="stacked"
 				description={`Business day ${overview.businessDate}`}
 			>
 				<ul className="space-y-3">

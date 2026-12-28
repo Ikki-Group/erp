@@ -10,13 +10,11 @@ import {
 	ChevronRightIcon,
 	MapPinIcon,
 	RefreshCwIcon,
-	ShoppingCartIcon,
 } from 'lucide-react'
 
 import { toDisplayCurrency } from '@/lib/currency.ts'
 
 import { NumericCell } from '@/components/data-table/cell'
-import { EmptyState } from '@/components/ikki/empty-state'
 import type { KpiTrend } from '@/components/ikki/kpi-strip'
 import { AuditTrail } from '@/components/shared/audit-trail'
 import { CurrencyDisplay } from '@/components/shared/currency-display'
@@ -95,7 +93,7 @@ export function DashboardView({
 						</span>
 						{model.isConsolidated && <Badge variant="secondary">All locations</Badge>}
 					</div>
-					<h1 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
+					<h1 className="font-heading text-xl font-semibold tracking-tight">
 						{model.firstName ? `Good to see you, ${model.firstName}` : 'Operations overview'}
 					</h1>
 					<p className="text-sm text-muted-foreground">
@@ -117,7 +115,7 @@ export function DashboardView({
 
 			{activity && (
 				<section aria-labelledby="dash-activity" className="space-y-3">
-					<h2 id="dash-activity" className="font-heading text-base font-semibold tracking-tight">
+					<h2 id="dash-activity" className="font-heading text-sm font-semibold tracking-tight">
 						Recent activity
 					</h2>
 					{activity.state === 'error' ? (
@@ -239,7 +237,7 @@ function AttentionQueue({
 }) {
 	return (
 		<section aria-labelledby="dash-attention" className="space-y-3">
-			<h2 id="dash-attention" className="font-heading text-base font-semibold tracking-tight">
+			<h2 id="dash-attention" className="font-heading text-sm font-semibold tracking-tight">
 				Needs attention
 			</h2>
 			{attention.state === 'loading' ? (
@@ -312,7 +310,7 @@ function SalesTrend({ sales }: { sales: SalesModel }) {
 		<section aria-labelledby="dash-trend" className="space-y-3">
 			<div className="flex flex-wrap items-end justify-between gap-2">
 				<div>
-					<h2 id="dash-trend" className="font-heading text-base font-semibold tracking-tight">
+					<h2 id="dash-trend" className="font-heading text-sm font-semibold tracking-tight">
 						Sales, last 7 days
 					</h2>
 					<p className="text-xs text-muted-foreground">
@@ -341,11 +339,9 @@ function SalesTrend({ sales }: { sales: SalesModel }) {
 				</p>
 			</div>
 			{noActivity ? (
-				<EmptyState
-					icon={<ShoppingCartIcon className="size-5" />}
-					title="No sales in the last 7 days"
-					description="The chart fills in after the first completed order."
-				/>
+				<p className="text-sm text-muted-foreground">
+					No sales in the last 7 days. The chart fills in after the first completed order.
+				</p>
 			) : (
 				<div className="rounded-xl bg-card p-4 ring-1 ring-foreground/10">
 					<Suspense fallback={<Skeleton className="h-56 w-full" />}>
@@ -384,7 +380,7 @@ function LocationComparison({ sites }: { sites: readonly SiteSales[] }) {
 	const none = sites.every((site) => site.orders === 0)
 	return (
 		<section aria-labelledby="dash-sites" className="space-y-3">
-			<h2 id="dash-sites" className="font-heading text-base font-semibold tracking-tight">
+			<h2 id="dash-sites" className="font-heading text-sm font-semibold tracking-tight">
 				Locations today
 			</h2>
 			{none ? (

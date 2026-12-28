@@ -3,15 +3,14 @@ import { useCallback } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 
-import { ArrowLeftIcon, EditIcon, Globe2Icon, KeyRoundIcon, MapPinIcon } from 'lucide-react'
+import { EditIcon, Globe2Icon, KeyRoundIcon, MapPinIcon } from 'lucide-react'
 import { z } from 'zod'
 
-import { EmptyState, SettingsGroup, SettingsRow } from '@/components/ikki'
+import { SettingsGroup, SettingsRow } from '@/components/ikki'
 import {
 	AuditInfo,
 	AuditTrail,
 	DetailBoundary,
-	DetailIcon,
 	DetailPage,
 	DetailSection,
 	usePermissionCheck,
@@ -54,7 +53,6 @@ function UserPage() {
 				) : (
 					<UserDetailView
 						user={response.data}
-						onBack={() => navigate({ to: '/settings/access-control', search: { tab: 'users' } })}
 						onEdit={() => navigate({ search: { mode: 'edit' } })}
 					/>
 				)
@@ -103,7 +101,7 @@ function AssignmentGroups({ assignments }: AssignmentGroupsProps) {
 			{globalAssignments.length > 0 && (
 				<div>
 					<div className="mb-2 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-						<DetailIcon icon={<Globe2Icon />} className="size-3.5" />
+						<Globe2Icon className="size-3.5" aria-hidden />
 						<span>Global · all locations</span>
 					</div>
 					<div className="grid gap-3 sm:grid-cols-2">
@@ -118,7 +116,7 @@ function AssignmentGroups({ assignments }: AssignmentGroupsProps) {
 			{Object.values(locationGroups).map(({ location, assignments: groupAssignments }) => (
 				<div key={location.id}>
 					<div className="mb-2 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-						<DetailIcon icon={<MapPinIcon />} className="size-3.5" />
+						<MapPinIcon className="size-3.5" aria-hidden />
 						<span>
 							{location.name} ({location.code})
 						</span>
@@ -153,11 +151,10 @@ function AssignmentCard({ assignment }: AssignmentCardProps) {
 
 interface UserDetailViewProps {
 	user: UserDetailDto
-	onBack: () => void
 	onEdit: () => void
 }
 
-function UserDetailView({ user, onBack, onEdit }: UserDetailViewProps) {
+function UserDetailView({ user, onEdit }: UserDetailViewProps) {
 	const canEdit = usePermissionCheck({ permission: 'iam.update' })
 	const canReadAudit = usePermissionCheck({ permission: 'audit.read' })
 
@@ -174,12 +171,6 @@ function UserDetailView({ user, onBack, onEdit }: UserDetailViewProps) {
 		<DetailPage
 			title={user.name}
 			description={`Username: ${user.username}`}
-			breadcrumbs={
-				<Button variant="ghost" size="sm" className="-ml-2 gap-1.5" onClick={onBack}>
-					<ArrowLeftIcon />
-					Back to users
-				</Button>
-			}
 			status={
 				<StatusBadge variant={user.isActive ? 'success' : 'default'}>
 					{user.isActive ? 'Active' : 'Inactive'}
@@ -200,7 +191,7 @@ function UserDetailView({ user, onBack, onEdit }: UserDetailViewProps) {
 				)
 			}
 		>
-			<DetailSection title="Profile" description="Basic account details and sign-in status.">
+			<DetailSection title="Profile">
 				<SettingsGroup>
 					<SettingsRow label="Full name">{user.name}</SettingsRow>
 					<SettingsRow label="Username">
@@ -230,17 +221,16 @@ function UserDetailView({ user, onBack, onEdit }: UserDetailViewProps) {
 				}
 			>
 				{user.assignments.length === 0 ? (
-					<EmptyState
-						title="No roles assigned"
-						description="This user cannot access protected resources."
-					/>
+					<p className="text-sm text-muted-foreground">
+						No roles assigned. This user cannot access protected resources.
+					</p>
 				) : (
 					<AssignmentGroups assignments={user.assignments} />
 				)}
 			</DetailSection>
 
 			{canReadAudit && (
-				<DetailSection title="Activity" description="Recent changes to this account.">
+				<DetailSection title="Activity">
 					<AuditTrail
 						entries={auditQuery.data?.data ?? []}
 						isLoading={auditQuery.isLoading}

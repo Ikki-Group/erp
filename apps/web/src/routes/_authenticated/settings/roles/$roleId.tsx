@@ -1,13 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 
-import { ArrowLeftIcon } from 'lucide-react'
-
 import { DetailBoundary } from '@/components/shared/detail-boundary.tsx'
 import { DetailPage } from '@/components/shared/detail-page'
 import { EntityEditorPage } from '@/components/shared/entity-editor-page'
-
-import { Button } from '@/components/ui/button'
 
 import { roleResource } from '@/features/iam/api.ts'
 import { RoleDetails, RoleFormFields, useRoleForm } from '@/features/iam/components/role-form.tsx'
@@ -30,11 +26,7 @@ function RoleDetailPage() {
 		<DetailBoundary query={detailQuery}>
 			{(response) =>
 				response.data.isSystem ? (
-					<SystemRoleDetail
-						key={response.data.id}
-						role={response.data}
-						onDone={() => navigate({ to: '/settings/access-control', search: { tab: 'roles' } })}
-					/>
+					<SystemRoleDetail key={response.data.id} role={response.data} />
 				) : (
 					<EditRoleForm
 						key={response.data.id}
@@ -52,18 +44,11 @@ interface RolePageProps {
 	onDone: () => void
 }
 
-function SystemRoleDetail({ role, onDone }: RolePageProps) {
+function SystemRoleDetail({ role }: { role: RoleDto }) {
 	return (
 		<DetailPage
 			title="System role details"
 			description={`${role.name} is managed by the system and cannot be changed.`}
-			actions={
-				<Button variant="outline" size="sm" onClick={onDone}>
-					<ArrowLeftIcon />
-					Back
-				</Button>
-			}
-			className="mx-auto max-w-2xl"
 		>
 			<RoleDetails role={role} />
 		</DetailPage>
