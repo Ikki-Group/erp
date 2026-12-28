@@ -133,7 +133,7 @@ export const UserFormFields = withForm({
 											{assignments.length === 0 ? (
 												<p className="text-sm text-muted-foreground">
 													No access yet. Add a {isGlobal ? 'role' : 'location'} so this user can
-													sign in to protected pages.
+													access protected pages.
 												</p>
 											) : (
 												<div className="grid gap-2">

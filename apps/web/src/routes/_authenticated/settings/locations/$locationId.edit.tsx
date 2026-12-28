@@ -41,7 +41,6 @@ function EditLocationForm({ location, onDone }: { location: LocationDto; onDone:
 			title="Edit location"
 			description={location.name}
 			form={form}
-			className="max-w-5xl"
 			submitLabel="Save changes"
 			onCancel={onDone}
 		>

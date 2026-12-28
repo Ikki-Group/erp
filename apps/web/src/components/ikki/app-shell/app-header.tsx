@@ -50,7 +50,10 @@ export function AppHeader({
 							{pathname === active.item.href ? (
 								<BreadcrumbPage className="truncate">{active.item.title}</BreadcrumbPage>
 							) : (
-								<BreadcrumbLink className="truncate" render={<Link to={active.item.href} />}>
+								<BreadcrumbLink
+									className="inline-flex items-center truncate pointer-coarse:min-h-11"
+									render={<Link to={active.item.href} />}
+								>
 									{active.item.title}
 								</BreadcrumbLink>
 							)}

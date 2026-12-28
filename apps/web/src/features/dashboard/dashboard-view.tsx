@@ -77,7 +77,7 @@ export function DashboardView({
 }) {
 	const { sales, attention, sites, activity } = model
 	return (
-		<div className="mx-auto max-w-6xl space-y-8">
+		<div className="max-w-6xl space-y-8">
 			<header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
 				<div className="min-w-0 space-y-2">
 					<div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">

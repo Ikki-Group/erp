@@ -48,7 +48,7 @@ export function ReceivingEditor({
 	const amounts = calculateReceivingAmounts(values.lines)
 	return (
 		<form.AppForm>
-			<FormRoot form={form} className="mx-auto max-w-6xl space-y-6">
+			<FormRoot form={form} className="max-w-6xl space-y-6">
 				<PageHeader
 					title="New goods receipt"
 					description={`Receiving at ${locationName}. Saved as a draft: stock changes only when you confirm it.`}

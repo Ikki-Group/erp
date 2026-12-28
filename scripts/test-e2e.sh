@@ -54,7 +54,7 @@ SERVER_PID=$!
 
 echo "🌐 Starting web on port $TEST_WEB_PORT..."
 cd "$WEB_DIR"
-VITE_API_URL="http://localhost:$TEST_SERVER_PORT" bunx --bun vite dev --port "$TEST_WEB_PORT" &
+VITE_API_URL="http://localhost:$TEST_SERVER_PORT" bunx --bun vite dev --port "$TEST_WEB_PORT" --bypass-lock &
 WEB_PID=$!
 
 # ─── Step 4: Wait for services ───

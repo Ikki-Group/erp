@@ -40,11 +40,7 @@ function CompanyOverviewPage() {
 	return (
 		<DetailBoundary query={settingsQuery} error={renderError}>
 			{(settings) => (
-				<DetailPage
-					title={settings.data.name}
-					description="Company overview"
-					actions={canUpdate ? <EditButton /> : undefined}
-				>
+				<DetailPage title={settings.data.name} actions={canUpdate ? <EditButton /> : undefined}>
 					<ProfileDetails settings={settings.data} />
 					<DetailBoundary query={overviewQuery} error={renderError}>
 						{(overview) => (

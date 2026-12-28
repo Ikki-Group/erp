@@ -18,7 +18,6 @@ function NewLocationPage() {
 		<EntityEditorPage
 			title="New location"
 			form={form}
-			className="max-w-5xl"
 			submitLabel="Create location"
 			onCancel={onDone}
 		>

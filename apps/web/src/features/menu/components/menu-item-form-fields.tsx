@@ -76,7 +76,7 @@ export function MenuItemFormFields({
 					<form.AppField name="categoryId">
 						{() => (
 							<MenuCategoryLookupField
-								label="Category"
+								label="Category (optional)"
 								locationId={location.id}
 								known={knownCategory}
 								disabled={frozen || !canReadCategories}
