@@ -44,6 +44,7 @@ Fixture builders go through the HTTP API and throw on unexpected statuses, so se
 - Idempotency (`externalRef`): call twice, assert one record.
 - Money and quantity: assert exact decimal strings, not floats.
 - Pure logic (calculators, value objects, composition) goes in `unit/`, with no DB.
+- Order calculator cases live in `modules/pos/order/calculator.fixture.json`, not in the test file: the POS tablet's Dart port runs the same file (ADR-0022 §4). Add or change a case there, then copy the file to `mobile/test/fixtures/` and run `mobile/tool/check_fixture.sh`.
 
 ## Style
 
