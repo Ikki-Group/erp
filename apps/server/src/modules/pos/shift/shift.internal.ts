@@ -1,4 +1,9 @@
-import { BadRequestError, InternalServerError, NotFoundError } from '@/shared/errors/http-error.ts'
+import {
+	BadRequestError,
+	ConflictError,
+	InternalServerError,
+	NotFoundError,
+} from '@/shared/errors/http-error.ts'
 
 // ─── Error Factories ───
 
@@ -7,6 +12,21 @@ export const ShiftError = {
 		new NotFoundError('Shift not found', {
 			code: 'SHIFT_NOT_FOUND',
 			context: { id },
+		}),
+	notFoundByClientId: (clientId: string) =>
+		new NotFoundError('Shift not found', {
+			code: 'SHIFT_NOT_FOUND',
+			context: { clientId },
+		}),
+	clientIdTaken: (clientId: string) =>
+		new ConflictError('The shift client id belongs to another device', {
+			code: 'SHIFT_CLIENT_ID_TAKEN',
+			context: { clientId },
+		}),
+	ordersMissing: (id: number, missing: string[]) =>
+		new ConflictError(`${missing.length} order(s) of the shift are not stored yet`, {
+			code: 'SHIFT_ORDERS_MISSING',
+			context: { id, missing },
 		}),
 	alreadyOpen: (userId: number, locationId: number) =>
 		new BadRequestError('A shift is already open for this user at this location', {

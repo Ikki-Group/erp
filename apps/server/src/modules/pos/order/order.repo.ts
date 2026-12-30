@@ -45,7 +45,7 @@ type PaymentRow = typeof payments.$inferSelect
 
 // ─── Mappers ───
 
-function toOrderDto(row: OrderRow): OrderDto {
+function toOrderDto(row: Omit<OrderRow, 'clientId'>): OrderDto {
 	return {
 		id: row.id,
 		orderNo: row.orderNo,

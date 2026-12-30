@@ -59,6 +59,64 @@ function changedSince(table: PgTable, since: string | undefined) {
 	return since === undefined ? undefined : sql`${table}.sync_xid >= ${since}::xid8`
 }
 
+/** A user's access at one Store: global assignments plus those at the Store. */
+export interface CashierAccess {
+	id: number
+	name: string
+	isOwner: boolean
+	permissions: string[]
+}
+
+const accessColumns = {
+	id: users.id,
+	name: users.name,
+	pinHash: users.pinHash,
+	assignmentLocationId: userAssignments.locationId,
+	roleCode: roles.code,
+	rolePermissions: roles.permissions,
+}
+
+interface AccessRow {
+	id: number
+	name: string
+	pinHash: string | null
+	assignmentLocationId: number | null
+	roleCode: string | null
+	rolePermissions: unknown
+}
+
+/** Folds user × assignment rows into each user's owner flag and sorted permissions at the Store. */
+function accessAt(
+	rows: AccessRow[],
+	locationId: number,
+): (CashierAccess & { pinHash: string | null })[] {
+	const byUser = new Map<
+		number,
+		{ access: CashierAccess & { pinHash: string | null }; set: Set<string> }
+	>()
+	for (const row of rows) {
+		const member = byUser.get(row.id) ?? {
+			access: { id: row.id, name: row.name, pinHash: row.pinHash, isOwner: false, permissions: [] },
+			set: new Set<string>(),
+		}
+		if (row.roleCode === OWNER_ROLE_CODE) member.access.isOwner = true
+		// A left join without assignments has a null role: no access.
+		const applies =
+			row.roleCode !== null &&
+			(row.assignmentLocationId === null || row.assignmentLocationId === locationId)
+		if (applies && Array.isArray(row.rolePermissions)) {
+			for (const permission of row.rolePermissions) {
+				if (typeof permission === 'string') member.set.add(permission)
+			}
+		}
+		byUser.set(row.id, member)
+	}
+	return [...byUser.values()].map(({ access, set }) => ({
+		...access,
+		permissions: [...set].toSorted((a, b) => a.localeCompare(b)),
+	}))
+}
+
 // ─── Interface ───
 
 export interface ISyncRepo {
@@ -66,6 +124,10 @@ export interface ISyncRepo {
 	changes(locationId: number, since: string | undefined, db: DbContext): Promise<SyncChangesDto>
 	tombstones(locationId: number, since: string, db: DbContext): Promise<SyncTombstoneDto[]>
 	eligibleStaff(locationId: number, db: DbContext): Promise<SyncStaffDto[]>
+	/** The active user's access at the Store; undefined when unknown or deactivated. */
+	cashierAt(userId: number, locationId: number, db: DbContext): Promise<CashierAccess | undefined>
+	/** Locks the device row (shared) for the entry's unit of work. */
+	lockDevice(deviceId: number, db: DbContext): Promise<{ revokedAt: Date | null } | undefined>
 	paymentMethods(locationId: number, db: DbContext): Promise<SyncPaymentMethodDto[]>
 	taxRate(db: DbContext): Promise<string>
 	lastReceiptSeq(locationId: number, deviceCode: string, db: DbContext): Promise<number>
@@ -219,46 +281,50 @@ export class SyncRepo implements ISyncRepo {
 	 */
 	async eligibleStaff(locationId: number, db: DbContext): Promise<SyncStaffDto[]> {
 		const rows = await db
-			.select({
-				id: users.id,
-				name: users.name,
-				pinHash: users.pinHash,
-				assignmentLocationId: userAssignments.locationId,
-				roleCode: roles.code,
-				rolePermissions: roles.permissions,
-			})
+			.select(accessColumns)
 			.from(users)
 			.innerJoin(userAssignments, eq(userAssignments.userId, users.id))
 			.innerJoin(roles, eq(roles.id, userAssignments.roleId))
 			.where(and(eq(users.isActive, true), isNotNull(users.pinHash)))
 			.orderBy(asc(users.id))
 
-		const staff = new Map<number, SyncStaffDto & { permissionSet: Set<string> }>()
-		for (const row of rows) {
-			if (!row.pinHash) continue
-			const member = staff.get(row.id) ?? {
-				id: row.id,
-				name: row.name,
-				pinHash: row.pinHash,
-				isOwner: false,
-				permissions: [],
-				permissionSet: new Set<string>(),
+		return accessAt(rows, locationId)
+			.filter((member) => member.isOwner || member.permissions.includes('order.create'))
+			.flatMap(({ pinHash, ...member }) => (pinHash ? [{ ...member, pinHash }] : []))
+	}
+
+	async cashierAt(
+		userId: number,
+		locationId: number,
+		db: DbContext,
+	): Promise<CashierAccess | undefined> {
+		const rows = await db
+			.select(accessColumns)
+			.from(users)
+			.leftJoin(userAssignments, eq(userAssignments.userId, users.id))
+			.leftJoin(roles, eq(roles.id, userAssignments.roleId))
+			.where(and(eq(users.id, userId), eq(users.isActive, true)))
+		const [cashier] = accessAt(rows, locationId)
+		return (
+			cashier && {
+				id: cashier.id,
+				name: cashier.name,
+				isOwner: cashier.isOwner,
+				permissions: cashier.permissions,
 			}
-			if (row.roleCode === OWNER_ROLE_CODE) member.isOwner = true
-			const applies = row.assignmentLocationId === null || row.assignmentLocationId === locationId
-			if (applies && Array.isArray(row.rolePermissions)) {
-				for (const permission of row.rolePermissions) {
-					if (typeof permission === 'string') member.permissionSet.add(permission)
-				}
-			}
-			staff.set(row.id, member)
-		}
-		return [...staff.values()]
-			.filter((member) => member.isOwner || member.permissionSet.has('order.create'))
-			.map(({ permissionSet, ...member }) => ({
-				...member,
-				permissions: [...permissionSet].toSorted((a, b) => a.localeCompare(b)),
-			}))
+		)
+	}
+
+	async lockDevice(
+		deviceId: number,
+		db: DbContext,
+	): Promise<{ revokedAt: Date | null } | undefined> {
+		return db
+			.select({ revokedAt: posDevices.revokedAt })
+			.from(posDevices)
+			.where(eq(posDevices.id, deviceId))
+			.for('share')
+			.then(takeFirst)
 	}
 
 	async paymentMethods(locationId: number, db: DbContext): Promise<SyncPaymentMethodDto[]> {

@@ -171,3 +171,78 @@ export const SyncPullDto = z.object({
 	tombstones: z.array(SyncTombstoneDto),
 })
 export type SyncPullDto = z.infer<typeof SyncPullDto>
+
+// ─── Push (ADR-0023 §4) ───
+
+/** Push batch limit. */
+export const PUSH_BATCH_MAX = 50
+
+/** Entry kinds the server applies; each has one handler in `sync.push.ts`. */
+export const SyncPushKindEnum = z.enum(['shift.open', 'shift.close'])
+export type SyncPushKindEnum = z.infer<typeof SyncPushKindEnum>
+
+export const SyncPushEntryDto = z.object({
+	/** The tablet's outbox id: increasing within a batch, echoed in the result. */
+	seq: z.number().int().positive(),
+	kind: SyncPushKindEnum,
+	/** UUIDv7 of the entity on the tablet (the shift, the order); idempotency key. */
+	clientId: z.uuid(),
+	/** The acting cashier, checked at the device's Store for every entry. */
+	cashierId: zp.id,
+	/** The entity's snapshot revision on the tablet, from 1. */
+	revision: z.number().int().positive(),
+	/** Shape per `kind`; validated per entry, so a malformed one stops the batch there. */
+	payload: z.record(z.string(), z.unknown()),
+})
+export type SyncPushEntryDto = z.infer<typeof SyncPushEntryDto>
+
+export const SyncPushBodyDto = z.object({
+	entries: z
+		.array(SyncPushEntryDto)
+		.min(1)
+		.max(PUSH_BATCH_MAX)
+		.refine(
+			(entries) =>
+				entries.every((entry, index) => index === 0 || entry.seq > (entries[index - 1]?.seq ?? 0)),
+			{ error: 'seq must increase within a batch' },
+		),
+})
+export type SyncPushBodyDto = z.infer<typeof SyncPushBodyDto>
+
+export const SyncPushResultDto = z.object({
+	seq: z.number().int().positive(),
+	/** `duplicate`: an earlier push already stored this entry; nothing changed. */
+	status: z.enum(['applied', 'duplicate']),
+	serverId: zp.id,
+	flags: z.array(zp.str).optional(),
+})
+export type SyncPushResultDto = z.infer<typeof SyncPushResultDto>
+
+export const SyncPushDto = z.object({
+	/** One per committed entry, in order. */
+	results: z.array(SyncPushResultDto),
+	/** The entry that was refused; it and every later entry were not applied. */
+	stoppedAt: z
+		.object({ seq: z.number().int().positive(), code: zp.str, message: zp.str })
+		.optional(),
+})
+export type SyncPushDto = z.infer<typeof SyncPushDto>
+
+// ─── Push payloads ───
+
+/** A whole, non-negative amount (0 dp), as a decimal string. */
+const amount = z.string().regex(/^\d{1,18}$/u)
+const deviceTime = z.iso.datetime({ offset: true }).transform((value) => new Date(value))
+
+export const ShiftOpenPayload = z.object({
+	openingCash: amount,
+	openedAt: deviceTime,
+})
+
+export const ShiftClosePayload = z.object({
+	closingCash: amount,
+	closedAt: deviceTime,
+	notes: z.string().trim().max(1000).optional(),
+	/** Client ids of every order the tablet holds for the shift. */
+	orderClientIds: z.array(z.uuid()).max(10_000),
+})

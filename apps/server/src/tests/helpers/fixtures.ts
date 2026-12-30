@@ -1,3 +1,7 @@
+import { roles, userAssignments, users } from '@/db/schema/iam.ts'
+
+import { db, eq } from '@/infra/database/index.ts'
+
 import { GET, POST, json } from './request.ts'
 import { SEED_PAYMENT_METHOD_ID } from './seed.ts'
 /**
@@ -282,4 +286,46 @@ export async function payAndComplete(
 		await POST('/pos/order/complete', { token, locationId, body: { orderId } }),
 		'order complete',
 	)
+}
+
+// ─── POS devices and staff ───
+
+/** A paired tablet at `locationId`; `token` is its `Authorization: Device` credential. */
+export async function pairDevice(
+	ownerToken: string,
+	locationId: number,
+): Promise<{ id: number; code: string; token: string }> {
+	const issued = await expectOk<{ id: number; code: string; pairingCode: string }>(
+		await POST('/pos/devices', { token: ownerToken, body: { locationId, name: 'Test tablet' } }),
+		'device create',
+	)
+	const paired = await expectOk<{ token: string }>(
+		await POST('/pos/device-pairing', { body: { pairingCode: issued.pairingCode } }),
+		'device pairing',
+	)
+	return { id: issued.id, code: issued.code, token: paired.token }
+}
+
+/** A user assigned the seeded role `roleCode` at `locationId`, with a PIN unless `pin` is null. */
+export async function createStoreStaff(
+	locationId: number,
+	roleCode: string,
+	pin: string | null = '123456',
+): Promise<number> {
+	const [role] = await db.select({ id: roles.id }).from(roles).where(eq(roles.code, roleCode))
+	if (!role) throw new Error(`role ${roleCode} not seeded`)
+	const suffix = uniqueSuffix()
+	const [user] = await db
+		.insert(users)
+		.values({
+			username: `staff-${suffix}`,
+			email: `staff-${suffix}@test.local`,
+			name: `Staff ${roleCode} ${suffix}`,
+			passwordHash: 'unused',
+			pinHash: pin === null ? null : await Bun.password.hash(pin, { algorithm: 'bcrypt', cost: 4 }),
+		})
+		.returning({ id: users.id })
+	if (!user) throw new Error('user insert failed')
+	await db.insert(userAssignments).values({ userId: user.id, roleId: role.id, locationId })
+	return user.id
 }

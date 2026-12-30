@@ -76,6 +76,9 @@ describe('API docs', () => {
 		const pull = spec.paths['/pos/sync/pull']?.get
 		expect(pull && isDeviceRoute(pull)).toBe(true)
 		expect(pull?.tags).toEqual(['POS Sync'])
+		const push = spec.paths['/pos/sync/push']?.post
+		expect(push && isDeviceRoute(push)).toBe(true)
+		expect(push?.tags).toEqual(['POS Sync'])
 	})
 
 	test('request schemas treat defaulted query fields as optional', () => {

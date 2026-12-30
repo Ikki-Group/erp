@@ -1,4 +1,4 @@
-import { roles, userAssignments, users } from '@/db/schema/iam.ts'
+import { users } from '@/db/schema/iam.ts'
 import { menuItems } from '@/db/schema/menu.ts'
 import {
 	orders,
@@ -16,7 +16,9 @@ import {
 	createLocation,
 	createOrderWithLines,
 	createStoreFixture,
+	createStoreStaff,
 	expectError,
+	pairDevice,
 	uniqueSuffix,
 } from '../helpers/fixtures.ts'
 import { DELETE, GET, POST, PUT, json } from '../helpers/request.ts'
@@ -110,36 +112,6 @@ async function settledCursor(token: string, voucherIds: number[] = []): Promise<
 	throw new Error('delta never settled')
 }
 
-async function roleId(code: string): Promise<number> {
-	const [role] = await db.select({ id: roles.id }).from(roles).where(eq(roles.code, code))
-	if (!role) throw new Error(`role ${code} not seeded`)
-	return role.id
-}
-
-/** A user assigned `roleCode` at `locationId`, with a PIN unless `pin` is null. */
-async function createStaff(
-	locationId: number,
-	roleCode: string,
-	pin: string | null = '123456',
-): Promise<number> {
-	const suffix = uniqueSuffix()
-	const [user] = await db
-		.insert(users)
-		.values({
-			username: `sync-${suffix}`,
-			email: `sync-${suffix}@test.local`,
-			name: `Sync ${roleCode} ${suffix}`,
-			passwordHash: 'unused',
-			pinHash: pin === null ? null : await Bun.password.hash(pin, { algorithm: 'bcrypt', cost: 4 }),
-		})
-		.returning({ id: users.id })
-	if (!user) throw new Error('user insert failed')
-	await db
-		.insert(userAssignments)
-		.values({ userId: user.id, roleId: await roleId(roleCode), locationId })
-	return user.id
-}
-
 async function createPaymentMethod(locationId: number): Promise<number> {
 	const suffix = uniqueSuffix()
 	const [method] = await db
@@ -159,18 +131,6 @@ describe('POS sync pull', () => {
 	beforeAll(async () => {
 		owner = await loginAs(SEED_USERS.owner.username)
 	})
-
-	async function pairDevice(
-		locationId: number,
-	): Promise<{ id: number; code: string; token: string }> {
-		const issued = await expectData<{ id: number; code: string; pairingCode: string }>(
-			await POST('/pos/devices', { token: owner, body: { locationId, name: 'Sync tablet' } }),
-		)
-		const paired = await expectData<{ token: string }>(
-			await POST('/pos/device-pairing', { body: { pairingCode: issued.pairingCode } }),
-		)
-		return { id: issued.id, code: issued.code, token: paired.token }
-	}
 
 	async function createCategory(locationId: number): Promise<number> {
 		const data = await expectData<{ id: number }>(
@@ -260,7 +220,7 @@ describe('POS sync pull', () => {
 		)
 		const tableId = await createTable(locationId)
 		const paymentMethodId = await createPaymentMethod(locationId)
-		const cashierId = await createStaff(locationId, 'cashier')
+		const cashierId = await createStoreStaff(locationId, 'cashier')
 		return {
 			locationId,
 			categoryId,
@@ -277,9 +237,9 @@ describe('POS sync pull', () => {
 		const store = await createStore()
 		const other = await createStore()
 		const voucherId = await createVoucher()
-		const warehouseStaffId = await createStaff(store.locationId, 'warehouse_staff')
-		const noPinId = await createStaff(store.locationId, 'cashier', null)
-		const device = await pairDevice(store.locationId)
+		const warehouseStaffId = await createStoreStaff(store.locationId, 'warehouse_staff')
+		const noPinId = await createStoreStaff(store.locationId, 'cashier', null)
+		const device = await pairDevice(owner, store.locationId)
 
 		const body = await pull(device.token)
 
@@ -355,7 +315,7 @@ describe('POS sync pull', () => {
 	test('a later pull returns only changes and tombstones since the cursor', async () => {
 		const store = await createStore()
 		const other = await createStore()
-		const device = await pairDevice(store.locationId)
+		const device = await pairDevice(owner, store.locationId)
 		const cursor = await settledCursor(device.token)
 
 		const renamed = `Renamed ${uniqueSuffix()}`
@@ -420,7 +380,7 @@ describe('POS sync pull', () => {
 
 	test('deleting a modifier group tombstones the group and its item links', async () => {
 		const store = await createStore()
-		const device = await pairDevice(store.locationId)
+		const device = await pairDevice(owner, store.locationId)
 		const cursor = await settledCursor(device.token)
 
 		await expectData(
@@ -440,7 +400,7 @@ describe('POS sync pull', () => {
 	/** Review focus: a write that commits after a pull started appears in the next pull. */
 	test('a write committing during a pull appears in the next pull', async () => {
 		const store = await createStore()
-		const device = await pairDevice(store.locationId)
+		const device = await pairDevice(owner, store.locationId)
 		const cursor = await settledCursor(device.token)
 
 		const client = await pool.connect()
@@ -473,7 +433,7 @@ describe('POS sync pull', () => {
 
 	test('lastReceiptSeq is the highest receipt number the device has stored', async () => {
 		const fixture = await createStoreFixture(owner, { basePrice: '10000' })
-		const device = await pairDevice(fixture.locationId)
+		const device = await pairDevice(owner, fixture.locationId)
 		const first = await createOrderWithLines(owner, {
 			locationId: fixture.locationId,
 			lines: [{ menuItemId: fixture.menuItemId, qty: 1 }],
@@ -491,12 +451,12 @@ describe('POS sync pull', () => {
 		await db
 			.insert(paymentMethodLocations)
 			.values({ paymentMethodId: SEED_PAYMENT_METHOD_ID, locationId, isEnabled: false })
-		const device = await pairDevice(locationId)
+		const device = await pairDevice(owner, locationId)
 		expect((await pull(device.token)).paymentMethods).toEqual([])
 	})
 
 	test('a malformed cursor is a validation error', async () => {
-		const device = await pairDevice(await createLocation(owner, 'store'))
+		const device = await pairDevice(owner, await createLocation(owner, 'store'))
 		expect((await pullRes(device.token, 'abc')).status).toBe(422)
 	})
 
@@ -505,7 +465,7 @@ describe('POS sync pull', () => {
 		await expectError(await GET('/pos/sync/pull', { token: owner }), 401, 'DEVICE_UNAUTHORIZED')
 
 		const store = await createLocation(owner, 'store')
-		const device = await pairDevice(store)
+		const device = await pairDevice(owner, store)
 		expect((await pullRes(device.token)).status).toBe(200)
 
 		expect((await POST(`/pos/devices/${device.id}/pairing-code`, { token: owner })).status).toBe(
@@ -513,7 +473,7 @@ describe('POS sync pull', () => {
 		)
 		await expectError(await pullRes(device.token), 401, 'DEVICE_UNAUTHORIZED')
 
-		const revokedDevice = await pairDevice(store)
+		const revokedDevice = await pairDevice(owner, store)
 		expect((await POST(`/pos/devices/${revokedDevice.id}/revoke`, { token: owner })).status).toBe(
 			200,
 		)

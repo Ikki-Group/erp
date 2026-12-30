@@ -12,6 +12,7 @@ import {
 	boolean,
 	check,
 	customType,
+	uuid,
 } from 'drizzle-orm/pg-core'
 
 import { bigPk, pk, auditBasicColumns } from './_helpers.ts'
@@ -104,11 +105,20 @@ export const cashierShifts = pgTable(
 		closingCash: numeric('closing_cash', { precision: 18, scale: 0 }),
 		expectedCash: numeric('expected_cash', { precision: 18, scale: 0 }),
 		notes: varchar('notes', { length: 1000 }),
+		/** The tablet the shift runs on; null for a web shift (ADR-0023 §8). */
+		deviceId: integer('device_id').references(() => posDevices.id, { onDelete: 'restrict' }),
+		/** The tablet's UUIDv7 for the shift; pushes are idempotent on it. */
+		clientId: uuid('client_id'),
 	},
 	(t) => [
-		uniqueIndex('cashier_shifts_user_location_open_uniq')
+		// One open shift per cashier per Store on the web, and one per device (ADR-0023 §8).
+		uniqueIndex('cashier_shifts_user_location_web_open_uniq')
 			.on(t.userId, t.locationId)
-			.where(sql`${t.status} = 'open'`),
+			.where(sql`${t.closedAt} IS NULL AND ${t.deviceId} IS NULL`),
+		uniqueIndex('cashier_shifts_user_location_device_open_uniq')
+			.on(t.userId, t.locationId, t.deviceId)
+			.where(sql`${t.closedAt} IS NULL AND ${t.deviceId} IS NOT NULL`),
+		uniqueIndex('cashier_shifts_client_id_uniq').on(t.clientId),
 		index('cashier_shifts_location_id_idx').on(t.locationId),
 		index('cashier_shifts_user_id_idx').on(t.userId),
 	],
@@ -141,10 +151,13 @@ export const orders = pgTable(
 		notes: varchar('notes', { length: 1000 }),
 		orderedAt: timestamp('ordered_at', { withTimezone: true }).notNull().defaultNow(),
 		completedAt: timestamp('completed_at', { withTimezone: true }),
+		/** The tablet's UUIDv7 for a pushed order (ADR-0023 §4); null for web orders. */
+		clientId: uuid('client_id'),
 		...auditBasicColumns,
 	},
 	(t) => [
 		uniqueIndex('orders_order_no_uniq').on(t.orderNo),
+		uniqueIndex('orders_client_id_uniq').on(t.clientId),
 		uniqueIndex('orders_external_ref_uniq')
 			.on(t.externalRef)
 			.where(sql`${t.externalRef} IS NOT NULL`),

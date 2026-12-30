@@ -162,6 +162,13 @@
       "when": 1798665529897,
       "tag": "0022_sync_triggers",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1798669034722,
+      "tag": "0023_shift_per_device",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,8 @@
 import type { DbContext } from '@/infra/database/index.ts'
 import type { UnitOfWork } from '@/shared/uow/uow.port.ts'
 
+import type { ShiftService } from '../shift/shift.service.ts'
+import { createPushHandlers } from './sync.push.ts'
 import { SyncRepo } from './sync.repo.ts'
 import { createSyncRoute } from './sync.route.ts'
 import { SyncService } from './sync.service.ts'
@@ -9,11 +11,16 @@ import { SyncService } from './sync.service.ts'
 
 interface SyncModuleDeps {
 	uow: UnitOfWork
+	shiftService: ShiftService
 }
 
 // ─── Module Factory ───
 
 export function createSyncModule(db: DbContext, deps: SyncModuleDeps) {
-	const service = new SyncService({ repo: new SyncRepo(db), uow: deps.uow })
+	const service = new SyncService({
+		repo: new SyncRepo(db),
+		uow: deps.uow,
+		push: createPushHandlers({ shiftService: deps.shiftService }),
+	})
 	return { route: createSyncRoute(service), service }
 }

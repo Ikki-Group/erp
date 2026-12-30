@@ -1,5 +1,6 @@
 import { CacheService } from '@/infra/cache/index.ts'
 import type { CacheClient } from '@/infra/cache/index.ts'
+import type { Tx } from '@/infra/database/index.ts'
 import { auditEntryOf } from '@/shared/audit/audit.port.ts'
 import type { AuditPort } from '@/shared/audit/audit.port.ts'
 import type { Actor } from '@/shared/auth/actor.ts'
@@ -20,6 +21,46 @@ import type {
 } from './shift.contract.ts'
 import { ShiftError } from './shift.internal.ts'
 import type { IShiftRepo } from './shift.repo.ts'
+
+// ─── Types ───
+
+/** A tablet's shift open, already validated (push entry `shift.open`). */
+export interface DeviceShiftOpen {
+	locationId: number
+	deviceId: number
+	clientId: string
+	openingCash: Money
+	/** The tablet's time: the shift's business timestamp. */
+	openedAt: Date
+}
+
+/** A tablet's shift close (push entry `shift.close`). */
+export interface DeviceShiftClose {
+	deviceId: number
+	clientId: string
+	closingCash: Money
+	closedAt: Date
+	notes: string | null
+	/** Client ids of every order the tablet holds for the shift. */
+	orderClientIds: string[]
+}
+
+export interface DeviceShiftWrite {
+	id: number
+	/** Already stored by an earlier push: nothing was written. */
+	duplicate: boolean
+}
+
+type ShiftInsert = Parameters<IShiftRepo['insert']>[0]
+
+/** A stored shift for a repeated client id; another device's id is a conflict. */
+function replayed(
+	stored: ShiftDto,
+	data: { clientId: string; deviceId: number },
+): DeviceShiftWrite {
+	if (stored.deviceId !== data.deviceId) throw ShiftError.clientIdTaken(data.clientId)
+	return { id: stored.id, duplicate: true }
+}
 
 // ─── Service ───
 
@@ -62,28 +103,17 @@ export class ShiftService {
 
 		// 3. Insert shift and audit atomically
 		const result = await this.uow.run(async (tx) => {
-			const written = await this.repo.insert(
+			const written = await this.#open(
 				{
 					locationId: data.locationId,
 					userId: actor.id,
 					status: 'open',
 					openingCash: String(data.openingCash),
 				},
+				actor,
 				tx,
 			)
 			if (!written) throw ShiftError.openFailed()
-
-			await this.audit.record(
-				auditEntryOf(actor, {
-					module: 'pos-shift',
-					entity: 'cashier_shift',
-					entityId: written.id,
-					action: 'create',
-					summary: `Opened shift at location ${data.locationId} with opening cash ${data.openingCash}`,
-					newValues: { locationId: data.locationId, openingCash: data.openingCash },
-				}),
-				tx,
-			)
 			return written
 		})
 
@@ -103,7 +133,7 @@ export class ShiftService {
 		}
 
 		// 2. Check ownership — own shift or requires close-other permission at its location
-		if (shift.userId !== actor.id) actor.assertCan(shift.locationId, 'shift.close-other')
+		this.#assertMayClose(shift, actor)
 
 		// 3. Update shift and audit atomically
 		const result = await this.uow.run(async (tx) => {
@@ -111,46 +141,83 @@ export class ShiftService {
 				ShiftError.notFound(data.shiftId),
 			)
 			if (current.status !== 'open') throw ShiftError.notOpen(data.shiftId)
-
-			const cashPayments = await this.repo.sumCashPayments(data.shiftId, tx)
-			const expectedCash = Money.of(current.openingCash).add(Money.of(cashPayments))
-			const closingCash = Money.of(String(data.closingCash))
-			const written = await this.repo.update(
-				data.shiftId,
+			return this.#close(
+				current,
 				{
-					status: 'closed',
+					closingCash: Money.of(String(data.closingCash)),
 					closedAt: new Date(),
-					closingCash: closingCash.toAmount(),
-					expectedCash: expectedCash.toAmount(),
 					notes: data.notes ?? null,
 				},
+				actor,
 				tx,
 			)
-			if (!written) throw ShiftError.closeFailed(data.shiftId)
-
-			await this.audit.record(
-				auditEntryOf(actor, {
-					module: 'pos-shift',
-					entity: 'cashier_shift',
-					entityId: data.shiftId,
-					action: 'update',
-					summary: `Closed shift #${data.shiftId} — closing: ${closingCash.toAmount()}, expected: ${expectedCash.toAmount()}`,
-					oldValues: { status: 'open' },
-					newValues: {
-						status: 'closed',
-						closingCash: closingCash.toAmount(),
-						expectedCash: expectedCash.toAmount(),
-						variance: closingCash.sub(expectedCash).toAmount(),
-					},
-				}),
-				tx,
-			)
-			return written
 		})
 
 		// 4. Invalidate cache after commit
 		await this.cache.invalidateStandard(data.shiftId)
 		return result
+	}
+
+	// ─── Device shifts (push, ADR-0023 §8) ───
+
+	/**
+	 * Opens a tablet shift inside the caller's unit of work. A client id already stored for
+	 * this device is a duplicate. One open shift per cashier per Store per device. A
+	 * concurrent duplicate fails on a unique index; the push runs the entry again.
+	 */
+	async openOnDevice(data: DeviceShiftOpen, actor: Actor, tx: Tx): Promise<DeviceShiftWrite> {
+		const existing = await this.repo.findByClientId(data.clientId, tx)
+		if (existing) return replayed(existing, data)
+		if (await this.repo.findActiveOnDevice(actor.id, data.locationId, data.deviceId, tx)) {
+			throw ShiftError.alreadyOpen(actor.id, data.locationId)
+		}
+
+		const written = await this.#open(
+			{
+				locationId: data.locationId,
+				userId: actor.id,
+				status: 'open',
+				openingCash: data.openingCash.toAmount(),
+				openedAt: data.openedAt,
+				deviceId: data.deviceId,
+				clientId: data.clientId,
+			},
+			actor,
+			tx,
+		)
+		if (!written) throw ShiftError.openFailed()
+		return { id: written.id, duplicate: false }
+	}
+
+	/**
+	 * Closes a tablet shift inside the caller's unit of work, once every order the tablet
+	 * lists for it is stored. Expected cash = opening cash + stored cash payments. A shift
+	 * that is already closed is a duplicate.
+	 */
+	async closeOnDevice(data: DeviceShiftClose, actor: Actor, tx: Tx): Promise<DeviceShiftWrite> {
+		const shift = await this.repo.findByClientId(data.clientId, tx, { forUpdate: true })
+		if (!shift || shift.deviceId !== data.deviceId) {
+			throw ShiftError.notFoundByClientId(data.clientId)
+		}
+		if (shift.status !== 'open') return { id: shift.id, duplicate: true }
+		this.#assertMayClose(shift, actor)
+
+		const stored = new Set(await this.repo.storedOrderClientIds(shift.id, data.orderClientIds, tx))
+		const missing = data.orderClientIds.filter((clientId) => !stored.has(clientId))
+		if (missing.length > 0) throw ShiftError.ordersMissing(shift.id, missing)
+
+		await this.#close(
+			shift,
+			{ closingCash: data.closingCash, closedAt: data.closedAt, notes: data.notes },
+			actor,
+			tx,
+		)
+		return { id: shift.id, duplicate: false }
+	}
+
+	/** Cache invalidation after a device shift write commits. */
+	async invalidateAfterWrite(id: number): Promise<void> {
+		await this.cache.invalidateStandard(id)
 	}
 
 	/** The user's open shift at a location (used by order creation). */
@@ -173,5 +240,74 @@ export class ShiftService {
 		const detail = assertFound(await this.repo.findDetail(id), () => ShiftError.notFound(id))
 		actor.assertCan(detail.locationId)
 		return detail
+	}
+
+	// ─── Private ───
+
+	#assertMayClose(shift: ShiftDto, actor: Actor): void {
+		if (shift.userId !== actor.id) actor.assertCan(shift.locationId, 'shift.close-other')
+	}
+
+	async #open(data: ShiftInsert, actor: Actor, tx: Tx): Promise<EntityRef | undefined> {
+		const written = await this.repo.insert(data, tx)
+		if (!written) return undefined
+		await this.audit.record(
+			auditEntryOf(actor, {
+				module: 'pos-shift',
+				entity: 'cashier_shift',
+				entityId: written.id,
+				action: 'create',
+				summary: `Opened shift at location ${data.locationId} with opening cash ${data.openingCash}${data.deviceId ? ` on device #${data.deviceId}` : ''}`,
+				newValues: {
+					locationId: data.locationId,
+					openingCash: data.openingCash,
+					...(data.deviceId ? { deviceId: data.deviceId } : {}),
+				},
+			}),
+			tx,
+		)
+		return written
+	}
+
+	async #close(
+		current: ShiftDto,
+		data: { closingCash: Money; closedAt: Date; notes: string | null },
+		actor: Actor,
+		tx: Tx,
+	): Promise<EntityRef> {
+		const cashPayments = await this.repo.sumCashPayments(current.id, tx)
+		const expectedCash = Money.of(current.openingCash).add(Money.of(cashPayments))
+		const { closingCash } = data
+		const written = await this.repo.update(
+			current.id,
+			{
+				status: 'closed',
+				closedAt: data.closedAt,
+				closingCash: closingCash.toAmount(),
+				expectedCash: expectedCash.toAmount(),
+				notes: data.notes,
+			},
+			tx,
+		)
+		if (!written) throw ShiftError.closeFailed(current.id)
+
+		await this.audit.record(
+			auditEntryOf(actor, {
+				module: 'pos-shift',
+				entity: 'cashier_shift',
+				entityId: current.id,
+				action: 'update',
+				summary: `Closed shift #${current.id} — closing: ${closingCash.toAmount()}, expected: ${expectedCash.toAmount()}`,
+				oldValues: { status: 'open' },
+				newValues: {
+					status: 'closed',
+					closingCash: closingCash.toAmount(),
+					expectedCash: expectedCash.toAmount(),
+					variance: closingCash.sub(expectedCash).toAmount(),
+				},
+			}),
+			tx,
+		)
+		return written
 	}
 }

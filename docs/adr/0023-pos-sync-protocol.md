@@ -71,7 +71,7 @@ The POS tablet (ADR-0021) sells offline and syncs later. The server must stay th
 
 - Shifts gain a device reference (null for web shifts) and a client id. Each tablet has its own cash drawer, so its cash is reconciled on its own shift.
 - The single open-shift partial unique index is replaced by two: `(user, location) WHERE open AND device IS NULL` and `(user, location, device) WHERE open AND device IS NOT NULL`. A cashier may hold one web shift and one shift per device at a Store at once; the web's active-shift lookup ignores device shifts.
-- A shift close pushed from a tablet lists its orders' client ids; the server refuses it (`shift.orders_missing`, stops the batch) if any is not stored. Expected cash = opening cash + stored cash payments of that shift.
+- A shift close pushed from a tablet lists its orders' client ids; the server refuses it (`SHIFT_ORDERS_MISSING`, stops the batch) if any is not stored. Expected cash = opening cash + stored cash payments of that shift.
 
 ### 9. Tables
 

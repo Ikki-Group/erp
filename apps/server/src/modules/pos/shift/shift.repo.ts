@@ -1,3 +1,5 @@
+import { isNull } from 'drizzle-orm'
+
 import { cashierShifts, orders, payments, paymentMethods } from '@/db/schema/pos.ts'
 
 import {
@@ -9,6 +11,7 @@ import {
 	toLimitOffset,
 	buildPaginationMeta,
 	and,
+	inArray,
 } from '@/infra/database/index.ts'
 import type { DbContext } from '@/infra/database/index.ts'
 import type { WithPaginationResult } from '@/shared/types/pagination.ts'
@@ -23,7 +26,7 @@ type ShiftUpdate = Partial<Omit<ShiftInsert, 'id'>>
 type ShiftRow = typeof cashierShifts.$inferSelect
 
 /** Maps a raw DB row to the DTO shape. */
-function toDto(row: ShiftRow): ShiftDto {
+function toDto(row: Omit<ShiftRow, 'clientId'>): ShiftDto {
 	return {
 		id: row.id,
 		locationId: row.locationId,
@@ -35,6 +38,7 @@ function toDto(row: ShiftRow): ShiftDto {
 		closingCash: row.closingCash,
 		expectedCash: row.expectedCash,
 		notes: row.notes,
+		deviceId: row.deviceId,
 	}
 }
 
@@ -43,7 +47,22 @@ function toDto(row: ShiftRow): ShiftDto {
 export interface IShiftRepo {
 	readonly db: DbContext
 	findById(id: number, db?: DbContext): Promise<ShiftDto | undefined>
+	/** The user's open web shift at the location; device shifts are not seen. */
 	findActive(userId: number, locationId: number, db?: DbContext): Promise<ShiftDto | undefined>
+	findActiveOnDevice(
+		userId: number,
+		locationId: number,
+		deviceId: number,
+		db?: DbContext,
+	): Promise<ShiftDto | undefined>
+	/** `forUpdate` locks the row until the transaction ends. */
+	findByClientId(
+		clientId: string,
+		db?: DbContext,
+		opts?: { forUpdate?: boolean },
+	): Promise<ShiftDto | undefined>
+	/** Which of `clientIds` are stored as orders of the shift. */
+	storedOrderClientIds(shiftId: number, clientIds: string[], db?: DbContext): Promise<string[]>
 	findPage(filter: ShiftFilterDto, db?: DbContext): Promise<WithPaginationResult<ShiftDto>>
 	findDetail(id: number, db?: DbContext): Promise<ShiftDetailDto | undefined>
 	sumCashPayments(shiftId: number, db?: DbContext): Promise<string>
@@ -79,11 +98,57 @@ export class ShiftRepo implements IShiftRepo {
 					eq(cashierShifts.userId, userId),
 					eq(cashierShifts.locationId, locationId),
 					eq(cashierShifts.status, 'open'),
+					isNull(cashierShifts.deviceId),
 				),
 			)
 			.limit(1)
 			.then(takeFirst)
 		return row ? toDto(row) : undefined
+	}
+
+	async findActiveOnDevice(
+		userId: number,
+		locationId: number,
+		deviceId: number,
+		db: DbContext = this.db,
+	): Promise<ShiftDto | undefined> {
+		const row = await db
+			.select()
+			.from(cashierShifts)
+			.where(
+				and(
+					eq(cashierShifts.userId, userId),
+					eq(cashierShifts.locationId, locationId),
+					eq(cashierShifts.deviceId, deviceId),
+					eq(cashierShifts.status, 'open'),
+				),
+			)
+			.limit(1)
+			.then(takeFirst)
+		return row ? toDto(row) : undefined
+	}
+
+	async findByClientId(
+		clientId: string,
+		db: DbContext = this.db,
+		opts: { forUpdate?: boolean } = {},
+	): Promise<ShiftDto | undefined> {
+		const query = db.select().from(cashierShifts).where(eq(cashierShifts.clientId, clientId))
+		const row = await (opts.forUpdate ? query.for('update') : query).then(takeFirst)
+		return row ? toDto(row) : undefined
+	}
+
+	async storedOrderClientIds(
+		shiftId: number,
+		clientIds: string[],
+		db: DbContext = this.db,
+	): Promise<string[]> {
+		if (clientIds.length === 0) return []
+		const rows = await db
+			.select({ clientId: orders.clientId })
+			.from(orders)
+			.where(and(eq(orders.shiftId, shiftId), inArray(orders.clientId, clientIds)))
+		return rows.flatMap((row) => (row.clientId ? [row.clientId] : []))
 	}
 
 	async findPage(
@@ -105,6 +170,7 @@ export class ShiftRepo implements IShiftRepo {
 				closingCash: cashierShifts.closingCash,
 				expectedCash: cashierShifts.expectedCash,
 				notes: cashierShifts.notes,
+				deviceId: cashierShifts.deviceId,
 				rowCount: sql<number>`count(*) over()`.as('row_count'),
 			})
 			.from(cashierShifts)

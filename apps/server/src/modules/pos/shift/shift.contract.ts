@@ -20,6 +20,8 @@ export const ShiftDto = z.object({
 	closingCash: zp.str.nullable(),
 	expectedCash: zp.str.nullable(),
 	notes: zp.str.nullable(),
+	/** The tablet the shift runs on; null for a web shift. */
+	deviceId: zp.id.nullable(),
 })
 export type ShiftDto = z.infer<typeof ShiftDto>
 

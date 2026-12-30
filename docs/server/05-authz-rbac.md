@@ -47,6 +47,8 @@ The guard only sees locations the request names. Everything below is the service
 
 A paired tablet calls with `Authorization: Device <token>`, not a user session (ADR-0023 §1). Such routes declare `device: true` from `deviceAuth` (`server/plugins/device-auth.plugin.ts`, before any `.use(rbac)` in the instance) and receive `{ device, location }` (the device's Store). Unknown or replaced credential: 401 `DEVICE_UNAUTHORIZED`; revoked device: 403 `DEVICE_REVOKED`; deactivated Store: 403 `DEVICE_LOCATION_INACTIVE`. Every call touches `last_seen_at`. Scope everything to `device.locationId`; a user acting through the tablet (cashier) is checked per action by the sync routes. `device.read|pair|revoke` are owner grants; `device.kiosk` is owner and manager.
 
+`POST /pos/sync/push` (`modules/pos/sync/sync.push.ts`) checks every entry in its own unit of work: it locks the device row (`FOR SHARE`; a revoke that commits mid-batch stops it with `DEVICE_REVOKED`), loads the entry's cashier fresh from the database (active user, assignments at the device's Store or global; unknown or deactivated: `SYNC_CASHIER_UNKNOWN`), and asserts the handler's permission at the Store (`PERMISSION_DENIED`, so a removed assignment stops the batch). The cashier is the audit actor. A new entry kind is one `SyncPushKindEnum` value plus one handler with its `permission`.
+
 ## Active location
 
 - `X-Location-ID` is optional and identifies the active location for audit entries and for routes that name no `locationId`.

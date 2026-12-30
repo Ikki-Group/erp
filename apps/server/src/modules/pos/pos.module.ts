@@ -60,7 +60,7 @@ function createPosModule(db: DbContext, cacheClient: CacheClient, deps: PosModul
 		uow: deps.uow,
 		audit: deps.audit,
 	})
-	const sync = createSyncModule(db, { uow: deps.uow })
+	const sync = createSyncModule(db, { uow: deps.uow, shiftService: shift.service })
 	const order = createOrderModule(db, cacheClient, {
 		uow: deps.uow,
 		audit: deps.audit,
