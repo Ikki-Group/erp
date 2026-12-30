@@ -169,6 +169,13 @@
       "when": 1798669034722,
       "tag": "0023_shift_per_device",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798672089495,
+      "tag": "0024_orders_device",
+      "breakpoints": true
     }
   ]
 }

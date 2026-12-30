@@ -14,7 +14,7 @@ import type {
 	SyncPushEntryDto,
 } from './sync.contract.ts'
 import { SyncError } from './sync.internal.ts'
-import type { PushApplied, PushHandler, PushHandlers } from './sync.push.ts'
+import type { PushApplied, PushHandler, PushHandlers, PushStep } from './sync.push.ts'
 import type { ISyncRepo } from './sync.repo.ts'
 
 // ─── Constants ───
@@ -68,7 +68,7 @@ export class SyncService {
 			const staff = await repo.eligibleStaff(location.id, tx)
 			const paymentMethods = await repo.paymentMethods(location.id, tx)
 			const taxRate = await repo.taxRate(tx)
-			const lastReceiptSeq = await repo.lastReceiptSeq(location.id, device.code, tx)
+			const lastReceiptSeq = await repo.lastReceiptSeq(device.id, device.code, tx)
 			return {
 				cursor: snapshot.xmin,
 				full: since === undefined,
@@ -131,16 +131,17 @@ export class SyncService {
 	}
 
 	/**
-	 * One unit of work per entry. A unique violation usually means a concurrent push of the
-	 * same entry committed first: one more run sees the stored row and answers `duplicate`
-	 * (or the real refusal).
+	 * One unit of work per entry, after the handler's read-only `prepare`. A unique violation
+	 * usually means a concurrent push of the same entry committed first: one more run sees the
+	 * stored row and answers `duplicate` (or the real refusal).
 	 */
 	async #runEntry(
 		handler: PushHandler,
 		entry: SyncPushEntryDto,
 		auth: DeviceAuthContext,
 	): Promise<PushApplied> {
-		const run = () => this.deps.uow.run((tx) => this.#applyEntry(handler, entry, auth, tx))
+		const step = await handler.prepare(entry, auth)
+		const run = () => this.deps.uow.run((tx) => this.#applyEntry(step, handler, entry, auth, tx))
 		try {
 			return await run()
 		} catch (error) {
@@ -150,6 +151,7 @@ export class SyncService {
 	}
 
 	async #applyEntry(
+		step: PushStep,
 		handler: PushHandler,
 		entry: SyncPushEntryDto,
 		{ device, location }: DeviceAuthContext,
@@ -175,6 +177,6 @@ export class SyncService {
 		)
 		cashier.assertCan(location.id)
 
-		return handler.apply({ device, location, entry, cashier }, tx)
+		return step({ device, location, entry, cashier }, tx)
 	}
 }

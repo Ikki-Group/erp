@@ -431,17 +431,26 @@ describe('POS sync pull', () => {
 		expect(gone).toBeUndefined()
 	})
 
-	test('lastReceiptSeq is the highest receipt number the device has stored', async () => {
+	test("lastReceiptSeq is the highest receipt number of the device's own orders", async () => {
 		const fixture = await createStoreFixture(owner, { basePrice: '10000' })
 		const device = await pairDevice(owner, fixture.locationId)
 		const first = await createOrderWithLines(owner, {
 			locationId: fixture.locationId,
 			lines: [{ menuItemId: fixture.menuItemId, qty: 1 }],
 		})
+		const second = await createOrderWithLines(owner, {
+			locationId: fixture.locationId,
+			lines: [{ menuItemId: fixture.menuItemId, qty: 1 }],
+		})
 		await db
 			.update(orders)
-			.set({ orderNo: `${device.code}-000042` })
+			.set({ orderNo: `${device.code}-000042`, deviceId: device.id })
 			.where(eq(orders.id, first.orderId))
+		// A number in the device's pattern on an order of no device does not count.
+		await db
+			.update(orders)
+			.set({ orderNo: `${device.code}-000099` })
+			.where(eq(orders.id, second.orderId))
 
 		expect((await pull(device.token)).lastReceiptSeq).toBe(42)
 	})

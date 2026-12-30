@@ -130,7 +130,8 @@ export interface ISyncRepo {
 	lockDevice(deviceId: number, db: DbContext): Promise<{ revokedAt: Date | null } | undefined>
 	paymentMethods(locationId: number, db: DbContext): Promise<SyncPaymentMethodDto[]>
 	taxRate(db: DbContext): Promise<string>
-	lastReceiptSeq(locationId: number, deviceCode: string, db: DbContext): Promise<number>
+	/** The highest receipt sequence stored for the device's orders, 0 if none. */
+	lastReceiptSeq(deviceId: number, deviceCode: string, db: DbContext): Promise<number>
 	markSynced(deviceId: number, at: Date, db?: DbContext): Promise<void>
 }
 
@@ -361,7 +362,7 @@ export class SyncRepo implements ISyncRepo {
 	}
 
 	/** Receipt numbers are `<deviceCode>-<6-digit seq>` order numbers (ADR-0023 §5). */
-	async lastReceiptSeq(locationId: number, deviceCode: string, db: DbContext): Promise<number> {
+	async lastReceiptSeq(deviceId: number, deviceCode: string, db: DbContext): Promise<number> {
 		const row = await db
 			.select({
 				seq: sql<
@@ -370,10 +371,7 @@ export class SyncRepo implements ISyncRepo {
 			})
 			.from(orders)
 			.where(
-				and(
-					eq(orders.locationId, locationId),
-					sql`${orders.orderNo} ~ ${`^${deviceCode}-[0-9]{6}$`}`,
-				),
+				and(eq(orders.deviceId, deviceId), sql`${orders.orderNo} ~ ${`^${deviceCode}-[0-9]{6}$`}`),
 			)
 			.then(takeFirst)
 		return row?.seq ? Number.parseInt(row.seq, 10) : 0 // integer sequence, not Money/Qty

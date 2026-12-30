@@ -73,6 +73,26 @@ export const OrderError = {
 			code: 'PAYMENT_METHOD_NOT_AVAILABLE',
 			context: { methodId, locationId },
 		}),
+	paymentMethodNotFound: (methodId: number) =>
+		new NotFoundError('Payment method not found', {
+			code: 'PAYMENT_METHOD_NOT_FOUND',
+			context: { methodId },
+		}),
+	receiptNoInvalid: (receiptNo: string, deviceCode: string) =>
+		new BadRequestError("Receipt number is not of this device's sequence", {
+			code: 'ORDER_RECEIPT_NO_INVALID',
+			context: { receiptNo, deviceCode },
+		}),
+	receiptNoTaken: (receiptNo: string) =>
+		new ConflictError('Receipt number already used by another order', {
+			code: 'ORDER_RECEIPT_NO_TAKEN',
+			context: { receiptNo },
+		}),
+	clientIdTaken: (clientId: string) =>
+		new ConflictError('Order client id belongs to another device', {
+			code: 'ORDER_CLIENT_ID_TAKEN',
+			context: { clientId },
+		}),
 	voucherAlreadyApplied: (orderId: number) =>
 		new BadRequestError('A voucher is already applied to this order', {
 			code: 'VOUCHER_ALREADY_APPLIED',

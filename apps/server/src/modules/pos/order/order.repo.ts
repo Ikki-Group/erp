@@ -43,9 +43,18 @@ type OrderLineRow = typeof orderLines.$inferSelect
 type PaymentInsert = typeof payments.$inferInsert
 type PaymentRow = typeof payments.$inferSelect
 
+/** A pushed order's idempotency state (ADR-0023 §4). */
+export interface DeviceOrderRef {
+	id: number
+	deviceId: number | null
+	clientRevision: number | null
+}
+
 // ─── Mappers ───
 
-function toOrderDto(row: Omit<OrderRow, 'clientId'>): OrderDto {
+function toOrderDto(
+	row: Omit<OrderRow, 'clientId' | 'deviceId' | 'clientRevision' | 'deviceTotals'>,
+): OrderDto {
 	return {
 		id: row.id,
 		orderNo: row.orderNo,
@@ -108,6 +117,10 @@ export interface IOrderRepo {
 	/** Row-locks the order for the rest of the transaction (status transitions). */
 	findByIdForUpdate(id: number, db: DbContext): Promise<OrderDto | undefined>
 	findByExternalRef(externalRef: string, db?: DbContext): Promise<OrderDto | undefined>
+	findByClientId(clientId: string, db?: DbContext): Promise<DeviceOrderRef | undefined>
+	/** Row-locks a pushed order by its tablet client id. */
+	findByClientIdForUpdate(clientId: string, db: DbContext): Promise<DeviceOrderRef | undefined>
+	existsByOrderNo(orderNo: string, db: DbContext): Promise<boolean>
 	findDetailById(id: number, db?: DbContext): Promise<OrderDetailDto | undefined>
 	findPage(filter: OrderFilterDto, db?: DbContext): Promise<WithPaginationResult<OrderDto>>
 	findCursorPage(filter: OrderCursorFilterDto, db?: DbContext): Promise<WithCursorResult<OrderDto>>
@@ -157,6 +170,41 @@ export class OrderRepo implements IOrderRepo {
 			.limit(1)
 			.then(takeFirst)
 		return row ? toOrderDto(row) : undefined
+	}
+
+	async findByClientId(
+		clientId: string,
+		db: DbContext = this.db,
+	): Promise<DeviceOrderRef | undefined> {
+		return db
+			.select({ id: orders.id, deviceId: orders.deviceId, clientRevision: orders.clientRevision })
+			.from(orders)
+			.where(eq(orders.clientId, clientId))
+			.limit(1)
+			.then(takeFirst)
+	}
+
+	async findByClientIdForUpdate(
+		clientId: string,
+		db: DbContext,
+	): Promise<DeviceOrderRef | undefined> {
+		return db
+			.select({ id: orders.id, deviceId: orders.deviceId, clientRevision: orders.clientRevision })
+			.from(orders)
+			.where(eq(orders.clientId, clientId))
+			.for('update')
+			.limit(1)
+			.then(takeFirst)
+	}
+
+	async existsByOrderNo(orderNo: string, db: DbContext): Promise<boolean> {
+		const row = await db
+			.select({ id: orders.id })
+			.from(orders)
+			.where(eq(orders.orderNo, orderNo))
+			.limit(1)
+			.then(takeFirst)
+		return row !== undefined
 	}
 
 	async findDetailById(id: number, db: DbContext = this.db): Promise<OrderDetailDto | undefined> {

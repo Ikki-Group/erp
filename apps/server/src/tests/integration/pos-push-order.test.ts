@@ -1,0 +1,746 @@
+import { auditLogs } from '@/db/schema/audit.ts'
+import { stockBalances, stockMovements } from '@/db/schema/inventory.ts'
+import { materialLocations, materials } from '@/db/schema/material.ts'
+import { menuItemModifiers, menuItems, modifierGroups, modifierOptions } from '@/db/schema/menu.ts'
+import {
+	cashierShifts,
+	orderLines,
+	orders,
+	paymentMethodLocations,
+	paymentMethods,
+	payments,
+	tables,
+	vouchers,
+} from '@/db/schema/pos.ts'
+import { recipeLines, recipes } from '@/db/schema/recipe.ts'
+
+import { pool } from '@/infra/database/client.ts'
+import { and, db, eq } from '@/infra/database/index.ts'
+
+import { loginAs } from '../helpers/auth.ts'
+import { createLocation, createStoreStaff, pairDevice, uniqueSuffix } from '../helpers/fixtures.ts'
+import { GET, POST, json } from '../helpers/request.ts'
+import { SEED_USERS } from '../helpers/seed.ts'
+import { beforeAll, describe, expect, test } from 'bun:test'
+
+// ─── Types ───
+
+interface Entry {
+	seq: number
+	kind: string
+	clientId: string
+	cashierId: number
+	revision: number
+	payload: Record<string, unknown>
+}
+
+interface PushResult {
+	results: { seq: number; status: 'applied' | 'duplicate'; serverId: number }[]
+	stoppedAt?: { seq: number; code: string; message: string }
+}
+
+interface Store {
+	locationId: number
+	cashierId: number
+	device: { id: number; code: string; token: string }
+	itemId: number
+	optionId: number
+	cashId: number
+	qrisId: number
+	shiftClientId: string
+	shiftId: number
+}
+
+// ─── Helpers ───
+
+const UOM_ID = 1
+const openedAt = '2026-12-31T01:00:00.000Z'
+const orderedAt = '2026-12-31T02:00:00.000Z'
+const completedAt = '2026-12-31T02:05:00.000Z'
+
+async function pushRes(token: string, entries: Entry[]): Promise<Response> {
+	return POST('/pos/sync/push', {
+		headers: { authorization: `Device ${token}` },
+		body: { entries },
+	})
+}
+
+async function push(token: string, entries: Entry[]): Promise<PushResult> {
+	const res = await pushRes(token, entries)
+	const body = await json<{ data: PushResult }>(res)
+	if (res.status !== 200) throw new Error(`status ${res.status}: ${JSON.stringify(body)}`)
+	return body.data
+}
+
+async function paymentMethod(
+	type: 'cash' | 'digital',
+	locationId: number,
+	isEnabled = true,
+): Promise<number> {
+	const suffix = uniqueSuffix()
+	const [method] = await db
+		.insert(paymentMethods)
+		.values({ code: `P-${suffix}`, name: `Pay ${type} ${suffix}`, type })
+		.returning({ id: paymentMethods.id })
+	if (!method) throw new Error('payment method insert failed')
+	await db
+		.insert(paymentMethodLocations)
+		.values({ paymentMethodId: method.id, locationId, isEnabled })
+	return method.id
+}
+
+async function menuItem(locationId: number, basePrice: string): Promise<number> {
+	const suffix = uniqueSuffix()
+	const [item] = await db
+		.insert(menuItems)
+		.values({ locationId, sku: `PO-${suffix}`, name: `Kopi ${suffix}`, basePrice })
+		.returning({ id: menuItems.id })
+	if (!item) throw new Error('menu item insert failed')
+	return item.id
+}
+
+/** A modifier group with one option of `price`, linked to `itemId`; returns the option id. */
+async function modifierOption(locationId: number, itemId: number, price: string): Promise<number> {
+	const [group] = await db
+		.insert(modifierGroups)
+		.values({
+			locationId,
+			name: `Size ${uniqueSuffix()}`,
+			selectionType: 'single',
+			isRequired: false,
+			minSelect: 0,
+			maxSelect: 1,
+		})
+		.returning({ id: modifierGroups.id })
+	if (!group) throw new Error('modifier group insert failed')
+	const [option] = await db
+		.insert(modifierOptions)
+		.values({
+			groupId: group.id,
+			name: 'Large',
+			priceAdjustment: price,
+			isDefault: false,
+			sortOrder: 0,
+			isActive: true,
+		})
+		.returning({ id: modifierOptions.id })
+	if (!option) throw new Error('modifier option insert failed')
+	await db.insert(menuItemModifiers).values({ menuItemId: itemId, modifierGroupId: group.id })
+	return option.id
+}
+
+/** A material with a balance of `qty` at the Store, consumed `perUnit` by the item's recipe. */
+async function recipeMaterial(
+	locationId: number,
+	itemId: number,
+	perUnit: string,
+	qty: string,
+): Promise<number> {
+	const suffix = uniqueSuffix()
+	const [material] = await db
+		.insert(materials)
+		.values({ code: `PM-${suffix}`, name: `Beans ${suffix}`, type: 'raw', baseUomId: UOM_ID })
+		.returning({ id: materials.id })
+	if (!material) throw new Error('material insert failed')
+	await db.insert(materialLocations).values({ materialId: material.id, locationId })
+	await db
+		.insert(stockBalances)
+		.values({ materialId: material.id, locationId, quantity: qty, costPrice: '100' })
+	const [recipe] = await db
+		.insert(recipes)
+		.values({ menuItemId: itemId, name: `Recipe ${suffix}`, yieldQty: '1' })
+		.returning({ id: recipes.id })
+	if (!recipe) throw new Error('recipe insert failed')
+	await db
+		.insert(recipeLines)
+		.values({ recipeId: recipe.id, materialId: material.id, quantity: perUnit, uomId: UOM_ID })
+	return material.id
+}
+
+async function voucher(value: string): Promise<{ id: number; code: string }> {
+	const code = `PV${uniqueSuffix()}`.toUpperCase()
+	const [row] = await db
+		.insert(vouchers)
+		.values({
+			code,
+			name: `Push voucher ${code}`,
+			type: 'fixed',
+			value,
+			validFrom: new Date('2026-01-01T00:00:00Z'),
+			validUntil: new Date('2027-12-31T00:00:00Z'),
+			usageLimit: 10,
+		})
+		.returning({ id: vouchers.id })
+	if (!row) throw new Error('voucher insert failed')
+	return { id: row.id, code }
+}
+
+async function balance(materialId: number, locationId: number): Promise<string | undefined> {
+	const [row] = await db
+		.select({ quantity: stockBalances.quantity })
+		.from(stockBalances)
+		.where(and(eq(stockBalances.materialId, materialId), eq(stockBalances.locationId, locationId)))
+	return row?.quantity
+}
+
+async function salesMovements(orderId: number) {
+	return db
+		.select({ materialId: stockMovements.materialId, quantity: stockMovements.quantity })
+		.from(stockMovements)
+		.where(and(eq(stockMovements.referenceType, 'order'), eq(stockMovements.referenceId, orderId)))
+}
+
+async function usageCount(voucherId: number): Promise<number | undefined> {
+	const [row] = await db
+		.select({ usageCount: vouchers.usageCount })
+		.from(vouchers)
+		.where(eq(vouchers.id, voucherId))
+	return row?.usageCount
+}
+
+async function orderByClientId(clientId: string) {
+	const [row] = await db.select().from(orders).where(eq(orders.clientId, clientId))
+	return row
+}
+
+/** Waits until `client` blocks another backend (the push), so its uncommitted state is held. */
+async function waitUntilBlocking(client: { query: typeof pool.query }): Promise<void> {
+	for (let attempt = 0; ; attempt++) {
+		const { rows } = await client.query<{ n: number }>(
+			'select count(*)::int as n from pg_stat_activity where pg_backend_pid() = any(pg_blocking_pids(pid))',
+		)
+		if ((rows[0]?.n ?? 0) > 0) return
+		if (attempt > 1000) {
+			throw new Error(
+				`the push never waited on the held row (pool ${pool.totalCount}/${pool.idleCount}/${pool.waitingCount})`,
+			)
+		}
+		await Bun.sleep(10)
+	}
+}
+
+type LineInput = {
+	menuItemId: number
+	qty: string
+	modifierOptionIds?: number[]
+	unitPrice: string
+	modifierTotal: string
+	lineTotal: string
+}
+
+function orderEntry(
+	seq: number,
+	store: Store,
+	opts: {
+		clientId?: string
+		revision?: number
+		receiptNo?: string
+		lines?: LineInput[]
+		payments?: { paymentMethodId: number; amount: string }[]
+		totals?: { subtotal: string; discountAmount: string; taxAmount: string; total: string }
+		voucherCode?: string
+		tableId?: number
+		shiftClientId?: string
+		payload?: Record<string, unknown>
+	} = {},
+): Entry {
+	const lines = opts.lines ?? [
+		{
+			menuItemId: store.itemId,
+			qty: '2.000000',
+			modifierOptionIds: [store.optionId],
+			unitPrice: '25000',
+			modifierTotal: '10000',
+			lineTotal: '50000',
+		},
+	]
+	return {
+		seq,
+		kind: 'order.upsert',
+		clientId: opts.clientId ?? Bun.randomUUIDv7(),
+		cashierId: store.cashierId,
+		revision: opts.revision ?? 1,
+		payload: {
+			shiftClientId: opts.shiftClientId ?? store.shiftClientId,
+			receiptNo: opts.receiptNo ?? `${store.device.code}-000001`,
+			type: opts.tableId ? 'dine_in' : 'takeaway',
+			...(opts.tableId ? { tableId: opts.tableId } : {}),
+			status: 'completed',
+			orderedAt,
+			completedAt,
+			...(opts.voucherCode ? { voucherCode: opts.voucherCode } : {}),
+			lines: lines.map((line) => ({ modifierOptionIds: [], ...line })),
+			payments: (
+				opts.payments ?? [
+					{ paymentMethodId: store.cashId, amount: '30000' },
+					{ paymentMethodId: store.qrisId, amount: '25500' },
+				]
+			).map((payment) => ({ ...payment, paidAt: completedAt })),
+			totals: opts.totals ?? {
+				subtotal: '50000',
+				discountAmount: '0',
+				taxAmount: '5500',
+				total: '55500',
+			},
+			...opts.payload,
+		},
+	}
+}
+
+// ─── Tests ───
+
+describe('POS sync push: orders', () => {
+	let owner: string
+
+	beforeAll(async () => {
+		owner = await loginAs(SEED_USERS.owner.username)
+	})
+
+	/** A Store with a cashier, a paired tablet holding an open shift, an item 20000 with a +5000 option. */
+	async function store(): Promise<Store> {
+		const locationId = await createLocation(owner, 'store')
+		const cashierId = await createStoreStaff(locationId, 'cashier')
+		const device = await pairDevice(owner, locationId)
+		const itemId = await menuItem(locationId, '20000')
+		const optionId = await modifierOption(locationId, itemId, '5000')
+		const cashId = await paymentMethod('cash', locationId)
+		const qrisId = await paymentMethod('digital', locationId)
+		const shiftClientId = Bun.randomUUIDv7()
+		const opened = await push(device.token, [
+			{
+				seq: 1,
+				kind: 'shift.open',
+				clientId: shiftClientId,
+				cashierId,
+				revision: 1,
+				payload: { openingCash: '100000', openedAt },
+			},
+		])
+		const shiftId = opened.results[0]?.serverId ?? 0
+		return {
+			locationId,
+			cashierId,
+			device,
+			itemId,
+			optionId,
+			cashId,
+			qrisId,
+			shiftClientId,
+			shiftId,
+		}
+	}
+
+	test('a completed order is stored once with server totals, device totals and times', async () => {
+		const s = await store()
+		const entry = orderEntry(2, s)
+
+		const first = await push(s.device.token, [entry])
+		expect(first).toEqual({
+			results: [{ seq: 2, status: 'applied', serverId: expect.any(Number) }],
+		})
+		const serverId = first.results[0]?.serverId ?? 0
+
+		const order = await orderByClientId(entry.clientId)
+		expect(order).toMatchObject({
+			id: serverId,
+			orderNo: `${s.device.code}-000001`,
+			locationId: s.locationId,
+			shiftId: s.shiftId,
+			deviceId: s.device.id,
+			clientRevision: 1,
+			type: 'takeaway',
+			status: 'completed',
+			subtotal: '50000',
+			discountAmount: '0',
+			taxAmount: '5500',
+			total: '55500',
+			orderedAt: new Date(orderedAt),
+			completedAt: new Date(completedAt),
+			createdBy: s.cashierId,
+			deviceTotals: {
+				subtotal: '50000',
+				discountAmount: '0',
+				taxAmount: '5500',
+				total: '55500',
+				lines: [{ unitPrice: '25000', modifierTotal: '10000', lineTotal: '50000' }],
+			},
+		})
+
+		const lines = await db.select().from(orderLines).where(eq(orderLines.orderId, serverId))
+		expect(lines).toHaveLength(1)
+		expect(lines[0]).toMatchObject({
+			menuItemId: s.itemId,
+			quantity: '2.000000',
+			unitPrice: '25000',
+			modifierTotal: '10000',
+			lineTotal: '50000',
+			modifiers: [{ optionId: s.optionId, name: 'Large', price: '5000' }],
+			status: 'active',
+		})
+
+		const paid = await db
+			.select({ method: payments.paymentMethodId, amount: payments.amount, at: payments.createdAt })
+			.from(payments)
+			.where(eq(payments.orderId, serverId))
+		expect(paid.toSorted((a, b) => a.method - b.method)).toEqual(
+			[
+				{ method: s.cashId, amount: '30000', at: new Date(completedAt) },
+				{ method: s.qrisId, amount: '25500', at: new Date(completedAt) },
+			].toSorted((a, b) => a.method - b.method),
+		)
+
+		const audit = await db
+			.select({ userId: auditLogs.userId, entity: auditLogs.entity, action: auditLogs.action })
+			.from(auditLogs)
+			.where(and(eq(auditLogs.module, 'pos-order'), eq(auditLogs.locationId, s.locationId)))
+		expect(audit.every((row) => row.userId === s.cashierId)).toBe(true)
+		expect(audit.map((row) => `${row.entity}.${row.action}`).toSorted()).toEqual(
+			['order.complete', 'order.create', 'payment.create', 'payment.create'].toSorted(),
+		)
+
+		// The web orders list shows it with the receipt number.
+		const list = await GET('/pos/order/list', {
+			token: owner,
+			locationId: s.locationId,
+			query: { locationId: String(s.locationId), page: '1', limit: '10' },
+		})
+		const listed = (await json(list)).data as Array<{ id: number; orderNo: string }>
+		expect(listed.map((row) => row.orderNo)).toEqual([`${s.device.code}-000001`])
+	})
+
+	test('pushing the order again answers duplicate: no second deduction or voucher use', async () => {
+		const s = await store()
+		const materialId = await recipeMaterial(s.locationId, s.itemId, '0.5', '10')
+		const promo = await voucher('5000')
+		const entry = orderEntry(2, s, {
+			voucherCode: promo.code,
+			payments: [{ paymentMethodId: s.cashId, amount: '49950' }],
+			totals: { subtotal: '50000', discountAmount: '5000', taxAmount: '4950', total: '49950' },
+		})
+
+		const first = await push(s.device.token, [entry])
+		const serverId = first.results[0]?.serverId ?? 0
+		expect(first.results).toEqual([{ seq: 2, status: 'applied', serverId: expect.any(Number) }])
+		expect(await orderByClientId(entry.clientId)).toMatchObject({
+			voucherId: promo.id,
+			voucherCode: promo.code,
+			discountAmount: '5000',
+			taxAmount: '4950',
+			total: '49950',
+		})
+		expect(await usageCount(promo.id)).toBe(1)
+		expect(await balance(materialId, s.locationId)).toBe('9.000000')
+
+		// The response was lost: the tablet pushes the same entry again, and once more at once.
+		const again = await push(s.device.token, [{ ...entry, seq: 3 }])
+		expect(again).toEqual({ results: [{ seq: 3, status: 'duplicate', serverId }] })
+		const [a, b] = await Promise.all([
+			push(s.device.token, [{ ...entry, seq: 4 }]),
+			push(s.device.token, [{ ...entry, seq: 4 }]),
+		])
+		expect([a.results[0], b.results[0]]).toEqual([
+			{ seq: 4, status: 'duplicate', serverId },
+			{ seq: 4, status: 'duplicate', serverId },
+		])
+
+		expect(await db.select().from(orders).where(eq(orders.clientId, entry.clientId))).toHaveLength(
+			1,
+		)
+		expect(await salesMovements(serverId)).toEqual([{ materialId, quantity: '1.000000' }])
+		expect(await usageCount(promo.id)).toBe(1)
+		expect(await balance(materialId, s.locationId)).toBe('9.000000')
+		expect(await db.select().from(payments).where(eq(payments.orderId, serverId))).toHaveLength(1)
+	})
+
+	test('the same new order pushed twice at once is stored and deducted once', async () => {
+		const s = await store()
+		const materialId = await recipeMaterial(s.locationId, s.itemId, '1', '10')
+		const entry = orderEntry(2, s)
+
+		const [a, b] = await Promise.all([push(s.device.token, [entry]), push(s.device.token, [entry])])
+
+		expect([a.results[0]?.status, b.results[0]?.status]).toEqual(
+			expect.arrayContaining(['applied', 'duplicate']),
+		)
+		expect(a.results[0]?.serverId).toBe(b.results[0]?.serverId ?? -1)
+		expect(await balance(materialId, s.locationId)).toBe('8.000000')
+	})
+
+	test('stock deduction and voucher use commit in the order unit of work', async () => {
+		const s = await store()
+		const materialId = await recipeMaterial(s.locationId, s.itemId, '1', '10')
+		const promo = await voucher('5000')
+		const entry = orderEntry(2, s, {
+			voucherCode: promo.code,
+			payments: [{ paymentMethodId: s.cashId, amount: '49950' }],
+		})
+
+		const client = await pool.connect()
+		try {
+			// Hold the stock balance: the deduction (the last effect of completing) waits on it.
+			await client.query('BEGIN')
+			await client.query(
+				'SELECT 1 FROM stock_balances WHERE material_id = $1 AND location_id = $2 FOR UPDATE',
+				[materialId, s.locationId],
+			)
+			const inFlight = push(s.device.token, [entry])
+			await waitUntilBlocking(client)
+
+			// Order, lines, payments and the voucher increment are written but not committed.
+			expect(await orderByClientId(entry.clientId)).toBeUndefined()
+			expect(await usageCount(promo.id)).toBe(0)
+			await client.query('ROLLBACK')
+
+			const done = await inFlight
+			expect(done.results[0]?.status).toBe('applied')
+		} catch (error) {
+			await client.query('ROLLBACK')
+			throw error
+		} finally {
+			client.release()
+		}
+		expect(await usageCount(promo.id)).toBe(1)
+		expect(await balance(materialId, s.locationId)).toBe('8.000000')
+	})
+
+	test('the server prices from current menu data and keeps what the tablet charged', async () => {
+		const s = await store()
+		// The tablet still had the old price 22000 (+5000 option) and took 59940.
+		const entry = orderEntry(2, s, {
+			lines: [
+				{
+					menuItemId: s.itemId,
+					qty: '2.000000',
+					modifierOptionIds: [s.optionId],
+					unitPrice: '27000',
+					modifierTotal: '10000',
+					lineTotal: '54000',
+				},
+			],
+			payments: [{ paymentMethodId: s.cashId, amount: '59940' }],
+			totals: { subtotal: '54000', discountAmount: '0', taxAmount: '5940', total: '59940' },
+		})
+
+		const body = await push(s.device.token, [entry])
+		expect(body.results[0]?.status).toBe('applied')
+		const order = await orderByClientId(entry.clientId)
+		expect(order).toMatchObject({
+			subtotal: '50000',
+			taxAmount: '5500',
+			total: '55500',
+			deviceTotals: expect.objectContaining({ subtotal: '54000', total: '59940' }),
+		})
+		// The payment the customer made is stored as made, above the server's total.
+		const paid = await db
+			.select()
+			.from(payments)
+			.where(eq(payments.orderId, order?.id ?? 0))
+		expect(paid.map((row) => row.amount)).toEqual(['59940'])
+	})
+
+	test('a sold-out or inactive item and a disabled payment method are accepted', async () => {
+		const s = await store()
+		const disabledId = await paymentMethod('digital', s.locationId, false)
+		await db
+			.update(menuItems)
+			.set({ isSoldOut: true, status: 'inactive' })
+			.where(eq(menuItems.id, s.itemId))
+
+		const body = await push(s.device.token, [
+			orderEntry(2, s, { payments: [{ paymentMethodId: disabledId, amount: '55500' }] }),
+		])
+		expect(body.results[0]?.status).toBe('applied')
+	})
+
+	test('the receipt number belongs to the device and is unique', async () => {
+		const s = await store()
+		const other = await pairDevice(owner, s.locationId)
+
+		const first = await push(s.device.token, [orderEntry(2, s)])
+		expect(first.results[0]?.status).toBe('applied')
+
+		// Another order of this tablet with the same number: refused, not stored.
+		const reused = orderEntry(3, s)
+		const taken = await push(s.device.token, [reused])
+		expect(taken).toEqual({
+			results: [],
+			stoppedAt: { seq: 3, code: 'ORDER_RECEIPT_NO_TAKEN', message: expect.any(String) },
+		})
+		expect(await orderByClientId(reused.clientId)).toBeUndefined()
+
+		// Another tablet cannot push a number of this tablet's sequence.
+		const otherShift = Bun.randomUUIDv7()
+		await push(other.token, [
+			{
+				seq: 1,
+				kind: 'shift.open',
+				clientId: otherShift,
+				cashierId: s.cashierId,
+				revision: 1,
+				payload: { openingCash: '0', openedAt },
+			},
+		])
+		const foreign = orderEntry(2, s, {
+			shiftClientId: otherShift,
+			receiptNo: `${s.device.code}-000002`,
+		})
+		const refused = await push(other.token, [foreign])
+		expect(refused.stoppedAt).toEqual({
+			seq: 2,
+			code: 'ORDER_RECEIPT_NO_INVALID',
+			message: expect.any(String),
+		})
+		expect(await orderByClientId(foreign.clientId)).toBeUndefined()
+	})
+
+	test("another Store's item, payment method, table or shift is refused", async () => {
+		const s = await store()
+		const otherLocation = await createLocation(owner, 'store')
+		const foreignItem = await menuItem(otherLocation, '20000')
+		const foreignMethod = await paymentMethod('cash', otherLocation)
+		const [foreignTable] = await db
+			.insert(tables)
+			.values({ locationId: otherLocation, number: `B-${uniqueSuffix()}`, capacity: 2 })
+			.returning({ id: tables.id })
+		const otherDevice = await pairDevice(owner, s.locationId)
+		const otherShift = Bun.randomUUIDv7()
+		await push(otherDevice.token, [
+			{
+				seq: 1,
+				kind: 'shift.open',
+				clientId: otherShift,
+				cashierId: s.cashierId,
+				revision: 1,
+				payload: { openingCash: '0', openedAt },
+			},
+		])
+
+		const cases: Array<[string, Entry]> = [
+			[
+				'MENU_ITEM_WRONG_LOCATION',
+				orderEntry(2, s, {
+					lines: [
+						{
+							menuItemId: foreignItem,
+							qty: '1',
+							unitPrice: '20000',
+							modifierTotal: '0',
+							lineTotal: '20000',
+						},
+					],
+				}),
+			],
+			[
+				'PAYMENT_METHOD_NOT_AVAILABLE',
+				orderEntry(2, s, { payments: [{ paymentMethodId: foreignMethod, amount: '55500' }] }),
+			],
+			['TABLE_WRONG_LOCATION', orderEntry(2, s, { tableId: foreignTable?.id ?? 0 })],
+			// A shift of another tablet of the same Store is not this tablet's.
+			['SHIFT_NOT_FOUND', orderEntry(2, s, { shiftClientId: otherShift })],
+			[
+				'MENU_ITEM_NOT_FOUND',
+				orderEntry(2, s, {
+					lines: [
+						{
+							menuItemId: 2_000_000_000,
+							qty: '1',
+							unitPrice: '1',
+							modifierTotal: '0',
+							lineTotal: '1',
+						},
+					],
+				}),
+			],
+			[
+				'PAYMENT_METHOD_NOT_FOUND',
+				orderEntry(2, s, { payments: [{ paymentMethodId: 2_000_000_000, amount: '1' }] }),
+			],
+		]
+		for (const [code, entry] of cases) {
+			const body = await push(s.device.token, [entry])
+			expect({ code, stoppedAt: body.stoppedAt?.code }).toEqual({ code, stoppedAt: code })
+			expect(await orderByClientId(entry.clientId)).toBeUndefined()
+		}
+	})
+
+	test('quantities and amounts must be decimal strings at their scale', async () => {
+		const s = await store()
+		const line = {
+			menuItemId: s.itemId,
+			qty: '1',
+			unitPrice: '20000',
+			modifierTotal: '0',
+			lineTotal: '20000',
+		}
+		const bad: Array<[string, Record<string, unknown>]> = [
+			['qty as a number', { lines: [{ ...line, qty: 1, modifierOptionIds: [] }] }],
+			['qty with 7 decimals', { lines: [{ ...line, qty: '1.0000001', modifierOptionIds: [] }] }],
+			['zero qty', { lines: [{ ...line, qty: '0.000000', modifierOptionIds: [] }] }],
+			[
+				'payment as a number',
+				{ payments: [{ paymentMethodId: s.cashId, amount: 22200, paidAt: completedAt }] },
+			],
+			[
+				'fractional payment',
+				{ payments: [{ paymentMethodId: s.cashId, amount: '22200.5', paidAt: completedAt }] },
+			],
+			[
+				'total as a number',
+				{ totals: { subtotal: '20000', discountAmount: '0', taxAmount: '2200', total: 22200 } },
+			],
+			['no lines', { lines: [] }],
+			['open status', { status: 'open' }],
+			['malformed receipt number', { receiptNo: `${s.device.code}-12` }],
+		]
+		for (const [label, payload] of bad) {
+			const entry = orderEntry(2, s, { payload })
+			const body = await push(s.device.token, [entry])
+			expect({ label, code: body.stoppedAt?.code }).toEqual({ label, code: 'SYNC_PAYLOAD_INVALID' })
+		}
+
+		const ok = await push(s.device.token, [
+			orderEntry(2, s, {
+				lines: [{ ...line, qty: '0.5' }],
+				payments: [{ paymentMethodId: s.cashId, amount: '11100' }],
+				totals: { subtotal: '10000', discountAmount: '0', taxAmount: '1100', total: '11100' },
+			}),
+		])
+		expect(ok.results[0]?.status).toBe('applied')
+	})
+
+	test('the shift closes with its pushed orders; expected cash adds their cash payments', async () => {
+		const s = await store()
+		const entry = orderEntry(2, s)
+		const body = await push(s.device.token, [
+			entry,
+			{
+				seq: 3,
+				kind: 'shift.close',
+				clientId: s.shiftClientId,
+				cashierId: s.cashierId,
+				revision: 2,
+				payload: {
+					closingCash: '130000',
+					closedAt: '2026-12-31T09:00:00.000Z',
+					orderClientIds: [entry.clientId],
+				},
+			},
+		])
+		expect(body.results.map((row) => row.status)).toEqual(['applied', 'applied'])
+		const [shift] = await db.select().from(cashierShifts).where(eq(cashierShifts.id, s.shiftId))
+		expect({ status: shift?.status, expectedCash: shift?.expectedCash }).toEqual({
+			status: 'closed',
+			expectedCash: '130000',
+		})
+	})
+
+	test('the pull reports the last receipt sequence of this device', async () => {
+		const s = await store()
+		await push(s.device.token, [orderEntry(2, s, { receiptNo: `${s.device.code}-000042` })])
+
+		const res = await GET('/pos/sync/pull', {
+			headers: { authorization: `Device ${s.device.token}` },
+		})
+		expect((await json(res)).data.lastReceiptSeq).toBe(42)
+	})
+})

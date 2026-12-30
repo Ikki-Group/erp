@@ -153,11 +153,18 @@ export const orders = pgTable(
 		completedAt: timestamp('completed_at', { withTimezone: true }),
 		/** The tablet's UUIDv7 for a pushed order (ADR-0023 §4); null for web orders. */
 		clientId: uuid('client_id'),
+		/** The tablet that sold it; its receipt number is `order_no` (ADR-0023 §5). Null for web orders. */
+		deviceId: integer('device_id').references(() => posDevices.id, { onDelete: 'restrict' }),
+		/** The tablet's snapshot revision last stored; a push at or below it is a duplicate. */
+		clientRevision: integer('client_revision'),
+		/** The tablet's own totals, kept for audit; the server's are the order's totals (ADR-0022 §3). */
+		deviceTotals: jsonb('device_totals'),
 		...auditBasicColumns,
 	},
 	(t) => [
 		uniqueIndex('orders_order_no_uniq').on(t.orderNo),
 		uniqueIndex('orders_client_id_uniq').on(t.clientId),
+		index('orders_device_id_idx').on(t.deviceId),
 		uniqueIndex('orders_external_ref_uniq')
 			.on(t.externalRef)
 			.where(sql`${t.externalRef} IS NOT NULL`),

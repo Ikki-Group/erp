@@ -175,6 +175,9 @@ export class ShiftService {
 		const existing = await this.repo.findByClientId(data.clientId, tx)
 		if (existing) return replayed(existing, data)
 		if (await this.repo.findActiveOnDevice(actor.id, data.locationId, data.deviceId, tx)) {
+			// A concurrent push of this same entry may have committed between the two reads.
+			const committed = await this.repo.findByClientId(data.clientId, tx)
+			if (committed) return replayed(committed, data)
 			throw ShiftError.alreadyOpen(actor.id, data.locationId)
 		}
 
@@ -224,6 +227,13 @@ export class ShiftService {
 	/** Cache invalidation after a device shift write commits. */
 	async invalidateAfterWrite(id: number): Promise<void> {
 		await this.cache.invalidateStandard(id)
+	}
+
+	/** The tablet's shift by its client id, inside the caller's unit of work (order push). */
+	async getOnDevice(clientId: string, deviceId: number, tx: Tx): Promise<ShiftDto> {
+		const shift = await this.repo.findByClientId(clientId, tx)
+		if (!shift || shift.deviceId !== deviceId) throw ShiftError.notFoundByClientId(clientId)
+		return shift
 	}
 
 	/** The user's open shift at a location (used by order creation). */

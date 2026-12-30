@@ -34,6 +34,8 @@ When deployed rows must change (e.g. a new permission for existing system roles)
 
 ## Pull change tracking (POS sync)
 
+Orders pushed by a tablet (ADR-0023 §5) carry `client_id` (unique), `device_id`, `client_revision` (a push at or below it is a duplicate) and `device_totals` (the tablet's totals and line prices, audit only); `order_no` is the tablet's receipt number and `ordered_at` / `completed_at` and the payments' `created_at` are the tablet's times. The pull's `lastReceiptSeq` reads the device's own orders by `device_id`.
+
 The tablet pull (ADR-0023 §3, `modules/pos/sync/`) reads deltas from `menu_categories`, `menu_items`, `modifier_groups`, `modifier_options`, `menu_item_modifiers`, `tables` and `vouchers`. Custom migration `0022_sync_triggers.sql` gives each a `sync_xid xid8` column (not in the Drizzle schema, so ordinary selects never return it) set by the `sync_touch` BEFORE INSERT OR UPDATE trigger, and an `sync_tombstone` AFTER DELETE trigger that writes `sync_tombstones` (entity = table name, `location_id` null = company-wide). A child deleted by its parent's cascade writes no tombstone (its Store can no longer be found); the parent's tombstone covers it and the tablet deletes the children with it. An update that moves a row to another Store writes a tombstone for the old Store.
 
 - A new table the tablet needs gets the same column and both triggers in a new custom migration, and its rows and tombstone mapping in `sync.repo.ts`.

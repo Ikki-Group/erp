@@ -60,7 +60,6 @@ function createPosModule(db: DbContext, cacheClient: CacheClient, deps: PosModul
 		uow: deps.uow,
 		audit: deps.audit,
 	})
-	const sync = createSyncModule(db, { uow: deps.uow, shiftService: shift.service })
 	const order = createOrderModule(db, cacheClient, {
 		uow: deps.uow,
 		audit: deps.audit,
@@ -76,6 +75,11 @@ function createPosModule(db: DbContext, cacheClient: CacheClient, deps: PosModul
 		inventoryApi: deps.inventoryApi,
 		uomService: deps.uomService,
 		materialService: deps.materialService,
+	})
+	const sync = createSyncModule(db, {
+		uow: deps.uow,
+		shiftService: shift.service,
+		orderService: order.service,
 	})
 
 	return { route: createPosRoute({ voucher, shift, table, order, device, sync }) }

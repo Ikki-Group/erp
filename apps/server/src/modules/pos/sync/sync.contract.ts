@@ -178,7 +178,7 @@ export type SyncPullDto = z.infer<typeof SyncPullDto>
 export const PUSH_BATCH_MAX = 50
 
 /** Entry kinds the server applies; each has one handler in `sync.push.ts`. */
-export const SyncPushKindEnum = z.enum(['shift.open', 'shift.close'])
+export const SyncPushKindEnum = z.enum(['shift.open', 'shift.close', 'order.upsert'])
 export type SyncPushKindEnum = z.infer<typeof SyncPushKindEnum>
 
 export const SyncPushEntryDto = z.object({
@@ -245,4 +245,62 @@ export const ShiftClosePayload = z.object({
 	notes: z.string().trim().max(1000).optional(),
 	/** Client ids of every order the tablet holds for the shift. */
 	orderClientIds: z.array(z.uuid()).max(10_000),
+})
+
+/** A whole amount (0 dp) that may be negative (a line with a negative modifier). */
+const signedAmount = z.string().regex(/^-?\d{1,18}$/u)
+/** A whole amount above 0. */
+const positiveAmount = amount.refine((value) => /[1-9]/u.test(value), { error: 'must be above 0' })
+/** A quantity above 0 with up to 6 decimals (ADR-0003), as a decimal string. */
+const quantity = z
+	.string()
+	.regex(/^\d{1,12}(\.\d{1,6})?$/u)
+	.refine((value) => /[1-9]/u.test(value), { error: 'must be above 0' })
+
+/** A completed takeaway or dine-in order sold on the tablet (`order.upsert`, ADR-0023 §5). */
+export const OrderUpsertPayload = z.object({
+	/** The tablet shift the order was sold in. */
+	shiftClientId: z.uuid(),
+	/** `<deviceCode>-<6 digits>`, the printed receipt number; stored as the order number. */
+	receiptNo: z.string().regex(/^[A-Z0-9]{1,20}-\d{6}$/u),
+	type: z.enum(['dine_in', 'takeaway']),
+	tableId: zp.id.nullable().optional(),
+	status: z.literal('completed'),
+	orderedAt: deviceTime,
+	completedAt: deviceTime,
+	notes: z.string().trim().max(1000).nullable().optional(),
+	voucherCode: z.string().trim().min(1).max(50).nullable().optional(),
+	lines: z
+		.array(
+			z.object({
+				menuItemId: zp.id,
+				qty: quantity,
+				modifierOptionIds: z.array(zp.id).max(50),
+				notes: z.string().trim().max(500).nullable().optional(),
+				/** The tablet's prices for this line (audit only; the server prices it). */
+				unitPrice: signedAmount,
+				modifierTotal: signedAmount,
+				lineTotal: signedAmount,
+			}),
+		)
+		.min(1)
+		.max(500),
+	/** Applied amounts; tendered cash and change stay on the tablet. */
+	payments: z
+		.array(
+			z.object({
+				paymentMethodId: zp.id,
+				amount: positiveAmount,
+				reference: z.string().trim().max(255).nullable().optional(),
+				paidAt: deviceTime,
+			}),
+		)
+		.max(50),
+	/** The tablet's provisional totals (stored as `device_totals`). */
+	totals: z.object({
+		subtotal: signedAmount,
+		discountAmount: amount,
+		taxAmount: amount,
+		total: amount,
+	}),
 })

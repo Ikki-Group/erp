@@ -63,3 +63,10 @@ export function calculateOrderTotals(input: OrderTotalsInput): OrderTotalsResult
 		total: total.toAmount(),
 	}
 }
+
+/** Whether two sets of order totals differ in any amount (tablet vs server, ADR-0022 §3). */
+export function totalsDiffer(a: OrderTotalsResult, b: OrderTotalsResult): boolean {
+	return (['subtotal', 'discountAmount', 'taxAmount', 'total'] as const).some(
+		(key) => !Money.of(a[key]).sub(Money.of(b[key])).isZero(),
+	)
+}
