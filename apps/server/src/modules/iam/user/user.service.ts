@@ -12,15 +12,17 @@ import type { SessionStore } from '@/shared/auth/session.port.ts'
 import type { WithPaginationResult } from '@/shared/types/pagination.ts'
 import type { EntityRef } from '@/shared/types/utils.ts'
 import type { UnitOfWork } from '@/shared/uow/uow.port.ts'
-import { assertFound, hashPassword, verifyPassword } from '@/shared/utils/index.ts'
+import { assertFound, hashPassword, hashPin, verifyPassword } from '@/shared/utils/index.ts'
 
 import type {
 	UserChangePasswordDto,
+	UserChangePinDto,
 	UserCreateDto,
 	UserDto,
 	UserFilterDto,
 	UserProfileUpdateDto,
 	UserResetPasswordDto,
+	UserResetPinDto,
 	UserUpdateDto,
 } from './user.contract.ts'
 import { UserError, uniqueFields } from './user.internal.ts'
@@ -225,6 +227,68 @@ export class UserService {
 		})
 
 		await this.cache.invalidateStandard(id)
+		return result
+	}
+
+	/** Self-service: sets or replaces the caller's cashier PIN after checking the account password. */
+	async handleChangePin(data: UserChangePinDto, actor: Actor): Promise<EntityRef> {
+		const id = actor.id
+		const existing = assertFound(await this.repo.findByIdRaw(id), () => UserError.notFound(id))
+		if (!(await verifyPassword(data.currentPassword, existing.passwordHash))) {
+			throw UserError.invalidCurrentPassword()
+		}
+
+		const pinHash = await hashPin(data.pin)
+		const isFirst = existing.pinHash === null
+		const result = await this.deps.uow.run(async (tx) => {
+			const written = await this.repo.update(id, { pinHash, ...stampUpdate(actor.id) }, tx)
+			if (!written) throw UserError.updateFailed(id)
+
+			await this.deps.audit.record(
+				auditEntryOf(actor, {
+					module: 'iam',
+					entity: 'user',
+					entityId: id,
+					action: isFirst ? 'set-pin' : 'change-pin',
+					summary: `${isFirst ? 'Set' : 'Changed'} own PIN for user "${existing.username}"`,
+				}),
+				tx,
+			)
+			return written
+		})
+
+		await this.cache.invalidateStandard(id)
+		return result
+	}
+
+	/** Clears another user's PIN; they set a new one themselves. */
+	async handleResetPin(data: UserResetPinDto, actor: Actor): Promise<EntityRef> {
+		actor.assertCan(null)
+		const result = await this.deps.uow.run(async (tx) => {
+			const existing = await this.repo.findById(data.id, tx)
+			if (!existing) throw UserError.notFound(data.id)
+
+			const written = await this.repo.update(
+				data.id,
+				{ pinHash: null, ...stampUpdate(actor.id) },
+				tx,
+			)
+			if (!written) throw UserError.updateFailed(data.id)
+
+			await this.deps.audit.record(
+				auditEntryOf(actor, {
+					module: 'iam',
+					entity: 'user',
+					entityId: data.id,
+					action: 'reset-pin',
+					summary: `Reset PIN for user "${existing.username}" (${existing.email})`,
+				}),
+				tx,
+			)
+			return written
+		})
+
+		await this.cache.invalidateStandard(data.id)
 		return result
 	}
 

@@ -233,6 +233,7 @@ export type AssignmentWithRelationsDto = z.infer<typeof AssignmentWithRelationsD
 
 export const UserDetailDto = z.object({
 	...UserDto.shape,
+	hasPin: zp.bool,
 	assignments: z.array(AssignmentWithRelationsDto),
 })
 export type UserDetailDto = z.infer<typeof UserDetailDto>
@@ -269,6 +270,11 @@ export const UserResetPasswordDto = z.object({
 	password: z.string().min(8).max(100),
 })
 export type UserResetPasswordDto = z.infer<typeof UserResetPasswordDto>
+
+export const UserResetPinDto = z.object({
+	id: zp.id,
+})
+export type UserResetPinDto = z.infer<typeof UserResetPinDto>
 
 // ─── Assignment ───
 

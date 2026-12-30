@@ -25,7 +25,7 @@ export function errorPlugin() {
 							}))
 						: []
 
-				// No request body in the log: it can hold passwords (login, user create).
+				// No request body in the log or the response: it can hold passwords and PINs.
 				logger.warn('Validation failed', { path, issues })
 
 				return {
@@ -33,7 +33,7 @@ export function errorPlugin() {
 					error: {
 						code: 'VALIDATION_ERROR',
 						message: 'Request validation failed',
-						context: { issues, value: ctx.error.value },
+						context: { issues },
 					},
 				}
 			}

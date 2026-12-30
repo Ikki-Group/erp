@@ -8,7 +8,7 @@ import { zRes } from '@/shared/http/response.schema.ts'
 import { res } from '@/shared/http/response.ts'
 import { EntityRefDto, z } from '@/shared/schema/index.ts'
 
-import { UserChangePasswordDto, UserProfileUpdateDto } from '@/modules/iam'
+import { UserChangePasswordDto, UserChangePinDto, UserProfileUpdateDto } from '@/modules/iam'
 import type { IamApi } from '@/modules/iam/index.ts'
 
 import {
@@ -147,6 +147,20 @@ export function createAuthRoute(service: AuthService, userService: IamApi['userS
 						summary: 'Change my password',
 						description:
 							'Requires the current password (wrong → 400 INVALID_CURRENT_PASSWORD). Revokes every other session of the caller and keeps the current one.',
+					},
+				},
+			)
+			.post(
+				'/pin',
+				async ({ body, actor }) => res.ok(await userService.handleChangePin(body, actor)),
+				{
+					body: UserChangePinDto,
+					response: zRes.ok(EntityRefDto),
+					permission: 'auth.pin.change',
+					detail: {
+						summary: 'Set or change my PIN',
+						description:
+							'The 6-digit PIN unlocks the POS tablet. Requires the current account password (wrong → 400 INVALID_CURRENT_PASSWORD). The PIN is stored only as a bcrypt hash.',
 					},
 				},
 			)

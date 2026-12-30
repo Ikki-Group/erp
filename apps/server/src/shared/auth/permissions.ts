@@ -8,6 +8,7 @@ const PERMISSIONS = [
 	'auth.session.revoke',
 	'auth.profile.update',
 	'auth.password.change',
+	'auth.pin.change',
 	'company.read',
 	'company.update',
 	'location.read',

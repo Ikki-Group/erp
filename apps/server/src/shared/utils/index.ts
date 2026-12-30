@@ -44,3 +44,8 @@ export async function hashPassword(password: string): Promise<string> {
 export async function verifyPassword(password: string, hash: string): Promise<boolean> {
 	return Bun.password.verify(password, hash)
 }
+
+/** Cost 10, not 12: the tablet verifies this hash offline with a pure-Dart bcrypt (ADR-0023 §2). */
+export async function hashPin(pin: string): Promise<string> {
+	return Bun.password.hash(pin, { algorithm: 'bcrypt', cost: 10 })
+}

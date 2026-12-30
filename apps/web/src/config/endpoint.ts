@@ -18,6 +18,7 @@ const auth = {
 	logout: 'auth/logout',
 	profile: 'auth/profile',
 	password: 'auth/password',
+	pin: 'auth/pin',
 	sessions: {
 		list: 'auth/sessions/list',
 		revoke: 'auth/sessions/revoke',
@@ -33,6 +34,7 @@ const iam = {
 		...crud('iam/user'),
 		deactivate: p('iam/user', 'deactivate'),
 		resetPassword: p('iam/user', 'reset-password'),
+		resetPin: p('iam/user', 'reset-pin'),
 		locationStaff: p('iam/user', 'location-staff', 'list'),
 		byLocation: p('iam/user', 'by-location'),
 	},

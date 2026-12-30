@@ -42,6 +42,9 @@ const ACTION_LABELS: Record<string, string> = {
 	approve: 'Approved',
 	reject: 'Rejected',
 	'reset-password': 'Reset password',
+	'set-pin': 'Set PIN',
+	'change-pin': 'Changed PIN',
+	'reset-pin': 'Reset PIN',
 }
 
 const ACTION_VARIANTS: Record<string, StatusBadgeVariant> = {
@@ -59,6 +62,9 @@ const ACTION_VARIANTS: Record<string, StatusBadgeVariant> = {
 	approve: 'success',
 	reject: 'destructive',
 	'reset-password': 'info',
+	'set-pin': 'info',
+	'change-pin': 'info',
+	'reset-pin': 'info',
 } satisfies Record<string, StatusBadgeVariant>
 
 function formatAction(action: string): string {

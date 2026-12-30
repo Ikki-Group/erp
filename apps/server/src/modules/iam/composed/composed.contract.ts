@@ -29,6 +29,8 @@ export type AssignmentWithRelationsDto = z.infer<typeof AssignmentWithRelationsD
 
 export const UserDetailDto = z.object({
 	...UserDto.shape,
+	/** Whether a cashier PIN is set; the hash is never part of this DTO. */
+	hasPin: zp.bool,
 	assignments: z.array(AssignmentWithRelationsDto),
 })
 export type UserDetailDto = z.infer<typeof UserDetailDto>

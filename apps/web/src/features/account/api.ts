@@ -8,6 +8,7 @@ import { createSuccessResponseSchema, zc } from '@/lib/validation/index.ts'
 import {
 	PasswordChangeDto,
 	PasswordChangeResultDto,
+	PinChangeDto,
 	ProfileUpdateDto,
 	RevokeOthersResultDto,
 	SessionDto,
@@ -32,6 +33,15 @@ export const passwordChange = defineMutation({
 	body: PasswordChangeDto,
 	result: createSuccessResponseSchema(PasswordChangeResultDto),
 	invalidates: [sessionsKey()],
+})
+
+// /auth/me carries hasPin, which flips the section from "Set PIN" to "Change PIN".
+export const pinChange = defineMutation({
+	method: 'post',
+	url: endpoint.auth.pin,
+	body: PinChangeDto,
+	result: createSuccessResponseSchema(zc.RecordId),
+	invalidates: [[endpoint.auth.me]],
 })
 
 export const sessionsList = defineQuery({

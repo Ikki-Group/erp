@@ -3,7 +3,7 @@ import { useCallback } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 
-import { EditIcon, Globe2Icon, KeyRoundIcon, MapPinIcon } from 'lucide-react'
+import { EditIcon, Globe2Icon, KeyRoundIcon, MapPinIcon, RectangleEllipsisIcon } from 'lucide-react'
 import { z } from 'zod'
 
 import { SettingsGroup, SettingsRow } from '@/components/ikki'
@@ -23,6 +23,7 @@ import { Button } from '@/components/ui/button'
 import { auditResource } from '@/features/audit/api.ts'
 import { userResource } from '@/features/iam/api.ts'
 import { resetUserPassword } from '@/features/iam/components/reset-password-dialog.tsx'
+import { resetUserPin } from '@/features/iam/components/reset-pin.ts'
 import { UserFormFields } from '@/features/iam/components/user-form'
 import type { UserDetailDto } from '@/features/iam/dto/index.ts'
 import { useUserEditor } from '@/features/iam/use-user-editor'
@@ -167,6 +168,10 @@ function UserDetailView({ user, onEdit }: UserDetailViewProps) {
 		await resetUserPassword(user)
 	}, [user])
 
+	const handleResetPin = useCallback(async () => {
+		await resetUserPin(user)
+	}, [user])
+
 	return (
 		<DetailPage
 			title={user.name}
@@ -183,6 +188,12 @@ function UserDetailView({ user, onEdit }: UserDetailViewProps) {
 							<KeyRoundIcon />
 							Reset password
 						</Button>
+						{user.hasPin && (
+							<Button variant="outline" size="sm" onClick={handleResetPin}>
+								<RectangleEllipsisIcon />
+								Reset PIN
+							</Button>
+						)}
 						<Button size="sm" onClick={onEdit}>
 							<EditIcon />
 							Edit user
@@ -203,6 +214,7 @@ function UserDetailView({ user, onEdit }: UserDetailViewProps) {
 							{user.isActive ? 'Active' : 'Inactive'}
 						</StatusBadge>
 					</SettingsRow>
+					<SettingsRow label="Cashier PIN">{user.hasPin ? 'Set' : 'Not set'}</SettingsRow>
 				</SettingsGroup>
 				<AuditInfo
 					createdAt={user.createdAt}

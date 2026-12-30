@@ -49,6 +49,18 @@ Run by the compiled `scripts/migrate.ts` (`/app/migrate`) as the Fly `release_co
 
 The test preload (`src/tests/setup.ts`) also refuses to run unless `NODE_ENV=test` and `DATABASE_URL` contains `test`.
 
+### Seed users
+
+`scripts/seeds/iam.ts`. Every seed user has the password `password123` and a distinct cashier PIN (ADR-0023 §2) for trying the POS tablet locally:
+
+| User             | Access                                                 | PIN      | Can unlock a Store tablet |
+| ---------------- | ------------------------------------------------------ | -------- | ------------------------- |
+| `owner`          | Owner, global                                          | `100001` | yes                       |
+| `manager`        | Manager at the store                                   | `200002` | yes                       |
+| `cashier`        | Cashier at the store                                   | `300003` | yes                       |
+| `warehouse`      | Warehouse staff at the warehouse                       | `400004` | no: no `order.create` at the store |
+| `multi-location` | Manager at the store, warehouse staff at the warehouse | `500005` | yes                       |
+
 ## Never
 
 - Run reset, seed, or migrations against production or any shared remote DB without the owner asking in the current conversation.

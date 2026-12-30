@@ -23,6 +23,7 @@ import {
 	UserFilterDto,
 	UserListItemDto,
 	UserResetPasswordDto,
+	UserResetPinDto,
 	UserUpdateDto,
 } from './dto/index.ts'
 
@@ -172,6 +173,15 @@ const userResetPassword = defineMutation({
 	result: createSuccessResponseSchema(zc.RecordId),
 })
 
+// The user page shows whether a PIN is set; /auth/me carries the same flag for one's own account.
+const userResetPin = defineMutation({
+	method: 'put',
+	url: userUrls.resetPin,
+	body: UserResetPinDto,
+	result: createSuccessResponseSchema(zc.RecordId),
+	invalidates: [(args) => userKeys.detail({ id: args.id }), [endpoint.auth.me]],
+})
+
 export const userResource = {
 	keys: userKeys,
 	list: userList,
@@ -182,6 +192,7 @@ export const userResource = {
 	update: userUpdate,
 	deactivate: userDeactivate,
 	resetPassword: userResetPassword,
+	resetPin: userResetPin,
 }
 
 // ─── Assignment ───

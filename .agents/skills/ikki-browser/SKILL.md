@@ -28,6 +28,8 @@ Seed users, all with password `password123`:
 | `warehouse`      | Warehouse only                                                |
 | `multi-location` | Manager at the store, warehouse staff at the warehouse        |
 
+Their cashier PINs are listed in `docs/server/06-database.md` (Seed users).
+
 - `/login`: fields `username` and `password`, button "Sign in".
 - After login the header shows "All locations" (consolidated view). Most pages need a concrete location, so open the header location switcher and pick "Kedai Kopi Nusantara" (store) or "Central Warehouse" (warehouse).
 - Use a restricted user to check permission and location scoping: the UI should hide or disable the action, and the server answers 403.

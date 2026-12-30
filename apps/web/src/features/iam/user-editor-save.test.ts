@@ -16,6 +16,7 @@ const initialUser: UserDetailDto = {
 	updatedAt: new Date('2026-01-01T00:00:00Z'),
 	createdBy: null,
 	updatedBy: null,
+	hasPin: false,
 	assignments: [],
 }
 

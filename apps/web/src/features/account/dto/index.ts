@@ -16,6 +16,12 @@ export const PasswordChangeDto = z.object({
 })
 export type PasswordChangeDto = z.infer<typeof PasswordChangeDto>
 
+export const PinChangeDto = z.object({
+	currentPassword: z.string().min(1),
+	pin: z.string().regex(/^[0-9]{6}$/u),
+})
+export type PinChangeDto = z.infer<typeof PinChangeDto>
+
 export const SessionIdQueryDto = z.object({
 	id: z.string().min(1),
 })

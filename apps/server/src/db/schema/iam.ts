@@ -38,6 +38,8 @@ export const users = pgTable(
 		username: varchar('username', { length: 100 }).notNull(),
 		email: varchar('email', { length: 255 }).notNull(),
 		passwordHash: varchar('password_hash', { length: 500 }).notNull(),
+		/** bcrypt `$2b$` cost 10 of the 6-digit cashier PIN (ADR-0023 §2); null until the user sets one. */
+		pinHash: varchar('pin_hash', { length: 255 }),
 		name: varchar('name', { length: 255 }).notNull(),
 		isActive: boolean('is_active').notNull().default(true),
 		...auditBasicColumns,

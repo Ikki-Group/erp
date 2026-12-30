@@ -67,3 +67,19 @@ export const UserChangePasswordDto = z.object({
 	newPassword: z.string().min(8).max(100),
 })
 export type UserChangePasswordDto = z.infer<typeof UserChangePasswordDto>
+
+// ─── Cashier PIN (ADR-0023 §2) ───
+
+const Pin = z.string().regex(/^[0-9]{6}$/u, 'PIN must be exactly 6 digits')
+
+/** Sets the caller's PIN, or replaces it; the account password proves it is them. */
+export const UserChangePinDto = z.object({
+	currentPassword: z.string().min(1),
+	pin: Pin,
+})
+export type UserChangePinDto = z.infer<typeof UserChangePinDto>
+
+export const UserResetPinDto = z.object({
+	id: zp.id,
+})
+export type UserResetPinDto = z.infer<typeof UserResetPinDto>

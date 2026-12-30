@@ -134,6 +134,13 @@
       "when": 1798354232650,
       "tag": "0018_grant_item_availability",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798660318188,
+      "tag": "0019_user_pin_hash",
+      "breakpoints": true
     }
   ]
 }

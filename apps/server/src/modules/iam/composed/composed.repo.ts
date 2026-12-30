@@ -58,6 +58,7 @@ export class ComposedRepo implements IComposedRepo {
 				updatedAt: users.updatedAt,
 				createdBy: users.createdBy,
 				updatedBy: users.updatedBy,
+				hasPin: sql<boolean>`${users.pinHash} is not null`,
 			})
 			.from(users)
 			.where(eq(users.id, userId))
@@ -109,6 +110,7 @@ export class ComposedRepo implements IComposedRepo {
 			updatedAt: user.updatedAt,
 			createdBy: user.createdBy,
 			updatedBy: user.updatedBy,
+			hasPin: user.hasPin,
 			assignments,
 		}
 	}

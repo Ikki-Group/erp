@@ -25,6 +25,7 @@ const AUTH_UTILITY_PERMISSIONS: Record<string, true> = {
 	'auth.session.revoke': true,
 	'auth.profile.update': true,
 	'auth.password.change': true,
+	'auth.pin.change': true,
 }
 
 // ─── Queries ───

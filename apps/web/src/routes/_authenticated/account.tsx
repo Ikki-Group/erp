@@ -8,6 +8,7 @@ import { PageShell } from '@/components/shared/page-shell.tsx'
 
 import { MyAccessSection } from '@/features/account/components/my-access-section.tsx'
 import { PasswordSection } from '@/features/account/components/password-section.tsx'
+import { PinSection } from '@/features/account/components/pin-section.tsx'
 import { ProfileForm } from '@/features/account/components/profile-form.tsx'
 import { SessionsSection } from '@/features/account/components/sessions-section.tsx'
 import { authMeQuery } from '@/features/auth/api.ts'
@@ -33,7 +34,7 @@ function AccountPage() {
 	return (
 		<PageShell
 			title="My account"
-			description="Manage your profile, password, and signed-in devices."
+			description="Manage your profile, password, PIN, and signed-in devices."
 			className="max-w-4xl"
 		>
 			<DetailBoundary query={query} error={renderAccountError}>
@@ -51,6 +52,12 @@ function AccountPage() {
 							description="Changing your password signs you out of other devices."
 						>
 							<PasswordSection />
+						</FormSection>
+						<FormSection
+							title="Cashier PIN"
+							description="Unlocks the POS tablet. It is separate from your password and cannot sign in to the web."
+						>
+							<PinSection hasPin={response.data.user.hasPin} />
 						</FormSection>
 						<FormSection title="Active sessions">
 							<SessionsSection />

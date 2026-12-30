@@ -23,7 +23,12 @@ import {
 import type { ComposedService } from './composed/composed.service.ts'
 import { RoleCreateDto, RoleDto, RoleFilterDto, RoleUpdateDto } from './role/role.contract.ts'
 import type { RoleService } from './role/role.service.ts'
-import { UserCreateDto, UserResetPasswordDto, UserUpdateDto } from './user/user.contract.ts'
+import {
+	UserCreateDto,
+	UserResetPasswordDto,
+	UserResetPinDto,
+	UserUpdateDto,
+} from './user/user.contract.ts'
 import type { UserService } from './user/user.service.ts'
 
 export function createIamRoute(
@@ -209,6 +214,21 @@ export function createIamRoute(
 					tags: ['Users'],
 					summary: 'Reset a user password',
 					description: 'Also signs the user out of every session.',
+				},
+			},
+		)
+		.put(
+			'/user/reset-pin',
+			async ({ body, actor }) => res.ok(await userService.handleResetPin(body, actor)),
+			{
+				body: UserResetPinDto,
+				response: zRes.ok(EntityRefDto),
+				permission: 'iam.update',
+				detail: {
+					tags: ['Users'],
+					summary: 'Reset a user PIN',
+					description:
+						'Clears the cashier PIN; the user sets a new one from their account. Sessions are untouched.',
 				},
 			},
 		)

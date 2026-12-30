@@ -261,6 +261,21 @@ async function hashPassword(password: string): Promise<string> {
 	return Bun.password.hash(password, { algorithm: 'bcrypt', cost: 12 })
 }
 
+// Cashier PINs, one per user, listed in docs/server/06-database.md. Same hash as the app
+// (bcrypt cost 10). `warehouse` has no Store assignment and so no order.create there: the
+// tablet must refuse to unlock with 400004.
+const PINS: Record<string, string> = {
+	owner: '100001',
+	manager: '200002',
+	cashier: '300003',
+	warehouse: '400004',
+	'multi-location': '500005',
+}
+
+async function hashPin(pin: string): Promise<string> {
+	return Bun.password.hash(pin, { algorithm: 'bcrypt', cost: 10 })
+}
+
 export async function seedUsers(sql: Sql): Promise<UserIds> {
 	console.log('  → Seeding users...')
 	const hash = await hashPassword(PASSWORD)
@@ -279,9 +294,10 @@ export async function seedUsers(sql: Sql): Promise<UserIds> {
 
 	const rows = await Promise.all(
 		USERS.map(async (u) => {
+			const pinHash = await hashPin(PINS[u.username]!)
 			const [row] = await sql`
-				INSERT INTO users (username, email, password_hash, name, is_active)
-				VALUES (${u.username}, ${u.email}, ${hash}, ${u.name}, true)
+				INSERT INTO users (username, email, password_hash, pin_hash, name, is_active)
+				VALUES (${u.username}, ${u.email}, ${hash}, ${pinHash}, ${u.name}, true)
 				RETURNING id, username
 			`
 			return row!
