@@ -162,7 +162,8 @@ export class DeviceService {
 	/**
 	 * Public exchange of a one-time pairing code for a device credential. The row is
 	 * locked, so two tablets racing with the same code cannot both pair. The audit actor
-	 * is the user who issued the code.
+	 * is the user who issued the code. A tablet with unsent entries of another device is
+	 * refused (409 `DEVICE_PAIRING_OTHER_DEVICE`) and the code stays usable (ADR-0023 §12).
 	 */
 	async handlePair(data: DevicePairingDto): Promise<DevicePairingResultDto> {
 		const hash = hashDeviceSecret(normalizePairingCode(data.pairingCode))
@@ -171,6 +172,15 @@ export class DeviceService {
 			if (!candidate?.pairingExpiresAt) throw DeviceError.pairingCodeInvalid()
 			if (candidate.pairingExpiresAt.getTime() <= Date.now()) {
 				throw DeviceError.pairingCodeExpired()
+			}
+			// Unsent outbox entries of another device would be pushed under this one: refuse
+			// before the code is used, so the owner can re-issue one for the right device.
+			if (
+				data.hasUnsyncedEntries === true &&
+				data.previousDeviceId !== undefined &&
+				data.previousDeviceId !== candidate.id
+			) {
+				throw DeviceError.pairingOtherDevice()
 			}
 
 			const token = generateDeviceCredential()

@@ -40,7 +40,7 @@ export function createDeviceRoute(service: DeviceService) {
 					detail: {
 						summary: 'Pair a device',
 						description:
-							'Exchanges a one-time pairing code (case and hyphens ignored) for the device credential. Unknown or used code: 401 `DEVICE_PAIRING_CODE_INVALID`; expired: 401 `DEVICE_PAIRING_CODE_EXPIRED`.',
+							"Exchanges a one-time pairing code (case and hyphens ignored) for the device credential. Unknown or used code: 401 `DEVICE_PAIRING_CODE_INVALID`; expired: 401 `DEVICE_PAIRING_CODE_EXPIRED`. With `hasUnsyncedEntries` true and a `previousDeviceId` other than the code's device: 409 `DEVICE_PAIRING_OTHER_DEVICE`, and the code stays unused.",
 					},
 				},
 			)

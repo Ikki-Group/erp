@@ -27,6 +27,11 @@ export const DeviceError = {
 	// Unknown and already-used codes look the same, so the public endpoint reveals nothing.
 	pairingCodeInvalid: () =>
 		new UnauthorizedError('Pairing code is not valid', { code: 'DEVICE_PAIRING_CODE_INVALID' }),
+	pairingOtherDevice: () =>
+		new ConflictError(
+			'This code is for another device and the tablet still has unsent changes; issue a new code for the device it was paired as',
+			{ code: 'DEVICE_PAIRING_OTHER_DEVICE' },
+		),
 	pairingCodeExpired: () =>
 		new UnauthorizedError('Pairing code has expired, ask for a new one', {
 			code: 'DEVICE_PAIRING_CODE_EXPIRED',

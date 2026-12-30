@@ -70,5 +70,9 @@ export const DeviceIdParamDto = z.object({
 
 export const DevicePairingDto = z.object({
 	pairingCode: zc.strTrim.max(32),
+	/** The device this tablet was paired as (from its last pull), if any. */
+	previousDeviceId: zp.id.optional(),
+	/** The tablet's outbox still holds entries (pending or failed) of `previousDeviceId`. */
+	hasUnsyncedEntries: zp.bool.optional(),
 })
 export type DevicePairingDto = z.infer<typeof DevicePairingDto>

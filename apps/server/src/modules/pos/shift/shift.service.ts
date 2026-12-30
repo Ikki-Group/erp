@@ -135,18 +135,18 @@ export class ShiftService {
 		// 2. Check ownership — own shift or requires close-other permission at its location
 		this.#assertMayClose(shift, actor)
 
-		// 3. A tablet's shift closes on the tablet, which knows its orders; a revoked
-		// (lost) tablet's shift may close here.
-		if (shift.deviceId !== null && !(await this.repo.isDeviceRevoked(shift.deviceId))) {
-			throw ShiftError.deviceBound(shift.id, shift.deviceId)
-		}
-
-		// 4. Update shift and audit atomically
+		// 3. Update shift and audit atomically
 		const result = await this.uow.run(async (tx) => {
 			const current = assertFound(await this.repo.findById(data.shiftId, tx), () =>
 				ShiftError.notFound(data.shiftId),
 			)
 			if (current.status !== 'open') throw ShiftError.notOpen(data.shiftId)
+			// A tablet's shift closes on the tablet, which knows its orders; a revoked (lost)
+			// tablet's shift may close here. The device row stays locked until commit, so a
+			// revoke or re-pair cannot change the answer meanwhile.
+			if (current.deviceId !== null && !(await this.repo.isDeviceRevoked(current.deviceId, tx))) {
+				throw ShiftError.deviceBound(current.id, current.deviceId)
+			}
 			return this.#close(
 				current,
 				{
@@ -159,7 +159,7 @@ export class ShiftService {
 			)
 		})
 
-		// 5. Invalidate cache after commit
+		// 4. Invalidate cache after commit
 		await this.cache.invalidateStandard(data.shiftId)
 		return result
 	}

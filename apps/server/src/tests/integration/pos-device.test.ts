@@ -229,6 +229,56 @@ describe('POS devices', () => {
 		expect((await deviceRow(store, issued.id)).status).toBe('paired')
 	})
 
+	test('a tablet with unsent entries of another device is refused and the code stays usable', async () => {
+		const store = await createLocation(owner, 'store')
+		const old = await register(store)
+		await pairOk(old.pairingCode)
+		const other = await register(store)
+
+		const refused = await POST('/pos/device-pairing', {
+			body: {
+				pairingCode: other.pairingCode,
+				previousDeviceId: old.id,
+				hasUnsyncedEntries: true,
+			},
+		})
+		await expectError(refused, 409, 'DEVICE_PAIRING_OTHER_DEVICE')
+		const [row] = await db.select().from(posDevices).where(eq(posDevices.id, other.id))
+		expect(row?.credentialHash).toBeNull()
+		expect(row?.pairingCodeHash).not.toBeNull()
+
+		// Without unsent entries (or on another tablet) the same code still pairs.
+		const paired = await pairOk(other.pairingCode)
+		expect(paired.device.id).toBe(other.id)
+	})
+
+	test('the same device, or no unsent entries, pairs as before', async () => {
+		const store = await createLocation(owner, 'store')
+		const issued = await register(store)
+		await pairOk(issued.pairingCode)
+		const reissue = await POST(`/pos/devices/${issued.id}/pairing-code`, { token: owner })
+		const again = (await json<{ data: Issued }>(reissue)).data
+
+		const same = await POST('/pos/device-pairing', {
+			body: {
+				pairingCode: again.pairingCode,
+				previousDeviceId: issued.id,
+				hasUnsyncedEntries: true,
+			},
+		})
+		expect(same.status).toBe(200)
+
+		const other = await register(store)
+		const clean = await POST('/pos/device-pairing', {
+			body: {
+				pairingCode: other.pairingCode,
+				previousDeviceId: issued.id,
+				hasUnsyncedEntries: false,
+			},
+		})
+		expect(clean.status).toBe(200)
+	})
+
 	test('device codes are unique and assigned in sequence', async () => {
 		const [a, b] = await Promise.all([
 			register(await createLocation(owner, 'store')),

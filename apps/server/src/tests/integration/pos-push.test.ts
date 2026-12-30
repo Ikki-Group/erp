@@ -322,6 +322,39 @@ describe('POS sync push: shifts', () => {
 		expect(closed).toMatchObject({ status: 'closed', expectedCash: '50000' })
 	})
 
+	test('a web close waits for a re-pair in flight and then refuses', async () => {
+		const { locationId, cashierId, device } = await storeWithCashier()
+		const opened = await push(device.token, [openEntry(1, cashierId)])
+		const shiftId = opened.results[0]?.serverId ?? 0
+		expect((await POST(`/pos/devices/${device.id}/revoke`, { token: owner })).status).toBe(200)
+
+		const client = await pool.connect()
+		try {
+			// A re-pair un-revokes the device; not committed yet.
+			await client.query('BEGIN')
+			await client.query('UPDATE pos_devices SET revoked_at = NULL WHERE id = $1', [device.id])
+			const inFlight = POST('/pos/shift/close', {
+				token: owner,
+				locationId,
+				body: { shiftId, closingCash: 0 },
+			})
+			for (let attempt = 0; ; attempt++) {
+				const { rows } = await client.query<{ n: number }>(
+					'select count(*)::int as n from pg_stat_activity where pg_backend_pid() = any(pg_blocking_pids(pid))',
+				)
+				if ((rows[0]?.n ?? 0) > 0) break
+				if (attempt > 200) throw new Error('web close never waited on the device row')
+				await Bun.sleep(10)
+			}
+			await client.query('COMMIT')
+			await expectError(await inFlight, 409, 'SHIFT_DEVICE_BOUND')
+		} finally {
+			client.release()
+		}
+		const [still] = await db.select().from(cashierShifts).where(eq(cashierShifts.id, shiftId))
+		expect(still?.status).toBe('open')
+	})
+
 	test('a web shift still closes on the web while the cashier has a tablet shift', async () => {
 		const locationId = await createLocation(owner, 'store')
 		const device = await pairDevice(owner, locationId)

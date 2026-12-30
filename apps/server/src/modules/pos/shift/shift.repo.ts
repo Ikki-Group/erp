@@ -61,7 +61,7 @@ export interface IShiftRepo {
 		db?: DbContext,
 		opts?: { forUpdate?: boolean },
 	): Promise<ShiftDto | undefined>
-	/** Whether the device is revoked; false for an unknown id. */
+	/** Whether the device is revoked (false for an unknown id); locks its row (shared). */
 	isDeviceRevoked(deviceId: number, db?: DbContext): Promise<boolean>
 	/** Which of `clientIds` are stored as orders of the shift. */
 	storedOrderClientIds(shiftId: number, clientIds: string[], db?: DbContext): Promise<string[]>
@@ -145,6 +145,7 @@ export class ShiftRepo implements IShiftRepo {
 			.select({ revokedAt: posDevices.revokedAt })
 			.from(posDevices)
 			.where(eq(posDevices.id, deviceId))
+			.for('share')
 			.then(takeFirst)
 		return row?.revokedAt != null
 	}

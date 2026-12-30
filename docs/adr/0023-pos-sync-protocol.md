@@ -94,7 +94,7 @@ The POS tablet (ADR-0021) sells offline and syncs later. The server must stay th
 - Local writes go to the tablet's own database first, plus an append-only outbox: each order snapshot is one entry with an increasing revision. Entries are pushed in id order in batches of up to 50.
 - Acknowledged → the entry is deleted and the local row marked synced. Rejected → the entry is marked failed and the queue stops, shown on the sync screen (manual resolution is out of scope). Transport errors, 401 and 403 keep every entry; transport errors retry with exponential backoff and jitter capped at 5 minutes. Sync runs on a timer (30 s offline, 60 s online) and on "Sync now".
 - Every sync pushes, then pulls. The pull runs after any push that got an answer (a stopped queue or a server error included), so revocations and web changes still arrive; only a push with no answer or a refused credential (401/403) skips it.
-- The tablet does not pair as a different device while its outbox holds entries (pending or failed): the owner re-issues a pairing code for the same device, which keeps its id (§1).
+- A tablet does not pair as a different device while its outbox holds entries (pending or failed): the pairing exchange carries its previous device id and whether entries are waiting, and the server refuses a code for another device (409 `DEVICE_PAIRING_OTHER_DEVICE`) inside the exchange's transaction, without using the code or issuing a credential. The owner re-issues a code for the same device, which keeps its id (§1).
 - Local orders are never deleted. The receipt sequence is persisted per device; after a re-pair it continues from the larger of the local sequence and the server's last stored one.
 
 ## Alternatives Considered
