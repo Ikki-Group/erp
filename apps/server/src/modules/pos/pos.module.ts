@@ -18,6 +18,7 @@ import { createDeviceModule } from './device/device.module.ts'
 import { createOrderModule } from './order/order.module.ts'
 import { createPosRoute } from './pos.route.ts'
 import { createShiftModule } from './shift/shift.module.ts'
+import { createSyncModule } from './sync/sync.module.ts'
 import { createTableModule } from './table/table.module.ts'
 import { createVoucherModule } from './voucher/voucher.module.ts'
 
@@ -59,6 +60,7 @@ function createPosModule(db: DbContext, cacheClient: CacheClient, deps: PosModul
 		uow: deps.uow,
 		audit: deps.audit,
 	})
+	const sync = createSyncModule(db, { uow: deps.uow })
 	const order = createOrderModule(db, cacheClient, {
 		uow: deps.uow,
 		audit: deps.audit,
@@ -76,7 +78,7 @@ function createPosModule(db: DbContext, cacheClient: CacheClient, deps: PosModul
 		materialService: deps.materialService,
 	})
 
-	return { route: createPosRoute({ voucher, shift, table, order, device }) }
+	return { route: createPosRoute({ voucher, shift, table, order, device, sync }) }
 }
 
 // ─── Descriptor ───

@@ -50,6 +50,7 @@ const TRUNCATE_ORDER = [
 	'production_recipe_lines',
 	'production_recipes',
 	'document_sequences',
+	'sync_tombstones',
 	// Layer 1 — master data
 	'recipe_lines',
 	'recipes',

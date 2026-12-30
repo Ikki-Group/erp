@@ -73,6 +73,9 @@ describe('API docs', () => {
 	test('device routes declare the device credential scheme', () => {
 		const me = spec.paths['/pos/device/me']?.get
 		expect(me && isDeviceRoute(me)).toBe(true)
+		const pull = spec.paths['/pos/sync/pull']?.get
+		expect(pull && isDeviceRoute(pull)).toBe(true)
+		expect(pull?.tags).toEqual(['POS Sync'])
 	})
 
 	test('request schemas treat defaulted query fields as optional', () => {

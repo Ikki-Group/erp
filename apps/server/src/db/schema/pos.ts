@@ -11,9 +11,10 @@ import {
 	uniqueIndex,
 	boolean,
 	check,
+	customType,
 } from 'drizzle-orm/pg-core'
 
-import { pk, auditBasicColumns } from './_helpers.ts'
+import { bigPk, pk, auditBasicColumns } from './_helpers.ts'
 import { locations } from './core.ts'
 import { users } from './iam.ts'
 import { menuItems } from './menu.ts'
@@ -274,4 +275,29 @@ export const posDevices = pgTable(
 		uniqueIndex('pos_devices_pairing_code_hash_uniq').on(t.pairingCodeHash),
 		index('pos_devices_location_id_idx').on(t.locationId),
 	],
+)
+
+// ─── Sync Tombstones ───
+
+/** A Postgres 64-bit transaction id, read and written as its decimal string. */
+const xid8 = customType<{ data: string; driverData: string }>({ dataType: () => 'xid8' })
+
+/**
+ * Deleted rows of the pull delta tables (ADR-0023 §3), written by the `sync_tombstone`
+ * trigger (custom migration `sync_triggers`, which also adds `sync_xid` to those tables).
+ * `entity` is the source table name; `location_id` null means company-wide (vouchers).
+ */
+export const syncTombstones = pgTable(
+	'sync_tombstones',
+	{
+		...bigPk,
+		entity: varchar('entity', { length: 63 }).notNull(),
+		entityId: integer('entity_id').notNull(),
+		locationId: integer('location_id'),
+		syncXid: xid8('sync_xid')
+			.notNull()
+			.default(sql`pg_current_xact_id()`),
+		deletedAt: timestamp('deleted_at', { withTimezone: true }).notNull().defaultNow(),
+	},
+	(t) => [index('sync_tombstones_location_sync_xid_idx').on(t.locationId, t.syncXid)],
 )

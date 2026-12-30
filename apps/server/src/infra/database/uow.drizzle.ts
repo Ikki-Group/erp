@@ -21,4 +21,11 @@ export const uow: UnitOfWork = {
 			}
 		}
 	},
+
+	readSnapshot(fn) {
+		return db.transaction((tx) => fn(tx), {
+			isolationLevel: 'repeatable read',
+			accessMode: 'read only',
+		})
+	},
 }

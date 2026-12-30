@@ -76,6 +76,8 @@ const TAG_GROUPS: Record<string, Record<string, string>> = {
 		Vouchers: 'Discount vouchers.',
 		'POS Devices':
 			'Tablets paired to a Store: one-time pairing codes, the public exchange for a device credential, revocation, and the device-authenticated "who am I".',
+		'POS Sync':
+			'Device-authenticated sync for paired tablets: the Store snapshot and deltas on a transaction-id cursor.',
 	},
 }
 

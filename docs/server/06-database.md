@@ -32,6 +32,13 @@ Never edit an applied migration. Add a new one. Never edit `src/db/migrations/me
 ## Data migrations
 When deployed rows must change (e.g. a new permission for existing system roles), `bunx --bun drizzle-kit generate --custom --name <name>` creates an empty migration plus its `meta/` entries; write the SQL in it. Make it idempotent (guard with `NOT (... ? ...)`, `WHERE NOT EXISTS`) and mirror the change in `scripts/seeds/`. Example: `0018_grant_item_availability.sql`, tested in `src/tests/integration/role-permission-migration.test.ts`. A permission grant reaches signed-in users only after the auth access cache expires (`AUTH_CACHE_TTL_SECONDS`, 60 s).
 
+## Pull change tracking (POS sync)
+
+The tablet pull (ADR-0023 §3, `modules/pos/sync/`) reads deltas from `menu_categories`, `menu_items`, `modifier_groups`, `modifier_options`, `menu_item_modifiers`, `tables` and `vouchers`. Custom migration `0022_sync_triggers.sql` gives each a `sync_xid xid8` column (not in the Drizzle schema, so ordinary selects never return it) set by the `sync_touch` BEFORE INSERT OR UPDATE trigger, and an `sync_tombstone` AFTER DELETE trigger that writes `sync_tombstones` (entity = table name, `location_id` null = company-wide). A child deleted by its parent's cascade writes no tombstone (its Store can no longer be found); the parent's tombstone covers it and the tablet deletes the children with it. An update that moves a row to another Store writes a tombstone for the old Store.
+
+- A new table the tablet needs gets the same column and both triggers in a new custom migration, and its rows and tombstone mapping in `sync.repo.ts`.
+- `TRUNCATE` fires no row triggers: the seed truncates `sync_tombstones` with the rest. A reset also drops every device (cascade from `locations`), so tablets re-pair, and a tablet's first pull after pairing is always a full snapshot.
+
 ## Production migrations
 
 Run by the compiled `scripts/migrate.ts` (`/app/migrate`) as the Fly `release_command`, before new machines start. A migration must therefore be safe to run while the old version still serves traffic. Production is deployed or touched only when the owner asks in the current conversation.

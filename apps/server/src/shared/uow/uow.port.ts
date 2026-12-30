@@ -11,4 +11,10 @@ export interface UnitOfWork {
 	 * (`tx.transaction`) are savepoints and never retry on their own.
 	 */
 	run<T>(fn: (tx: Tx) => Promise<T>): Promise<T>
+
+	/**
+	 * Runs fn in one REPEATABLE READ READ ONLY transaction: every read sees the same
+	 * snapshot (the sync pull, ADR-0023 §3). Writes inside it fail. Not retried.
+	 */
+	readSnapshot<T>(fn: (tx: Tx) => Promise<T>): Promise<T>
 }

@@ -1,0 +1,173 @@
+import { z } from 'zod'
+
+import { zp } from '@/shared/schema/index.ts'
+
+// ─── Query ───
+
+export const SyncPullQueryDto = z.object({
+	/** The `cursor` of the previous pull; omit for a full snapshot. */
+	cursor: z
+		.string()
+		.regex(/^\d{1,20}$/u)
+		.optional(),
+})
+export type SyncPullQueryDto = z.infer<typeof SyncPullQueryDto>
+
+// ─── Delta rows ───
+
+const int = z.number().int()
+
+export const SyncCategoryDto = z.object({
+	id: zp.id,
+	name: zp.str,
+	parentId: zp.id.nullable(),
+	sortOrder: int,
+})
+export type SyncCategoryDto = z.infer<typeof SyncCategoryDto>
+
+export const SyncItemDto = z.object({
+	id: zp.id,
+	categoryId: zp.id.nullable(),
+	sku: zp.str,
+	name: zp.str,
+	basePrice: zp.str,
+	status: z.enum(['active', 'inactive']),
+	isSoldOut: zp.bool,
+	imageUrl: zp.str.nullable(),
+})
+export type SyncItemDto = z.infer<typeof SyncItemDto>
+
+export const SyncModifierGroupDto = z.object({
+	id: zp.id,
+	name: zp.str,
+	selectionType: z.enum(['single', 'multiple']),
+	isRequired: zp.bool,
+	minSelect: int,
+	maxSelect: int.nullable(),
+})
+export type SyncModifierGroupDto = z.infer<typeof SyncModifierGroupDto>
+
+export const SyncModifierOptionDto = z.object({
+	id: zp.id,
+	groupId: zp.id,
+	name: zp.str,
+	/** Amount, may be negative. */
+	priceAdjustment: zp.str,
+	isDefault: zp.bool,
+	sortOrder: int,
+	isActive: zp.bool,
+})
+export type SyncModifierOptionDto = z.infer<typeof SyncModifierOptionDto>
+
+export const SyncItemModifierDto = z.object({
+	id: zp.id,
+	menuItemId: zp.id,
+	modifierGroupId: zp.id,
+	sortOrder: int,
+})
+export type SyncItemModifierDto = z.infer<typeof SyncItemModifierDto>
+
+export const SyncTableDto = z.object({
+	id: zp.id,
+	number: zp.str,
+	capacity: int,
+	status: z.enum(['available', 'occupied', 'reserved']),
+	isActive: zp.bool,
+})
+export type SyncTableDto = z.infer<typeof SyncTableDto>
+
+export const SyncVoucherDto = z.object({
+	id: zp.id,
+	code: zp.str,
+	name: zp.str,
+	type: z.enum(['percentage', 'fixed']),
+	/** Percent (2 dp) or amount. */
+	value: zp.str,
+	minPurchase: zp.str.nullable(),
+	maxDiscount: zp.str.nullable(),
+	validFrom: zp.datetime,
+	validUntil: zp.datetime,
+	usageLimit: int.nullable(),
+	usageCount: int,
+	isActive: zp.bool,
+})
+export type SyncVoucherDto = z.infer<typeof SyncVoucherDto>
+
+export const SyncChangesDto = z.object({
+	categories: z.array(SyncCategoryDto),
+	items: z.array(SyncItemDto),
+	modifierGroups: z.array(SyncModifierGroupDto),
+	modifierOptions: z.array(SyncModifierOptionDto),
+	itemModifiers: z.array(SyncItemModifierDto),
+	tables: z.array(SyncTableDto),
+	vouchers: z.array(SyncVoucherDto),
+})
+export type SyncChangesDto = z.infer<typeof SyncChangesDto>
+
+/** A delta set name; tombstones name the set their row belonged to. */
+export const SyncEntityEnum = z.enum(SyncChangesDto.keyof().options)
+export type SyncEntityEnum = z.infer<typeof SyncEntityEnum>
+
+export const SyncTombstoneDto = z.object({
+	entity: SyncEntityEnum,
+	id: zp.id,
+})
+export type SyncTombstoneDto = z.infer<typeof SyncTombstoneDto>
+
+// ─── Reference sets (sent whole on every pull) ───
+
+/** A user who may unlock the device (ADR-0023 §2) with their permissions at its Store. */
+export const SyncStaffDto = z.object({
+	id: zp.id,
+	name: zp.str,
+	/** bcrypt `$2b$` cost 10 of the 6-digit PIN, verified on the tablet. */
+	pinHash: zp.str,
+	isOwner: zp.bool,
+	permissions: z.array(zp.str),
+})
+export type SyncStaffDto = z.infer<typeof SyncStaffDto>
+
+export const SyncPaymentMethodDto = z.object({
+	id: zp.id,
+	code: zp.str,
+	name: zp.str,
+	type: z.enum(['cash', 'digital']),
+})
+export type SyncPaymentMethodDto = z.infer<typeof SyncPaymentMethodDto>
+
+export const SyncSettingsDto = z.object({
+	/** Company tax rate in percent. */
+	taxRate: zp.str,
+	offlineWarnHours: int,
+	offlineBlockHours: int,
+})
+export type SyncSettingsDto = z.infer<typeof SyncSettingsDto>
+
+export const SyncDeviceDto = z.object({
+	id: zp.id,
+	code: zp.str,
+	name: zp.str,
+	locationId: zp.id,
+	locationName: zp.str,
+	locationAddress: zp.str.nullable(),
+})
+export type SyncDeviceDto = z.infer<typeof SyncDeviceDto>
+
+// ─── Response ───
+
+export const SyncPullDto = z.object({
+	/** Send back as `?cursor=` on the next pull. */
+	cursor: zp.str,
+	/** True: a full snapshot, replace every local delta table. False: upsert changes, delete tombstones. */
+	full: zp.bool,
+	serverTime: zp.datetime,
+	device: SyncDeviceDto,
+	/** Highest receipt sequence stored for this device (`<code>-<seq>` order numbers), 0 if none. */
+	lastReceiptSeq: int,
+	settings: SyncSettingsDto,
+	staff: z.array(SyncStaffDto),
+	paymentMethods: z.array(SyncPaymentMethodDto),
+	changes: SyncChangesDto,
+	tombstones: z.array(SyncTombstoneDto),
+})
+export type SyncPullDto = z.infer<typeof SyncPullDto>
