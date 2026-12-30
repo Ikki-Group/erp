@@ -35,6 +35,14 @@ Scope: **foundation + core operations** (Core, Master Data, Costing, Menu, POS, 
 | [0015](./0015-web-query-keys-location-cache.md) | Web query-key convention & location-scoped cache partitioning |
 | [0016](./0016-web-error-boundary-policy.md)     | Web error-boundary & query freshness policy (tiers, Suspense) |
 
+## POS app (tablet)
+
+| ADR                                              | Decision                                                                    |
+| ------------------------------------------------ | --------------------------------------------------------------------------- |
+| [0021](./0021-flutter-pos-separate-repo.md)      | Flutter POS app for Android tablets, separate repo cloned at `mobile/`      |
+| [0022](./0022-pos-offline-provisional-money.md)  | Offline provisional totals on the tablet; server re-prices (web keeps 0017) |
+| [0023](./0023-pos-sync-protocol.md)              | Devices, PIN, pull/push sync, accept-and-flag, open shift per device        |
+
 ## Operations
 | ADR                                           | Decision                                                            |
 | --------------------------------------------- | ------------------------------------------------------------------- |
@@ -46,6 +54,7 @@ Scope: **foundation + core operations** (Core, Master Data, Costing, Menu, POS, 
 - **Permissive / non-blocking** (0006): sales, production consume, void reversal, opname, and min-stock never block the user; the deliberate exceptions are transfer-out, location deactivation, warehouse assignment, and payment (which is financial truth).
 - **One UoW per write, atomic effects via `Api(tx)`** (0002): `completeOrder`, `completeProduction`, receiving, transfer, void.
 - **`recordMovement` is the sole writer of stock balances** (0011); every stock change is an immutable movement.
+- **Accept and flag** (0023): an order pushed from a POS tablet is never rejected for a rule that changed while it was offline; the server re-prices it (0022) and flags the clash for review.
 - **Money/Qty end-to-end, rounded once at the boundary** (0003); no `Number(string)`.
 - **Fixes the live defects:** P0 fire-and-forget deduction (0013), unenforced RBAC (0004), unreliable audit (0005), money precision (0003).
 

@@ -4,6 +4,7 @@
 **Date:** 2026-09-14
 **Depends on:** ADR-0003 (money precision — `Money`/`Qty` value objects, exact decimal arithmetic), ADR-0013 (POS domain — order totals).
 **Scope:** `apps/web` (POS order screens); the server order totals contract.
+**Revised by:** ADR-0022 (the POS tablet app computes provisional totals offline; this ADR still applies to `apps/web`).
 
 ## Context
 

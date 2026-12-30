@@ -1,0 +1,111 @@
+# ADR-0023: POS Sync Protocol, Devices and Conflict Policy
+
+**Status:** Accepted
+**Date:** 2026-12-31
+**Depends on:** ADR-0002 (UoW), ADR-0004 (RBAC), ADR-0005 (audit), ADR-0006 (permissive stock), ADR-0007 (auth), ADR-0013 (POS domain), ADR-0020 (derived notifications), ADR-0022 (offline provisional money). **Revises:** ADR-0006 §5 and ADR-0013 §5 (one open shift per cashier per Store per device, §8), ADR-0013 §7 for pushed orders (voucher over limit is accepted, §6).
+**Scope:** the server's device, pull and push endpoints, the order and shift rules they replay, and the tablet's outbox.
+
+## Context
+
+The POS tablet (ADR-0021) sells offline and syncs later. The server must stay the authority for money, stock and access while accepting sales that already happened: an offline order may name an item that has since sold out, a voucher that has since run out, or a table someone else seated in the meantime. A tablet may push the same entry twice when a connection drops after the server committed. Cashiers unlock a shared tablet with a PIN, offline too.
+
+## Decision
+
+### 1. Device and pairing
+
+- A **Device** belongs to one Store and has a short code unique in the deployment (single tenant, so "per company" = global), auto-assigned as the next free `T01`, `T02`, …. It has a revocable credential and last-seen / last-sync times.
+- An owner creates a **Pairing code** on the web: 8 characters from an unambiguous alphabet, valid 15 minutes, single use, stored hashed. The tablet exchanges it on a public endpoint, rate-limited like login, for a credential: 32 random bytes (base64url), sent as `Authorization: Device <token>`, stored server-side only as its sha256.
+- Re-pairing an existing device issues a new code for it, keeps its device code and revokes the old credential. A revoked device is rejected on every device call.
+- Permissions: `device.read`, `device.pair`, `device.revoke` (owner), `device.kiosk` (owner, manager; turning kiosk mode on or off on the tablet), `order.review` (owner, manager).
+
+### 2. Cashier PIN and unlock
+
+- A PIN is exactly 6 digits, validated at the trust boundary, stored as bcrypt cost 10, never in logs, audit or responses. Setting or changing one's own PIN (`auth.pin.change`) requires the account password; an owner reset (`iam.update`) clears it and the user sets a new one.
+- A user may unlock a device when active, assigned to the device's Store (or global / owner) and holding `order.create` there. The pull sends each eligible user's PIN hash, permission list at that Store and owner flag. The tablet verifies PINs locally in a background isolate; 5 wrong attempts lock entry for 30 s. Permission checks on the tablet (void, discount, kiosk) read the pulled list; a manager PIN can authorize a void for a cashier without `order.void` (§7).
+- **Trade-off:** offline unlock means bcrypt hashes of 6-digit PINs live on the tablet, and a stolen tablet's hashes can be brute-forced offline. Accepted, with these limits: only that Store's eligible staff are on the tablet; a PIN is separate from the account password and gives no web login; removed access and revoked devices take effect at the next sync; a tablet that cannot sync blocks orders after the offline limit (§10, default 24 h). A lost tablet is handled by revoking the device and resetting that Store's PINs.
+
+### 3. Pull: snapshot, then deltas on a transaction-id cursor
+
+- `GET /pos/sync/pull?cursor=` (device auth) returns the device's Store data. No cursor returns a full snapshot.
+- Delta tables (menu categories, items, modifier groups and options, item–modifier links, tables, vouchers, and any child table the payload needs) carry a `sync_xid xid8` set by a `BEFORE INSERT OR UPDATE` trigger to `pg_current_xact_id()`. An `AFTER DELETE` trigger writes a tombstone (entity, id, `sync_xid`). The triggers live in a custom migration, so every writer is covered.
+- The pull runs in one `REPEATABLE READ READ ONLY` transaction. The next cursor is `pg_snapshot_xmin(pg_current_snapshot())`; rows and tombstones with `sync_xid >= cursor` are returned. Every transaction below xmin had finished when the snapshot was taken, so a write committing during a pull appears in the next one. Overlap is expected and safe: the tablet upserts.
+- Small reference sets are sent whole on every pull and replace the local copies: eligible staff (§2), payment methods enabled at the Store, company tax rate, offline limits. The response also carries `serverTime`, the device's code and Store name/address, and the last receipt sequence stored for the device.
+- Pulls are read-only apart from updating the device's last-seen / last-sync time, and safe to repeat. Store scoping is absolute: a device never receives another Store's rows.
+
+### 4. Push: ordered, idempotent, stop on a real error
+
+- `POST /pos/sync/push` (device auth) takes up to 50 **Outbox** entries `{ seq, kind, clientId, cashierId, revision, payload }`, `kind` one of `shift.open`, `shift.close`, `order.upsert`.
+- Entries are applied in order, **each in its own unit of work**. Results are `applied` or `duplicate` with the server id (and flags for orders). A real error stops the batch and is returned as `stoppedAt { seq, code, message }`; earlier entries stay committed, later ones are not tried, so no entry ever skips an earlier one.
+- Idempotency: every entity created on the tablet carries a client UUIDv7, stored in a unique column next to the integer id. An order push whose `revision` is not above the stored revision is a no-op returning `duplicate` with the same server id; a repeated shift open or close is likewise a duplicate. Effects (stock, voucher usage) run in the same unit of work that stores the revision, so a retry after a lost response never repeats them.
+- The acting cashier is checked per entry at the device's Store, with the existing permissions: `shift.open`, `shift.close`, `order.create`, plus `payment.create` for payments, `order.void` for voids and `discount.apply` for discounts. The audit actor is the cashier (the authorizing manager for an override void).
+- Real errors: unknown or revoked device (whole request 401/403), malformed payload, unknown cashier or one lacking the permission at the Store, unknown payment method, missing (deleted) menu item, shift close with orders not stored (§8).
+
+### 5. Orders from the tablet
+
+- An `order.upsert` carries the whole order snapshot (lines with price snapshots and modifiers, discounts, voucher code, payments, table, order type, status, receipt number, device timestamps). The server replays it through the existing order rules in one unit of work: completing runs the complete-order use-case (stock deduction and voucher increment inside the transaction, ADR-0013 §1); voids replay the void use-cases (§7).
+- A device order's order number is its **Receipt number** `<deviceCode>-<seq>` with a 6-digit per-device sequence (`T01-000123`), the number the printed receipt shows; the existing unique order-number index rejects collisions. Web orders keep document numbers.
+- The device's timestamps are the order's business timestamps; the server's own stamps stay for audit.
+
+### 6. Conflict policy: accept and flag, never reject a sale that happened
+
+| Clash at push time | Server behavior | Flag |
+| --- | --- | --- |
+| Item sold out or inactive | Accept | `item_unavailable` |
+| Voucher over its limit, expired or inactive | Accept, apply, increment usage | `voucher_invalid` |
+| Voucher code unknown | Accept, no discount | `voucher_invalid` |
+| Tablet totals differ from the server's | Store the server's totals (ADR-0022 §3) | `totals_mismatch` |
+| Payments short of the server's total | Accept | `payment_short` |
+| Table holds another open order | Store without a table (§9) | `table_clash` |
+| Payment method disabled at the Store | Accept | none |
+| Insufficient stock | Permissive, may go negative, never auto-locks (ADR-0006) | none |
+
+- A **Flagged order** keeps its flags as stored facts with who reviewed them and when. The voucher usage-within-limit check constraint is dropped so an over-limit push can increment.
+
+### 7. Voids
+
+- A whole-order void replays the existing void use-case and also reverses voucher usage for a completed order, floored at 0.
+- A partial line void follows ADR-0013 §4: the line leaves the totals and, if the order was completed, that line's stock is reversed.
+- If the cashier lacks `order.void`, the tablet accepts a manager PIN and the entry names the authorizing user; the server checks that user's `order.void` at the Store.
+
+### 8. One open shift per cashier per Store per device (revises ADR-0006 §5, ADR-0013 §5)
+
+- Shifts gain a device reference (null for web shifts) and a client id. Each tablet has its own cash drawer, so its cash is reconciled on its own shift.
+- The single open-shift partial unique index is replaced by two: `(user, location) WHERE open AND device IS NULL` and `(user, location, device) WHERE open AND device IS NOT NULL`. A cashier may hold one web shift and one shift per device at a Store at once; the web's active-shift lookup ignores device shifts.
+- A shift close pushed from a tablet lists its orders' client ids; the server refuses it (`shift.orders_missing`, stops the batch) if any is not stored. Expected cash = opening cash + stored cash payments of that shift.
+
+### 9. Tables
+
+- Dine-in orders are pushed while still open; each change is a new revision, a move is a new table id.
+- If the named table already holds another open order (the one-open-order-per-table index, also caught as a unique violation for races), the order is stored without a table and flagged `table_clash`. Completed orders never clash.
+
+### 10. Offline limits
+
+- Company settings `offline_warn_hours` (default 4) and `offline_block_hours` (default 24), integers 1..168, warn below block, edited on the web and sent in every pull.
+- Offline age is now minus the last successful sync (push and pull both succeeded). Past the warn limit the tablet warns; past the block limit it takes no new orders. Syncing and viewing stay allowed, and a shift closes only after a successful sync.
+
+### 11. Flagged orders as notifications
+
+- A new derived notification kind (ADR-0020, no table) counts unreviewed flagged orders per Store, gated by `order.review` and linking to the flagged filter of the orders list. A partial index supports the per-location count of unreviewed flagged orders.
+- Marking an order reviewed (`order.review`) records the reviewer and time and drops it from the count; the web shows the flags before confirming.
+
+### 12. The tablet's outbox
+
+- Local writes go to the tablet's own database first, plus an append-only outbox: each order snapshot is one entry with an increasing revision. Entries are pushed in id order in batches of up to 50.
+- Acknowledged → the entry is deleted and the local row marked synced. Rejected → the entry is marked failed and the queue stops, shown on the sync screen (manual resolution is out of scope). Transport errors, 401 and 403 keep every entry; transport errors retry with exponential backoff and jitter capped at 5 minutes. Sync runs on a timer (30 s offline, 60 s online) and on "Sync now".
+- Local orders are never deleted. The receipt sequence is persisted per device; after a re-pair it continues from the larger of the local sequence and the server's last stored one.
+
+## Alternatives Considered
+
+- **`updated_at` timestamps as the pull cursor.** Rejected: timestamps follow transaction start, not commit order, so a long transaction can commit an older timestamp after a pull and be skipped forever. A transaction-id snapshot cursor cannot skip.
+- **Full snapshot on every pull.** Rejected: wasteful on store connections and low-end tablets; kept as the first pull and as the fallback.
+- **Logical replication / CDC.** Rejected: heavy operational cost for one small server.
+- **Reject pushed orders that break current rules.** Rejected: the sale already happened offline; rejecting it hides revenue and stock movement. Flags give review without losing the record.
+- **Continue the batch past a failed entry.** Rejected: a later entry (a shift close, a new order revision) may depend on the failed one.
+- **`NULLS NOT DISTINCT` on one `(user, location, device)` index.** Rejected: needs Postgres 15+ on every deployment; two partial indexes express the same rule on any version.
+- **Online-only PIN check or the account password on the tablet.** Rejected: a PIN must unlock offline, and a password hash on the tablet would expose web login.
+
+## Consequences
+
+- **Easier:** retries are safe by construction; a write is never lost between pulls; every offline sale reaches the books with server-priced totals; clashes surface in the notifications popover.
+- **Harder:** tombstones accumulate (pruning needs a rule that forces old cursors back to a full snapshot); every new synced table needs the trigger; flagged orders need human review; a stopped outbox needs a person until manual resolution is built.
+- **Constraint:** the server never trusts tablet totals or prices; one unit of work per pushed entry; idempotency by client id and revision; one open shift per cashier per Store per device; offline PIN hashes are limited to the device's Store and refreshed at each sync.

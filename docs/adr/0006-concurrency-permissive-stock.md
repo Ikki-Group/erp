@@ -3,6 +3,7 @@
 **Status:** Accepted
 **Date:** 2026-09-13
 **Depends on:** ADR-0002 (transaction model). **Revises:** one point of ADR-0002 (see §2).
+**Revised by:** ADR-0023 §8 (open shift per cashier per Store per device).
 
 ## Context
 
@@ -45,7 +46,7 @@ The PRDs make several concurrency claims (opname blocks all movements at a locat
 ### 5. "One active" invariants via partial unique index (not locks)
 
 - Enforced declaratively at the DB, following the existing `recipes_menu_item_active_uniq` partial-index pattern:
-  - one open shift per cashier per location,
+  - one open shift per cashier per location (revised by ADR-0023 §8: per device for POS tablet shifts, web shifts unchanged),
   - one active opname per location,
   - one open order per table (exact shape resolved when the POS module is grilled, since order status lives on the order row).
 - These prevent **impossible state** (two simultaneous open shifts), which is a bug, not normal operation — so they are not "blocking the user". Opening a second shift while one is open is correctly rejected.

@@ -3,6 +3,7 @@
 **Status:** Accepted
 **Date:** 2026-09-13
 **Depends on:** ADR-0002 (atomic effects/UoW ordering), ADR-0003 (Money), ADR-0006 (permissive stock), ADR-0008 (store-only, tax rate), ADR-0011 (deduction/void via recordMovement), ADR-0012 (menu prices/snapshot).
+**Revised by:** ADR-0023 §8 (§5 open shift per device) and §6 (§7 vouchers on pushed orders); ADR-0022 (tablet totals).
 **Reviews:** the AI-generated `docs/product/05-prd-pos.md` and `10-workflows.md`. **Closes:** the live P0 (fire-and-forget stock deduction) and the split-bill design gap.
 
 ## Context
@@ -43,7 +44,7 @@ After commit: publish events (table→available, `StockMovementRecorded` journal
 
 ### 5. Cashier shift
 
-- One open shift per cashier per location (partial unique index, ADR-0006). Every order **requires an active shift** — creating an order with no open shift is rejected (an invariant, not nagging: the cashier opens a shift first).
+- One open shift per cashier per location (partial unique index, ADR-0006). Revised by ADR-0023 §8: a POS tablet shift belongs to its device, so the rule is one open shift per cashier per Store per device; web shifts keep this rule. Every order **requires an active shift** — creating an order with no open shift is rejected (an invariant, not nagging: the cashier opens a shift first).
 - Close computes `expectedCash = openingCash + cash payments − cash refunds` (pure calculator over Money); variance is recorded for accountability. `shift.close-other` (ADR-0004) closes another user's shift.
 
 ### 6. Table
@@ -60,7 +61,7 @@ After commit: publish events (table→available, `StockMovementRecorded` journal
   `taxable = subtotal − orderDiscount`;
   `tax = taxable × taxRate` (rate from `CompanyApi`, ADR-0008);
   `total = taxable + tax`.
-- One voucher per order (invariant); validate on apply (active, not expired, meets minimum). `voucher.increment(id, tx)` on complete is an atomic effect; voiding a completed order reverses it (§4).
+- One voucher per order (invariant); validate on apply (active, not expired, meets minimum). An order pushed from a POS tablet is accepted and flagged instead (ADR-0023 §6). `voucher.increment(id, tx)` on complete is an atomic effect; voiding a completed order reverses it (§4).
 - Order lines snapshot prices at transaction time (ADR-0012) — later menu price changes never alter historical orders.
 
 ## Alternatives Considered
