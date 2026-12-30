@@ -20,7 +20,8 @@
 		"fnox.toml",
 		"apps/server/src/db/migrations/**",
 		"apps/web/src/routeTree.gen.ts",
-		"**/*.lock"
+		"**/*.lock",
+		"mobile/**"
 	],
 	"overrides": [
 		{

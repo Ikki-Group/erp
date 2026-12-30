@@ -63,3 +63,6 @@ docs/draft
 
 # Workflow worktrees
 /.worktrees/
+
+# POS mobile app: separate git repo cloned here (see AGENTS.md)
+/mobile/

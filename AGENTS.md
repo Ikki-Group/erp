@@ -2,6 +2,8 @@
 
 Ikki ERP: Bun monorepo. `apps/server` (Elysia + Drizzle), `apps/web` (React 19 + Vite + TanStack), `apps/e2e` (Playwright). No `packages/*` yet.
 
+`mobile/` (when present) is the POS tablet app, a separate Flutter git repo (`ikki-pos`) ignored by this one. Git commands run inside it act on that repo, its rules are in `mobile/AGENTS.md`, and its checks are Flutter's (`flutter analyze`, `flutter test`), not `bun run check`.
+
 ## Start here
 
 1. Read the last ~10 lines of `WORKLOG.md` (`tail -n 10 WORKLOG.md`).
