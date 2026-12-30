@@ -14,6 +14,7 @@ import type { PaymentMethodApi } from '@/modules/payment-method/index.ts'
 import type { RecipeApi } from '@/modules/recipe/index.ts'
 import type { UomApi } from '@/modules/uom/index.ts'
 
+import { createDeviceModule } from './device/device.module.ts'
 import { createOrderModule } from './order/order.module.ts'
 import { createPosRoute } from './pos.route.ts'
 import { createShiftModule } from './shift/shift.module.ts'
@@ -53,6 +54,11 @@ function createPosModule(db: DbContext, cacheClient: CacheClient, deps: PosModul
 		uow: deps.uow,
 		audit: deps.audit,
 	})
+	const device = createDeviceModule(db, {
+		locationService: deps.locationService,
+		uow: deps.uow,
+		audit: deps.audit,
+	})
 	const order = createOrderModule(db, cacheClient, {
 		uow: deps.uow,
 		audit: deps.audit,
@@ -70,7 +76,7 @@ function createPosModule(db: DbContext, cacheClient: CacheClient, deps: PosModul
 		materialService: deps.materialService,
 	})
 
-	return { route: createPosRoute({ voucher, shift, table, order }) }
+	return { route: createPosRoute({ voucher, shift, table, order, device }) }
 }
 
 // ─── Descriptor ───

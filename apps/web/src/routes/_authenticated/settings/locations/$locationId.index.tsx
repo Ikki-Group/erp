@@ -31,6 +31,7 @@ import { locationResource } from '@/features/location/api'
 import { LOCATION_TYPE_OPTIONS } from '@/features/location/dto'
 import type { LocationDto } from '@/features/location/dto'
 import { useLocationDelete } from '@/features/location/use-location-delete'
+import { DevicesSection } from '@/features/pos/components/devices-section.tsx'
 
 export const Route = createFileRoute('/_authenticated/settings/locations/$locationId/')({
 	staticData: { anyOf: ['location.read'] },
@@ -146,6 +147,8 @@ function LocationDetail({ location }: { location: LocationDto }) {
 			</DetailSection>
 
 			<AssignedUsersSection locationId={location.id} locationName={location.name} />
+
+			{location.type === 'store' && <DevicesSection location={location} />}
 		</DetailPage>
 	)
 }

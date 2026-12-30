@@ -171,6 +171,12 @@ const pos = {
 		voucherRemove: p('pos/order', 'voucher', 'remove'),
 		payment: p('pos/order', 'payment'),
 	},
+	device: {
+		list: 'pos/devices',
+		create: 'pos/devices',
+		pairingCode: (id: number) => p('pos/devices', String(id), 'pairing-code'),
+		revoke: (id: number) => p('pos/devices', String(id), 'revoke'),
+	},
 }
 
 export const endpoint = {

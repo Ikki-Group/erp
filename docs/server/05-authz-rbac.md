@@ -43,6 +43,10 @@ The guard only sees locations the request names. Everything below is the service
 - Never skip the check because the route guard "already did it".
 - Names joined into a document are part of that document. A user who may read a goods receipt (`receiving.read`) or a transfer (`transfer.read`) sees the supplier and location names on it (`supplierName`, `locationName`, `fromLocationName`, `toLocationName`) and the material names on its lines, without `supplier.read`, `location.read` or `material.read`. Owner decision, 2026-12-28. Those permissions still gate the supplier, location and material endpoints themselves.
 
+## Device-authenticated routes (tablets)
+
+A paired tablet calls with `Authorization: Device <token>`, not a user session (ADR-0023 §1). Such routes declare `device: true` from `deviceAuth` (`server/plugins/device-auth.plugin.ts`, before any `.use(rbac)` in the instance) and receive `{ device, location }` (the device's Store). Unknown or replaced credential: 401 `DEVICE_UNAUTHORIZED`; revoked device: 403 `DEVICE_REVOKED`; deactivated Store: 403 `DEVICE_LOCATION_INACTIVE`. Every call touches `last_seen_at`. Scope everything to `device.locationId`; a user acting through the tablet (cashier) is checked per action by the sync routes. `device.read|pair|revoke` are owner grants; `device.kiosk` is owner and manager.
+
 ## Active location
 
 - `X-Location-ID` is optional and identifies the active location for audit entries and for routes that name no `locationId`.

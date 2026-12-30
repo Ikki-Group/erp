@@ -345,3 +345,43 @@ export const VoucherUpdateDto = z
 		path: ['value'],
 	})
 export type VoucherUpdateDto = z.infer<typeof VoucherUpdateDto>
+
+// ─── Device ───
+
+export const DeviceStatusEnum = z.enum(['pending', 'paired', 'revoked'])
+export type DeviceStatusEnum = z.infer<typeof DeviceStatusEnum>
+
+export const DeviceDto = z.object({
+	id: zp.id,
+	locationId: zp.id,
+	code: zp.str,
+	name: zp.str,
+	status: DeviceStatusEnum,
+	pairingExpiresAt: zp.dateNullable,
+	pairedAt: zp.dateNullable,
+	lastSeenAt: zp.dateNullable,
+	lastSyncAt: zp.dateNullable,
+	revokedAt: zp.dateNullable,
+	createdAt: zp.date,
+})
+export type DeviceDto = z.infer<typeof DeviceDto>
+
+export const DeviceFilterDto = z.object({
+	locationId: zp.id,
+})
+export type DeviceFilterDto = z.infer<typeof DeviceFilterDto>
+
+export const DeviceCreateDto = z.object({
+	locationId: zp.id,
+	name: zc.strTrim.min(1, 'Enter a device name').max(100),
+})
+export type DeviceCreateDto = z.infer<typeof DeviceCreateDto>
+
+/** The one-time pairing code; the server returns it once and stores only its hash. */
+export const DevicePairingCodeDto = z.object({
+	id: zp.id,
+	code: zp.str,
+	pairingCode: zp.str,
+	pairingExpiresAt: zp.date,
+})
+export type DevicePairingCodeDto = z.infer<typeof DevicePairingCodeDto>

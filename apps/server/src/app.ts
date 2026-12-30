@@ -18,13 +18,14 @@ import { locationModule } from './modules/location/index.ts'
 import { materialModule } from './modules/material/index.ts'
 import { menuModule } from './modules/menu/index.ts'
 import { paymentMethodModule } from './modules/payment-method/index.ts'
-import { posModule } from './modules/pos/index.ts'
+import { DeviceRepo, posModule } from './modules/pos/index.ts'
 import { productionModule } from './modules/production/index.ts'
 import { recipeModule } from './modules/recipe/index.ts'
 import { supplierModule } from './modules/supplier/index.ts'
 import { uomModule } from './modules/uom/index.ts'
 import { openapiPlugin } from './server/openapi.ts'
 import { configureSessionLookup } from './server/plugins/auth.plugin.ts'
+import { configureDeviceLookup } from './server/plugins/device-auth.plugin.ts'
 import { errorPlugin } from './server/plugins/error.plugin.ts'
 import { securityHeadersPlugin } from './server/plugins/security-headers.plugin.ts'
 import { env } from './shared/config/env.ts'
@@ -45,6 +46,7 @@ const ctx: ModuleContext = {
 }
 
 configureSessionLookup(new SessionRepo(db))
+configureDeviceLookup(new DeviceRepo(db))
 const ALL_MODULE_DESCRIPTORS: ModuleDescriptor[] = [
 	auditModule,
 	companyModule,

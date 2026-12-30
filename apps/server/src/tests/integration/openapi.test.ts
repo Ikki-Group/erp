@@ -17,7 +17,12 @@ interface Spec {
 }
 
 /** Routes anyone may call; every other operation must be guarded. */
-const PUBLIC = ['POST /auth/login', 'POST /auth/token']
+const PUBLIC = ['POST /auth/login', 'POST /auth/token', 'POST /pos/device-pairing']
+
+/** Tablet routes authenticate the paired device (`Authorization: Device <token>`), not a user. */
+function isDeviceRoute(op: Operation): boolean {
+	return op.security?.length === 1 && Object.keys(op.security[0] ?? {}).join() === 'device'
+}
 
 function tokenRequest(form: Record<string, string>): Promise<Response> {
 	return testApp.handle(
@@ -57,10 +62,17 @@ describe('API docs', () => {
 	test('guarded operations declare security and their permission; public ones do not', () => {
 		const offenders = operations
 			.filter(([name, op]) =>
-				PUBLIC.includes(name) ? op.security !== undefined : !op.security || !op['x-permission'],
+				PUBLIC.includes(name)
+					? op.security !== undefined
+					: !isDeviceRoute(op) && (!op.security || !op['x-permission']),
 			)
 			.map(([name]) => name)
 		expect(offenders).toEqual([])
+	})
+
+	test('device routes declare the device credential scheme', () => {
+		const me = spec.paths['/pos/device/me']?.get
+		expect(me && isDeviceRoute(me)).toBe(true)
 	})
 
 	test('request schemas treat defaulted query fields as optional', () => {

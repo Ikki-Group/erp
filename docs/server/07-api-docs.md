@@ -10,7 +10,8 @@ Scalar UI at `/openapi`, spec at `/openapi/json`. Off in production. Configured 
 - `crudRoutes({ tag, entity })` writes its own summaries (`List locations`, `Get a location`, …) and tags.
 - Declare `response` with the `zRes` envelopes: `zRes.ok(dto)`, `zRes.created(EntityRefDto)`, `zRes.paginated(dto)`. Mutations return `EntityRefDto`.
 - Add `description` only for non-obvious behaviour. Never restate the permission: the RBAC macro appends `**Permission:** \`x.y\`` itself.
-- Protected routes get their security scheme from the `permission` macro. Public routes (health, login) must not declare security.
+- Protected routes get their security scheme from the `permission` macro. Public routes (health, login, `POST /pos/device-pairing`) must not declare security.
+- Tablet routes use `{ device: true }` (`deviceAuth`, `server/plugins/device-auth.plugin.ts`) instead of `permission`; it attaches the `device` scheme (`Authorization: Device <token>`). The mobile client is generated from these routes' tags (`POS Devices`, later `POS Sync`).
 
 ## Schemas
 

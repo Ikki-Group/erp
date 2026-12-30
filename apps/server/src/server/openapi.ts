@@ -14,6 +14,8 @@ const SECURITY = {
 	token: 'token',
 	/** Active location (`X-Location-ID`), the fallback when a request names no `locationId`. */
 	location: 'location',
+	/** A paired tablet's credential: `Authorization: Device <token>` (ADR-0023 §1). */
+	device: 'device',
 } as const
 
 /** Either credential, plus the optional active location. */
@@ -21,6 +23,9 @@ export const PROTECTED_SECURITY = [
 	{ [SECURITY.login]: [], [SECURITY.location]: [] },
 	{ [SECURITY.token]: [], [SECURITY.location]: [] },
 ]
+
+/** What the device-auth macro attaches to tablet routes. */
+export const DEVICE_SECURITY = [{ [SECURITY.device]: [] }]
 
 // ─── Tags ───
 
@@ -69,6 +74,8 @@ const TAG_GROUPS: Record<string, Record<string, string>> = {
 		Shifts: 'Cashier shifts.',
 		Tables: 'Dine-in tables.',
 		Vouchers: 'Discount vouchers.',
+		'POS Devices':
+			'Tablets paired to a Store: one-time pairing codes, the public exchange for a device credential, revocation, and the device-authenticated "who am I".',
 	},
 }
 
@@ -155,6 +162,13 @@ export const openapiPlugin = openapi({
 					in: 'header',
 					name: 'X-Location-ID',
 					description: 'Active location id (optional).',
+				},
+				[SECURITY.device]: {
+					type: 'apiKey',
+					in: 'header',
+					name: 'Authorization',
+					description:
+						'Tablet routes: `Device <token>`, the credential from `POST /pos/device-pairing`.',
 				},
 			},
 			schemas: {

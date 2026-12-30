@@ -1,3 +1,5 @@
+import { z } from 'zod'
+
 import { endpoint } from '@/config/endpoint.ts'
 
 import { createResourceKeys, defineMutation, defineQuery, defineResource } from '@/lib/api/index.ts'
@@ -8,6 +10,10 @@ import {
 } from '@/lib/validation/index.ts'
 
 import {
+	DeviceCreateDto,
+	DeviceDto,
+	DeviceFilterDto,
+	DevicePairingCodeDto,
 	OrderApplyVoucherDto,
 	OrderCompleteDto,
 	OrderCreateDto,
@@ -236,4 +242,56 @@ export const orderResource = {
 	voucherApply: orderVoucherApply,
 	voucherRemove: orderVoucherRemove,
 	payment: orderPayment,
+}
+
+// ─── Device Endpoints ───
+//
+// Devices are listed for the location the page shows (its route id), not the header's
+// active location, so the keys are not location-scoped. Re-issue and revoke address the
+// device in the path, so each call builds its endpoint for that id.
+
+const deviceUrls = endpoint.pos.device
+
+const deviceKeys = createResourceKeys('pos', 'device')
+
+const deviceList = defineQuery({
+	method: 'get',
+	url: deviceUrls.list,
+	query: DeviceFilterDto,
+	result: createSuccessResponseSchema(z.array(DeviceDto)),
+	queryKey: (query) => deviceKeys.list(query),
+	// Polls, so a pending device flips to Paired while the owner watches the tablet pair.
+	tier: 'volatile',
+})
+
+const deviceCreate = defineMutation({
+	method: 'post',
+	url: deviceUrls.create,
+	body: DeviceCreateDto,
+	result: createSuccessResponseSchema(DevicePairingCodeDto),
+	invalidates: [() => deviceKeys.lists()],
+})
+
+const deviceIssuePairingCode = (id: number) =>
+	defineMutation({
+		method: 'post',
+		url: deviceUrls.pairingCode(id),
+		result: createSuccessResponseSchema(DevicePairingCodeDto),
+		invalidates: [() => deviceKeys.lists()],
+	})
+
+const deviceRevoke = (id: number) =>
+	defineMutation({
+		method: 'post',
+		url: deviceUrls.revoke(id),
+		result: createSuccessResponseSchema(zc.RecordId),
+		invalidates: [() => deviceKeys.lists()],
+	})
+
+export const deviceResource = {
+	keys: deviceKeys,
+	list: deviceList,
+	create: deviceCreate,
+	issuePairingCode: deviceIssuePairingCode,
+	revoke: deviceRevoke,
 }

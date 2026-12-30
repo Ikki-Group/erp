@@ -243,3 +243,35 @@ export const vouchers = pgTable(
 		index('vouchers_is_active_idx').on(t.isActive),
 	],
 )
+
+// ─── POS Devices ───
+
+/**
+ * A paired tablet, bound to one Store (ADR-0023 §1). Credential and pairing code are
+ * stored as sha256 hex only; `credential_hash` is null until paired.
+ */
+export const posDevices = pgTable(
+	'pos_devices',
+	{
+		...pk,
+		locationId: integer('location_id')
+			.notNull()
+			.references(() => locations.id, { onDelete: 'restrict' }),
+		code: varchar('code', { length: 10 }).notNull(),
+		name: varchar('name', { length: 100 }).notNull(),
+		credentialHash: varchar('credential_hash', { length: 64 }),
+		pairingCodeHash: varchar('pairing_code_hash', { length: 64 }),
+		pairingExpiresAt: timestamp('pairing_expires_at', { withTimezone: true }),
+		pairedAt: timestamp('paired_at', { withTimezone: true }),
+		lastSeenAt: timestamp('last_seen_at', { withTimezone: true }),
+		lastSyncAt: timestamp('last_sync_at', { withTimezone: true }),
+		revokedAt: timestamp('revoked_at', { withTimezone: true }),
+		...auditBasicColumns,
+	},
+	(t) => [
+		uniqueIndex('pos_devices_code_uniq').on(t.code),
+		uniqueIndex('pos_devices_credential_hash_uniq').on(t.credentialHash),
+		uniqueIndex('pos_devices_pairing_code_hash_uniq').on(t.pairingCodeHash),
+		index('pos_devices_location_id_idx').on(t.locationId),
+	],
+)

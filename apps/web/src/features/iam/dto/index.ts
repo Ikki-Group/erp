@@ -104,6 +104,11 @@ export const PERMISSION_GROUPS = [
 		],
 	},
 	{
+		module: 'device',
+		label: 'POS device',
+		permissions: ['device.read', 'device.pair', 'device.revoke', 'device.kiosk'],
+	},
+	{
 		module: 'inventory',
 		label: 'Inventory',
 		permissions: [
