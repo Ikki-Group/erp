@@ -52,7 +52,7 @@ export function createShiftRoute(service: ShiftService) {
 				detail: {
 					summary: 'Close own shift',
 					description:
-						'Closes an open shift owned by the caller. Expected cash is the opening cash plus cash payments taken during the shift; it is stored next to the counted closing cash.',
+						'Closes an open shift owned by the caller. Expected cash is the opening cash plus cash payments taken during the shift; it is stored next to the counted closing cash. A shift on a tablet closes on the tablet (409 `SHIFT_DEVICE_BOUND`) unless its device is revoked.',
 				},
 			},
 		)

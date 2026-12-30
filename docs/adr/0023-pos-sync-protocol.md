@@ -72,6 +72,7 @@ The POS tablet (ADR-0021) sells offline and syncs later. The server must stay th
 - Shifts gain a device reference (null for web shifts) and a client id. Each tablet has its own cash drawer, so its cash is reconciled on its own shift.
 - The single open-shift partial unique index is replaced by two: `(user, location) WHERE open AND device IS NULL` and `(user, location, device) WHERE open AND device IS NOT NULL`. A cashier may hold one web shift and one shift per device at a Store at once; the web's active-shift lookup ignores device shifts.
 - A shift close pushed from a tablet lists its orders' client ids; the server refuses it (`SHIFT_ORDERS_MISSING`, stops the batch) if any is not stored. Expected cash = opening cash + stored cash payments of that shift.
+- A device shift closes on its tablet: the web close refuses it (`SHIFT_DEVICE_BOUND`) unless the device is revoked (a lost tablet), so expected cash never misses orders still on the tablet.
 
 ### 9. Tables
 
@@ -92,6 +93,8 @@ The POS tablet (ADR-0021) sells offline and syncs later. The server must stay th
 
 - Local writes go to the tablet's own database first, plus an append-only outbox: each order snapshot is one entry with an increasing revision. Entries are pushed in id order in batches of up to 50.
 - Acknowledged → the entry is deleted and the local row marked synced. Rejected → the entry is marked failed and the queue stops, shown on the sync screen (manual resolution is out of scope). Transport errors, 401 and 403 keep every entry; transport errors retry with exponential backoff and jitter capped at 5 minutes. Sync runs on a timer (30 s offline, 60 s online) and on "Sync now".
+- Every sync pushes, then pulls. The pull runs after any push that got an answer (a stopped queue or a server error included), so revocations and web changes still arrive; only a push with no answer or a refused credential (401/403) skips it.
+- The tablet does not pair as a different device while its outbox holds entries (pending or failed): the owner re-issues a pairing code for the same device, which keeps its id (§1).
 - Local orders are never deleted. The receipt sequence is persisted per device; after a re-pair it continues from the larger of the local sequence and the server's last stored one.
 
 ## Alternatives Considered

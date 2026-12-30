@@ -1,6 +1,6 @@
 import { isNull } from 'drizzle-orm'
 
-import { cashierShifts, orders, payments, paymentMethods } from '@/db/schema/pos.ts'
+import { cashierShifts, orders, payments, paymentMethods, posDevices } from '@/db/schema/pos.ts'
 
 import {
 	allOf,
@@ -61,6 +61,8 @@ export interface IShiftRepo {
 		db?: DbContext,
 		opts?: { forUpdate?: boolean },
 	): Promise<ShiftDto | undefined>
+	/** Whether the device is revoked; false for an unknown id. */
+	isDeviceRevoked(deviceId: number, db?: DbContext): Promise<boolean>
 	/** Which of `clientIds` are stored as orders of the shift. */
 	storedOrderClientIds(shiftId: number, clientIds: string[], db?: DbContext): Promise<string[]>
 	findPage(filter: ShiftFilterDto, db?: DbContext): Promise<WithPaginationResult<ShiftDto>>
@@ -136,6 +138,15 @@ export class ShiftRepo implements IShiftRepo {
 		const query = db.select().from(cashierShifts).where(eq(cashierShifts.clientId, clientId))
 		const row = await (opts.forUpdate ? query.for('update') : query).then(takeFirst)
 		return row ? toDto(row) : undefined
+	}
+
+	async isDeviceRevoked(deviceId: number, db: DbContext = this.db): Promise<boolean> {
+		const row = await db
+			.select({ revokedAt: posDevices.revokedAt })
+			.from(posDevices)
+			.where(eq(posDevices.id, deviceId))
+			.then(takeFirst)
+		return row?.revokedAt != null
 	}
 
 	async storedOrderClientIds(

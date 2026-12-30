@@ -28,6 +28,11 @@ export const ShiftError = {
 			code: 'SHIFT_ORDERS_MISSING',
 			context: { id, missing },
 		}),
+	deviceBound: (id: number, deviceId: number) =>
+		new ConflictError('This shift runs on a tablet: close it on the tablet', {
+			code: 'SHIFT_DEVICE_BOUND',
+			context: { id, deviceId },
+		}),
 	alreadyOpen: (userId: number, locationId: number) =>
 		new BadRequestError('A shift is already open for this user at this location', {
 			code: 'SHIFT_ALREADY_OPEN',

@@ -300,6 +300,44 @@ describe('POS sync push: shifts', () => {
 		expect(again).toEqual({ results: [{ seq: 3, status: 'duplicate', serverId: shiftId }] })
 	})
 
+	test('the web refuses to close a live tablet shift; a revoked tablet shift closes there', async () => {
+		const { locationId, cashierId, device } = await storeWithCashier()
+		const opened = await push(device.token, [openEntry(1, cashierId, { openingCash: '50000' })])
+		const shiftId = opened.results[0]?.serverId ?? 0
+		const close = () =>
+			POST('/pos/shift/close', {
+				token: owner,
+				locationId,
+				body: { shiftId, closingCash: 50000 },
+			})
+
+		await expectError(await close(), 409, 'SHIFT_DEVICE_BOUND')
+		const [still] = await db.select().from(cashierShifts).where(eq(cashierShifts.id, shiftId))
+		expect(still?.status).toBe('open')
+
+		// Lost tablet: once revoked, a manager closes its shift on the web.
+		expect((await POST(`/pos/devices/${device.id}/revoke`, { token: owner })).status).toBe(200)
+		expect((await close()).status).toBe(200)
+		const [closed] = await db.select().from(cashierShifts).where(eq(cashierShifts.id, shiftId))
+		expect(closed).toMatchObject({ status: 'closed', expectedCash: '50000' })
+	})
+
+	test('a web shift still closes on the web while the cashier has a tablet shift', async () => {
+		const locationId = await createLocation(owner, 'store')
+		const device = await pairDevice(owner, locationId)
+		await push(device.token, [openEntry(1, ownerId)])
+		const opts = { token: owner, locationId }
+		const web = await json(
+			await POST('/pos/shift/open', { ...opts, body: { locationId, openingCash: 0 } }),
+		)
+
+		const res = await POST('/pos/shift/close', {
+			...opts,
+			body: { shiftId: web.data.id, closingCash: 0 },
+		})
+		expect(res.status).toBe(200)
+	})
+
 	test('closing a shift the server does not know stops the batch', async () => {
 		const { cashierId, device } = await storeWithCashier()
 		const body = await push(device.token, [closeEntry(1, cashierId, Bun.randomUUIDv7())])
