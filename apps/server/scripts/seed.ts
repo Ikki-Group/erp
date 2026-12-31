@@ -17,7 +17,12 @@ import {
 	seedRecipes,
 	seedRecipeLines,
 } from './seeds/menu.ts'
-import { seedPaymentMethods, seedPaymentMethodLocations, seedTables } from './seeds/pos.ts'
+import {
+	seedPaymentMethods,
+	seedPaymentMethodLocations,
+	seedTables,
+	seedVouchers,
+} from './seeds/pos.ts'
 import { seedSampleOrder } from './seeds/sample-order.ts'
 import { seedSuppliers, seedSupplierMaterials } from './seeds/supplier.ts'
 import { seedUoms, seedUomConversions } from './seeds/uom.ts'
@@ -62,6 +67,7 @@ const TRUNCATE_ORDER = [
 	'payment_method_locations',
 	'payment_methods',
 	'tables',
+	'vouchers',
 	'supplier_materials',
 	'suppliers',
 	'material_locations',
@@ -126,6 +132,7 @@ async function seedAll(): Promise<void> {
 	const paymentMethodIds = await seedPaymentMethods(sql)
 	await seedPaymentMethodLocations(sql, paymentMethodIds, locationIds)
 	const tableIds = await seedTables(sql, locationIds)
+	await seedVouchers(sql)
 
 	// Layer 2 — Sample Order
 	await seedSampleOrder(sql, {

@@ -1,6 +1,6 @@
 /* oxlint-disable typescript/no-unsafe-type-assertion, typescript/no-unsafe-argument, typescript/no-unsafe-assignment */
 /**
- * Seed: Payment Methods, Payment Method Locations, Tables
+ * Seed: Payment Methods, Payment Method Locations, Tables, Vouchers
  */
 import type { LocationIds } from './core.ts'
 import type { Sql } from 'postgres'
@@ -91,5 +91,55 @@ export async function seedTables(sql: Sql, locationIds: LocationIds): Promise<Ta
 		a2: rows.find((r) => r.number === 'A2')!.id as number,
 		a3: rows.find((r) => r.number === 'A3')!.id as number,
 		a4: rows.find((r) => r.number === 'A4')!.id as number,
+	}
+}
+
+// ─── Vouchers ───
+
+// Company-wide, so every Store's tablet pulls them. LAMA20 has expired: a tablet that still
+// applies it offline gets the order flagged voucher_invalid (ADR-0023 §6).
+const VOUCHERS = [
+	{
+		code: 'HEMAT10',
+		name: 'Hemat 10%',
+		type: 'percentage',
+		value: '10',
+		minPurchase: '50000',
+		maxDiscount: '20000',
+		validFrom: '2026-01-01T00:00:00+07:00',
+		validUntil: '2030-12-31T23:59:59+07:00',
+		usageLimit: null,
+	},
+	{
+		code: 'POTONG5K',
+		name: 'Potongan Rp5.000',
+		type: 'fixed',
+		value: '5000',
+		minPurchase: '25000',
+		maxDiscount: null,
+		validFrom: '2026-01-01T00:00:00+07:00',
+		validUntil: '2030-12-31T23:59:59+07:00',
+		usageLimit: 100,
+	},
+	{
+		code: 'LAMA20',
+		name: 'Promo lama 20%',
+		type: 'percentage',
+		value: '20',
+		minPurchase: null,
+		maxDiscount: '30000',
+		validFrom: '2025-01-01T00:00:00+07:00',
+		validUntil: '2025-12-31T23:59:59+07:00',
+		usageLimit: null,
+	},
+]
+
+export async function seedVouchers(sql: Sql): Promise<void> {
+	console.log('  → Seeding vouchers...')
+	for (const v of VOUCHERS) {
+		await sql`
+			INSERT INTO vouchers (code, name, type, value, min_purchase, max_discount, valid_from, valid_until, usage_limit, is_active)
+			VALUES (${v.code}, ${v.name}, ${v.type}, ${v.value}, ${v.minPurchase}, ${v.maxDiscount}, ${v.validFrom}, ${v.validUntil}, ${v.usageLimit}, true)
+		`
 	}
 }

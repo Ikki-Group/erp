@@ -1,6 +1,6 @@
 {
-  "id": "d13038d3-91c1-4177-bbbb-90e6dfe281f1",
-  "prevId": "e40a1ea4-cdba-4aac-a386-956edf515a9e",
+  "id": "0e346b59-9a88-4bcb-af07-e08a578b0b22",
+  "prevId": "cd7e1956-18ce-4e3f-af30-3a897f1469d8",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -10,9 +10,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "bigint",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "audit_logs_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "9223372036854775807",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "timestamp": {
           "name": "timestamp",
@@ -89,20 +100,26 @@
         }
       },
       "indexes": {
-        "audit_logs_timestamp_idx": {
-          "name": "audit_logs_timestamp_idx",
+        "audit_logs_timestamp_id_idx": {
+          "name": "audit_logs_timestamp_id_idx",
           "columns": [
             {
               "expression": "timestamp",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "audit_logs_entity_entity_id_idx": {
           "name": "audit_logs_entity_entity_id_idx",
@@ -121,9 +138,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "audit_logs_user_id_timestamp_idx": {
           "name": "audit_logs_user_id_timestamp_idx",
@@ -142,9 +159,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "audit_logs_module_timestamp_idx": {
           "name": "audit_logs_module_timestamp_idx",
@@ -163,37 +180,37 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "audit_logs_user_id_users_id_fk": {
           "name": "audit_logs_user_id_users_id_fk",
           "tableFrom": "audit_logs",
-          "tableTo": "users",
           "columnsFrom": [
             "user_id"
           ],
+          "tableTo": "users",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "audit_logs_location_id_locations_id_fk": {
           "name": "audit_logs_location_id_locations_id_fk",
           "tableFrom": "audit_logs",
-          "tableTo": "locations",
           "columnsFrom": [
             "location_id"
           ],
+          "tableTo": "locations",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "set null"
         }
       },
       "compositePrimaryKeys": {},
@@ -208,9 +225,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "cashier_shifts_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "location_id": {
           "name": "location_id",
@@ -247,20 +275,20 @@
         },
         "opening_cash": {
           "name": "opening_cash",
-          "type": "numeric(18, 2)",
+          "type": "numeric(18, 0)",
           "primaryKey": false,
           "notNull": true,
           "default": "'0'"
         },
         "closing_cash": {
           "name": "closing_cash",
-          "type": "numeric(18, 2)",
+          "type": "numeric(18, 0)",
           "primaryKey": false,
           "notNull": false
         },
         "expected_cash": {
           "name": "expected_cash",
-          "type": "numeric(18, 2)",
+          "type": "numeric(18, 0)",
           "primaryKey": false,
           "notNull": false
         },
@@ -269,9 +297,86 @@
           "type": "varchar(1000)",
           "primaryKey": false,
           "notNull": false
+        },
+        "device_id": {
+          "name": "device_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "client_id": {
+          "name": "client_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
+        "cashier_shifts_user_location_web_open_uniq": {
+          "name": "cashier_shifts_user_location_web_open_uniq",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "location_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "with": {},
+          "method": "btree",
+          "where": "\"cashier_shifts\".\"closed_at\" IS NULL AND \"cashier_shifts\".\"device_id\" IS NULL",
+          "concurrently": false
+        },
+        "cashier_shifts_user_location_device_open_uniq": {
+          "name": "cashier_shifts_user_location_device_open_uniq",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "location_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "device_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "with": {},
+          "method": "btree",
+          "where": "\"cashier_shifts\".\"closed_at\" IS NULL AND \"cashier_shifts\".\"device_id\" IS NOT NULL",
+          "concurrently": false
+        },
+        "cashier_shifts_client_id_uniq": {
+          "name": "cashier_shifts_client_id_uniq",
+          "columns": [
+            {
+              "expression": "client_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        },
         "cashier_shifts_location_id_idx": {
           "name": "cashier_shifts_location_id_idx",
           "columns": [
@@ -283,9 +388,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "cashier_shifts_user_id_idx": {
           "name": "cashier_shifts_user_id_idx",
@@ -298,37 +403,50 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "cashier_shifts_location_id_locations_id_fk": {
           "name": "cashier_shifts_location_id_locations_id_fk",
           "tableFrom": "cashier_shifts",
-          "tableTo": "locations",
           "columnsFrom": [
             "location_id"
           ],
+          "tableTo": "locations",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "cashier_shifts_user_id_users_id_fk": {
           "name": "cashier_shifts_user_id_users_id_fk",
           "tableFrom": "cashier_shifts",
-          "tableTo": "users",
           "columnsFrom": [
             "user_id"
           ],
+          "tableTo": "users",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
+        },
+        "cashier_shifts_device_id_pos_devices_id_fk": {
+          "name": "cashier_shifts_device_id_pos_devices_id_fk",
+          "tableFrom": "cashier_shifts",
+          "columnsFrom": [
+            "device_id"
+          ],
+          "tableTo": "pos_devices",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         }
       },
       "compositePrimaryKeys": {},
@@ -343,9 +461,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "company_settings_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "name": {
           "name": "name",
@@ -410,6 +539,20 @@
           "primaryKey": false,
           "notNull": false
         },
+        "offline_warn_hours": {
+          "name": "offline_warn_hours",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 4
+        },
+        "offline_block_hours": {
+          "name": "offline_block_hours",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 24
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -442,7 +585,12 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "company_settings_offline_hours_chk": {
+          "name": "company_settings_offline_hours_chk",
+          "value": "\"company_settings\".\"offline_warn_hours\" BETWEEN 1 AND 168 AND \"company_settings\".\"offline_block_hours\" BETWEEN 1 AND 168 AND \"company_settings\".\"offline_warn_hours\" < \"company_settings\".\"offline_block_hours\""
+        }
+      },
       "isRLSEnabled": false
     },
     "public.document_sequences": {
@@ -451,9 +599,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "document_sequences_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "prefix": {
           "name": "prefix",
@@ -505,24 +664,24 @@
             }
           ],
           "isUnique": true,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "document_sequences_location_id_locations_id_fk": {
           "name": "document_sequences_location_id_locations_id_fk",
           "tableFrom": "document_sequences",
-          "tableTo": "locations",
           "columnsFrom": [
             "location_id"
           ],
+          "tableTo": "locations",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         }
       },
       "compositePrimaryKeys": {},
@@ -537,9 +696,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "locations_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "code": {
           "name": "code",
@@ -618,9 +788,9 @@
             }
           ],
           "isUnique": true,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {},
@@ -636,9 +806,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "material_categories_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "name": {
           "name": "name",
@@ -687,9 +868,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "material_locations_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "material_id": {
           "name": "material_id",
@@ -748,24 +940,9 @@
             }
           ],
           "isUnique": true,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
-        },
-        "material_locations_material_id_idx": {
-          "name": "material_locations_material_id_idx",
-          "columns": [
-            {
-              "expression": "material_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "material_locations_location_id_idx": {
           "name": "material_locations_location_id_idx",
@@ -778,37 +955,37 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "material_locations_material_id_materials_id_fk": {
           "name": "material_locations_material_id_materials_id_fk",
           "tableFrom": "material_locations",
-          "tableTo": "materials",
           "columnsFrom": [
             "material_id"
           ],
+          "tableTo": "materials",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "material_locations_location_id_locations_id_fk": {
           "name": "material_locations_location_id_locations_id_fk",
           "tableFrom": "material_locations",
-          "tableTo": "locations",
           "columnsFrom": [
             "location_id"
           ],
+          "tableTo": "locations",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {},
@@ -823,9 +1000,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "materials_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "code": {
           "name": "code",
@@ -928,9 +1116,9 @@
             }
           ],
           "isUnique": true,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "materials_category_id_idx": {
           "name": "materials_category_id_idx",
@@ -943,9 +1131,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "materials_base_uom_id_idx": {
           "name": "materials_base_uom_id_idx",
@@ -958,9 +1146,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "materials_default_purchase_uom_id_idx": {
           "name": "materials_default_purchase_uom_id_idx",
@@ -973,9 +1161,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "materials_default_stock_uom_id_idx": {
           "name": "materials_default_stock_uom_id_idx",
@@ -988,9 +1176,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "materials_default_recipe_uom_id_idx": {
           "name": "materials_default_recipe_uom_id_idx",
@@ -1003,76 +1191,76 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "materials_category_id_material_categories_id_fk": {
           "name": "materials_category_id_material_categories_id_fk",
           "tableFrom": "materials",
-          "tableTo": "material_categories",
           "columnsFrom": [
             "category_id"
           ],
+          "tableTo": "material_categories",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "set null"
         },
         "materials_base_uom_id_uoms_id_fk": {
           "name": "materials_base_uom_id_uoms_id_fk",
           "tableFrom": "materials",
-          "tableTo": "uoms",
           "columnsFrom": [
             "base_uom_id"
           ],
+          "tableTo": "uoms",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "materials_default_purchase_uom_id_uoms_id_fk": {
           "name": "materials_default_purchase_uom_id_uoms_id_fk",
           "tableFrom": "materials",
-          "tableTo": "uoms",
           "columnsFrom": [
             "default_purchase_uom_id"
           ],
+          "tableTo": "uoms",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "set null"
         },
         "materials_default_stock_uom_id_uoms_id_fk": {
           "name": "materials_default_stock_uom_id_uoms_id_fk",
           "tableFrom": "materials",
-          "tableTo": "uoms",
           "columnsFrom": [
             "default_stock_uom_id"
           ],
+          "tableTo": "uoms",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "set null"
         },
         "materials_default_recipe_uom_id_uoms_id_fk": {
           "name": "materials_default_recipe_uom_id_uoms_id_fk",
           "tableFrom": "materials",
-          "tableTo": "uoms",
           "columnsFrom": [
             "default_recipe_uom_id"
           ],
+          "tableTo": "uoms",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "set null"
         }
       },
       "compositePrimaryKeys": {},
@@ -1087,9 +1275,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "menu_categories_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "location_id": {
           "name": "location_id",
@@ -1144,20 +1343,26 @@
         }
       },
       "indexes": {
-        "menu_categories_location_id_idx": {
-          "name": "menu_categories_location_id_idx",
+        "menu_categories_location_name_uniq": {
+          "name": "menu_categories_location_name_uniq",
           "columns": [
             {
               "expression": "location_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
+            },
+            {
+              "expression": "name",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
             }
           ],
-          "isUnique": false,
-          "concurrently": false,
+          "isUnique": true,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "menu_categories_parent_id_idx": {
           "name": "menu_categories_parent_id_idx",
@@ -1170,24 +1375,24 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "menu_categories_location_id_locations_id_fk": {
           "name": "menu_categories_location_id_locations_id_fk",
           "tableFrom": "menu_categories",
-          "tableTo": "locations",
           "columnsFrom": [
             "location_id"
           ],
+          "tableTo": "locations",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {},
@@ -1202,9 +1407,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "menu_item_modifiers_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "menu_item_id": {
           "name": "menu_item_id",
@@ -1244,24 +1460,9 @@
             }
           ],
           "isUnique": true,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
-        },
-        "menu_item_modifiers_menu_item_id_idx": {
-          "name": "menu_item_modifiers_menu_item_id_idx",
-          "columns": [
-            {
-              "expression": "menu_item_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "menu_item_modifiers_modifier_group_id_idx": {
           "name": "menu_item_modifiers_modifier_group_id_idx",
@@ -1274,37 +1475,37 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "menu_item_modifiers_menu_item_id_menu_items_id_fk": {
           "name": "menu_item_modifiers_menu_item_id_menu_items_id_fk",
           "tableFrom": "menu_item_modifiers",
-          "tableTo": "menu_items",
           "columnsFrom": [
             "menu_item_id"
           ],
+          "tableTo": "menu_items",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "menu_item_modifiers_modifier_group_id_modifier_groups_id_fk": {
           "name": "menu_item_modifiers_modifier_group_id_modifier_groups_id_fk",
           "tableFrom": "menu_item_modifiers",
-          "tableTo": "modifier_groups",
           "columnsFrom": [
             "modifier_group_id"
           ],
+          "tableTo": "modifier_groups",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {},
@@ -1319,9 +1520,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "menu_items_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "location_id": {
           "name": "location_id",
@@ -1349,7 +1561,7 @@
         },
         "base_price": {
           "name": "base_price",
-          "type": "numeric(18, 2)",
+          "type": "numeric(18, 0)",
           "primaryKey": false,
           "notNull": true
         },
@@ -1360,6 +1572,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'active'"
+        },
+        "is_sold_out": {
+          "name": "is_sold_out",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
         },
         "image_url": {
           "name": "image_url",
@@ -1412,24 +1631,9 @@
             }
           ],
           "isUnique": true,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
-        },
-        "menu_items_location_id_idx": {
-          "name": "menu_items_location_id_idx",
-          "columns": [
-            {
-              "expression": "location_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "menu_items_category_id_idx": {
           "name": "menu_items_category_id_idx",
@@ -1442,43 +1646,48 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "menu_items_location_id_locations_id_fk": {
           "name": "menu_items_location_id_locations_id_fk",
           "tableFrom": "menu_items",
-          "tableTo": "locations",
           "columnsFrom": [
             "location_id"
           ],
+          "tableTo": "locations",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "menu_items_category_id_menu_categories_id_fk": {
           "name": "menu_items_category_id_menu_categories_id_fk",
           "tableFrom": "menu_items",
-          "tableTo": "menu_categories",
           "columnsFrom": [
             "category_id"
           ],
+          "tableTo": "menu_categories",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "set null"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "menu_items_base_price_nonneg_chk": {
+          "name": "menu_items_base_price_nonneg_chk",
+          "value": "\"menu_items\".\"base_price\" >= 0"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.modifier_groups": {
@@ -1487,9 +1696,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "modifier_groups_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "location_id": {
           "name": "location_id",
@@ -1559,35 +1779,41 @@
         }
       },
       "indexes": {
-        "modifier_groups_location_id_idx": {
-          "name": "modifier_groups_location_id_idx",
+        "modifier_groups_location_name_uniq": {
+          "name": "modifier_groups_location_name_uniq",
           "columns": [
             {
               "expression": "location_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
+            },
+            {
+              "expression": "name",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
             }
           ],
-          "isUnique": false,
-          "concurrently": false,
+          "isUnique": true,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "modifier_groups_location_id_locations_id_fk": {
           "name": "modifier_groups_location_id_locations_id_fk",
           "tableFrom": "modifier_groups",
-          "tableTo": "locations",
           "columnsFrom": [
             "location_id"
           ],
+          "tableTo": "locations",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {},
@@ -1602,9 +1828,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "modifier_options_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "group_id": {
           "name": "group_id",
@@ -1620,7 +1857,7 @@
         },
         "price_adjustment": {
           "name": "price_adjustment",
-          "type": "numeric(18, 2)",
+          "type": "numeric(18, 0)",
           "primaryKey": false,
           "notNull": true,
           "default": "'0'"
@@ -1659,24 +1896,24 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "modifier_options_group_id_modifier_groups_id_fk": {
           "name": "modifier_options_group_id_modifier_groups_id_fk",
           "tableFrom": "modifier_options",
-          "tableTo": "modifier_groups",
           "columnsFrom": [
             "group_id"
           ],
+          "tableTo": "modifier_groups",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {},
@@ -1691,9 +1928,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "order_lines_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "order_id": {
           "name": "order_id",
@@ -1721,7 +1969,7 @@
         },
         "unit_price": {
           "name": "unit_price",
-          "type": "numeric(18, 2)",
+          "type": "numeric(18, 0)",
           "primaryKey": false,
           "notNull": true
         },
@@ -1733,21 +1981,34 @@
         },
         "modifier_total": {
           "name": "modifier_total",
-          "type": "numeric(18, 2)",
+          "type": "numeric(18, 0)",
           "primaryKey": false,
           "notNull": true,
           "default": "'0'"
         },
+        "discount_type": {
+          "name": "discount_type",
+          "type": "discount_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "discount_value": {
+          "name": "discount_value",
+          "type": "numeric(18, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
         "discount_amount": {
           "name": "discount_amount",
-          "type": "numeric(18, 2)",
+          "type": "numeric(18, 0)",
           "primaryKey": false,
           "notNull": true,
           "default": "'0'"
         },
         "line_total": {
           "name": "line_total",
-          "type": "numeric(18, 2)",
+          "type": "numeric(18, 0)",
           "primaryKey": false,
           "notNull": true
         },
@@ -1776,6 +2037,12 @@
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
+        },
+        "void_reason": {
+          "name": "void_reason",
+          "type": "varchar(500)",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -1790,9 +2057,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "order_lines_menu_item_id_idx": {
           "name": "order_lines_menu_item_id_idx",
@@ -1805,56 +2072,61 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "order_lines_order_id_orders_id_fk": {
           "name": "order_lines_order_id_orders_id_fk",
           "tableFrom": "order_lines",
-          "tableTo": "orders",
           "columnsFrom": [
             "order_id"
           ],
+          "tableTo": "orders",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "order_lines_menu_item_id_menu_items_id_fk": {
           "name": "order_lines_menu_item_id_menu_items_id_fk",
           "tableFrom": "order_lines",
-          "tableTo": "menu_items",
           "columnsFrom": [
             "menu_item_id"
           ],
+          "tableTo": "menu_items",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "order_lines_voided_by_users_id_fk": {
           "name": "order_lines_voided_by_users_id_fk",
           "tableFrom": "order_lines",
-          "tableTo": "users",
           "columnsFrom": [
             "voided_by"
           ],
+          "tableTo": "users",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "set null"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "order_lines_quantity_positive_chk": {
+          "name": "order_lines_quantity_positive_chk",
+          "value": "\"order_lines\".\"quantity\" > 0"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.orders": {
@@ -1863,9 +2135,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "orders_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "order_no": {
           "name": "order_no",
@@ -1898,13 +2181,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "billing_mode": {
-          "name": "billing_mode",
-          "type": "varchar(20)",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'open'"
-        },
         "status": {
           "name": "status",
           "type": "order_status",
@@ -1915,28 +2191,28 @@
         },
         "subtotal": {
           "name": "subtotal",
-          "type": "numeric(18, 2)",
+          "type": "numeric(18, 0)",
           "primaryKey": false,
           "notNull": true,
           "default": "'0'"
         },
         "discount_amount": {
           "name": "discount_amount",
-          "type": "numeric(18, 2)",
+          "type": "numeric(18, 0)",
           "primaryKey": false,
           "notNull": true,
           "default": "'0'"
         },
         "tax_amount": {
           "name": "tax_amount",
-          "type": "numeric(18, 2)",
+          "type": "numeric(18, 0)",
           "primaryKey": false,
           "notNull": true,
           "default": "'0'"
         },
         "total": {
           "name": "total",
-          "type": "numeric(18, 2)",
+          "type": "numeric(18, 0)",
           "primaryKey": false,
           "notNull": true,
           "default": "'0'"
@@ -1953,9 +2229,28 @@
           "primaryKey": false,
           "notNull": false
         },
-        "customer_id": {
-          "name": "customer_id",
-          "type": "integer",
+        "voucher_terms": {
+          "name": "voucher_terms",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tax_rate": {
+          "name": "tax_rate",
+          "type": "numeric(5, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "discount_type": {
+          "name": "discount_type",
+          "type": "discount_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "discount_value": {
+          "name": "discount_value",
+          "type": "numeric(18, 2)",
           "primaryKey": false,
           "notNull": false
         },
@@ -1989,6 +2284,49 @@
         "completed_at": {
           "name": "completed_at",
           "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "client_id": {
+          "name": "client_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "device_id": {
+          "name": "device_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "client_revision": {
+          "name": "client_revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "device_totals": {
+          "name": "device_totals",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "flags": {
+          "name": "flags",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::text[]"
+        },
+        "flags_reviewed_at": {
+          "name": "flags_reviewed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "flags_reviewed_by": {
+          "name": "flags_reviewed_by",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false
         },
@@ -2031,9 +2369,61 @@
             }
           ],
           "isUnique": true,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
+        },
+        "orders_flags_unreviewed_idx": {
+          "name": "orders_flags_unreviewed_idx",
+          "columns": [
+            {
+              "expression": "location_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "ordered_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "where": "cardinality(\"orders\".\"flags\") > 0 AND \"orders\".\"flags_reviewed_at\" IS NULL",
+          "concurrently": false
+        },
+        "orders_client_id_uniq": {
+          "name": "orders_client_id_uniq",
+          "columns": [
+            {
+              "expression": "client_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        },
+        "orders_device_id_idx": {
+          "name": "orders_device_id_idx",
+          "columns": [
+            {
+              "expression": "device_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
         },
         "orders_external_ref_uniq": {
           "name": "orders_external_ref_uniq",
@@ -2046,10 +2436,10 @@
             }
           ],
           "isUnique": true,
-          "where": "\"orders\".\"external_ref\" IS NOT NULL",
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "where": "\"orders\".\"external_ref\" IS NOT NULL",
+          "concurrently": false
         },
         "orders_location_status_ordered_idx": {
           "name": "orders_location_status_ordered_idx",
@@ -2074,9 +2464,36 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
+        },
+        "orders_location_ordered_id_idx": {
+          "name": "orders_location_ordered_id_idx",
+          "columns": [
+            {
+              "expression": "location_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "ordered_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
         },
         "orders_table_id_idx": {
           "name": "orders_table_id_idx",
@@ -2089,9 +2506,25 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
+        },
+        "orders_table_open_uniq": {
+          "name": "orders_table_open_uniq",
+          "columns": [
+            {
+              "expression": "table_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "with": {},
+          "method": "btree",
+          "where": "\"orders\".\"table_id\" IS NOT NULL AND \"orders\".\"status\" = 'open'",
+          "concurrently": false
         },
         "orders_shift_id_idx": {
           "name": "orders_shift_id_idx",
@@ -2104,9 +2537,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "orders_voucher_id_idx": {
           "name": "orders_voucher_id_idx",
@@ -2119,63 +2552,89 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "orders_location_id_locations_id_fk": {
           "name": "orders_location_id_locations_id_fk",
           "tableFrom": "orders",
-          "tableTo": "locations",
           "columnsFrom": [
             "location_id"
           ],
+          "tableTo": "locations",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "orders_table_id_tables_id_fk": {
           "name": "orders_table_id_tables_id_fk",
           "tableFrom": "orders",
-          "tableTo": "tables",
           "columnsFrom": [
             "table_id"
           ],
+          "tableTo": "tables",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "set null"
         },
         "orders_shift_id_cashier_shifts_id_fk": {
           "name": "orders_shift_id_cashier_shifts_id_fk",
           "tableFrom": "orders",
-          "tableTo": "cashier_shifts",
           "columnsFrom": [
             "shift_id"
           ],
+          "tableTo": "cashier_shifts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "orders_voucher_id_vouchers_id_fk": {
           "name": "orders_voucher_id_vouchers_id_fk",
           "tableFrom": "orders",
-          "tableTo": "vouchers",
           "columnsFrom": [
             "voucher_id"
           ],
+          "tableTo": "vouchers",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "set null"
+        },
+        "orders_device_id_pos_devices_id_fk": {
+          "name": "orders_device_id_pos_devices_id_fk",
+          "tableFrom": "orders",
+          "columnsFrom": [
+            "device_id"
+          ],
+          "tableTo": "pos_devices",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "restrict"
+        },
+        "orders_flags_reviewed_by_users_id_fk": {
+          "name": "orders_flags_reviewed_by_users_id_fk",
+          "tableFrom": "orders",
+          "columnsFrom": [
+            "flags_reviewed_by"
+          ],
+          "tableTo": "users",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "set null"
         }
       },
       "compositePrimaryKeys": {},
@@ -2190,9 +2649,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "payment_method_locations_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "payment_method_id": {
           "name": "payment_method_id",
@@ -2232,24 +2702,9 @@
             }
           ],
           "isUnique": true,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
-        },
-        "payment_method_locations_payment_method_id_idx": {
-          "name": "payment_method_locations_payment_method_id_idx",
-          "columns": [
-            {
-              "expression": "payment_method_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "payment_method_locations_location_id_idx": {
           "name": "payment_method_locations_location_id_idx",
@@ -2262,37 +2717,37 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "payment_method_locations_payment_method_id_payment_methods_id_fk": {
           "name": "payment_method_locations_payment_method_id_payment_methods_id_fk",
           "tableFrom": "payment_method_locations",
-          "tableTo": "payment_methods",
           "columnsFrom": [
             "payment_method_id"
           ],
+          "tableTo": "payment_methods",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "payment_method_locations_location_id_locations_id_fk": {
           "name": "payment_method_locations_location_id_locations_id_fk",
           "tableFrom": "payment_method_locations",
-          "tableTo": "locations",
           "columnsFrom": [
             "location_id"
           ],
+          "tableTo": "locations",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {},
@@ -2307,9 +2762,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "payment_methods_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "code": {
           "name": "code",
@@ -2376,9 +2842,9 @@
             }
           ],
           "isUnique": true,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {},
@@ -2394,9 +2860,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "payments_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "order_id": {
           "name": "order_id",
@@ -2412,7 +2889,7 @@
         },
         "amount": {
           "name": "amount",
-          "type": "numeric(18, 2)",
+          "type": "numeric(18, 0)",
           "primaryKey": false,
           "notNull": true
         },
@@ -2442,9 +2919,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "payments_payment_method_id_idx": {
           "name": "payments_payment_method_id_idx",
@@ -2457,37 +2934,233 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "payments_order_id_orders_id_fk": {
           "name": "payments_order_id_orders_id_fk",
           "tableFrom": "payments",
-          "tableTo": "orders",
           "columnsFrom": [
             "order_id"
           ],
+          "tableTo": "orders",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "payments_payment_method_id_payment_methods_id_fk": {
           "name": "payments_payment_method_id_payment_methods_id_fk",
           "tableFrom": "payments",
-          "tableTo": "payment_methods",
           "columnsFrom": [
             "payment_method_id"
           ],
+          "tableTo": "payment_methods",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "payments_amount_positive_chk": {
+          "name": "payments_amount_positive_chk",
+          "value": "\"payments\".\"amount\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.pos_devices": {
+      "name": "pos_devices",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "name": "pos_devices_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
+        },
+        "location_id": {
+          "name": "location_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "code": {
+          "name": "code",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "credential_hash": {
+          "name": "credential_hash",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "pairing_code_hash": {
+          "name": "pairing_code_hash",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "pairing_expires_at": {
+          "name": "pairing_expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "paired_at": {
+          "name": "paired_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "last_seen_at": {
+          "name": "last_seen_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "last_sync_at": {
+          "name": "last_sync_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "revoked_at": {
+          "name": "revoked_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_by": {
+          "name": "updated_by",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "pos_devices_code_uniq": {
+          "name": "pos_devices_code_uniq",
+          "columns": [
+            {
+              "expression": "code",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        },
+        "pos_devices_credential_hash_uniq": {
+          "name": "pos_devices_credential_hash_uniq",
+          "columns": [
+            {
+              "expression": "credential_hash",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        },
+        "pos_devices_pairing_code_hash_uniq": {
+          "name": "pos_devices_pairing_code_hash_uniq",
+          "columns": [
+            {
+              "expression": "pairing_code_hash",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        },
+        "pos_devices_location_id_idx": {
+          "name": "pos_devices_location_id_idx",
+          "columns": [
+            {
+              "expression": "location_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "pos_devices_location_id_locations_id_fk": {
+          "name": "pos_devices_location_id_locations_id_fk",
+          "tableFrom": "pos_devices",
+          "columnsFrom": [
+            "location_id"
+          ],
+          "tableTo": "locations",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         }
       },
       "compositePrimaryKeys": {},
@@ -2502,9 +3175,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "production_orders_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "production_no": {
           "name": "production_no",
@@ -2607,9 +3291,9 @@
             }
           ],
           "isUnique": true,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "production_orders_location_id_idx": {
           "name": "production_orders_location_id_idx",
@@ -2622,9 +3306,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "production_orders_material_id_idx": {
           "name": "production_orders_material_id_idx",
@@ -2637,9 +3321,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "production_orders_recipe_id_idx": {
           "name": "production_orders_recipe_id_idx",
@@ -2652,9 +3336,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "production_orders_produced_by_idx": {
           "name": "production_orders_produced_by_idx",
@@ -2667,63 +3351,63 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "production_orders_location_id_locations_id_fk": {
           "name": "production_orders_location_id_locations_id_fk",
           "tableFrom": "production_orders",
-          "tableTo": "locations",
           "columnsFrom": [
             "location_id"
           ],
+          "tableTo": "locations",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "production_orders_material_id_materials_id_fk": {
           "name": "production_orders_material_id_materials_id_fk",
           "tableFrom": "production_orders",
-          "tableTo": "materials",
           "columnsFrom": [
             "material_id"
           ],
+          "tableTo": "materials",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "production_orders_recipe_id_production_recipes_id_fk": {
           "name": "production_orders_recipe_id_production_recipes_id_fk",
           "tableFrom": "production_orders",
-          "tableTo": "production_recipes",
           "columnsFrom": [
             "recipe_id"
           ],
+          "tableTo": "production_recipes",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "production_orders_produced_by_users_id_fk": {
           "name": "production_orders_produced_by_users_id_fk",
           "tableFrom": "production_orders",
-          "tableTo": "users",
           "columnsFrom": [
             "produced_by"
           ],
+          "tableTo": "users",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "set null"
         }
       },
       "compositePrimaryKeys": {},
@@ -2743,9 +3427,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "production_recipe_lines_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "recipe_id": {
           "name": "recipe_id",
@@ -2784,9 +3479,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "production_recipe_lines_material_id_idx": {
           "name": "production_recipe_lines_material_id_idx",
@@ -2799,9 +3494,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "production_recipe_lines_uom_id_idx": {
           "name": "production_recipe_lines_uom_id_idx",
@@ -2814,50 +3509,50 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "production_recipe_lines_recipe_id_production_recipes_id_fk": {
           "name": "production_recipe_lines_recipe_id_production_recipes_id_fk",
           "tableFrom": "production_recipe_lines",
-          "tableTo": "production_recipes",
           "columnsFrom": [
             "recipe_id"
           ],
+          "tableTo": "production_recipes",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "production_recipe_lines_material_id_materials_id_fk": {
           "name": "production_recipe_lines_material_id_materials_id_fk",
           "tableFrom": "production_recipe_lines",
-          "tableTo": "materials",
           "columnsFrom": [
             "material_id"
           ],
+          "tableTo": "materials",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "production_recipe_lines_uom_id_uoms_id_fk": {
           "name": "production_recipe_lines_uom_id_uoms_id_fk",
           "tableFrom": "production_recipe_lines",
-          "tableTo": "uoms",
           "columnsFrom": [
             "uom_id"
           ],
+          "tableTo": "uoms",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         }
       },
       "compositePrimaryKeys": {},
@@ -2877,9 +3572,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "production_recipes_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "material_id": {
           "name": "material_id",
@@ -2951,10 +3657,10 @@
             }
           ],
           "isUnique": true,
-          "where": "\"production_recipes\".\"is_active\" = true",
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "where": "\"production_recipes\".\"is_active\" = true",
+          "concurrently": false
         },
         "production_recipes_material_id_idx": {
           "name": "production_recipes_material_id_idx",
@@ -2967,9 +3673,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "production_recipes_yield_uom_id_idx": {
           "name": "production_recipes_yield_uom_id_idx",
@@ -2982,43 +3688,48 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "production_recipes_material_id_materials_id_fk": {
           "name": "production_recipes_material_id_materials_id_fk",
           "tableFrom": "production_recipes",
-          "tableTo": "materials",
           "columnsFrom": [
             "material_id"
           ],
+          "tableTo": "materials",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "production_recipes_yield_uom_id_uoms_id_fk": {
           "name": "production_recipes_yield_uom_id_uoms_id_fk",
           "tableFrom": "production_recipes",
-          "tableTo": "uoms",
           "columnsFrom": [
             "yield_uom_id"
           ],
+          "tableTo": "uoms",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "production_recipes_yield_qty_positive_chk": {
+          "name": "production_recipes_yield_qty_positive_chk",
+          "value": "\"production_recipes\".\"yield_qty\" > 0"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.receiving_lines": {
@@ -3027,9 +3738,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "receiving_lines_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "receiving_id": {
           "name": "receiving_id",
@@ -3051,7 +3773,7 @@
         },
         "unit_cost": {
           "name": "unit_cost",
-          "type": "numeric(18, 6)",
+          "type": "numeric(18, 4)",
           "primaryKey": false,
           "notNull": true
         },
@@ -3074,9 +3796,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "receiving_lines_material_id_idx": {
           "name": "receiving_lines_material_id_idx",
@@ -3089,9 +3811,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "receiving_lines_uom_id_idx": {
           "name": "receiving_lines_uom_id_idx",
@@ -3104,56 +3826,65 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "receiving_lines_receiving_id_receivings_id_fk": {
           "name": "receiving_lines_receiving_id_receivings_id_fk",
           "tableFrom": "receiving_lines",
-          "tableTo": "receivings",
           "columnsFrom": [
             "receiving_id"
           ],
+          "tableTo": "receivings",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "receiving_lines_material_id_materials_id_fk": {
           "name": "receiving_lines_material_id_materials_id_fk",
           "tableFrom": "receiving_lines",
-          "tableTo": "materials",
           "columnsFrom": [
             "material_id"
           ],
+          "tableTo": "materials",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "receiving_lines_uom_id_uoms_id_fk": {
           "name": "receiving_lines_uom_id_uoms_id_fk",
           "tableFrom": "receiving_lines",
-          "tableTo": "uoms",
           "columnsFrom": [
             "uom_id"
           ],
+          "tableTo": "uoms",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "receiving_lines_quantity_positive_chk": {
+          "name": "receiving_lines_quantity_positive_chk",
+          "value": "\"receiving_lines\".\"quantity\" > 0"
+        },
+        "receiving_lines_unit_cost_nonneg_chk": {
+          "name": "receiving_lines_unit_cost_nonneg_chk",
+          "value": "\"receiving_lines\".\"unit_cost\" >= 0"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.receivings": {
@@ -3162,9 +3893,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "receivings_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "receiving_no": {
           "name": "receiving_no",
@@ -3243,9 +3985,9 @@
             }
           ],
           "isUnique": true,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "receivings_location_id_idx": {
           "name": "receivings_location_id_idx",
@@ -3258,9 +4000,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "receivings_supplier_id_idx": {
           "name": "receivings_supplier_id_idx",
@@ -3273,9 +4015,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "receivings_received_by_idx": {
           "name": "receivings_received_by_idx",
@@ -3288,50 +4030,50 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "receivings_location_id_locations_id_fk": {
           "name": "receivings_location_id_locations_id_fk",
           "tableFrom": "receivings",
-          "tableTo": "locations",
           "columnsFrom": [
             "location_id"
           ],
+          "tableTo": "locations",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "receivings_supplier_id_suppliers_id_fk": {
           "name": "receivings_supplier_id_suppliers_id_fk",
           "tableFrom": "receivings",
-          "tableTo": "suppliers",
           "columnsFrom": [
             "supplier_id"
           ],
+          "tableTo": "suppliers",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "receivings_received_by_users_id_fk": {
           "name": "receivings_received_by_users_id_fk",
           "tableFrom": "receivings",
-          "tableTo": "users",
           "columnsFrom": [
             "received_by"
           ],
+          "tableTo": "users",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "set null"
         }
       },
       "compositePrimaryKeys": {},
@@ -3346,9 +4088,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "recipe_lines_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "recipe_id": {
           "name": "recipe_id",
@@ -3387,9 +4140,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "recipe_lines_material_id_idx": {
           "name": "recipe_lines_material_id_idx",
@@ -3402,9 +4155,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "recipe_lines_uom_id_idx": {
           "name": "recipe_lines_uom_id_idx",
@@ -3417,50 +4170,50 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "recipe_lines_recipe_id_recipes_id_fk": {
           "name": "recipe_lines_recipe_id_recipes_id_fk",
           "tableFrom": "recipe_lines",
-          "tableTo": "recipes",
           "columnsFrom": [
             "recipe_id"
           ],
+          "tableTo": "recipes",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "recipe_lines_material_id_materials_id_fk": {
           "name": "recipe_lines_material_id_materials_id_fk",
           "tableFrom": "recipe_lines",
-          "tableTo": "materials",
           "columnsFrom": [
             "material_id"
           ],
+          "tableTo": "materials",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "recipe_lines_uom_id_uoms_id_fk": {
           "name": "recipe_lines_uom_id_uoms_id_fk",
           "tableFrom": "recipe_lines",
-          "tableTo": "uoms",
           "columnsFrom": [
             "uom_id"
           ],
+          "tableTo": "uoms",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         }
       },
       "compositePrimaryKeys": {},
@@ -3480,9 +4233,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "recipes_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "menu_item_id": {
           "name": "menu_item_id",
@@ -3548,10 +4312,10 @@
             }
           ],
           "isUnique": true,
-          "where": "\"recipes\".\"is_active\" = true",
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "where": "\"recipes\".\"is_active\" = true",
+          "concurrently": false
         },
         "recipes_menu_item_id_idx": {
           "name": "recipes_menu_item_id_idx",
@@ -3564,30 +4328,35 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "recipes_menu_item_id_menu_items_id_fk": {
           "name": "recipes_menu_item_id_menu_items_id_fk",
           "tableFrom": "recipes",
-          "tableTo": "menu_items",
           "columnsFrom": [
             "menu_item_id"
           ],
+          "tableTo": "menu_items",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "recipes_yield_qty_positive_chk": {
+          "name": "recipes_yield_qty_positive_chk",
+          "value": "\"recipes\".\"yield_qty\" > 0"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.roles": {
@@ -3596,9 +4365,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "roles_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "code": {
           "name": "code",
@@ -3611,6 +4391,13 @@
           "type": "varchar(255)",
           "primaryKey": false,
           "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "varchar(500)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
         },
         "is_system": {
           "name": "is_system",
@@ -3665,9 +4452,9 @@
             }
           ],
           "isUnique": true,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {},
@@ -3693,17 +4480,43 @@
           "primaryKey": false,
           "notNull": true
         },
-        "location_id": {
-          "name": "location_id",
-          "type": "integer",
+        "user_agent": {
+          "name": "user_agent",
+          "type": "varchar(500)",
           "primaryKey": false,
           "notNull": false
+        },
+        "ip_address": {
+          "name": "ip_address",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "last_seen_at": {
+          "name": "last_seen_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
         },
         "expires_at": {
           "name": "expires_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": true
+        },
+        "revoked_at": {
+          "name": "revoked_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -3718,24 +4531,24 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "sessions_user_id_users_id_fk": {
           "name": "sessions_user_id_users_id_fk",
           "tableFrom": "sessions",
-          "tableTo": "users",
           "columnsFrom": [
             "user_id"
           ],
+          "tableTo": "users",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {},
@@ -3750,9 +4563,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "stock_balances_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "material_id": {
           "name": "material_id",
@@ -3775,7 +4599,7 @@
         },
         "cost_price": {
           "name": "cost_price",
-          "type": "numeric(18, 6)",
+          "type": "numeric(18, 4)",
           "primaryKey": false,
           "notNull": true,
           "default": "'0'"
@@ -3799,24 +4623,9 @@
             }
           ],
           "isUnique": true,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
-        },
-        "stock_balances_material_id_idx": {
-          "name": "stock_balances_material_id_idx",
-          "columns": [
-            {
-              "expression": "material_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "stock_balances_location_id_idx": {
           "name": "stock_balances_location_id_idx",
@@ -3829,46 +4638,46 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "stock_balances_material_id_materials_id_fk": {
           "name": "stock_balances_material_id_materials_id_fk",
           "tableFrom": "stock_balances",
-          "tableTo": "materials",
           "columnsFrom": [
             "material_id"
           ],
+          "tableTo": "materials",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "stock_balances_location_id_locations_id_fk": {
           "name": "stock_balances_location_id_locations_id_fk",
           "tableFrom": "stock_balances",
-          "tableTo": "locations",
           "columnsFrom": [
             "location_id"
           ],
+          "tableTo": "locations",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {
-        "stock_balances_qty_nonneg_chk": {
-          "name": "stock_balances_qty_nonneg_chk",
-          "value": "\"stock_balances\".\"quantity\" >= 0"
+        "stock_balances_cost_price_nonneg_chk": {
+          "name": "stock_balances_cost_price_nonneg_chk",
+          "value": "\"stock_balances\".\"cost_price\" >= 0"
         }
       },
       "isRLSEnabled": false
@@ -3879,9 +4688,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "bigint",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "stock_movements_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "9223372036854775807",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "material_id": {
           "name": "material_id",
@@ -3897,7 +4717,8 @@
         },
         "type": {
           "name": "type",
-          "type": "varchar(50)",
+          "type": "movement_type",
+          "typeSchema": "public",
           "primaryKey": false,
           "notNull": true
         },
@@ -3916,13 +4737,14 @@
         },
         "cost_price": {
           "name": "cost_price",
-          "type": "numeric(18, 6)",
+          "type": "numeric(18, 4)",
           "primaryKey": false,
           "notNull": true
         },
         "reference_type": {
           "name": "reference_type",
-          "type": "varchar(50)",
+          "type": "movement_reference_type",
+          "typeSchema": "public",
           "primaryKey": false,
           "notNull": false
         },
@@ -3953,8 +4775,8 @@
         }
       },
       "indexes": {
-        "stock_movements_material_location_created_idx": {
-          "name": "stock_movements_material_location_created_idx",
+        "stock_movements_material_location_created_id_idx": {
+          "name": "stock_movements_material_location_created_id_idx",
           "columns": [
             {
               "expression": "material_id",
@@ -3973,27 +4795,18 @@
               "isExpression": false,
               "asc": true,
               "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "stock_movements_material_id_idx": {
-          "name": "stock_movements_material_id_idx",
-          "columns": [
+            },
             {
-              "expression": "material_id",
+              "expression": "id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "stock_movements_location_id_idx": {
           "name": "stock_movements_location_id_idx",
@@ -4006,9 +4819,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "stock_movements_created_by_idx": {
           "name": "stock_movements_created_by_idx",
@@ -4021,56 +4834,65 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "stock_movements_material_id_materials_id_fk": {
           "name": "stock_movements_material_id_materials_id_fk",
           "tableFrom": "stock_movements",
-          "tableTo": "materials",
           "columnsFrom": [
             "material_id"
           ],
+          "tableTo": "materials",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "stock_movements_location_id_locations_id_fk": {
           "name": "stock_movements_location_id_locations_id_fk",
           "tableFrom": "stock_movements",
-          "tableTo": "locations",
           "columnsFrom": [
             "location_id"
           ],
+          "tableTo": "locations",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "stock_movements_created_by_users_id_fk": {
           "name": "stock_movements_created_by_users_id_fk",
           "tableFrom": "stock_movements",
-          "tableTo": "users",
           "columnsFrom": [
             "created_by"
           ],
+          "tableTo": "users",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "set null"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "stock_movements_quantity_nonneg_chk": {
+          "name": "stock_movements_quantity_nonneg_chk",
+          "value": "\"stock_movements\".\"quantity\" >= 0"
+        },
+        "stock_movements_cost_price_nonneg_chk": {
+          "name": "stock_movements_cost_price_nonneg_chk",
+          "value": "\"stock_movements\".\"cost_price\" >= 0"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.stock_opname_lines": {
@@ -4079,9 +4901,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "stock_opname_lines_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "opname_id": {
           "name": "opname_id",
@@ -4126,9 +4959,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "stock_opname_lines_material_id_idx": {
           "name": "stock_opname_lines_material_id_idx",
@@ -4141,37 +4974,37 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "stock_opname_lines_opname_id_stock_opnames_id_fk": {
           "name": "stock_opname_lines_opname_id_stock_opnames_id_fk",
           "tableFrom": "stock_opname_lines",
-          "tableTo": "stock_opnames",
           "columnsFrom": [
             "opname_id"
           ],
+          "tableTo": "stock_opnames",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "stock_opname_lines_material_id_materials_id_fk": {
           "name": "stock_opname_lines_material_id_materials_id_fk",
           "tableFrom": "stock_opname_lines",
-          "tableTo": "materials",
           "columnsFrom": [
             "material_id"
           ],
+          "tableTo": "materials",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         }
       },
       "compositePrimaryKeys": {},
@@ -4186,9 +5019,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "stock_opnames_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "opname_no": {
           "name": "opname_no",
@@ -4267,9 +5111,25 @@
             }
           ],
           "isUnique": true,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
+        },
+        "stock_opnames_location_active_uniq": {
+          "name": "stock_opnames_location_active_uniq",
+          "columns": [
+            {
+              "expression": "location_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "with": {},
+          "method": "btree",
+          "where": "\"stock_opnames\".\"status\" = 'draft'",
+          "concurrently": false
         },
         "stock_opnames_location_id_idx": {
           "name": "stock_opnames_location_id_idx",
@@ -4282,9 +5142,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "stock_opnames_conducted_by_idx": {
           "name": "stock_opnames_conducted_by_idx",
@@ -4297,37 +5157,37 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "stock_opnames_location_id_locations_id_fk": {
           "name": "stock_opnames_location_id_locations_id_fk",
           "tableFrom": "stock_opnames",
-          "tableTo": "locations",
           "columnsFrom": [
             "location_id"
           ],
+          "tableTo": "locations",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "stock_opnames_conducted_by_users_id_fk": {
           "name": "stock_opnames_conducted_by_users_id_fk",
           "tableFrom": "stock_opnames",
-          "tableTo": "users",
           "columnsFrom": [
             "conducted_by"
           ],
+          "tableTo": "users",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "set null"
         }
       },
       "compositePrimaryKeys": {},
@@ -4342,9 +5202,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "supplier_materials_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "supplier_id": {
           "name": "supplier_id",
@@ -4360,7 +5231,7 @@
         },
         "unit_price": {
           "name": "unit_price",
-          "type": "numeric(18, 2)",
+          "type": "numeric(18, 4)",
           "primaryKey": false,
           "notNull": true
         },
@@ -4421,24 +5292,9 @@
             }
           ],
           "isUnique": true,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
-        },
-        "supplier_materials_supplier_id_idx": {
-          "name": "supplier_materials_supplier_id_idx",
-          "columns": [
-            {
-              "expression": "supplier_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "supplier_materials_material_id_idx": {
           "name": "supplier_materials_material_id_idx",
@@ -4451,9 +5307,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "supplier_materials_uom_id_idx": {
           "name": "supplier_materials_uom_id_idx",
@@ -4466,50 +5322,50 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "supplier_materials_supplier_id_suppliers_id_fk": {
           "name": "supplier_materials_supplier_id_suppliers_id_fk",
           "tableFrom": "supplier_materials",
-          "tableTo": "suppliers",
           "columnsFrom": [
             "supplier_id"
           ],
+          "tableTo": "suppliers",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "supplier_materials_material_id_materials_id_fk": {
           "name": "supplier_materials_material_id_materials_id_fk",
           "tableFrom": "supplier_materials",
-          "tableTo": "materials",
           "columnsFrom": [
             "material_id"
           ],
+          "tableTo": "materials",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "supplier_materials_uom_id_uoms_id_fk": {
           "name": "supplier_materials_uom_id_uoms_id_fk",
           "tableFrom": "supplier_materials",
-          "tableTo": "uoms",
           "columnsFrom": [
             "uom_id"
           ],
+          "tableTo": "uoms",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         }
       },
       "compositePrimaryKeys": {},
@@ -4524,9 +5380,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "suppliers_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "code": {
           "name": "code",
@@ -4616,9 +5483,93 @@
             }
           ],
           "isUnique": true,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.sync_tombstones": {
+      "name": "sync_tombstones",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigint",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "name": "sync_tombstones_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "9223372036854775807",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
+        },
+        "entity": {
+          "name": "entity",
+          "type": "varchar(63)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "entity_id": {
+          "name": "entity_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "location_id": {
+          "name": "location_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sync_xid": {
+          "name": "sync_xid",
+          "type": "xid8",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "pg_current_xact_id()"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "sync_tombstones_location_sync_xid_idx": {
+          "name": "sync_tombstones_location_sync_xid_idx",
+          "columns": [
+            {
+              "expression": "location_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "sync_xid",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
         }
       },
       "foreignKeys": {},
@@ -4634,9 +5585,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "tables_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "location_id": {
           "name": "location_id",
@@ -4691,39 +5653,24 @@
             }
           ],
           "isUnique": true,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
-        },
-        "tables_location_id_idx": {
-          "name": "tables_location_id_idx",
-          "columns": [
-            {
-              "expression": "location_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "tables_location_id_locations_id_fk": {
           "name": "tables_location_id_locations_id_fk",
           "tableFrom": "tables",
-          "tableTo": "locations",
           "columnsFrom": [
             "location_id"
           ],
+          "tableTo": "locations",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {},
@@ -4738,9 +5685,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "transfer_lines_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "transfer_id": {
           "name": "transfer_id",
@@ -4763,6 +5721,12 @@
         "shipped_qty": {
           "name": "shipped_qty",
           "type": "numeric(18, 6)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "shipped_cost_price": {
+          "name": "shipped_cost_price",
+          "type": "numeric(18, 4)",
           "primaryKey": false,
           "notNull": false
         },
@@ -4791,9 +5755,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "transfer_lines_material_id_idx": {
           "name": "transfer_lines_material_id_idx",
@@ -4806,9 +5770,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "transfer_lines_uom_id_idx": {
           "name": "transfer_lines_uom_id_idx",
@@ -4821,56 +5785,73 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "transfer_lines_transfer_id_transfer_requests_id_fk": {
           "name": "transfer_lines_transfer_id_transfer_requests_id_fk",
           "tableFrom": "transfer_lines",
-          "tableTo": "transfer_requests",
           "columnsFrom": [
             "transfer_id"
           ],
+          "tableTo": "transfer_requests",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "transfer_lines_material_id_materials_id_fk": {
           "name": "transfer_lines_material_id_materials_id_fk",
           "tableFrom": "transfer_lines",
-          "tableTo": "materials",
           "columnsFrom": [
             "material_id"
           ],
+          "tableTo": "materials",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "transfer_lines_uom_id_uoms_id_fk": {
           "name": "transfer_lines_uom_id_uoms_id_fk",
           "tableFrom": "transfer_lines",
-          "tableTo": "uoms",
           "columnsFrom": [
             "uom_id"
           ],
+          "tableTo": "uoms",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "transfer_lines_requested_qty_positive_chk": {
+          "name": "transfer_lines_requested_qty_positive_chk",
+          "value": "\"transfer_lines\".\"requested_qty\" > 0"
+        },
+        "transfer_lines_shipped_qty_nonneg_chk": {
+          "name": "transfer_lines_shipped_qty_nonneg_chk",
+          "value": "\"transfer_lines\".\"shipped_qty\" >= 0"
+        },
+        "transfer_lines_shipped_cost_price_nonneg_chk": {
+          "name": "transfer_lines_shipped_cost_price_nonneg_chk",
+          "value": "\"transfer_lines\".\"shipped_cost_price\" >= 0"
+        },
+        "transfer_lines_received_qty_nonneg_chk": {
+          "name": "transfer_lines_received_qty_nonneg_chk",
+          "value": "\"transfer_lines\".\"received_qty\" >= 0"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.transfer_requests": {
@@ -4879,9 +5860,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "transfer_requests_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "transfer_no": {
           "name": "transfer_no",
@@ -4960,9 +5952,9 @@
             }
           ],
           "isUnique": true,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "transfer_requests_from_location_id_idx": {
           "name": "transfer_requests_from_location_id_idx",
@@ -4975,9 +5967,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "transfer_requests_to_location_id_idx": {
           "name": "transfer_requests_to_location_id_idx",
@@ -4990,9 +5982,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "transfer_requests_requested_by_idx": {
           "name": "transfer_requests_requested_by_idx",
@@ -5005,50 +5997,50 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "transfer_requests_from_location_id_locations_id_fk": {
           "name": "transfer_requests_from_location_id_locations_id_fk",
           "tableFrom": "transfer_requests",
-          "tableTo": "locations",
           "columnsFrom": [
             "from_location_id"
           ],
+          "tableTo": "locations",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "transfer_requests_to_location_id_locations_id_fk": {
           "name": "transfer_requests_to_location_id_locations_id_fk",
           "tableFrom": "transfer_requests",
-          "tableTo": "locations",
           "columnsFrom": [
             "to_location_id"
           ],
+          "tableTo": "locations",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "transfer_requests_requested_by_users_id_fk": {
           "name": "transfer_requests_requested_by_users_id_fk",
           "tableFrom": "transfer_requests",
-          "tableTo": "users",
           "columnsFrom": [
             "requested_by"
           ],
+          "tableTo": "users",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "set null"
         }
       },
       "compositePrimaryKeys": {},
@@ -5068,9 +6060,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "uom_conversions_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "from_uom_id": {
           "name": "from_uom_id",
@@ -5135,24 +6138,9 @@
             }
           ],
           "isUnique": true,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
-        },
-        "uom_conversions_from_uom_id_idx": {
-          "name": "uom_conversions_from_uom_id_idx",
-          "columns": [
-            {
-              "expression": "from_uom_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "uom_conversions_to_uom_id_idx": {
           "name": "uom_conversions_to_uom_id_idx",
@@ -5165,37 +6153,37 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "uom_conversions_from_uom_id_uoms_id_fk": {
           "name": "uom_conversions_from_uom_id_uoms_id_fk",
           "tableFrom": "uom_conversions",
-          "tableTo": "uoms",
           "columnsFrom": [
             "from_uom_id"
           ],
+          "tableTo": "uoms",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "uom_conversions_to_uom_id_uoms_id_fk": {
           "name": "uom_conversions_to_uom_id_uoms_id_fk",
           "tableFrom": "uom_conversions",
-          "tableTo": "uoms",
           "columnsFrom": [
             "to_uom_id"
           ],
+          "tableTo": "uoms",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         }
       },
       "compositePrimaryKeys": {},
@@ -5215,9 +6203,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "uoms_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "code": {
           "name": "code",
@@ -5277,9 +6276,9 @@
             }
           ],
           "isUnique": true,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {},
@@ -5295,9 +6294,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "user_assignments_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "user_id": {
           "name": "user_id",
@@ -5319,17 +6329,11 @@
         }
       },
       "indexes": {
-        "user_assignments_user_role_location_uniq": {
-          "name": "user_assignments_user_role_location_uniq",
+        "user_assignments_user_location_uniq": {
+          "name": "user_assignments_user_location_uniq",
           "columns": [
             {
               "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "role_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -5342,9 +6346,32 @@
             }
           ],
           "isUnique": true,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "where": "\"user_assignments\".\"location_id\" is not null",
+          "concurrently": false
+        },
+        "user_assignments_user_role_global_uniq": {
+          "name": "user_assignments_user_role_global_uniq",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "role_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "with": {},
+          "method": "btree",
+          "where": "\"user_assignments\".\"location_id\" is null",
+          "concurrently": false
         },
         "user_assignments_user_id_idx": {
           "name": "user_assignments_user_id_idx",
@@ -5357,9 +6384,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "user_assignments_role_id_idx": {
           "name": "user_assignments_role_id_idx",
@@ -5372,9 +6399,9 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "user_assignments_location_id_idx": {
           "name": "user_assignments_location_id_idx",
@@ -5387,50 +6414,50 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {
         "user_assignments_user_id_users_id_fk": {
           "name": "user_assignments_user_id_users_id_fk",
           "tableFrom": "user_assignments",
-          "tableTo": "users",
           "columnsFrom": [
             "user_id"
           ],
+          "tableTo": "users",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "user_assignments_role_id_roles_id_fk": {
           "name": "user_assignments_role_id_roles_id_fk",
           "tableFrom": "user_assignments",
-          "tableTo": "roles",
           "columnsFrom": [
             "role_id"
           ],
+          "tableTo": "roles",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         },
         "user_assignments_location_id_locations_id_fk": {
           "name": "user_assignments_location_id_locations_id_fk",
           "tableFrom": "user_assignments",
-          "tableTo": "locations",
           "columnsFrom": [
             "location_id"
           ],
+          "tableTo": "locations",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "restrict"
         }
       },
       "compositePrimaryKeys": {},
@@ -5445,9 +6472,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "users_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "username": {
           "name": "username",
@@ -5466,6 +6504,12 @@
           "type": "varchar(500)",
           "primaryKey": false,
           "notNull": true
+        },
+        "pin_hash": {
+          "name": "pin_hash",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
         },
         "name": {
           "name": "name",
@@ -5519,9 +6563,9 @@
             }
           ],
           "isUnique": true,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "users_email_uniq": {
           "name": "users_email_uniq",
@@ -5534,9 +6578,9 @@
             }
           ],
           "isUnique": true,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {},
@@ -5552,9 +6596,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "serial",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "name": "vouchers_id_seq",
+            "increment": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "startWith": "1",
+            "cache": "1",
+            "cycle": false,
+            "schema": "public",
+            "type": "byDefault"
+          }
         },
         "code": {
           "name": "code",
@@ -5583,13 +6638,13 @@
         },
         "min_purchase": {
           "name": "min_purchase",
-          "type": "numeric(18, 2)",
+          "type": "numeric(18, 0)",
           "primaryKey": false,
           "notNull": false
         },
         "max_discount": {
           "name": "max_discount",
-          "type": "numeric(18, 2)",
+          "type": "numeric(18, 0)",
           "primaryKey": false,
           "notNull": false
         },
@@ -5664,9 +6719,9 @@
             }
           ],
           "isUnique": true,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         },
         "vouchers_is_active_idx": {
           "name": "vouchers_is_active_idx",
@@ -5679,20 +6734,37 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
+          "with": {},
           "method": "btree",
-          "with": {}
+          "concurrently": false
         }
       },
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "vouchers_value_positive_chk": {
+          "name": "vouchers_value_positive_chk",
+          "value": "\"vouchers\".\"value\" > 0"
+        },
+        "vouchers_usage_count_nonneg_chk": {
+          "name": "vouchers_usage_count_nonneg_chk",
+          "value": "\"vouchers\".\"usage_count\" >= 0"
+        }
+      },
       "isRLSEnabled": false
     }
   },
   "enums": {
+    "public.discount_type": {
+      "name": "discount_type",
+      "schema": "public",
+      "values": [
+        "percent",
+        "fixed"
+      ]
+    },
     "public.location_type": {
       "name": "location_type",
       "schema": "public",
@@ -5725,14 +6797,38 @@
         "out"
       ]
     },
+    "public.movement_reference_type": {
+      "name": "movement_reference_type",
+      "schema": "public",
+      "values": [
+        "order",
+        "opname",
+        "receiving",
+        "production_order",
+        "transfer_request"
+      ]
+    },
+    "public.movement_type": {
+      "name": "movement_type",
+      "schema": "public",
+      "values": [
+        "purchase_receipt",
+        "transfer_in",
+        "transfer_out",
+        "production_in",
+        "production_out",
+        "sales",
+        "adjustment_in",
+        "adjustment_out",
+        "return_in"
+      ]
+    },
     "public.opname_status": {
       "name": "opname_status",
       "schema": "public",
       "values": [
         "draft",
-        "in_progress",
-        "completed",
-        "cancelled"
+        "completed"
       ]
     },
     "public.order_line_status": {
@@ -5849,10 +6945,10 @@
     }
   },
   "schemas": {},
+  "views": {},
   "sequences": {},
   "roles": {},
   "policies": {},
-  "views": {},
   "_meta": {
     "columns": {},
     "schemas": {},
