@@ -14,6 +14,7 @@ import {
 	OrderDetailDto,
 	OrderDto,
 	OrderFilterDto,
+	OrderIdParamDto,
 	OrderLineSyncDto,
 	OrderPaymentDto,
 	OrderRemoveVoucherDto,
@@ -25,6 +26,10 @@ import type { OrderService } from './order.service.ts'
 // ─── Route Factory ───
 
 export function createOrderRoute(service: OrderService) {
+	return new Elysia().use(createOrderActionsRoute(service)).use(createOrderReviewRoute(service))
+}
+
+function createOrderActionsRoute(service: OrderService) {
 	return (
 		new Elysia({ prefix: '/order', tags: ['Orders'] })
 			.use(authPlugin)
@@ -203,4 +208,28 @@ export function createOrderRoute(service: OrderService) {
 				},
 			)
 	)
+}
+
+/** Flagged orders (ADR-0023 §6): the record is named in the path. */
+function createOrderReviewRoute(service: OrderService) {
+	return new Elysia({ prefix: '/orders', tags: ['Orders'] })
+		.use(authPlugin)
+		.use(rbac)
+		.post(
+			'/:id/review',
+			async ({ params, actor }) => {
+				const result = await service.handleReview(params.id, actor)
+				return res.ok(result)
+			},
+			{
+				params: OrderIdParamDto,
+				permission: 'order.review',
+				response: zRes.ok(EntityRefDto),
+				detail: {
+					summary: "Mark an order's flags reviewed",
+					description:
+						"Records the caller and the time as the review of a flagged order's flags; it then leaves the `flagged=true` list and the `flagged_order` notification. No flags: 400 `ORDER_NOT_FLAGGED`; already reviewed: 409 `ORDER_FLAGS_ALREADY_REVIEWED`.",
+				},
+			},
+		)
 }

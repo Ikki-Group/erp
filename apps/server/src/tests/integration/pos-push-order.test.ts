@@ -1,4 +1,5 @@
 import { auditLogs } from '@/db/schema/audit.ts'
+import { users } from '@/db/schema/iam.ts'
 import { stockBalances, stockMovements } from '@/db/schema/inventory.ts'
 import { materialLocations, materials } from '@/db/schema/material.ts'
 import { menuItemModifiers, menuItems, modifierGroups, modifierOptions } from '@/db/schema/menu.ts'
@@ -18,7 +19,13 @@ import { pool } from '@/infra/database/client.ts'
 import { and, db, eq } from '@/infra/database/index.ts'
 
 import { loginAs } from '../helpers/auth.ts'
-import { createLocation, createStoreStaff, pairDevice, uniqueSuffix } from '../helpers/fixtures.ts'
+import {
+	createLocation,
+	createStoreStaff,
+	expectError,
+	pairDevice,
+	uniqueSuffix,
+} from '../helpers/fixtures.ts'
 import { GET, POST, json } from '../helpers/request.ts'
 import { SEED_USERS } from '../helpers/seed.ts'
 import { beforeAll, describe, expect, test } from 'bun:test'
@@ -35,7 +42,7 @@ interface Entry {
 }
 
 interface PushResult {
-	results: { seq: number; status: 'applied' | 'duplicate'; serverId: number }[]
+	results: { seq: number; status: 'applied' | 'duplicate'; serverId: number; flags?: string[] }[]
 	stoppedAt?: { seq: number; code: string; message: string }
 }
 
@@ -742,5 +749,228 @@ describe('POS sync push: orders', () => {
 			headers: { authorization: `Device ${s.device.token}` },
 		})
 		expect((await json(res)).data.lastReceiptSeq).toBe(42)
+	})
+
+	// ─── Conflict flags (ADR-0023 §6) ───
+
+	describe('conflict flags', () => {
+		/** Logs in a new user holding the seeded role `roleCode` at `locationId`. */
+		async function staffLogin(
+			locationId: number,
+			roleCode: string,
+		): Promise<{ id: number; token: string }> {
+			const id = await createStoreStaff(locationId, roleCode)
+			const passwordHash = await Bun.password.hash('password123', { algorithm: 'bcrypt', cost: 4 })
+			const [user] = await db
+				.update(users)
+				.set({ passwordHash })
+				.where(eq(users.id, id))
+				.returning({ username: users.username })
+			return { id, token: await loginAs(user?.username ?? '') }
+		}
+
+		async function flagged(token: string, locationId: number): Promise<string[]> {
+			const res = await GET('/pos/order/list', {
+				token,
+				locationId,
+				query: { locationId: String(locationId), page: '1', limit: '50', flagged: 'true' },
+			})
+			expect(res.status).toBe(200)
+			return ((await json(res)).data as Array<{ orderNo: string }>).map((row) => row.orderNo)
+		}
+
+		async function flaggedCount(token: string, locationId: number): Promise<number> {
+			const res = await GET('/company/notifications', {
+				token,
+				query: { locationId: String(locationId) },
+			})
+			expect(res.status).toBe(200)
+			const items = (await json(res)).data.items as Array<{ kind: string; count: number }>
+			return items.find((item) => item.kind === 'flagged_order')?.count ?? 0
+		}
+
+		function review(token: string, locationId: number, orderId: number): Promise<Response> {
+			return POST(`/pos/orders/${orderId}/review`, { token, locationId })
+		}
+
+		/** 50000 applied against the server's 55500. */
+		const shortPayment = (s: Store) => [{ paymentMethodId: s.cashId, amount: '50000' }]
+		const staleTotals = {
+			subtotal: '54000',
+			discountAmount: '0',
+			taxAmount: '5940',
+			total: '59940',
+		}
+
+		test('a clean order carries no flag', async () => {
+			const s = await store()
+			const entry = orderEntry(2, s)
+			const body = await push(s.device.token, [entry])
+			expect(body.results).toEqual([{ seq: 2, status: 'applied', serverId: expect.any(Number) }])
+			expect(await orderByClientId(entry.clientId)).toMatchObject({
+				flags: [],
+				flagsReviewedAt: null,
+				flagsReviewedBy: null,
+			})
+		})
+
+		test('a sold-out or an inactive item flags item_unavailable', async () => {
+			const s = await store()
+			await db.update(menuItems).set({ isSoldOut: true }).where(eq(menuItems.id, s.itemId))
+			const soldOut = orderEntry(2, s)
+			const inactiveItemId = await menuItem(s.locationId, '25000')
+			await db.update(menuItems).set({ status: 'inactive' }).where(eq(menuItems.id, inactiveItemId))
+			const inactive = orderEntry(3, s, {
+				receiptNo: `${s.device.code}-000002`,
+				lines: [
+					{
+						menuItemId: inactiveItemId,
+						qty: '2.000000',
+						unitPrice: '25000',
+						modifierTotal: '0',
+						lineTotal: '50000',
+					},
+				],
+			})
+
+			const body = await push(s.device.token, [soldOut, inactive])
+			expect(body.results).toEqual([
+				{ seq: 2, status: 'applied', serverId: expect.any(Number), flags: ['item_unavailable'] },
+				{ seq: 3, status: 'applied', serverId: expect.any(Number), flags: ['item_unavailable'] },
+			])
+			expect((await orderByClientId(soldOut.clientId))?.flags).toEqual(['item_unavailable'])
+			expect((await orderByClientId(inactive.clientId))?.flags).toEqual(['item_unavailable'])
+		})
+
+		test('tablet totals other than the server totals flag totals_mismatch', async () => {
+			const s = await store()
+			const entry = orderEntry(2, s, {
+				payments: [{ paymentMethodId: s.cashId, amount: '59940' }],
+				totals: staleTotals,
+			})
+			const body = await push(s.device.token, [entry])
+			expect(body.results[0]?.flags).toEqual(['totals_mismatch'])
+			expect((await orderByClientId(entry.clientId))?.flags).toEqual(['totals_mismatch'])
+		})
+
+		test('applied payments below the server total flag payment_short', async () => {
+			const s = await store()
+			const entry = orderEntry(2, s, { payments: shortPayment(s) })
+			const body = await push(s.device.token, [entry])
+			expect(body.results[0]?.flags).toEqual(['payment_short'])
+			expect((await orderByClientId(entry.clientId))?.flags).toEqual(['payment_short'])
+		})
+
+		test('several clashes are stored together in the flag list order; a retry is unflagged in the response', async () => {
+			const s = await store()
+			await db.update(menuItems).set({ isSoldOut: true }).where(eq(menuItems.id, s.itemId))
+			const entry = orderEntry(2, s, { payments: shortPayment(s), totals: staleTotals })
+			const body = await push(s.device.token, [entry])
+			const flags = ['item_unavailable', 'totals_mismatch', 'payment_short']
+			expect(body.results[0]?.flags).toEqual(flags)
+			expect((await orderByClientId(entry.clientId))?.flags).toEqual(flags)
+
+			const again = await push(s.device.token, [{ ...entry, seq: 3 }])
+			expect(again.results).toEqual([
+				{ seq: 3, status: 'duplicate', serverId: body.results[0]?.serverId ?? 0 },
+			])
+		})
+
+		test('a manager reviews a flagged order: the notification count and the flagged list drop it', async () => {
+			const s = await store()
+			const short = orderEntry(2, s, { payments: shortPayment(s) })
+			const mismatch = orderEntry(3, s, {
+				receiptNo: `${s.device.code}-000002`,
+				payments: [{ paymentMethodId: s.cashId, amount: '59940' }],
+				totals: staleTotals,
+			})
+			const clean = orderEntry(4, s, { receiptNo: `${s.device.code}-000003` })
+			const body = await push(s.device.token, [short, mismatch, clean])
+			const [shortId, mismatchId, cleanId] = body.results.map((row) => row.serverId)
+			const { id: managerId, token: manager } = await staffLogin(s.locationId, 'manager')
+			const { token: cashier } = await staffLogin(s.locationId, 'cashier')
+
+			expect(await flaggedCount(owner, s.locationId)).toBe(2)
+			expect(await flaggedCount(manager, s.locationId)).toBe(2)
+			// The cashier may read orders but not review them: no notification for it.
+			expect(await flaggedCount(cashier, s.locationId)).toBe(0)
+			expect((await flagged(manager, s.locationId)).toSorted()).toEqual(
+				[`${s.device.code}-000001`, `${s.device.code}-000002`].toSorted(),
+			)
+
+			await expectError(await review(cashier, s.locationId, shortId ?? 0), 403, 'PERMISSION_DENIED')
+
+			const reviewed = await review(manager, s.locationId, shortId ?? 0)
+			expect(reviewed.status).toBe(200)
+			expect((await json(reviewed)).data).toEqual({ id: shortId })
+
+			const [stored] = await db
+				.select()
+				.from(orders)
+				.where(eq(orders.id, shortId ?? 0))
+			expect(stored).toMatchObject({
+				flags: ['payment_short'],
+				flagsReviewedAt: expect.any(Date),
+				flagsReviewedBy: managerId,
+			})
+			const [entryRow] = await db
+				.select()
+				.from(auditLogs)
+				.where(
+					and(
+						eq(auditLogs.module, 'pos-order'),
+						eq(auditLogs.entityId, shortId ?? 0),
+						eq(auditLogs.action, 'review'),
+					),
+				)
+			expect(entryRow).toMatchObject({
+				userId: managerId,
+				module: 'pos-order',
+				entity: 'order',
+				locationId: s.locationId,
+				newValues: expect.objectContaining({ flags: ['payment_short'] }),
+			})
+
+			expect(await flaggedCount(owner, s.locationId)).toBe(1)
+			expect(await flaggedCount(manager, s.locationId)).toBe(1)
+			expect(await flagged(manager, s.locationId)).toEqual([`${s.device.code}-000002`])
+
+			// The detail still shows the flags, now reviewed.
+			const detail = await GET('/pos/order/detail', {
+				token: manager,
+				locationId: s.locationId,
+				query: { id: String(shortId) },
+			})
+			expect((await json(detail)).data).toMatchObject({
+				flags: ['payment_short'],
+				flagsReviewedAt: expect.any(String),
+				flagsReviewedBy: managerId,
+			})
+
+			// Reviewed once only; an order without flags has nothing to review.
+			await expectError(
+				await review(manager, s.locationId, shortId ?? 0),
+				409,
+				'ORDER_FLAGS_ALREADY_REVIEWED',
+			)
+			await expectError(await review(manager, s.locationId, cleanId ?? 0), 400, 'ORDER_NOT_FLAGGED')
+
+			const last = await review(owner, s.locationId, mismatchId ?? 0)
+			expect(last.status).toBe(200)
+			expect(await flaggedCount(owner, s.locationId)).toBe(0)
+			expect(await flagged(owner, s.locationId)).toEqual([])
+		})
+
+		test("a manager of another Store cannot review this Store's order nor see its count", async () => {
+			const s = await store()
+			const body = await push(s.device.token, [orderEntry(2, s, { payments: shortPayment(s) })])
+			const orderId = body.results[0]?.serverId ?? 0
+			const elsewhere = await createLocation(owner, 'store')
+			const { token: manager } = await staffLogin(elsewhere, 'manager')
+
+			expect(await flaggedCount(manager, s.locationId)).toBe(0)
+			await expectError(await review(manager, elsewhere, orderId), 403, 'PERMISSION_DENIED')
+			expect(await flaggedCount(owner, s.locationId)).toBe(1)
+		})
 	})
 })

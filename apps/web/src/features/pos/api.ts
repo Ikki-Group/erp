@@ -231,6 +231,19 @@ const orderPayment = defineMutation({
 	invalidates: [() => orderKeys.details()],
 })
 
+/** Marks a flagged order reviewed; it leaves the flagged list and the header notifications. */
+const orderReview = (id: number) =>
+	defineMutation({
+		method: 'post',
+		url: orderUrls.review(id),
+		result: createSuccessResponseSchema(zc.RecordId),
+		invalidates: [
+			() => orderKeys.lists(),
+			() => orderKeys.details(),
+			endpoint.company.notifications,
+		],
+	})
+
 export const orderResource = {
 	keys: orderKeys,
 	list: orderList,
@@ -242,6 +255,7 @@ export const orderResource = {
 	voucherApply: orderVoucherApply,
 	voucherRemove: orderVoucherRemove,
 	payment: orderPayment,
+	review: orderReview,
 }
 
 // ─── Device Endpoints ───

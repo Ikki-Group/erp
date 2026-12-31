@@ -61,6 +61,8 @@ The POS tablet (ADR-0021) sells offline and syncs later. The server must stay th
 | Insufficient stock | Permissive, may go negative, never auto-locks (ADR-0006) | none |
 
 - A **Flagged order** keeps its flags as stored facts with who reviewed them and when. The voucher usage-within-limit check constraint is dropped so an over-limit push can increment.
+- Flags are a closed list (`OrderFlagEnum`) stored on the order (`orders.flags text[]`, `flags_reviewed_at`, `flags_reviewed_by`) in list order. `payment_short` applies to completed orders only. The push result carries `flags` for an applied order that has any.
+- **Revisions:** each pushed revision recomputes the flags from the facts at its push and replaces the stored set. The review stands while the new set holds only flags the stored set already had; any flag the stored set did not have clears the review (the order counts again). Code: `deviceOrderFlags` and `reviewAfterRevision` in `pos/order/order.flags.ts`.
 
 ### 7. Voids
 
@@ -88,7 +90,7 @@ The POS tablet (ADR-0021) sells offline and syncs later. The server must stay th
 ### 11. Flagged orders as notifications
 
 - A new derived notification kind (ADR-0020, no table) counts unreviewed flagged orders per Store, gated by `order.review` and linking to the flagged filter of the orders list. A partial index supports the per-location count of unreviewed flagged orders.
-- Marking an order reviewed (`order.review`) records the reviewer and time and drops it from the count; the web shows the flags before confirming.
+- Marking an order reviewed (`order.review`, `POST /pos/orders/:id/review`) records the reviewer and time, writes an audit entry and drops it from the count; it is allowed once per review state (409 `ORDER_FLAGS_ALREADY_REVIEWED`; no flags: 400 `ORDER_NOT_FLAGGED`). The web shows the flags before confirming. The notification kind is `flagged_order`; the orders list filter is `flagged=true` (flagged and not reviewed).
 
 ### 12. The tablet's outbox
 

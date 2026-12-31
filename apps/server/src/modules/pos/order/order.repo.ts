@@ -14,11 +14,12 @@ import {
 	toLimitOffset,
 	buildPaginationMeta,
 } from '@/infra/database/index.ts'
-import type { DbContext } from '@/infra/database/index.ts'
+import type { DbContext, SQL } from '@/infra/database/index.ts'
 import { keyset, keysetOrderBy } from '@/infra/database/keyset.ts'
 import type { WithCursorResult, WithPaginationResult } from '@/shared/types/pagination.ts'
 import type { EntityRef } from '@/shared/types/utils.ts'
 
+import { OrderFlagEnum } from './order.contract.ts'
 import type {
 	OrderCursorFilterDto,
 	OrderDetailDto,
@@ -27,6 +28,14 @@ import type {
 	OrderLineDto,
 	OrderPaymentRecordDto,
 } from './order.contract.ts'
+
+/** Flagged and not reviewed yet; matches the partial index `orders_flags_unreviewed_idx`. */
+const awaitingReview = sql`cardinality(${orders.flags}) > 0 AND ${orders.flagsReviewedAt} IS NULL`
+
+function flaggedIf(flagged: boolean | undefined): SQL | undefined {
+	if (flagged === undefined) return undefined
+	return flagged ? awaitingReview : sql`NOT (${awaitingReview})`
+}
 
 /** Order list order (keyset and offset lists agree row-for-row). */
 const orderSortKey = { timestamp: orders.orderedAt, id: orders.id }
@@ -74,6 +83,9 @@ function toOrderDto(
 		notes: row.notes,
 		orderedAt: row.orderedAt,
 		completedAt: row.completedAt,
+		flags: OrderFlagEnum.array().parse(row.flags),
+		flagsReviewedAt: row.flagsReviewedAt,
+		flagsReviewedBy: row.flagsReviewedBy,
 		createdAt: row.createdAt,
 		updatedAt: row.updatedAt,
 		createdBy: row.createdBy,
@@ -244,6 +256,9 @@ export class OrderRepo implements IOrderRepo {
 				notes: orders.notes,
 				orderedAt: orders.orderedAt,
 				completedAt: orders.completedAt,
+				flags: orders.flags,
+				flagsReviewedAt: orders.flagsReviewedAt,
+				flagsReviewedBy: orders.flagsReviewedBy,
 				createdAt: orders.createdAt,
 				updatedAt: orders.updatedAt,
 				createdBy: orders.createdBy,
@@ -358,6 +373,7 @@ export class OrderRepo implements IOrderRepo {
 			filter.dateFrom ? gte(orders.orderedAt, filter.dateFrom) : undefined,
 			filter.dateTo ? lte(orders.orderedAt, filter.dateTo) : undefined,
 			searchAcross(filter.q, [orders.orderNo]),
+			flaggedIf(filter.flagged),
 		)
 	}
 }

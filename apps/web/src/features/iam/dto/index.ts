@@ -93,6 +93,7 @@ export const PERMISSION_GROUPS = [
 			'order.create',
 			'order.update',
 			'order.void',
+			'order.review',
 			'payment.create',
 			'shift.read',
 			'shift.open',

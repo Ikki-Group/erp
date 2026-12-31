@@ -7,6 +7,7 @@ import {
 	AlertTriangleIcon,
 	ClipboardListIcon,
 	ClockIcon,
+	FlagIcon,
 	InboxIcon,
 	PackageXIcon,
 	TruckIcon,
@@ -27,7 +28,7 @@ type RowLink = (onClick: () => void) => NotificationMenuItem['render']
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
-/** Copy, look and destination per kind. Every destination accepts its `status` filter in the URL. */
+/** Copy, look and destination per kind. Every destination accepts its filter in the URL. */
 const KINDS: Record<
 	NotificationKindEnum,
 	Pick<NotificationMenuItem, 'tone'> & {
@@ -55,6 +56,12 @@ const KINDS: Record<
 		tone: 'warning',
 		title: (n) => `${plural(n, 'material', 'materials')} below minimum`,
 		link: (onClick) => <Link to="/inventory/stock" search={{ status: 'low' }} onClick={onClick} />,
+	},
+	flagged_order: {
+		icon: <FlagIcon />,
+		tone: 'warning',
+		title: (n) => `${plural(n, 'flagged order', 'flagged orders')} to review`,
+		link: (onClick) => <Link to="/pos/orders" search={{ flagged: true }} onClick={onClick} />,
 	},
 	stale_shift: {
 		icon: <ClockIcon />,

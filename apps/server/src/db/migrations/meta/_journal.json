@@ -176,6 +176,13 @@
       "when": 1798672089495,
       "tag": "0024_orders_device",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798681748862,
+      "tag": "0025_order_flags",
+      "breakpoints": true
     }
   ]
 }

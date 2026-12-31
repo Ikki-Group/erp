@@ -136,7 +136,7 @@ async function planDeductions(
 	db?: DbContext,
 ): Promise<PlannedDeduction[]> {
 	const { recipeService, materialService, uomService } = deps
-	const conversions = await uomService.getAllConversions()
+	const conversions = await uomService.getAllConversions(db)
 	const planned: PlannedDeduction[] = []
 
 	for (const line of orderLines) {
@@ -185,7 +185,7 @@ async function planOrderLine(
 	const yieldQty = Qty.of(recipe.yieldQty)
 
 	for (const recipeLine of recipeLines) {
-		const material = await materialService.getById(recipeLine.materialId)
+		const material = await materialService.getById(recipeLine.materialId, db)
 		if (!material) {
 			logger.warn('Material not found, skipping deduction', {
 				materialId: recipeLine.materialId,

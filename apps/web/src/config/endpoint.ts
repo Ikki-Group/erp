@@ -170,6 +170,7 @@ const pos = {
 		voucherApply: p('pos/order', 'voucher', 'apply'),
 		voucherRemove: p('pos/order', 'voucher', 'remove'),
 		payment: p('pos/order', 'payment'),
+		review: (id: number) => p('pos/orders', String(id), 'review'),
 	},
 	device: {
 		list: 'pos/devices',

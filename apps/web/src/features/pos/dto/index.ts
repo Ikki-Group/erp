@@ -116,6 +116,10 @@ export const ORDER_TYPE_OPTIONS = [
 export const OrderLineStatusEnum = z.enum(['active', 'voided'])
 export type OrderLineStatusEnum = z.infer<typeof OrderLineStatusEnum>
 
+/** A clash the server accepted a tablet order despite (ADR-0023 §6); mirrors the server enum. */
+export const OrderFlagEnum = z.enum(['item_unavailable', 'totals_mismatch', 'payment_short'])
+export type OrderFlagEnum = z.infer<typeof OrderFlagEnum>
+
 // ─── Order Response ───
 
 export const OrderDto = z.object({
@@ -137,6 +141,9 @@ export const OrderDto = z.object({
 	notes: zp.str.nullable(),
 	orderedAt: z.string().datetime(),
 	completedAt: z.string().datetime().nullable(),
+	flags: z.array(OrderFlagEnum),
+	flagsReviewedAt: z.string().datetime().nullable(),
+	flagsReviewedBy: z.number().int().positive().nullable(),
 	...zc.AuditBasic.shape,
 })
 export type OrderDto = z.infer<typeof OrderDto>
@@ -252,6 +259,8 @@ export const OrderFilterDto = z.object({
 	q: zq.search,
 	dateFrom: z.string().optional(),
 	dateTo: z.string().optional(),
+	/** `true`: flagged orders waiting for review only. */
+	flagged: z.boolean().optional(),
 })
 export type OrderFilterDto = z.infer<typeof OrderFilterDto>
 

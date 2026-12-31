@@ -93,6 +93,16 @@ export const OrderError = {
 			code: 'ORDER_CLIENT_ID_TAKEN',
 			context: { clientId },
 		}),
+	notFlagged: (id: number) =>
+		new BadRequestError('Order has no flags to review', {
+			code: 'ORDER_NOT_FLAGGED',
+			context: { id },
+		}),
+	flagsAlreadyReviewed: (id: number) =>
+		new ConflictError("Order's flags are already reviewed", {
+			code: 'ORDER_FLAGS_ALREADY_REVIEWED',
+			context: { id },
+		}),
 	voucherAlreadyApplied: (orderId: number) =>
 		new BadRequestError('A voucher is already applied to this order', {
 			code: 'VOUCHER_ALREADY_APPLIED',

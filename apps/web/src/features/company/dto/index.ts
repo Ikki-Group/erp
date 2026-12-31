@@ -102,6 +102,7 @@ export const NotificationKindEnum = z.enum([
 	'negative_stock',
 	'out_of_stock',
 	'low_stock',
+	'flagged_order',
 	'stale_shift',
 	'transfer_incoming',
 	'draft_receiving',

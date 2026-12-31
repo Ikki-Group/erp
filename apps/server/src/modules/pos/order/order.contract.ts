@@ -16,6 +16,13 @@ export type OrderSourceEnum = z.infer<typeof OrderSourceEnum>
 export const OrderLineStatusEnum = z.enum(['active', 'voided'])
 export type OrderLineStatusEnum = z.infer<typeof OrderLineStatusEnum>
 
+/**
+ * A clash the server accepted a pushed order despite (ADR-0023 §6). Closed list; declaration
+ * order is the stored order. `voucher_invalid` (ticket 10) and `table_clash` (ticket 11) join it.
+ */
+export const OrderFlagEnum = z.enum(['item_unavailable', 'totals_mismatch', 'payment_short'])
+export type OrderFlagEnum = z.infer<typeof OrderFlagEnum>
+
 // ─── Response: Order ───
 
 export const OrderDto = z.object({
@@ -37,6 +44,11 @@ export const OrderDto = z.object({
 	notes: zp.str.nullable(),
 	orderedAt: zp.datetime,
 	completedAt: zp.datetime.nullable(),
+	/** Empty for an order without clashes (every web order). */
+	flags: z.array(OrderFlagEnum),
+	/** When a reviewer marked the flags reviewed; null while they wait for review. */
+	flagsReviewedAt: zp.datetime.nullable(),
+	flagsReviewedBy: z.number().int().positive().nullable(),
 	...zc.AuditBasic.shape,
 })
 export type OrderDto = z.infer<typeof OrderDto>
@@ -149,6 +161,11 @@ export const OrderCompleteDto = z.object({
 })
 export type OrderCompleteDto = z.infer<typeof OrderCompleteDto>
 
+export const OrderIdParamDto = z.object({
+	id: z.coerce.number().int().positive(),
+})
+export type OrderIdParamDto = z.infer<typeof OrderIdParamDto>
+
 export const OrderVoidDto = z.object({
 	orderId: z.coerce.number().int().positive(),
 	reason: zc.strTrim.min(3).max(500),
@@ -165,6 +182,10 @@ export const OrderFilterDto = z.object({
 	q: zq.search,
 	dateFrom: z.coerce.date().optional(),
 	dateTo: z.coerce.date().optional(),
+	flagged: z
+		.stringbool()
+		.optional()
+		.describe('`true`: only flagged orders waiting for review; `false`: every other order.'),
 })
 export type OrderFilterDto = z.infer<typeof OrderFilterDto>
 

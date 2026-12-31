@@ -23,7 +23,7 @@ import type { PaymentMethodApi } from '@/modules/payment-method/index.ts'
 import type { ShiftService } from '../shift/shift.service.ts'
 import type { TableService } from '../table/table.service.ts'
 import type { VoucherService } from '../voucher/voucher.service.ts'
-import { calculateLineTotal, calculateOrderTotals, totalsDiffer } from './order.calculator.ts'
+import { calculateLineTotal, calculateOrderTotals } from './order.calculator.ts'
 import type { OrderTotalsResult } from './order.calculator.ts'
 import type {
 	OrderApplyVoucherDto,
@@ -33,6 +33,7 @@ import type {
 	OrderDetailDto,
 	OrderDto,
 	OrderFilterDto,
+	OrderFlagEnum,
 	OrderLineDto,
 	OrderLineSyncDto,
 	OrderPaymentDto,
@@ -41,6 +42,7 @@ import type {
 	OrderVoidDto,
 } from './order.contract.ts'
 import type { StockDeductor } from './order.deduction.ts'
+import { deviceOrderFlags } from './order.flags.ts'
 import { OrderError } from './order.internal.ts'
 import type { IOrderRepo } from './order.repo.ts'
 
@@ -99,14 +101,16 @@ export interface PricedDeviceOrder {
 	lines: LineInsert[]
 	voucher: { id: number; code: string } | null
 	totals: OrderTotalsResult
+	/** A line's item was sold out or inactive at pricing time (`item_unavailable`). */
+	itemUnavailable: boolean
 }
 
 export interface DeviceOrderWrite {
 	id: number
 	/** Already stored at this or a later revision: nothing was written. */
 	duplicate: boolean
-	/** The server's totals differ from the tablet's (the `totals_mismatch` flag, ADR-0023 §6). */
-	totalsMismatch: boolean
+	/** The flags stored with this revision (ADR-0023 §6); empty for a duplicate. */
+	flags: OrderFlagEnum[]
 }
 
 // ─── Dependencies ───
@@ -577,11 +581,13 @@ export class OrderService {
 
 		// The tablet's prices are kept for audit only.
 		const lines: LineInsert[] = []
+		let itemUnavailable = false
 		for (const line of data.lines) {
 			const itemDetail = await this.deps.menuItemDetail(line.menuItemId)
 			if (itemDetail.locationId !== locationId) {
 				throw OrderError.menuItemWrongLocation(line.menuItemId, locationId)
 			}
+			if (itemDetail.isSoldOut || itemDetail.status !== 'active') itemUnavailable = true
 			lines.push(this.#priceLine(0, itemDetail, line))
 		}
 		const lineTotals = lines.map((line) => line.lineTotal)
@@ -607,7 +613,7 @@ export class OrderService {
 			discountAmount,
 			taxRate: await this.#getTaxRate(),
 		})
-		return { lines, voucher, totals }
+		return { lines, voucher, totals, itemUnavailable }
 	}
 
 	/**
@@ -633,7 +639,7 @@ export class OrderService {
 		if (stored) {
 			if (stored.deviceId !== device.id) throw OrderError.clientIdTaken(data.clientId)
 			if (data.revision <= (stored.clientRevision ?? 0)) {
-				return { id: stored.id, duplicate: true, totalsMismatch: false }
+				return { id: stored.id, duplicate: true, flags: [] }
 			}
 			// A completed order takes no later revision yet (voids and open orders come later).
 			throw OrderError.notOpen(stored.id)
@@ -645,6 +651,13 @@ export class OrderService {
 		}
 		const shift = await this.deps.shiftService.getOnDevice(data.shiftClientId, device.id, tx)
 		const { totals, voucher } = priced
+		const flags = deviceOrderFlags({
+			itemUnavailable: priced.itemUnavailable,
+			serverTotals: totals,
+			deviceTotals: data.totals,
+			paid: data.payments.reduce((sum, p) => sum.add(Money.of(p.amount)), Money.zero()),
+			completed: true,
+		})
 
 		const inserted = await this.repo.insert(
 			{
@@ -670,6 +683,7 @@ export class OrderService {
 						lineTotal,
 					})),
 				},
+				flags,
 				...stampCreate(actor.id),
 			},
 			tx,
@@ -692,6 +706,7 @@ export class OrderService {
 					clientId: data.clientId,
 					total: totals.total,
 					deviceTotal: data.totals.total,
+					flags,
 				},
 			}),
 			tx,
@@ -710,11 +725,7 @@ export class OrderService {
 		)
 		await this.#completeInTx(current, data.completedAt, actor, tx)
 
-		return {
-			id: orderId,
-			duplicate: false,
-			totalsMismatch: totalsDiffer(totals, data.totals),
-		}
+		return { id: orderId, duplicate: false, flags }
 	}
 
 	/** Cache invalidation after a device order write commits. */
@@ -723,6 +734,49 @@ export class OrderService {
 		const order = await this.repo.findById(id)
 		if (order?.voucherId) await this.deps.voucherService.invalidate(order.voucherId)
 		await this.cache.invalidateStandard(id)
+	}
+
+	// ─── Review flags (ADR-0023 §6) ───
+
+	/** Marks a flagged order's flags reviewed by the actor; once per order (until a new flag). */
+	async handleReview(id: number, actor: Actor): Promise<EntityRef> {
+		const order = assertFound(await this.getById(id), () => OrderError.notFound(id))
+		actor.assertCan(order.locationId)
+
+		const result = await this.deps.uow.run(async (tx) => {
+			const current = assertFound(await this.repo.findByIdForUpdate(id, tx), () =>
+				OrderError.notFound(id),
+			)
+			if (current.flags.length === 0) throw OrderError.notFlagged(id)
+			if (current.flagsReviewedAt) throw OrderError.flagsAlreadyReviewed(id)
+
+			const reviewedAt = new Date()
+			const written = await this.repo.update(
+				id,
+				{ flagsReviewedAt: reviewedAt, flagsReviewedBy: actor.id, ...stampUpdate(actor.id) },
+				tx,
+			)
+			if (!written) throw OrderError.updateFailed(id)
+
+			await this.deps.audit.record(
+				{
+					...auditEntryOf(actor, {
+						module: 'pos-order',
+						entity: 'order',
+						entityId: id,
+						action: 'review',
+						summary: `Reviewed flags of order ${current.orderNo}: ${current.flags.join(', ')}`,
+						newValues: { flags: current.flags, flagsReviewedAt: reviewedAt },
+					}),
+					locationId: current.locationId,
+				},
+				tx,
+			)
+			return written
+		})
+
+		await this.cache.invalidateStandard(id)
+		return result
 	}
 
 	// ─── Void ───

@@ -12,6 +12,7 @@ import {
 	boolean,
 	check,
 	customType,
+	text,
 	uuid,
 } from 'drizzle-orm/pg-core'
 
@@ -159,10 +160,23 @@ export const orders = pgTable(
 		clientRevision: integer('client_revision'),
 		/** The tablet's own totals, kept for audit; the server's are the order's totals (ADR-0022 §3). */
 		deviceTotals: jsonb('device_totals'),
+		/** Clashes the server accepted a pushed order despite (`OrderFlagEnum`, ADR-0023 §6). */
+		flags: text('flags')
+			.array()
+			.notNull()
+			.default(sql`'{}'::text[]`),
+		flagsReviewedAt: timestamp('flags_reviewed_at', { withTimezone: true }),
+		flagsReviewedBy: integer('flags_reviewed_by').references(() => users.id, {
+			onDelete: 'set null',
+		}),
 		...auditBasicColumns,
 	},
 	(t) => [
 		uniqueIndex('orders_order_no_uniq').on(t.orderNo),
+		// Flagged orders waiting for review: the notification count and the `flagged` list filter.
+		index('orders_flags_unreviewed_idx')
+			.on(t.locationId, t.orderedAt)
+			.where(sql`cardinality(${t.flags}) > 0 AND ${t.flagsReviewedAt} IS NULL`),
 		uniqueIndex('orders_client_id_uniq').on(t.clientId),
 		index('orders_device_id_idx').on(t.deviceId),
 		uniqueIndex('orders_external_ref_uniq')

@@ -1,5 +1,4 @@
 import type { Tx } from '@/infra/database/index.ts'
-import { getLogger } from '@/infra/logger/index.ts'
 import type { Actor } from '@/shared/auth/actor.ts'
 import type { DeviceAuthContext } from '@/shared/auth/device.port.ts'
 import { Money } from '@/shared/domain/money.ts'
@@ -10,8 +9,6 @@ import { OrderUpsertPayload, ShiftClosePayload, ShiftOpenPayload } from './sync.
 import type { SyncPushEntryDto, SyncPushKindEnum, SyncPushResultDto } from './sync.contract.ts'
 import { SyncError } from './sync.internal.ts'
 import type { z } from 'zod'
-
-const logger = getLogger(['pos', 'sync'])
 
 // ─── Types ───
 
@@ -145,14 +142,7 @@ export function createPushHandlers(deps: {
 				return async ({ cashier }, tx) => {
 					if (order.payments.length > 0) cashier.assertCan(location.id, 'payment.create')
 					const write = await orderService.upsertFromDevice(order, priced, cashier, tx)
-					if (write.totalsMismatch) {
-						// Stored as the `totals_mismatch` flag once conflict flags exist (ADR-0023 §6).
-						logger.info('Pushed order totals differ from the server', {
-							deviceId: device.id,
-							orderId: write.id,
-						})
-					}
-					return result(write)
+					return write.flags.length > 0 ? { ...result(write), flags: write.flags } : result(write)
 				}
 			},
 			afterCommit: (applied) =>

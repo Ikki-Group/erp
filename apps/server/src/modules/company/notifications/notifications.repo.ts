@@ -1,7 +1,7 @@
 import { locations } from '@/db/schema/core.ts'
 import { receivings, stockBalances, stockOpnames, transferRequests } from '@/db/schema/inventory.ts'
 import { materials } from '@/db/schema/material.ts'
-import { cashierShifts } from '@/db/schema/pos.ts'
+import { cashierShifts, orders } from '@/db/schema/pos.ts'
 
 import { allOf, eq, inScope, sql } from '@/infra/database/index.ts'
 import type { DbContext, LocationScope, PgColumn, PgTable, SQL } from '@/infra/database/index.ts'
@@ -31,6 +31,8 @@ export interface INotificationsRepo {
 	countDraftOpnames(scope: LocationScope): Promise<LocationCount[]>
 	/** Shifts still open that were opened before today's business day started. */
 	countStaleShifts(scope: LocationScope): Promise<LocationCount[]>
+	/** Flagged orders not reviewed yet (ADR-0023 §6). */
+	countFlaggedOrders(scope: LocationScope): Promise<LocationCount[]>
 }
 
 // ─── Implementation ───
@@ -105,6 +107,16 @@ export function createNotificationsRepo(db: DbContext, timeZone: string): INotif
 				cashierShifts,
 				cashierShifts.locationId,
 				allOf(eq(cashierShifts.status, 'open'), sql`${cashierShifts.openedAt} < ${startOfToday}`),
+			)
+		},
+		countFlaggedOrders(scope) {
+			// Same predicate as the orders list `flagged=true` (pos/order/order.repo.ts) and the
+			// partial index `orders_flags_unreviewed_idx`; keep in sync.
+			return countByLocation(
+				scope,
+				orders,
+				orders.locationId,
+				sql`cardinality(${orders.flags}) > 0 AND ${orders.flagsReviewedAt} IS NULL`,
 			)
 		},
 	}

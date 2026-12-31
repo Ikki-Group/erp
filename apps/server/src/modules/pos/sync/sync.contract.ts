@@ -225,6 +225,10 @@ export const SyncPushResultDto = z.object({
 	/** `duplicate`: an earlier push already stored this entry; nothing changed. */
 	status: z.enum(['applied', 'duplicate']),
 	serverId: zp.id,
+	/**
+	 * `order.upsert` only, when the stored revision has flags (`OrderFlagEnum`, ADR-0023 §6).
+	 * Plain strings so a tablet built before a new flag still reads the response.
+	 */
 	flags: z.array(zp.str).optional(),
 })
 export type SyncPushResultDto = z.infer<typeof SyncPushResultDto>

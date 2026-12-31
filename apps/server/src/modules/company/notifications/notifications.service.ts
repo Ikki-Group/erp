@@ -32,12 +32,13 @@ export class NotificationsService {
 
 	async handleGet(query: NotificationsQueryDto, actor: Actor): Promise<NotificationsDto> {
 		const scope = (permission: string) => scopeFor(actor, permission, query.locationId)
-		const [stock, transfers, receivings, opnames, shifts] = await Promise.all([
+		const [stock, transfers, receivings, opnames, shifts, flagged] = await Promise.all([
 			this.repo.countStock(scope('stock.read')),
 			this.repo.countIncomingTransfers(scope('transfer.receive')),
 			this.repo.countDraftReceivings(scope('receiving.confirm')),
 			this.repo.countDraftOpnames(scope('opname.complete')),
 			this.repo.countStaleShifts(scope('shift.close-other')),
+			this.repo.countFlaggedOrders(scope('order.review')),
 		])
 		const items = [
 			...stock.flatMap(({ negative, out, low, ...site }) => [
@@ -49,6 +50,7 @@ export class NotificationsService {
 			...itemsOf('draft_receiving', receivings),
 			...itemsOf('draft_opname', opnames),
 			...itemsOf('stale_shift', shifts),
+			...itemsOf('flagged_order', flagged),
 		]
 		items.sort(
 			(a, b) =>

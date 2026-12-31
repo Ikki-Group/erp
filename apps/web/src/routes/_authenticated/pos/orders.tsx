@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { createColumnHelper, type ColumnDef } from '@tanstack/react-table'
 
-import { BanIcon, EyeIcon } from 'lucide-react'
+import { BanIcon, ClipboardCheckIcon, EyeIcon } from 'lucide-react'
 import { z } from 'zod'
 
 import { CurrencyCell, rightAlignedHeader, useServerTable } from '@/components/data-table'
@@ -31,6 +31,11 @@ import { Label } from '@/components/ui/label'
 import { toast } from '@/components/ui/toast'
 
 import { orderResource } from '@/features/pos/api.ts'
+import {
+	OrderFlagBadges,
+	needsReview,
+	reviewOrderFlags,
+} from '@/features/pos/components/order-flags.tsx'
 import { OrderReceipt } from '@/features/pos/components/order-receipt.tsx'
 import { OrderStatusEnum } from '@/features/pos/dto/index.ts'
 import type { OrderDetailDto, OrderDto } from '@/features/pos/dto/index.ts'
@@ -38,7 +43,11 @@ import type { OrderDetailDto, OrderDto } from '@/features/pos/dto/index.ts'
 import { useLocationContext } from '@/providers/location-provider.tsx'
 
 const ordersSearchSchema = listSearchSchema
-	.extend({ status: OrderStatusEnum.optional() })
+	.extend({
+		status: OrderStatusEnum.optional(),
+		/** Flagged orders waiting for review (the header notification links here). */
+		flagged: z.boolean().optional().catch(undefined),
+	})
 	.extend({ pageSize: z.coerce.number().int().min(1).max(100).catch(20).default(20) })
 
 export const Route = createFileRoute('/_authenticated/pos/orders')({
@@ -72,6 +81,13 @@ const baseColumns = [
 		size: 90,
 		cell: ({ getValue }) => (getValue() === 'dine_in' ? 'Dine in' : 'Takeaway'),
 	}),
+	col.display({
+		id: 'flags',
+		header: 'Flags',
+		size: 220,
+		// oxlint-disable-next-line react/no-unstable-nested-components
+		cell: ({ row }) => <OrderFlagBadges order={row.original} />,
+	}),
 	col.accessor('total', {
 		header: rightAlignedHeader('Total'),
 		size: 130,
@@ -90,11 +106,13 @@ const baseColumns = [
 function OrderActions({
 	order,
 	canVoid,
+	canReview,
 	onView,
 	onVoid,
 }: {
 	order: OrderDto
 	canVoid: boolean
+	canReview: boolean
 	onView: (order: OrderDto) => void
 	onVoid: (order: OrderDto) => void
 }) {
@@ -118,6 +136,17 @@ function OrderActions({
 					<BanIcon className="text-destructive" />
 				</Button>
 			)}
+			{canReview && needsReview(order) && (
+				<Button
+					variant="ghost"
+					size="icon-sm"
+					aria-label={`Mark order ${order.orderNo} reviewed`}
+					title="Mark reviewed"
+					onClick={() => void reviewOrderFlags(order)}
+				>
+					<ClipboardCheckIcon />
+				</Button>
+			)}
 		</div>
 	)
 }
@@ -130,6 +159,7 @@ function OrdersPage() {
 	const search = Route.useSearch()
 	const locationId = activeLocation?.id
 	const canVoid = usePermissionCheck({ permission: 'order.void' })
+	const canReview = usePermissionCheck({ permission: 'order.review' })
 
 	const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined)
 	const [selectedOrder, setSelectedOrder] = useState<OrderDetailDto | null>(null)
@@ -146,6 +176,7 @@ function OrdersPage() {
 			limit: search.pageSize,
 			q: search.q,
 			status: search.status,
+			flagged: search.flagged,
 			locationId: locationId!,
 			dateFrom: dateRange?.from.toISOString(),
 			dateTo: dateRange?.to.toISOString(),
@@ -196,18 +227,19 @@ function OrdersPage() {
 	const actionsColumn = useMemo(() => {
 		return col.display({
 			id: 'actions',
-			size: 100,
+			size: 120,
 			// oxlint-disable-next-line react/no-unstable-nested-components
 			cell: ({ row }) => (
 				<OrderActions
 					order={row.original}
 					canVoid={canVoid}
+					canReview={canReview}
 					onView={handleViewOrder}
 					onVoid={handleVoidOrder}
 				/>
 			),
 		})
-	}, [canVoid, handleViewOrder, handleVoidOrder])
+	}, [canVoid, canReview, handleViewOrder, handleVoidOrder])
 
 	const columns = useMemo(
 		() => [...baseColumns, actionsColumn] as ColumnDef<DataGridFeatures, OrderDto>[],
@@ -242,14 +274,18 @@ function OrdersPage() {
 					message="Cannot reach the server. Check your connection and try again."
 					onRetry={() => listQuery.refetch()}
 				/>
-			) : data.length === 0 && !listQuery.isLoading && !globalFilter && !search.status ? (
+			) : data.length === 0 &&
+			  !listQuery.isLoading &&
+			  !globalFilter &&
+			  !search.status &&
+			  !search.flagged ? (
 				<EmptyState title="No orders yet" description="Orders you create will appear here." />
 			) : (
 				<ResourceGrid
 					table={table}
 					recordCount={totalCount}
 					isLoading={listQuery.isFetching}
-					emptyMessage="No orders found."
+					emptyMessage={search.flagged ? 'No flagged orders to review.' : 'No orders found.'}
 					tabs={{
 						label: 'Status',
 						items: [
@@ -257,14 +293,16 @@ function OrdersPage() {
 							{ label: 'Open', value: 'open' },
 							{ label: 'Completed', value: 'completed' },
 							{ label: 'Voided', value: 'voided' },
+							{ label: 'Flagged', value: 'flagged' },
 						],
-						value: search.status ?? 'all',
+						value: search.flagged ? 'flagged' : (search.status ?? 'all'),
 						onValueChange: (v) =>
 							navigate({
 								search: {
 									...search,
 									page: 1,
-									status: tabFilterValue<OrderDto['status']>(v),
+									status: v === 'flagged' ? undefined : tabFilterValue<OrderDto['status']>(v),
+									flagged: v === 'flagged' ? true : undefined,
 								},
 							}),
 					}}
