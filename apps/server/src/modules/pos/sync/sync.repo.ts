@@ -125,6 +125,7 @@ function accessAt(
 export interface ISyncRepo {
 	snapshot(db: DbContext): Promise<SyncSnapshot>
 	changes(locationId: number, since: string | undefined, db: DbContext): Promise<SyncChangesDto>
+	/** Delta pulls only: a full pull returns no tombstones by design (the tablet replaces its copies). */
 	tombstones(locationId: number, since: string, db: DbContext): Promise<SyncTombstoneDto[]>
 	eligibleStaff(locationId: number, db: DbContext): Promise<SyncStaffDto[]>
 	/** The active user's access at the Store; undefined when unknown or deactivated. */

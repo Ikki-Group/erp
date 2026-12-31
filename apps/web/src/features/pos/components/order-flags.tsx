@@ -17,7 +17,7 @@ const FLAG_COPY: Record<OrderFlagEnum, { label: string; description: string }> =
 	voucher_invalid: {
 		label: 'Voucher invalid',
 		description:
-			'The voucher was unknown, inactive, expired, below its minimum or over its usage limit when the tablet sent the order. A known voucher still gave its discount and counted as used; an unknown code gave none.',
+			'When the tablet sent the order, the voucher was over its usage limit, expired or inactive, or the order was below its minimum spend. The discount still applied and the use counted. An unknown code gave no discount.',
 	},
 	totals_mismatch: {
 		label: 'Totals differ',
@@ -31,7 +31,7 @@ const FLAG_COPY: Record<OrderFlagEnum, { label: string; description: string }> =
 	table_clash: {
 		label: 'Table taken',
 		description:
-			'The table the tablet named already had another open order, so this order was kept without a table.',
+			'Another open order was already on the table the tablet chose, so this order was saved without a table.',
 	},
 }
 

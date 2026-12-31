@@ -39,7 +39,7 @@ The POS tablet (ADR-0021) sells offline and syncs later. The server must stay th
 - Entries are applied in order, **each in its own unit of work**. Results are `applied` or `duplicate` with the server id (and flags for orders). A real error stops the batch and is returned as `stoppedAt { seq, code, message }`; earlier entries stay committed, later ones are not tried, so no entry ever skips an earlier one.
 - Idempotency: every entity created on the tablet carries a client UUIDv7, stored in a unique column next to the integer id. An order push whose `revision` is not above the stored revision is a no-op returning `duplicate` with the same server id; a repeated shift open or close is likewise a duplicate. Effects (stock, voucher usage) run in the same unit of work that stores the revision, so a retry after a lost response never repeats them.
 - The acting cashier is checked per entry at the device's Store, with the existing permissions: `shift.open`, `shift.close`, `order.create`, plus `payment.create` for payments, `order.void` for voids and `discount.apply` for discounts. The audit actor is the cashier (the authorizing manager for an override void).
-- Real errors: unknown or revoked device (whole request 401/403), malformed payload, unknown cashier or one lacking the permission at the Store, unknown payment method, missing (deleted) menu item, shift close with orders not stored (§8).
+- Real errors: unknown or revoked device (whole request 401/403), malformed payload, unknown cashier or one lacking the permission at the Store, unknown payment method (an existing one is accepted even when not assigned to the Store, §6), missing (deleted) menu item, shift close with orders not stored (§8).
 
 ### 5. Orders from the tablet
 
@@ -57,7 +57,7 @@ The POS tablet (ADR-0021) sells offline and syncs later. The server must stay th
 | Tablet totals differ from the server's | Store the server's totals (ADR-0022 §3) | `totals_mismatch` |
 | Payments short of the server's total | Accept | `payment_short` |
 | Table holds another open order | Store without a table (§9) | `table_clash` |
-| Payment method disabled at the Store | Accept | none |
+| Payment method disabled at the Store, or not (no longer) assigned to it | Accept | none |
 | Insufficient stock | Permissive, may go negative, never auto-locks (ADR-0006) | none |
 
 - A **Flagged order** keeps its flags as stored facts with who reviewed them and when. The voucher usage-within-limit check constraint is dropped so an over-limit push can increment.

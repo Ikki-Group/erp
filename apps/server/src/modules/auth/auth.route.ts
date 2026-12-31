@@ -120,6 +120,7 @@ export function createAuthRoute(service: AuthService, userService: IamApi['userS
 			)
 
 			// ─── Self-service account (auth required) ───
+			// Password and PIN changes check the account password, so they are rate-limited like login.
 
 			.put(
 				'/profile',
@@ -141,6 +142,7 @@ export function createAuthRoute(service: AuthService, userService: IamApi['userS
 					res.ok(await service.handleChangePassword(auth, body, actor)),
 				{
 					body: UserChangePasswordDto,
+					rateLimit: true,
 					response: zRes.ok(PasswordChangeResultDto),
 					permission: 'auth.password.change',
 					detail: {
@@ -155,6 +157,7 @@ export function createAuthRoute(service: AuthService, userService: IamApi['userS
 				async ({ body, actor }) => res.ok(await userService.handleChangePin(body, actor)),
 				{
 					body: UserChangePinDto,
+					rateLimit: true,
 					response: zRes.ok(EntityRefDto),
 					permission: 'auth.pin.change',
 					detail: {

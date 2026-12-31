@@ -600,9 +600,9 @@ export class OrderService {
 	/**
 	 * Prices a tablet order from current menu data, before its unit of work: these are cached
 	 * reference reads, so the push transaction holds its connection only for its own reads and
-	 * writes. Refuses a missing item, an unknown payment method and another Store's item,
-	 * payment method or table; sold-out or inactive items and payment methods disabled at the
-	 * Store are accepted (the sale happened). Null when there is nothing to price: the order is
+	 * writes. Refuses a missing item, an unknown payment method and another Store's item or
+	 * table; sold-out or inactive items and payment methods disabled at or no longer assigned to
+	 * the Store are accepted (the sale happened, ADR-0023 §6). Null when there is nothing to price: the order is
 	 * already stored at this revision or later (a retry), or stored completed or voided (a later
 	 * revision keeps the stored prices and only adds voids). For a revision of a stored open order
 	 * every line is priced, but only the lines after the stored ones are used (ADR-0023 §9).
@@ -624,9 +624,6 @@ export class OrderService {
 		for (const methodId of new Set(data.payments.map((p) => p.paymentMethodId))) {
 			const method = await this.deps.paymentMethodService.getById(methodId)
 			if (!method) throw OrderError.paymentMethodNotFound(methodId)
-			if (!(await this.deps.paymentMethodService.isAssignedTo(methodId, locationId))) {
-				throw OrderError.paymentMethodNotAvailable(methodId, locationId)
-			}
 		}
 
 		// The tablet's prices are kept for audit only. A voided line is stored voided and
@@ -741,6 +738,7 @@ export class OrderService {
 				discountType: data.discount?.type ?? null,
 				discountValue: data.discount?.value ?? null,
 				notes: data.notes,
+				// Business time is the tablet's orderedAt/completedAt, by design (ADR-0023 §5).
 				orderedAt: data.orderedAt,
 				clientId: data.clientId,
 				deviceId: device.id,

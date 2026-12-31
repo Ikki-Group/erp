@@ -27,7 +27,7 @@ import {
 	pairDevice,
 	uniqueSuffix,
 } from '../helpers/fixtures.ts'
-import { GET, POST, PUT, json } from '../helpers/request.ts'
+import { DELETE, GET, POST, PUT, json } from '../helpers/request.ts'
 import { SEED_USERS } from '../helpers/seed.ts'
 import { beforeAll, describe, expect, test } from 'bun:test'
 
@@ -592,6 +592,78 @@ describe('POS sync push: orders', () => {
 		expect(body.results[0]?.status).toBe('applied')
 	})
 
+	test('a payment method unassigned from the Store after the sale is accepted and stored', async () => {
+		const s = await store()
+		await expectOk(
+			await DELETE('/payment-method/location/unassign', {
+				token: owner,
+				body: { paymentMethodId: s.qrisId, locationId: s.locationId },
+			}),
+			'unassign',
+		)
+
+		const entry = orderEntry(2, s)
+		const body = await push(s.device.token, [entry])
+		expect(body).toEqual({
+			results: [{ seq: 2, status: 'applied', serverId: expect.any(Number) }],
+		})
+		const stored = await db
+			.select({ paymentMethodId: payments.paymentMethodId, amount: payments.amount })
+			.from(payments)
+			.where(eq(payments.orderId, body.results[0]?.serverId ?? 0))
+		expect(stored).toEqual(
+			expect.arrayContaining([
+				{ paymentMethodId: s.cashId, amount: '30000' },
+				{ paymentMethodId: s.qrisId, amount: '25500' },
+			]),
+		)
+
+		// An unknown method id is still a real error.
+		const unknown = orderEntry(3, s, {
+			receiptNo: `${s.device.code}-000002`,
+			payments: [{ paymentMethodId: 2_000_000_000, amount: '55500' }],
+		})
+		const refused = await push(s.device.token, [unknown])
+		expect(refused.stoppedAt?.code).toBe('PAYMENT_METHOD_NOT_FOUND')
+		expect(await orderByClientId(unknown.clientId)).toBeUndefined()
+	})
+
+	test('a cashier deactivated between two entries of a batch stops it at the second; the first stays', async () => {
+		const s = await store()
+		const materialId = await recipeMaterial(s.locationId, s.itemId, '1', '10')
+		const first = orderEntry(2, s)
+		const second = orderEntry(3, s, { receiptNo: `${s.device.code}-000002` })
+
+		const client = await pool.connect()
+		let body: PushResult
+		try {
+			// Hold the stock balance: the first entry, its cashier already checked, waits on it.
+			await client.query('BEGIN')
+			await client.query(
+				'SELECT 1 FROM stock_balances WHERE material_id = $1 AND location_id = $2 FOR UPDATE',
+				[materialId, s.locationId],
+			)
+			const inFlight = push(s.device.token, [first, second])
+			await waitUntilBlocking(client)
+			await db.update(users).set({ isActive: false }).where(eq(users.id, s.cashierId))
+			await client.query('COMMIT')
+			body = await inFlight
+		} catch (error) {
+			await client.query('ROLLBACK')
+			throw error
+		} finally {
+			client.release()
+		}
+
+		expect(body).toEqual({
+			results: [{ seq: 2, status: 'applied', serverId: expect.any(Number) }],
+			stoppedAt: { seq: 3, code: 'SYNC_CASHIER_UNKNOWN', message: expect.any(String) },
+		})
+		expect((await orderByClientId(first.clientId))?.status).toBe('completed')
+		expect(await balance(materialId, s.locationId)).toBe('8.000000')
+		expect(await orderByClientId(second.clientId)).toBeUndefined()
+	})
+
 	test('the receipt number belongs to the device and is unique', async () => {
 		const s = await store()
 		const other = await pairDevice(owner, s.locationId)
@@ -633,11 +705,10 @@ describe('POS sync push: orders', () => {
 		expect(await orderByClientId(foreign.clientId)).toBeUndefined()
 	})
 
-	test("another Store's item, payment method, table or shift is refused", async () => {
+	test("another Store's item, table or shift is refused", async () => {
 		const s = await store()
 		const otherLocation = await createLocation(owner, 'store')
 		const foreignItem = await menuItem(otherLocation, '20000')
-		const foreignMethod = await paymentMethod('cash', otherLocation)
 		const [foreignTable] = await db
 			.insert(tables)
 			.values({ locationId: otherLocation, number: `B-${uniqueSuffix()}`, capacity: 2 })
@@ -669,10 +740,6 @@ describe('POS sync push: orders', () => {
 						},
 					],
 				}),
-			],
-			[
-				'PAYMENT_METHOD_NOT_AVAILABLE',
-				orderEntry(2, s, { payments: [{ paymentMethodId: foreignMethod, amount: '55500' }] }),
 			],
 			['TABLE_WRONG_LOCATION', orderEntry(2, s, { tableId: foreignTable?.id ?? 0 })],
 			// A shift of another tablet of the same Store is not this tablet's.

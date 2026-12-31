@@ -98,11 +98,6 @@ export class PaymentMethodService {
 		return this.getByLocation(locationId)
 	}
 
-	/** Whether the method is assigned to the location at all, enabled or not. */
-	async isAssignedTo(paymentMethodId: number, locationId: number): Promise<boolean> {
-		return (await this.repo.findLocationAssignment(paymentMethodId, locationId)) !== undefined
-	}
-
 	async handleCreate(data: PaymentMethodCreateDto, actor: Actor): Promise<EntityRef> {
 		return mutate(this.mutation, actor, async (tx) => {
 			await checkConflict({
