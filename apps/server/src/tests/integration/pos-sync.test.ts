@@ -1,6 +1,7 @@
 import { users } from '@/db/schema/iam.ts'
 import { menuItems } from '@/db/schema/menu.ts'
 import {
+	cashierShifts,
 	orders,
 	paymentMethodLocations,
 	paymentMethods,
@@ -52,6 +53,7 @@ interface Pull {
 	settings: { taxRate: string; offlineWarnHours: number; offlineBlockHours: number }
 	staff: { id: number; name: string; pinHash: string; isOwner: boolean; permissions: string[] }[]
 	paymentMethods: { id: number; code: string; name: string; type: string }[]
+	openShifts: { clientId: string; cashierId: number; openedAt: string; openingCash: string }[]
 	changes: Changes
 	tombstones: { entity: keyof Changes; id: number }[]
 }
@@ -453,6 +455,50 @@ describe('POS sync pull', () => {
 			.where(eq(orders.id, second.orderId))
 
 		expect((await pull(device.token)).lastReceiptSeq).toBe(42)
+	})
+
+	test("openShifts lists this device's open shifts only, and drops them once closed", async () => {
+		const locationId = await createLocation(owner, 'store')
+		const cashierId = await createStoreStaff(locationId, 'cashier')
+		const otherCashierId = await createStoreStaff(locationId, 'cashier')
+		const device = await pairDevice(owner, locationId)
+		const otherDevice = await pairDevice(owner, locationId)
+		const openedAt = new Date('2026-12-31T01:00:00.000Z')
+		const mine = crypto.randomUUID()
+		const [open] = await db
+			.insert(cashierShifts)
+			.values([
+				{
+					locationId,
+					userId: cashierId,
+					deviceId: device.id,
+					clientId: mine,
+					openedAt,
+					openingCash: '150000',
+				},
+				// Closed on this device, open on another device, and a web shift: none are sent.
+				{
+					locationId,
+					userId: otherCashierId,
+					deviceId: device.id,
+					clientId: crypto.randomUUID(),
+					status: 'closed',
+					closedAt: new Date(),
+				},
+				{ locationId, userId: cashierId, deviceId: otherDevice.id, clientId: crypto.randomUUID() },
+				{ locationId, userId: cashierId },
+			])
+			.returning({ id: cashierShifts.id })
+
+		expect((await pull(device.token)).openShifts).toEqual([
+			{ clientId: mine, cashierId, openedAt: openedAt.toISOString(), openingCash: '150000' },
+		])
+
+		await db
+			.update(cashierShifts)
+			.set({ status: 'closed', closedAt: new Date() })
+			.where(eq(cashierShifts.id, open!.id))
+		expect((await pull(device.token)).openShifts).toEqual([])
 	})
 
 	test('a disabled payment method is not sent', async () => {

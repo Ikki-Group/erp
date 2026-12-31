@@ -25,7 +25,7 @@ export function createSyncRoute(service: SyncService) {
 				detail: {
 					summary: 'Pull Store data',
 					description:
-						"Everything the device's Store needs offline. Without `cursor`: a full snapshot (`full: true`), replace local copies. With the previous pull's `cursor`: only rows changed since, plus `tombstones` for deleted rows; apply tombstones first, then upsert. `staff`, `paymentMethods` and `settings` are always sent whole. Records the device's last sync time.",
+						"Everything the device's Store needs offline. Without `cursor`: a full snapshot (`full: true`), replace local copies. With the previous pull's `cursor`: only rows changed since, plus `tombstones` for deleted rows; apply tombstones first, then upsert. `staff`, `paymentMethods`, `settings` and `openShifts` (this device's open shifts, to adopt after a reinstall) are always sent whole. Records the device's last sync time.",
 				},
 			},
 		)

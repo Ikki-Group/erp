@@ -10,6 +10,7 @@ import {
 	modifierOptions,
 } from '@/db/schema/menu.ts'
 import {
+	cashierShifts,
 	orders,
 	paymentMethodLocations,
 	paymentMethods,
@@ -26,6 +27,7 @@ import { OWNER_ROLE_CODE } from '@/shared/config/index.ts'
 import type {
 	SyncChangesDto,
 	SyncEntityEnum,
+	SyncOpenShiftDto,
 	SyncPaymentMethodDto,
 	SyncStaffDto,
 	SyncTombstoneDto,
@@ -132,6 +134,8 @@ export interface ISyncRepo {
 	taxRate(db: DbContext): Promise<string>
 	/** The highest receipt sequence stored for the device's orders, 0 if none. */
 	lastReceiptSeq(deviceId: number, deviceCode: string, db: DbContext): Promise<number>
+	/** The device's open shifts at its Store, oldest first. */
+	openShifts(deviceId: number, locationId: number, db: DbContext): Promise<SyncOpenShiftDto[]>
 	markSynced(deviceId: number, at: Date, db?: DbContext): Promise<void>
 }
 
@@ -375,6 +379,31 @@ export class SyncRepo implements ISyncRepo {
 			)
 			.then(takeFirst)
 		return row?.seq ? Number.parseInt(row.seq, 10) : 0 // integer sequence, not Money/Qty
+	}
+
+	async openShifts(
+		deviceId: number,
+		locationId: number,
+		db: DbContext,
+	): Promise<SyncOpenShiftDto[]> {
+		const rows = await db
+			.select({
+				clientId: cashierShifts.clientId,
+				cashierId: cashierShifts.userId,
+				openedAt: cashierShifts.openedAt,
+				openingCash: cashierShifts.openingCash,
+			})
+			.from(cashierShifts)
+			.where(
+				and(
+					eq(cashierShifts.deviceId, deviceId),
+					eq(cashierShifts.locationId, locationId),
+					isNull(cashierShifts.closedAt),
+				),
+			)
+			.orderBy(asc(cashierShifts.openedAt), asc(cashierShifts.id))
+		// Device shifts always carry the tablet's client id.
+		return rows.flatMap(({ clientId, ...row }) => (clientId === null ? [] : [{ clientId, ...row }]))
 	}
 
 	async markSynced(deviceId: number, at: Date, db: DbContext = this.db): Promise<void> {

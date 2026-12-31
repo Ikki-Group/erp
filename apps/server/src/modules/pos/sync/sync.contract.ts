@@ -153,6 +153,15 @@ export const SyncDeviceDto = z.object({
 })
 export type SyncDeviceDto = z.infer<typeof SyncDeviceDto>
 
+/** An open shift of this device on the server: the tablet adopts it after losing its data. */
+export const SyncOpenShiftDto = z.object({
+	clientId: zp.str,
+	cashierId: zp.id,
+	openedAt: zp.datetime,
+	openingCash: zp.str,
+})
+export type SyncOpenShiftDto = z.infer<typeof SyncOpenShiftDto>
+
 // ─── Response ───
 
 export const SyncPullDto = z.object({
@@ -167,6 +176,8 @@ export const SyncPullDto = z.object({
 	settings: SyncSettingsDto,
 	staff: z.array(SyncStaffDto),
 	paymentMethods: z.array(SyncPaymentMethodDto),
+	/** This device's open shifts, sent whole every pull. */
+	openShifts: z.array(SyncOpenShiftDto),
 	changes: SyncChangesDto,
 	tombstones: z.array(SyncTombstoneDto),
 })

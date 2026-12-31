@@ -69,6 +69,7 @@ export class SyncService {
 			const paymentMethods = await repo.paymentMethods(location.id, tx)
 			const taxRate = await repo.taxRate(tx)
 			const lastReceiptSeq = await repo.lastReceiptSeq(device.id, device.code, tx)
+			const openShifts = await repo.openShifts(device.id, location.id, tx)
 			return {
 				cursor: snapshot.xmin,
 				full: since === undefined,
@@ -76,6 +77,7 @@ export class SyncService {
 				settings: { taxRate, ...OFFLINE_LIMIT_DEFAULTS },
 				staff,
 				paymentMethods,
+				openShifts,
 				changes,
 				tombstones,
 			}
