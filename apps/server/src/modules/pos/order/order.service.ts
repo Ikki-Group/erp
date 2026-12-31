@@ -45,7 +45,7 @@ import type {
 import type { StockDeductor } from './order.deduction.ts'
 import { deviceOrderFlags, reviewAfterRevision } from './order.flags.ts'
 import { OrderError } from './order.internal.ts'
-import type { IOrderRepo } from './order.repo.ts'
+import type { DeviceOrderRef, IOrderRepo } from './order.repo.ts'
 
 /** Partial unique index on orders.external_ref (see db/schema/pos.ts). */
 const EXTERNAL_REF_CONSTRAINT = 'orders_external_ref_uniq'
@@ -122,6 +122,8 @@ export interface PricedDeviceOrder {
 	voucherInvalid: boolean
 	/** Inactive or expired when sold (kept in the order's voucher terms). */
 	voucherLapsed: boolean
+	/** The company tax rate the totals were priced at, kept on the order. */
+	taxRate: string
 	totals: OrderTotalsResult
 	/** An active line's item was sold out or inactive at pricing time (`item_unavailable`). */
 	itemUnavailable: boolean
@@ -140,6 +142,8 @@ export interface DeviceOrderWrite {
 	duplicate: boolean
 	/** The flags stored with this revision (ADR-0023 §6); empty for a duplicate. */
 	flags: OrderFlagEnum[]
+	/** Vouchers whose usage this write may have changed (the previous and the new one). */
+	voucherIds: number[]
 }
 
 // ─── Dependencies ───
@@ -637,10 +641,11 @@ export class OrderService {
 		const voucher = data.voucherCode
 			? await this.deps.voucherService.priceForDevice(data.voucherCode, data.orderedAt, subtotal)
 			: { voucher: null, discountAmount: '0', invalid: false, lapsed: false }
+		const taxRate = await this.#getTaxRate()
 		const totals = calculateOrderTotals({
 			lineTotals,
 			discountAmount: voucher.discountAmount,
-			taxRate: await this.#getTaxRate(),
+			taxRate,
 			manualDiscount: data.discount ?? undefined,
 		})
 		return {
@@ -648,6 +653,7 @@ export class OrderService {
 			voucher: voucher.voucher,
 			voucherInvalid: voucher.invalid,
 			voucherLapsed: voucher.lapsed,
+			taxRate,
 			totals,
 			itemUnavailable,
 		}
@@ -677,9 +683,9 @@ export class OrderService {
 		if (stored) {
 			if (stored.deviceId !== device.id) throw OrderError.clientIdTaken(data.clientId)
 			if (data.revision <= (stored.clientRevision ?? 0)) {
-				return { id: stored.id, duplicate: true, flags: [] }
+				return { id: stored.id, duplicate: true, flags: [], voucherIds: [] }
 			}
-			return this.#reviseFromDevice(stored.id, stored.voucherTerms, data, access, tx)
+			return this.#reviseFromDevice(stored, data, access, tx)
 		}
 		// Priced as a retry, but no longer stored.
 		if (!priced) throw OrderError.createFailed()
@@ -726,6 +732,7 @@ export class OrderService {
 				voucherTerms: voucher
 					? { ...voucher.terms, invalid: priced.voucherLapsed || limitReached }
 					: null,
+				taxRate: priced.taxRate,
 				discountType: data.discount?.type ?? null,
 				discountValue: data.discount?.value ?? null,
 				notes: data.notes,
@@ -788,26 +795,27 @@ export class OrderService {
 			await this.#voidInTx(completed, data.void.reason, orderVoider, tx)
 		}
 
-		return { id: orderId, duplicate: false, flags }
+		return { id: orderId, duplicate: false, flags, voucherIds: voucher ? [voucher.id] : [] }
 	}
 
 	/**
 	 * A later revision of a stored completed or voided order (ADR-0023 §5, §7). Its lines must be
 	 * the stored ones in order; each newly voided line is voided (`#voidLineInTx`). Stored lines
 	 * keep their prices; the voucher discount comes from the terms kept when it was applied
-	 * (`#reviseVoucher`), the manual discount stays as stored. A voided status voids a completed
+	 * (`#reviseVoucher`), the manual discount and the tax rate it was sold at stay as stored.
+	 * A voided status voids a completed
 	 * order (`#voidInTx`); a voided order takes only a voided revision, which may change its
 	 * reason and reverses nothing again. The revision's flags replace the stored ones
 	 * (`reviewAfterRevision`): `item_unavailable` is a fact of the sale and carries over;
 	 * the voucher, totals and payments are judged again.
 	 */
 	async #reviseFromDevice(
-		orderId: number,
-		storedTerms: OrderVoucherTerms | null,
+		stored: DeviceOrderRef,
 		data: DeviceOrder,
 		access: DeviceOrderAccess,
 		tx: Tx,
 	): Promise<DeviceOrderWrite> {
+		const orderId = stored.id
 		const current = assertFound(await this.repo.findByIdForUpdate(orderId, tx), () =>
 			OrderError.notFound(orderId),
 		)
@@ -842,7 +850,7 @@ export class OrderService {
 		const subtotal = lineTotals
 			.reduce((sum, lineTotal) => sum.add(Money.of(lineTotal)), Money.zero())
 			.toAmount()
-		const voucher = await this.#reviseVoucher(current, storedTerms, data, subtotal, tx)
+		const voucher = await this.#reviseVoucher(current, stored.voucherTerms, data, subtotal, tx)
 		const unchanged = newVoids.length === 0 && voucher.discountAmount === current.discountAmount
 		const totals: OrderTotalsResult = unchanged
 			? {
@@ -854,7 +862,7 @@ export class OrderService {
 			: calculateOrderTotals({
 					lineTotals,
 					discountAmount: voucher.discountAmount,
-					taxRate: await this.#getTaxRate(),
+					taxRate: stored.taxRate ?? (await this.#getTaxRate()),
 					manualDiscount:
 						current.discountType && current.discountValue
 							? { type: current.discountType, value: current.discountValue }
@@ -914,7 +922,10 @@ export class OrderService {
 			)
 			await this.#voidInTx(revised, data.void.reason, orderVoider, tx)
 		}
-		return { id: orderId, duplicate: false, flags }
+		const voucherIds = [...new Set([current.voucherId, voucher.voucherId])].filter(
+			(id): id is number => id !== null,
+		)
+		return { id: orderId, duplicate: false, flags, voucherIds }
 	}
 
 	/**
@@ -985,12 +996,13 @@ export class OrderService {
 		}
 	}
 
-	/** Cache invalidation after a device order write commits. */
-	async invalidateAfterDeviceWrite(id: number): Promise<void> {
+	/** Cache invalidation after a device order write commits: stock, its vouchers, the order. */
+	async invalidateAfterDeviceWrite(write: DeviceOrderWrite): Promise<void> {
 		await this.deps.stockDeductor.invalidateCache()
-		const order = await this.repo.findById(id)
-		if (order?.voucherId) await this.deps.voucherService.invalidate(order.voucherId)
-		await this.cache.invalidateStandard(id)
+		for (const voucherId of write.voucherIds) {
+			await this.deps.voucherService.invalidate(voucherId)
+		}
+		await this.cache.invalidateStandard(write.id)
 	}
 
 	// ─── Review flags (ADR-0023 §6) ───

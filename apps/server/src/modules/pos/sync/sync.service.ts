@@ -14,7 +14,7 @@ import type {
 	SyncPushEntryDto,
 } from './sync.contract.ts'
 import { SyncError } from './sync.internal.ts'
-import type { PushApplied, PushHandler, PushHandlers, PushStep } from './sync.push.ts'
+import type { PushHandler, PushHandlers, PushOutcome, PushStep } from './sync.push.ts'
 import type { CashierAccess, ISyncRepo } from './sync.repo.ts'
 
 // ─── Constants ───
@@ -109,9 +109,9 @@ export class SyncService {
 		const results: SyncPushDto['results'] = []
 		for (const entry of body.entries) {
 			const handler = this.deps.push[entry.kind]
-			let applied: PushApplied
+			let outcome: PushOutcome
 			try {
-				applied = await this.#runEntry(handler, entry, auth)
+				outcome = await this.#runEntry(handler, entry, auth)
 			} catch (error) {
 				const refusal = entryRefusal(error)
 				if (!refusal) throw error
@@ -126,8 +126,8 @@ export class SyncService {
 					stoppedAt: { seq: entry.seq, code: refusal.code, message: refusal.message },
 				}
 			}
-			results.push({ seq: entry.seq, ...applied })
-			await handler.afterCommit?.(applied)
+			results.push({ seq: entry.seq, ...outcome.applied })
+			await outcome.afterCommit?.()
 		}
 		return { results }
 	}
@@ -141,7 +141,7 @@ export class SyncService {
 		handler: PushHandler,
 		entry: SyncPushEntryDto,
 		auth: DeviceAuthContext,
-	): Promise<PushApplied> {
+	): Promise<PushOutcome> {
 		const step = await handler.prepare(entry, auth)
 		const run = () => this.deps.uow.run((tx) => this.#applyEntry(step, handler, entry, auth, tx))
 		try {
@@ -158,7 +158,7 @@ export class SyncService {
 		entry: SyncPushEntryDto,
 		{ device, location }: DeviceAuthContext,
 		tx: Tx,
-	): Promise<PushApplied> {
+	): Promise<PushOutcome> {
 		const { repo } = this.deps
 		const current = await repo.lockDevice(device.id, tx)
 		if (!current || current.revokedAt) throw SyncError.deviceRevoked(device.id)

@@ -154,6 +154,8 @@ export const orders = pgTable(
 		 * so a later revision recomputes the discount from them, not from an edited voucher.
 		 */
 		voucherTerms: jsonb('voucher_terms'),
+		/** The company tax rate a tablet order was sold at; later revisions keep it (ADR-0023 §6). */
+		taxRate: numeric('tax_rate', { precision: 5, scale: 2 }),
 		/** Manual order discount, off the subtotal left after the voucher; `discount_amount` holds both. */
 		discountType: discountTypeEnum('discount_type'),
 		/** Percent (2 dp) or whole amount; null without a manual discount. */

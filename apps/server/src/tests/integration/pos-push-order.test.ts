@@ -23,6 +23,7 @@ import {
 	createLocation,
 	createStoreStaff,
 	expectError,
+	expectOk,
 	pairDevice,
 	uniqueSuffix,
 } from '../helpers/fixtures.ts'
@@ -1671,6 +1672,85 @@ describe('POS sync push: orders', () => {
 				flags: [],
 			})
 			expect(await usageCount(promo.id)).toBe(1)
+		})
+
+		test('a later revision keeps the tax rate the order was sold at', async () => {
+			const s = await store()
+			const managerId = await createStoreStaff(s.locationId, 'manager')
+			const soupId = await menuItem(s.locationId, '10000')
+			const coffee = {
+				menuItemId: s.itemId,
+				qty: '2.000000',
+				modifierOptionIds: [s.optionId],
+				unitPrice: '25000',
+				modifierTotal: '10000',
+				lineTotal: '50000',
+			}
+			const soup = {
+				menuItemId: soupId,
+				qty: '1.000000',
+				unitPrice: '10000',
+				modifierTotal: '0',
+				lineTotal: '10000',
+			}
+			// 60000 at 11%.
+			const rev1 = orderEntry(2, s, {
+				lines: [coffee, soup],
+				payments: [{ paymentMethodId: s.cashId, amount: '66600' }],
+				totals: { subtotal: '60000', discountAmount: '0', taxAmount: '6600', total: '66600' },
+			})
+			expect((await push(s.device.token, [rev1])).results[0]?.flags).toBeUndefined()
+			expect(await orderByClientId(rev1.clientId)).toMatchObject({ taxRate: '11.00' })
+
+			// The company rate is shared by concurrent tests, so the sale is moved to 10% instead
+			// of changing the rate: sold at 10%, the company rate now 11%.
+			await db
+				.update(orders)
+				.set({ taxRate: '10.00', taxAmount: '6000', total: '66000' })
+				.where(eq(orders.clientId, rev1.clientId))
+			// Soup voided: 50000 at the sale's 10% (not the current 11% = 5500).
+			const rev2 = revise(rev1, 3, {
+				lines: [coffee, { ...soup, void: voidBy(managerId) }],
+				totals: { subtotal: '50000', discountAmount: '0', taxAmount: '5000', total: '55000' },
+			})
+			expect((await push(s.device.token, [rev2])).results[0]).toEqual({
+				seq: 3,
+				status: 'applied',
+				serverId: expect.any(Number),
+			})
+			expect(await orderByClientId(rev1.clientId)).toMatchObject({
+				subtotal: '50000',
+				taxAmount: '5000',
+				total: '55000',
+				taxRate: '10.00',
+			})
+		})
+
+		test('a revision that replaces a voucher refreshes both vouchers in the cache', async () => {
+			const s = await store()
+			const old = await voucher('5000')
+			const next = await voucher('2000')
+			const cachedUsage = async (id: number) =>
+				(
+					await expectOk<{ usageCount: number }>(
+						await GET(`/pos/voucher/detail?id=${id}`, { token: owner }),
+						'voucher detail',
+					)
+				).usageCount
+			const rev1 = orderEntry(2, s, {
+				voucherCode: old.code,
+				payments: [{ paymentMethodId: s.cashId, amount: '49950' }],
+				totals: discounted,
+			})
+			await push(s.device.token, [rev1])
+			expect([await cachedUsage(old.id), await cachedUsage(next.id)]).toEqual([1, 0])
+
+			const rev2 = revise(rev1, 3, {
+				voucherCode: next.code,
+				totals: { subtotal: '50000', discountAmount: '2000', taxAmount: '5280', total: '53280' },
+			})
+			await push(s.device.token, [rev2])
+			expect([await cachedUsage(old.id), await cachedUsage(next.id)]).toEqual([0, 1])
 		})
 
 		test('an order first pushed already voided is stored voided with no stock or voucher left used', async () => {

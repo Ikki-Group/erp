@@ -59,6 +59,8 @@ export interface DeviceOrderRef {
 	clientRevision: number | null
 	status: OrderRow['status']
 	voucherTerms: OrderVoucherTerms | null
+	/** The tax rate the order was sold at. */
+	taxRate: string | null
 }
 
 const deviceOrderRef = {
@@ -67,6 +69,7 @@ const deviceOrderRef = {
 	clientRevision: orders.clientRevision,
 	status: orders.status,
 	voucherTerms: orders.voucherTerms,
+	taxRate: orders.taxRate,
 }
 
 function toDeviceOrderRef(row: Omit<DeviceOrderRef, 'voucherTerms'> & { voucherTerms: unknown }) {
@@ -79,7 +82,10 @@ function toDeviceOrderRef(row: Omit<DeviceOrderRef, 'voucherTerms'> & { voucherT
 // ─── Mappers ───
 
 function toOrderDto(
-	row: Omit<OrderRow, 'clientId' | 'deviceId' | 'clientRevision' | 'deviceTotals' | 'voucherTerms'>,
+	row: Omit<
+		OrderRow,
+		'clientId' | 'deviceId' | 'clientRevision' | 'deviceTotals' | 'voucherTerms' | 'taxRate'
+	>,
 ): OrderDto {
 	return {
 		id: row.id,

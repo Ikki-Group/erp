@@ -24,10 +24,16 @@ interface PushEntryContext extends DeviceAuthContext {
 	staffAt: (userId: number, permission: string) => Promise<Actor>
 }
 
-export type PushApplied = Omit<SyncPushResultDto, 'seq'>
+type PushApplied = Omit<SyncPushResultDto, 'seq'>
+
+/** An entry's result, and its cache invalidation to run once the entry committed. */
+export interface PushOutcome {
+	applied: PushApplied
+	afterCommit?: () => Promise<void>
+}
 
 /** The part of an entry that runs inside its unit of work, after the device and cashier checks. */
-export type PushStep = (ctx: PushEntryContext, tx: Tx) => Promise<PushApplied>
+export type PushStep = (ctx: PushEntryContext, tx: Tx) => Promise<PushOutcome>
 
 /** One entry kind. */
 export interface PushHandler {
@@ -39,8 +45,6 @@ export interface PushHandler {
 	 * returns the step to run inside it. The step must be re-runnable.
 	 */
 	prepare(entry: SyncPushEntryDto, auth: DeviceAuthContext): Promise<PushStep>
-	/** After the entry committed: cache invalidation. */
-	afterCommit?(applied: PushApplied): Promise<void>
 }
 
 /** Every kind has exactly one handler; adding a kind = an enum value plus a handler here. */
@@ -68,10 +72,10 @@ export function createPushHandlers(deps: {
 	orderService: OrderService
 }): PushHandlers {
 	const { shiftService, orderService } = deps
-	const invalidateShift = (applied: PushApplied) =>
-		applied.status === 'applied'
-			? shiftService.invalidateAfterWrite(applied.serverId)
-			: Promise.resolve()
+	const shiftOutcome = (write: { id: number; duplicate: boolean }): PushOutcome => ({
+		applied: result(write),
+		...(write.duplicate ? {} : { afterCommit: () => shiftService.invalidateAfterWrite(write.id) }),
+	})
 
 	return {
 		'shift.open': {
@@ -79,7 +83,7 @@ export function createPushHandlers(deps: {
 			prepare(entry) {
 				const payload = parsePayload(ShiftOpenPayload, entry)
 				return Promise.resolve(async ({ device, location, cashier }, tx) =>
-					result(
+					shiftOutcome(
 						await shiftService.openOnDevice(
 							{
 								locationId: location.id,
@@ -94,14 +98,13 @@ export function createPushHandlers(deps: {
 					),
 				)
 			},
-			afterCommit: invalidateShift,
 		},
 		'shift.close': {
 			permission: 'shift.close',
 			prepare(entry) {
 				const payload = parsePayload(ShiftClosePayload, entry)
 				return Promise.resolve(async ({ device, cashier }, tx) =>
-					result(
+					shiftOutcome(
 						await shiftService.closeOnDevice(
 							{
 								deviceId: device.id,
@@ -117,7 +120,6 @@ export function createPushHandlers(deps: {
 					),
 				)
 			},
-			afterCommit: invalidateShift,
 		},
 		'order.upsert': {
 			permission: 'order.create',
@@ -166,13 +168,15 @@ export function createPushHandlers(deps: {
 						},
 						tx,
 					)
-					return write.flags.length > 0 ? { ...result(write), flags: write.flags } : result(write)
+					return {
+						applied:
+							write.flags.length > 0 ? { ...result(write), flags: write.flags } : result(write),
+						...(write.duplicate
+							? {}
+							: { afterCommit: () => orderService.invalidateAfterDeviceWrite(write) }),
+					}
 				}
 			},
-			afterCommit: (applied) =>
-				applied.status === 'applied'
-					? orderService.invalidateAfterDeviceWrite(applied.serverId)
-					: Promise.resolve(),
 		},
 	}
 }

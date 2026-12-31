@@ -34,7 +34,7 @@ export function uniqueSuffix(): string {
 }
 
 /** Unwrap `data` from a 200 response; defaults to the `{ id }` entity ref. */
-async function expectOk<T = { id: number }>(res: Response, what: string): Promise<T> {
+export async function expectOk<T = { id: number }>(res: Response, what: string): Promise<T> {
 	const body = await json<{ data: T }>(res)
 	if (res.status !== 200) {
 		throw new Error(`${what} failed with status ${res.status}: ${JSON.stringify(body)}`)
