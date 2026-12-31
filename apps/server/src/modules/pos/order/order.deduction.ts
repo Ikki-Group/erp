@@ -136,6 +136,9 @@ async function planDeductions(
 	db?: DbContext,
 ): Promise<PlannedDeduction[]> {
 	const { recipeService, materialService, uomService } = deps
+	// Every lookup here reads on the caller's transaction connection (`db`), never the cache's
+	// pool reads: a cold cache would take a second pool connection while the transaction holds
+	// one, and concurrent completions (web or pushed) then starve the pool and time out.
 	const conversions = await uomService.getAllConversions(db)
 	const planned: PlannedDeduction[] = []
 
@@ -185,6 +188,7 @@ async function planOrderLine(
 	const yieldQty = Qty.of(recipe.yieldQty)
 
 	for (const recipeLine of recipeLines) {
+		// On the transaction connection, like the conversions (see planDeductions).
 		const material = await materialService.getById(recipeLine.materialId, db)
 		if (!material) {
 			logger.warn('Material not found, skipping deduction', {

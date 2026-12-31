@@ -3,6 +3,7 @@ import { materialLocations, materials } from '@/db/schema/material.ts'
 import { menuItems } from '@/db/schema/menu.ts'
 import { recipeLines, recipes } from '@/db/schema/recipe.ts'
 
+import { cache } from '@/infra/cache/index.ts'
 import { and, db, eq } from '@/infra/database/index.ts'
 
 import { loginAs } from '../helpers/auth.ts'
@@ -202,6 +203,41 @@ describe('stock concurrency', () => {
 		// Sales are permissive, so balances go negative from a missing row.
 		expect(await balanceQty(materialA)).toBe(-(2 * 2 + 7 * 2))
 		expect(await balanceQty(materialB)).toBe(-(3 * 2 + 5 * 2))
+	})
+
+	test('more concurrent completions than pool connections, on a cold UoM and material cache, each deduct once', async () => {
+		// Above DB_POOL_MAX (10): a completion that took a second connection inside its
+		// transaction would wait for one that every other completion holds.
+		const count = 12
+		const orders: Array<{ orderId: number; materialId: number }> = []
+		for (let i = 0; i < count; i++) {
+			const materialId = await createAssignedMaterial(`COLD${i}`)
+			const itemId = await createMenuItemWithRecipe([{ materialId, qty: '3' }])
+			const res = await createOrder(cashierToken)
+			expect(res.status).toBe(200)
+			const body: Json = await res.json()
+			orders.push({ orderId: body.data.id, materialId })
+			await prepareOrder(cashierToken, body.data.id, itemId, 1)
+		}
+		await cache.deleteMany({
+			keys: ['uom-conversion:list', ...orders.map((o) => `material:byId:${o.materialId}`)],
+		})
+
+		const completions = await Promise.all(
+			orders.map(({ orderId }) => completeOrder(cashierToken, orderId)),
+		)
+		expect(completions.map((res) => res.status)).toEqual(orders.map(() => 200))
+
+		for (const { orderId, materialId } of orders) {
+			const movements = await db
+				.select({ materialId: stockMovements.materialId, quantity: stockMovements.quantity })
+				.from(stockMovements)
+				.where(
+					and(eq(stockMovements.referenceType, 'order'), eq(stockMovements.referenceId, orderId)),
+				)
+			expect(movements).toEqual([{ materialId, quantity: '3.000000' }])
+			expect(await balanceQty(materialId)).toBe(-3)
+		}
 	})
 
 	test('order create is idempotent per externalRef and stock is deducted once', async () => {
