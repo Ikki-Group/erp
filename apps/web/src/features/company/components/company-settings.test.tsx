@@ -35,6 +35,8 @@ vi.mock('@/features/company/api.ts', () => ({
 					currencySymbol: 'Rp',
 					logoUrl: null,
 					receiptFooter: null,
+					offlineWarnHours: 4,
+					offlineBlockHours: 24,
 				},
 			}),
 		}),

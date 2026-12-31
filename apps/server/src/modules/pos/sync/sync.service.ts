@@ -17,11 +17,6 @@ import { SyncError } from './sync.internal.ts'
 import type { PushHandler, PushHandlers, PushOutcome, PushStep } from './sync.push.ts'
 import type { CashierAccess, ISyncRepo } from './sync.repo.ts'
 
-// ─── Constants ───
-
-/** ADR-0023 §10 defaults; company settings replace them when the offline limits are built. */
-const OFFLINE_LIMIT_DEFAULTS = { offlineWarnHours: 4, offlineBlockHours: 24 }
-
 // ─── Dependencies ───
 
 interface SyncServiceDeps {
@@ -67,14 +62,14 @@ export class SyncService {
 			const tombstones = since === undefined ? [] : await repo.tombstones(location.id, since, tx)
 			const staff = await repo.eligibleStaff(location.id, tx)
 			const paymentMethods = await repo.paymentMethods(location.id, tx)
-			const taxRate = await repo.taxRate(tx)
+			const settings = await repo.settings(tx)
 			const lastReceiptSeq = await repo.lastReceiptSeq(device.id, device.code, tx)
 			const openShifts = await repo.openShifts(device.id, location.id, tx)
 			return {
 				cursor: snapshot.xmin,
 				full: since === undefined,
 				lastReceiptSeq,
-				settings: { taxRate, ...OFFLINE_LIMIT_DEFAULTS },
+				settings,
 				staff,
 				paymentMethods,
 				openShifts,
@@ -129,6 +124,8 @@ export class SyncService {
 			results.push({ seq: entry.seq, ...outcome.applied })
 			await outcome.afterCommit?.()
 		}
+		// Every entry is on the server: the device's last sync (a stopped batch is not one).
+		await this.deps.repo.markSynced(auth.device.id, new Date())
 		return { results }
 	}
 

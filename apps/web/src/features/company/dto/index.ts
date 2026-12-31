@@ -16,6 +16,9 @@ export const CompanySettingsDto = z.object({
 	currencySymbol: zp.str,
 	logoUrl: zp.str.nullable(),
 	receiptFooter: zp.str.nullable(),
+	/** POS tablet offline limits in whole hours. */
+	offlineWarnHours: z.number().int(),
+	offlineBlockHours: z.number().int(),
 	...zc.AuditBasic.shape,
 })
 export type CompanySettingsDto = z.infer<typeof CompanySettingsDto>
@@ -38,6 +41,8 @@ export const CompanySettingsUpdateDto = z.object({
 	currencySymbol: zc.strTrim.max(10).optional().default('Rp'),
 	logoUrl: zc.strTrimNullable.optional(),
 	receiptFooter: zc.strTrimNullable.optional(),
+	offlineWarnHours: z.number().int().min(1).max(168),
+	offlineBlockHours: z.number().int().min(1).max(168),
 })
 export type CompanySettingsUpdateDto = z.infer<typeof CompanySettingsUpdateDto>
 

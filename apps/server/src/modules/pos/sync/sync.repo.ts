@@ -29,6 +29,7 @@ import type {
 	SyncEntityEnum,
 	SyncOpenShiftDto,
 	SyncPaymentMethodDto,
+	SyncSettingsDto,
 	SyncStaffDto,
 	SyncTombstoneDto,
 } from './sync.contract.ts'
@@ -131,7 +132,8 @@ export interface ISyncRepo {
 	/** Locks the device row (shared) for the entry's unit of work. */
 	lockDevice(deviceId: number, db: DbContext): Promise<{ revokedAt: Date | null } | undefined>
 	paymentMethods(locationId: number, db: DbContext): Promise<SyncPaymentMethodDto[]>
-	taxRate(db: DbContext): Promise<string>
+	/** Company tax rate and offline limits. */
+	settings(db: DbContext): Promise<SyncSettingsDto>
 	/** The highest receipt sequence stored for the device's orders, 0 if none. */
 	lastReceiptSeq(deviceId: number, deviceCode: string, db: DbContext): Promise<number>
 	/** The device's open shifts at its Store, oldest first. */
@@ -355,14 +357,23 @@ export class SyncRepo implements ISyncRepo {
 			.orderBy(asc(paymentMethods.name), asc(paymentMethods.id))
 	}
 
-	async taxRate(db: DbContext): Promise<string> {
+	async settings(db: DbContext): Promise<SyncSettingsDto> {
 		const row = await db
-			.select({ taxRate: companySettings.taxRate })
+			.select({
+				taxRate: companySettings.taxRate,
+				offlineWarnHours: companySettings.offlineWarnHours,
+				offlineBlockHours: companySettings.offlineBlockHours,
+			})
 			.from(companySettings)
 			.orderBy(asc(companySettings.id))
 			.limit(1)
 			.then(takeFirst)
-		return row?.taxRate ?? '0'
+		// No settings row yet: the column defaults.
+		return {
+			taxRate: row?.taxRate ?? '0',
+			offlineWarnHours: row?.offlineWarnHours ?? 4,
+			offlineBlockHours: row?.offlineBlockHours ?? 24,
+		}
 	}
 
 	/** Receipt numbers are `<deviceCode>-<6-digit seq>` order numbers (ADR-0023 §5). */

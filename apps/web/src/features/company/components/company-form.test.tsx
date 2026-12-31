@@ -33,6 +33,8 @@ const settings: CompanySettingsDto = {
 	currencySymbol: 'Rp',
 	logoUrl: '/retained-logo.png',
 	receiptFooter: null,
+	offlineWarnHours: 4,
+	offlineBlockHours: 24,
 } as CompanySettingsDto
 
 const clients: QueryClient[] = []
@@ -78,6 +80,51 @@ describe('company form mapping', () => {
 			taxRate: '11.50',
 			logoUrl: '/retained-logo.png',
 		})
+	})
+
+	it('sends the offline limits as whole hours', () => {
+		expect(toCompanyFormValues(settings)).toMatchObject({
+			offlineWarnHours: '4',
+			offlineBlockHours: '24',
+		})
+		const input = toCompanyInput(
+			{ ...toCompanyFormValues(settings), offlineWarnHours: ' 6 ', offlineBlockHours: '48' },
+			settings,
+		)
+		expect(input).toMatchObject({ offlineWarnHours: 6, offlineBlockHours: 48 })
+	})
+})
+
+describe('company form offline limits', () => {
+	it.each([
+		['0', '24', 'offlineWarnHours', 'Enter whole hours from 1 to 168'],
+		['4', '169', 'offlineBlockHours', 'Enter whole hours from 1 to 168'],
+		['2.5', '24', 'offlineWarnHours', 'Enter whole hours from 1 to 168'],
+		['', '24', 'offlineWarnHours', 'Enter whole hours from 1 to 168'],
+		['24', '24', 'offlineBlockHours', 'Enter more hours than the warning'],
+		['30', '24', 'offlineBlockHours', 'Enter more hours than the warning'],
+	] as const)('refuses warn %s and block %s', async (warn, block, field, message) => {
+		const { result } = setup()
+		act(() => {
+			result.current.setFieldValue('offlineWarnHours', warn)
+			result.current.setFieldValue('offlineBlockHours', block)
+		})
+		await act(() => result.current.handleSubmit())
+		expect(update).not.toHaveBeenCalled()
+		expect(JSON.stringify(result.current.getFieldMeta(field)?.errors)).toContain(message)
+	})
+
+	it('saves limits from 1 to 168 hours', async () => {
+		update.mockResolvedValue({ data: { id: 1 } })
+		const { result } = setup()
+		act(() => {
+			result.current.setFieldValue('offlineWarnHours', '1')
+			result.current.setFieldValue('offlineBlockHours', '168')
+		})
+		await act(() => result.current.handleSubmit())
+		expect(update).toHaveBeenCalledWith(
+			expect.objectContaining({ offlineWarnHours: 1, offlineBlockHours: 168 }),
+		)
 	})
 })
 

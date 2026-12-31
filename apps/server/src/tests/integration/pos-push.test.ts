@@ -241,6 +241,38 @@ describe('POS sync push: shifts', () => {
 		expect(await openShiftsOf(otherCashierId, locationId)).toEqual([])
 	})
 
+	test("a push that stores every entry records the device's last sync; a stopped one does not", async () => {
+		const { locationId, cashierId, device } = await storeWithCashier()
+		// Read as the web Devices list shows it.
+		const lastSyncAt = async () => {
+			const list = await json<{ data: { id: number; lastSyncAt: string | null }[] }>(
+				await GET('/pos/devices', { token: owner, query: { locationId: String(locationId) } }),
+			)
+			const row = list.data.find((listed) => listed.id === device.id)
+			return row?.lastSyncAt ? new Date(row.lastSyncAt) : null
+		}
+		expect(await lastSyncAt()).toBeNull()
+
+		const entry = openEntry(1, cashierId)
+		await push(device.token, [entry])
+		const applied = await lastSyncAt()
+		expect(applied).not.toBeNull()
+
+		await Bun.sleep(5)
+		await push(device.token, [entry])
+		const duplicate = await lastSyncAt()
+		expect(duplicate?.getTime()).toBeGreaterThan(applied?.getTime() ?? 0)
+
+		await Bun.sleep(5)
+		const otherCashierId = await createStoreStaff(locationId, 'cashier')
+		const stopped = await push(device.token, [
+			openEntry(1, otherCashierId),
+			openEntry(2, cashierId),
+		])
+		expect(stopped.stoppedAt?.code).toBe('SHIFT_ALREADY_OPEN')
+		expect(await lastSyncAt()).toEqual(duplicate)
+	})
+
 	test('web shifts stay one per cashier and ignore device shifts', async () => {
 		const locationId = await createLocation(owner, 'store')
 		const device = await pairDevice(owner, locationId)

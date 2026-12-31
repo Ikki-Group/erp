@@ -1,0 +1,3 @@
+ALTER TABLE "company_settings" ADD COLUMN "offline_warn_hours" integer DEFAULT 4 NOT NULL;--> statement-breakpoint
+ALTER TABLE "company_settings" ADD COLUMN "offline_block_hours" integer DEFAULT 24 NOT NULL;--> statement-breakpoint
+ALTER TABLE "company_settings" ADD CONSTRAINT "company_settings_offline_hours_chk" CHECK ("company_settings"."offline_warn_hours" BETWEEN 1 AND 168 AND "company_settings"."offline_block_hours" BETWEEN 1 AND 168 AND "company_settings"."offline_warn_hours" < "company_settings"."offline_block_hours");

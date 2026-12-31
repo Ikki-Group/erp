@@ -26,6 +26,8 @@ function toDto(row: CompanySettingsRow): CompanySettingsDto {
 		currencySymbol: row.currencySymbol,
 		logoUrl: row.logoUrl,
 		receiptFooter: row.receiptFooter,
+		offlineWarnHours: row.offlineWarnHours,
+		offlineBlockHours: row.offlineBlockHours,
 		createdAt: row.createdAt,
 		updatedAt: row.updatedAt,
 		createdBy: row.createdBy,

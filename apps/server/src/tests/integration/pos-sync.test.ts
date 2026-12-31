@@ -510,6 +510,30 @@ describe('POS sync pull', () => {
 		expect((await pull(device.token)).paymentMethods).toEqual([])
 	})
 
+	test("every pull sends the company's offline limits", async () => {
+		const device = await pairDevice(owner, await createLocation(owner, 'store'))
+		const read = await expectData<Record<string, unknown>>(
+			await GET('/company/settings', { token: owner }),
+		)
+		const { createdAt: _c, createdBy: _cb, updatedAt: _u, updatedBy: _ub, ...fields } = read
+		const { cursor } = await pull(device.token)
+		try {
+			await expectData(
+				await PUT('/company/settings', {
+					token: owner,
+					body: { ...fields, offlineWarnHours: 6, offlineBlockHours: 30 },
+				}),
+			)
+			// A delta pull carries them whole too: settings are not a delta set.
+			const body = await pull(device.token, cursor)
+			expect(body.full).toBe(false)
+			expect(body.settings).toMatchObject({ offlineWarnHours: 6, offlineBlockHours: 30 })
+		} finally {
+			// Shared settings: other tests read the defaults.
+			await PUT('/company/settings', { token: owner, body: fields })
+		}
+	})
+
 	test('a malformed cursor is a validation error', async () => {
 		const device = await pairDevice(owner, await createLocation(owner, 'store'))
 		expect((await pullRes(device.token, 'abc')).status).toBe(422)

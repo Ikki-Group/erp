@@ -96,6 +96,17 @@ function ProfileDetails({ settings }: { settings: CompanySettingsDto }) {
 					<SettingsRow label="Footer text">{settings.receiptFooter || empty}</SettingsRow>
 				</SettingsGroup>
 			</DetailSection>
+			<DetailSection
+				title="POS tablets"
+				description="How long a tablet may go without syncing with the server."
+			>
+				<SettingsGroup>
+					<SettingsRow label="Warn after">{plural(settings.offlineWarnHours, 'hour')}</SettingsRow>
+					<SettingsRow label="Block new orders after">
+						{plural(settings.offlineBlockHours, 'hour')}
+					</SettingsRow>
+				</SettingsGroup>
+			</DetailSection>
 		</>
 	)
 }

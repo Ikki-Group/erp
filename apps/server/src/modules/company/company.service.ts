@@ -63,6 +63,8 @@ export class CompanyService {
 						name: updateData.name,
 						currencyCode: updateData.currencyCode,
 						taxRate: updateData.taxRate,
+						offlineWarnHours: updateData.offlineWarnHours,
+						offlineBlockHours: updateData.offlineBlockHours,
 					},
 				},
 			}
