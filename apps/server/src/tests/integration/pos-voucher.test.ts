@@ -232,6 +232,20 @@ describe('pos/voucher', () => {
 			expect(
 				Number((await orderDetail(token, store.locationId, second.orderId)).discountAmount),
 			).toBe(0)
+
+			// Voiding the completed order gives the use back (ADR-0013 §4), so it applies again.
+			const voided = await POST('/pos/order/void', {
+				token,
+				locationId: store.locationId,
+				body: { orderId: first.orderId, reason: 'Wrong order' },
+			})
+			expect(voided.status).toBe(200)
+			const reapplied = await POST('/pos/order/voucher/apply', {
+				token,
+				locationId: store.locationId,
+				body: { orderId: second.orderId, voucherCode: code },
+			})
+			expect((await json(reapplied)).data.applied).toBe(true)
 		})
 	})
 })

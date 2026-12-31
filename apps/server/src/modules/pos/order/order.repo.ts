@@ -57,6 +57,14 @@ export interface DeviceOrderRef {
 	id: number
 	deviceId: number | null
 	clientRevision: number | null
+	status: OrderRow['status']
+}
+
+const deviceOrderRef = {
+	id: orders.id,
+	deviceId: orders.deviceId,
+	clientRevision: orders.clientRevision,
+	status: orders.status,
 }
 
 // ─── Mappers ───
@@ -78,6 +86,8 @@ function toOrderDto(
 		total: row.total,
 		voucherId: row.voucherId,
 		voucherCode: row.voucherCode,
+		discountType: row.discountType,
+		discountValue: row.discountValue,
 		source: row.source,
 		externalRef: row.externalRef,
 		notes: row.notes,
@@ -142,6 +152,7 @@ export interface IOrderRepo {
 	findLinesByOrderId(orderId: number, db?: DbContext): Promise<OrderLineDto[]>
 	deleteLinesByOrderId(orderId: number, db?: DbContext): Promise<void>
 	insertLines(lines: OrderLineInsert[], db?: DbContext): Promise<void>
+	updateLine(id: number, data: Partial<OrderLineInsert>, db: DbContext): Promise<void>
 	// Payments
 	findPaymentsByOrderId(orderId: number, db?: DbContext): Promise<OrderPaymentRecordDto[]>
 	insertPayment(data: PaymentInsert, db?: DbContext): Promise<EntityRef | undefined>
@@ -189,7 +200,7 @@ export class OrderRepo implements IOrderRepo {
 		db: DbContext = this.db,
 	): Promise<DeviceOrderRef | undefined> {
 		return db
-			.select({ id: orders.id, deviceId: orders.deviceId, clientRevision: orders.clientRevision })
+			.select(deviceOrderRef)
 			.from(orders)
 			.where(eq(orders.clientId, clientId))
 			.limit(1)
@@ -201,7 +212,7 @@ export class OrderRepo implements IOrderRepo {
 		db: DbContext,
 	): Promise<DeviceOrderRef | undefined> {
 		return db
-			.select({ id: orders.id, deviceId: orders.deviceId, clientRevision: orders.clientRevision })
+			.select(deviceOrderRef)
 			.from(orders)
 			.where(eq(orders.clientId, clientId))
 			.for('update')
@@ -251,6 +262,8 @@ export class OrderRepo implements IOrderRepo {
 				total: orders.total,
 				voucherId: orders.voucherId,
 				voucherCode: orders.voucherCode,
+				discountType: orders.discountType,
+				discountValue: orders.discountValue,
 				source: orders.source,
 				externalRef: orders.externalRef,
 				notes: orders.notes,
@@ -328,6 +341,10 @@ export class OrderRepo implements IOrderRepo {
 	async insertLines(lines: OrderLineInsert[], db: DbContext = this.db): Promise<void> {
 		if (lines.length === 0) return
 		await db.insert(orderLines).values(lines)
+	}
+
+	async updateLine(id: number, data: Partial<OrderLineInsert>, db: DbContext): Promise<void> {
+		await db.update(orderLines).set(data).where(eq(orderLines.id, id))
 	}
 
 	// ─── Payments ───

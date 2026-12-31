@@ -31,6 +31,8 @@ export const orderStatusEnum = pgEnum('order_status', ['open', 'completed', 'voi
 export const orderSourceEnum = pgEnum('order_source', ['internal', 'moka', 'manual'])
 export const orderLineStatusEnum = pgEnum('order_line_status', ['active', 'voided'])
 export const voucherTypeEnum = pgEnum('voucher_type', ['percentage', 'fixed'])
+/** A manual discount on an order or a line (ADR-0013 §7). */
+export const discountTypeEnum = pgEnum('discount_type', ['percent', 'fixed'])
 
 // ─── Payment Methods ───
 
@@ -147,6 +149,10 @@ export const orders = pgTable(
 		total: numeric('total', { precision: 18, scale: 0 }).notNull().default('0'),
 		voucherId: integer('voucher_id').references(() => vouchers.id, { onDelete: 'set null' }),
 		voucherCode: varchar('voucher_code', { length: 50 }),
+		/** Manual order discount, off the subtotal left after the voucher; `discount_amount` holds both. */
+		discountType: discountTypeEnum('discount_type'),
+		/** Percent (2 dp) or whole amount; null without a manual discount. */
+		discountValue: numeric('discount_value', { precision: 18, scale: 2 }),
 		source: orderSourceEnum('source').notNull().default('internal'),
 		externalRef: varchar('external_ref', { length: 255 }),
 		notes: varchar('notes', { length: 1000 }),
@@ -211,12 +217,18 @@ export const orderLines = pgTable(
 		unitPrice: numeric('unit_price', { precision: 18, scale: 0 }).notNull(),
 		modifiers: jsonb('modifiers'),
 		modifierTotal: numeric('modifier_total', { precision: 18, scale: 0 }).notNull().default('0'),
+		/** Manual line discount, off unit price × quantity (ADR-0013 §7). */
+		discountType: discountTypeEnum('discount_type'),
+		/** Percent (2 dp) or whole amount; null without a line discount. */
+		discountValue: numeric('discount_value', { precision: 18, scale: 2 }),
 		discountAmount: numeric('discount_amount', { precision: 18, scale: 0 }).notNull().default('0'),
 		lineTotal: numeric('line_total', { precision: 18, scale: 0 }).notNull(),
 		status: orderLineStatusEnum('status').notNull().default('active'),
 		notes: varchar('notes', { length: 500 }),
 		voidedBy: integer('voided_by').references(() => users.id, { onDelete: 'set null' }),
 		voidedAt: timestamp('voided_at', { withTimezone: true }),
+		/** Why the line was voided (ADR-0013 §4); null for an active line. */
+		voidReason: varchar('void_reason', { length: 500 }),
 	},
 	(t) => [
 		check('order_lines_quantity_positive_chk', sql`${t.quantity} > 0`),
@@ -270,11 +282,8 @@ export const vouchers = pgTable(
 	(t) => [
 		uniqueIndex('vouchers_code_uniq').on(t.code),
 		check('vouchers_value_positive_chk', sql`${t.value} > 0`),
+		// No usage-within-limit check: a pushed order with an over-limit voucher still counts (ADR-0023 §6).
 		check('vouchers_usage_count_nonneg_chk', sql`${t.usageCount} >= 0`),
-		check(
-			'vouchers_usage_within_limit_chk',
-			sql`${t.usageLimit} IS NULL OR ${t.usageCount} <= ${t.usageLimit}`,
-		),
 		index('vouchers_is_active_idx').on(t.isActive),
 	],
 )

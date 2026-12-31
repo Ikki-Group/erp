@@ -54,7 +54,7 @@ After commit: publish events (table→available, `StockMovementRecorded` journal
 
 ### 7. Discount & voucher
 
-- Discounts (line- and order-level, percentage or fixed) are computed in a pure calculator over Money, clamped so totals never go negative (`assertNoNegativeTotal`).
+- Discounts (line- and order-level, percentage or fixed) are computed in a pure calculator over Money, clamped so totals never go negative (`assertNoNegativeTotal`). A manual discount is computed at full precision from its base (the line's unit price × quantity, or the subtotal left after the voucher), clamped to `[0, base]` and rounded once to an amount, the stored discount; the line total is the rounded line minus it. A voucher discount (`voucherDiscount`) is capped at its maximum and at the subtotal. Cases live in the shared calculator fixture (ADR-0022 §4).
 - Totals calculator (full precision, rounded once at the boundary, ADR-0003):
   `lineTotal = qty × (basePrice + modifierTotal) − lineDiscount`;
   `subtotal = Σ lineTotal`;

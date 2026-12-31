@@ -55,6 +55,11 @@ export interface IVoucherRepo {
 	update(id: number, data: VoucherUpdate, db?: DbContext): Promise<EntityRef | undefined>
 	remove(id: number, data: VoucherUpdate, db?: DbContext): Promise<EntityRef | undefined>
 	incrementUsage(id: number, db?: DbContext): Promise<EntityRef | undefined>
+	decrementUsage(id: number, db?: DbContext): Promise<EntityRef | undefined>
+	findUsageForUpdate(
+		id: number,
+		db: DbContext,
+	): Promise<{ usageCount: number; usageLimit: number | null } | undefined>
 }
 
 // ─── Implementation ───
@@ -155,6 +160,28 @@ export class VoucherRepo implements IVoucherRepo {
 			.where(eq(vouchers.id, id))
 			.returning({ id: vouchers.id })
 		return result
+	}
+
+	async decrementUsage(id: number, db: DbContext = this.db): Promise<EntityRef | undefined> {
+		const [result] = await db
+			.update(vouchers)
+			.set({ usageCount: sql`greatest(${vouchers.usageCount} - 1, 0)` })
+			.where(eq(vouchers.id, id))
+			.returning({ id: vouchers.id })
+		return result
+	}
+
+	async findUsageForUpdate(
+		id: number,
+		db: DbContext,
+	): Promise<{ usageCount: number; usageLimit: number | null } | undefined> {
+		return db
+			.select({ usageCount: vouchers.usageCount, usageLimit: vouchers.usageLimit })
+			.from(vouchers)
+			.where(eq(vouchers.id, id))
+			.for('update')
+			.limit(1)
+			.then(takeFirst)
 	}
 
 	// ─── Private ───

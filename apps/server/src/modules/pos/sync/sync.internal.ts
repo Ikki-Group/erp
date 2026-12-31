@@ -12,6 +12,11 @@ export const SyncError = {
 			code: 'SYNC_CASHIER_UNKNOWN',
 			context: { cashierId },
 		}),
+	voiderUnknown: (userId: number) =>
+		new UnprocessableEntityError('The user who authorized the void is not found or deactivated', {
+			code: 'SYNC_VOIDER_UNKNOWN',
+			context: { userId },
+		}),
 	/** Same code as the device-auth plugin: revoked after the request was authenticated. */
 	deviceRevoked: (deviceId: number) =>
 		new ForbiddenError('Device has been revoked', {

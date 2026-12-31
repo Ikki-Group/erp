@@ -15,7 +15,7 @@ import type {
 } from './sync.contract.ts'
 import { SyncError } from './sync.internal.ts'
 import type { PushApplied, PushHandler, PushHandlers, PushStep } from './sync.push.ts'
-import type { ISyncRepo } from './sync.repo.ts'
+import type { CashierAccess, ISyncRepo } from './sync.repo.ts'
 
 // ─── Constants ───
 
@@ -163,22 +163,33 @@ export class SyncService {
 		const current = await repo.lockDevice(device.id, tx)
 		if (!current || current.revokedAt) throw SyncError.deviceRevoked(device.id)
 
+		const actorAt = (access: CashierAccess, permission: string) =>
+			actorFor(
+				{
+					sessionId: `device:${device.id}`,
+					userId: access.id,
+					userName: access.name,
+					locationId: location.id,
+					isOwner: access.isOwner,
+					globalPermissions: [],
+					access: { [String(location.id)]: access.permissions },
+				},
+				permission,
+			)
 		const access = await repo.cashierAt(entry.cashierId, location.id, tx)
 		if (!access) throw SyncError.cashierUnknown(entry.cashierId)
-		const cashier = actorFor(
-			{
-				sessionId: `device:${device.id}`,
-				userId: access.id,
-				userName: access.name,
-				locationId: location.id,
-				isOwner: access.isOwner,
-				globalPermissions: [],
-				access: { [String(location.id)]: access.permissions },
-			},
-			handler.permission,
-		)
+		const cashier = actorAt(access, handler.permission)
 		cashier.assertCan(location.id)
 
-		return step({ device, location, entry, cashier }, tx)
+		// Another user named by the entry (a manager authorizing a void), loaded in this unit of work.
+		const staffAt = async (userId: number, permission: string) => {
+			const staff = await repo.cashierAt(userId, location.id, tx)
+			if (!staff) throw SyncError.voiderUnknown(userId)
+			const actor = actorAt(staff, permission)
+			actor.assertCan(location.id)
+			return actor
+		}
+
+		return step({ device, location, entry, cashier, staffAt }, tx)
 	}
 }

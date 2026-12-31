@@ -10,6 +10,8 @@ import { OrderFlagEnum } from './order.contract.ts'
 export interface DeviceOrderFacts {
 	/** A line's item was sold out or inactive when the revision was pushed. */
 	itemUnavailable: boolean
+	/** The voucher code was unknown, or the voucher inactive, expired, below its minimum or over its limit. */
+	voucherInvalid: boolean
 	serverTotals: OrderTotalsResult
 	deviceTotals: OrderTotalsResult
 	/** Sum of the applied payments. */
@@ -30,6 +32,7 @@ export interface FlagReview {
 export function deviceOrderFlags(facts: DeviceOrderFacts): OrderFlagEnum[] {
 	const raised = new Set<OrderFlagEnum>()
 	if (facts.itemUnavailable) raised.add('item_unavailable')
+	if (facts.voucherInvalid) raised.add('voucher_invalid')
 	if (totalsDiffer(facts.serverTotals, facts.deviceTotals)) raised.add('totals_mismatch')
 	if (facts.completed && facts.paid.lt(Money.of(facts.serverTotals.total))) {
 		raised.add('payment_short')

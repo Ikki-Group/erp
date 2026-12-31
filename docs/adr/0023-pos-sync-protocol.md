@@ -52,8 +52,8 @@ The POS tablet (ADR-0021) sells offline and syncs later. The server must stay th
 | Clash at push time | Server behavior | Flag |
 | --- | --- | --- |
 | Item sold out or inactive | Accept | `item_unavailable` |
-| Voucher over its limit, expired or inactive | Accept, apply, increment usage | `voucher_invalid` |
-| Voucher code unknown | Accept, no discount | `voucher_invalid` |
+| Voucher over its limit, expired, inactive or below its minimum | Accept, apply, increment usage | `voucher_invalid` |
+| Voucher code unknown | Accept, no discount, keep the code on the order | `voucher_invalid` |
 | Tablet totals differ from the server's | Store the server's totals (ADR-0022 §3) | `totals_mismatch` |
 | Payments short of the server's total | Accept | `payment_short` |
 | Table holds another open order | Store without a table (§9) | `table_clash` |
@@ -61,14 +61,17 @@ The POS tablet (ADR-0021) sells offline and syncs later. The server must stay th
 | Insufficient stock | Permissive, may go negative, never auto-locks (ADR-0006) | none |
 
 - A **Flagged order** keeps its flags as stored facts with who reviewed them and when. The voucher usage-within-limit check constraint is dropped so an over-limit push can increment.
+- A voucher's dates are judged at the tablet's order time, not the push time. Its limit is judged in the order's unit of work on the locked voucher row (usage already at the limit before this order counts), so concurrent pushes of one voucher count and flag in turn. The tablet's usage count is informational and never blocks a sale.
 - Flags are a closed list (`OrderFlagEnum`) stored on the order (`orders.flags text[]`, `flags_reviewed_at`, `flags_reviewed_by`) in list order. `payment_short` applies to completed orders only. The push result carries `flags` for an applied order that has any.
-- **Revisions:** each pushed revision recomputes the flags from the facts at its push and replaces the stored set. The review stands while the new set holds only flags the stored set already had; any flag the stored set did not have clears the review (the order counts again). Code: `deviceOrderFlags` and `reviewAfterRevision` in `pos/order/order.flags.ts`.
+- **Revisions:** each pushed revision recomputes the flags from the facts at its push and replaces the stored set (for a later revision of a completed order, `item_unavailable` and `voucher_invalid` are facts of the sale and carry over; totals and payments are judged again). The review stands while the new set holds only flags the stored set already had; any flag the stored set did not have clears the review (the order counts again). Code: `deviceOrderFlags` and `reviewAfterRevision` in `pos/order/order.flags.ts`.
 
 ### 7. Voids
 
 - A whole-order void replays the existing void use-case and also reverses voucher usage for a completed order, floored at 0.
 - A partial line void follows ADR-0013 §4: the line leaves the totals and, if the order was completed, that line's stock is reversed.
 - If the cashier lacks `order.void`, the tablet accepts a manager PIN and the entry names the authorizing user; the server checks that user's `order.void` at the Store.
+- A void arrives as a later `order.upsert` revision: `status: 'voided'` with `void { voidedAt, reason, voidedBy }`, or a line carrying `void`. A later revision of a stored completed order must keep its lines in order (same item and quantity; `ORDER_REVISION_LINES_CHANGED`) and only adds voids; prices, discounts, voucher and payments stay as stored, and a voided line is never restored. A voided order takes no later revision (`ORDER_REVISION_REFUSED`). `voidedBy` is every void's authorizer and audit actor; an unknown or deactivated one stops the batch (`SYNC_VOIDER_UNKNOWN`), one without `order.void` at the Store too (`PERMISSION_DENIED`). A void revision that is pushed again is a duplicate and reverses nothing twice. An order first pushed already voided is stored, completed and voided in one unit of work.
+- Discounts (`discount.apply`, checked for the cashier when the order is first stored): a manual order discount and line discounts `{ type: 'percent' | 'fixed', value }`, priced by the server's calculator (ADR-0022 §2).
 
 ### 8. One open shift per cashier per Store per device (revises ADR-0006 §5, ADR-0013 §5)
 

@@ -14,6 +14,11 @@ const FLAG_COPY: Record<OrderFlagEnum, { label: string; description: string }> =
 		label: 'Item unavailable',
 		description: 'An item was sold out or inactive when the tablet sent the order.',
 	},
+	voucher_invalid: {
+		label: 'Voucher invalid',
+		description:
+			'The voucher was unknown, inactive, expired, below its minimum or over its usage limit when the tablet sent the order. A known voucher still gave its discount and counted as used; an unknown code gave none.',
+	},
 	totals_mismatch: {
 		label: 'Totals differ',
 		description:

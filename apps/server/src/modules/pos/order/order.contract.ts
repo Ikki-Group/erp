@@ -18,9 +18,14 @@ export type OrderLineStatusEnum = z.infer<typeof OrderLineStatusEnum>
 
 /**
  * A clash the server accepted a pushed order despite (ADR-0023 §6). Closed list; declaration
- * order is the stored order. `voucher_invalid` (ticket 10) and `table_clash` (ticket 11) join it.
+ * order is the stored order. `table_clash` (ticket 11) joins it.
  */
-export const OrderFlagEnum = z.enum(['item_unavailable', 'totals_mismatch', 'payment_short'])
+export const OrderFlagEnum = z.enum([
+	'item_unavailable',
+	'voucher_invalid',
+	'totals_mismatch',
+	'payment_short',
+])
 export type OrderFlagEnum = z.infer<typeof OrderFlagEnum>
 
 // ─── Response: Order ───
@@ -39,6 +44,9 @@ export const OrderDto = z.object({
 	total: zp.str,
 	voucherId: z.number().int().positive().nullable(),
 	voucherCode: zp.str.nullable(),
+	/** Manual order discount (tablet orders); `discountAmount` holds it with the voucher's. */
+	discountType: z.enum(['percent', 'fixed']).nullable(),
+	discountValue: zp.str.nullable(),
 	source: OrderSourceEnum,
 	externalRef: zp.str.nullable(),
 	notes: zp.str.nullable(),

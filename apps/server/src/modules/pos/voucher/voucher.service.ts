@@ -14,6 +14,7 @@ import type { EntityRef } from '@/shared/types/utils.ts'
 import type { UnitOfWork } from '@/shared/uow/uow.port.ts'
 import { assertFound } from '@/shared/utils/index.ts'
 
+import { voucherDiscount } from '../order/order.calculator.ts'
 import type {
 	VoucherCreateDto,
 	VoucherDto,
@@ -28,6 +29,41 @@ import type { IVoucherRepo } from './voucher.repo.ts'
 
 function byCodeKey(code: string): string {
 	return `pos-voucher:byCode:${code}`
+}
+
+// ─── Rules ───
+
+type ValidationReason = (typeof VoucherValidationReason)[keyof typeof VoucherValidationReason]
+
+/**
+ * Why `voucher` does not apply to `subtotal` at `at`, in check order; null when it applies.
+ * Usage is counted only when `countUsage` (a pushed order checks it in its transaction).
+ */
+function voucherProblem(
+	voucher: VoucherDto,
+	at: Date,
+	subtotal: string | number,
+	countUsage: boolean,
+): ValidationReason | null {
+	if (!voucher.isActive) return VoucherValidationReason.INACTIVE
+	// Date range is inclusive.
+	if (at < voucher.validFrom || at > voucher.validUntil) return VoucherValidationReason.EXPIRED
+	if (countUsage && voucher.usageLimit !== null && voucher.usageCount >= voucher.usageLimit) {
+		return VoucherValidationReason.USAGE_LIMIT_REACHED
+	}
+	if (voucher.minPurchase !== null && Money.of(subtotal).lt(Money.of(voucher.minPurchase))) {
+		return VoucherValidationReason.BELOW_MIN_PURCHASE
+	}
+	return null
+}
+
+/** A voucher code on an order pushed from a tablet, priced and judged (ADR-0023 §6). */
+export interface DeviceVoucher {
+	/** Null for an unknown code. */
+	voucher: { id: number; code: string } | null
+	discountAmount: string
+	/** Unknown, inactive, expired or below its minimum when sold (usage is checked in the transaction). */
+	invalid: boolean
 }
 
 // ─── Service ───
@@ -225,49 +261,33 @@ export class VoucherService {
 		code: string,
 		orderTotal: string | number,
 	): Promise<VoucherValidateResponseDto> {
-		// 1. Find voucher by code
 		const voucher = await this.getByCode(code)
 		if (!voucher) {
 			return { valid: false, discountAmount: '0', reason: VoucherValidationReason.NOT_FOUND }
 		}
+		const reason = voucherProblem(voucher, new Date(), orderTotal, true)
+		if (reason) return { valid: false, discountAmount: '0', reason }
+		return { valid: true, discountAmount: voucherDiscount(voucher, String(orderTotal)) }
+	}
 
-		// 2. Check active
-		if (!voucher.isActive) {
-			return { valid: false, discountAmount: '0', reason: VoucherValidationReason.INACTIVE }
+	/**
+	 * A tablet's voucher code (ADR-0023 §6): a known voucher always gives its discount, and is
+	 * invalid when inactive, expired at `soldAt` (the tablet's time) or below its minimum. An
+	 * unknown code gives none and is invalid. Usage is judged by `lockUsage` in the transaction.
+	 */
+	async priceForDevice(code: string, soldAt: Date, subtotal: string): Promise<DeviceVoucher> {
+		const voucher = await this.getByCode(code)
+		if (!voucher) return { voucher: null, discountAmount: '0', invalid: true }
+		return {
+			voucher: { id: voucher.id, code: voucher.code },
+			discountAmount: voucherDiscount(voucher, subtotal),
+			invalid: voucherProblem(voucher, soldAt, subtotal, false) !== null,
 		}
+	}
 
-		// 3. Check date range (inclusive)
-		const now = new Date()
-		if (now < voucher.validFrom || now > voucher.validUntil) {
-			return { valid: false, discountAmount: '0', reason: VoucherValidationReason.EXPIRED }
-		}
-
-		// 4. Check usage limit
-		if (voucher.usageLimit !== null && voucher.usageCount >= voucher.usageLimit) {
-			return {
-				valid: false,
-				discountAmount: '0',
-				reason: VoucherValidationReason.USAGE_LIMIT_REACHED,
-			}
-		}
-
-		const total = Money.of(orderTotal)
-		const minPurchase = voucher.minPurchase === null ? null : Money.of(voucher.minPurchase)
-		if (minPurchase !== null && total.lt(minPurchase)) {
-			return {
-				valid: false,
-				discountAmount: '0',
-				reason: VoucherValidationReason.BELOW_MIN_PURCHASE,
-			}
-		}
-
-		// 5. Calculate discount with decimal-safe Money operations.
-		const value = Money.of(voucher.value)
-		const maxDiscount = voucher.maxDiscount === null ? null : Money.of(voucher.maxDiscount)
-		let discount = voucher.type === 'percentage' ? total.percent(voucher.value) : value
-		if (maxDiscount !== null && discount.gt(maxDiscount)) discount = maxDiscount
-
-		return { valid: true, discountAmount: discount.toAmount() }
+	/** The voucher read on the caller's transaction (no cache read inside a unit of work). */
+	async readInTx(id: number, db: DbContext): Promise<VoucherDto | undefined> {
+		return this.repo.findById(id, db)
 	}
 
 	// ─── Usage Tracking (called by pos/order) ───
@@ -275,6 +295,23 @@ export class VoucherService {
 	/** Increments usage inside the caller's transaction; call `invalidate` after commit. */
 	async incrementUsage(id: number, db: DbContext): Promise<void> {
 		await this.repo.incrementUsage(id, db)
+	}
+
+	/** Reverses one use inside the caller's transaction, floored at 0 (a voided order). */
+	async decrementUsage(id: number, db: DbContext): Promise<void> {
+		await this.repo.decrementUsage(id, db)
+	}
+
+	/**
+	 * Locks the voucher row in the caller's transaction and tells whether it has already reached
+	 * its limit before this order counts. The lock serializes concurrent pushes of one voucher.
+	 */
+	async lockUsage(id: number, db: DbContext): Promise<{ limitReached: boolean }> {
+		const usage = await this.repo.findUsageForUpdate(id, db)
+		return {
+			limitReached:
+				usage !== undefined && usage.usageLimit !== null && usage.usageCount >= usage.usageLimit,
+		}
 	}
 
 	async invalidate(id: number): Promise<void> {

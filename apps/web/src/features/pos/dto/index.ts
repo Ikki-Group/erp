@@ -117,7 +117,12 @@ export const OrderLineStatusEnum = z.enum(['active', 'voided'])
 export type OrderLineStatusEnum = z.infer<typeof OrderLineStatusEnum>
 
 /** A clash the server accepted a tablet order despite (ADR-0023 §6); mirrors the server enum. */
-export const OrderFlagEnum = z.enum(['item_unavailable', 'totals_mismatch', 'payment_short'])
+export const OrderFlagEnum = z.enum([
+	'item_unavailable',
+	'voucher_invalid',
+	'totals_mismatch',
+	'payment_short',
+])
 export type OrderFlagEnum = z.infer<typeof OrderFlagEnum>
 
 // ─── Order Response ───

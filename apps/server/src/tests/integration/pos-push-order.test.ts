@@ -1,5 +1,5 @@
 import { auditLogs } from '@/db/schema/audit.ts'
-import { users } from '@/db/schema/iam.ts'
+import { roles, users } from '@/db/schema/iam.ts'
 import { stockBalances, stockMovements } from '@/db/schema/inventory.ts'
 import { materialLocations, materials } from '@/db/schema/material.ts'
 import { menuItemModifiers, menuItems, modifierGroups, modifierOptions } from '@/db/schema/menu.ts'
@@ -164,7 +164,10 @@ async function recipeMaterial(
 	return material.id
 }
 
-async function voucher(value: string): Promise<{ id: number; code: string }> {
+async function voucher(
+	value: string,
+	overrides: Partial<typeof vouchers.$inferInsert> = {},
+): Promise<{ id: number; code: string }> {
 	const code = `PV${uniqueSuffix()}`.toUpperCase()
 	const [row] = await db
 		.insert(vouchers)
@@ -176,6 +179,7 @@ async function voucher(value: string): Promise<{ id: number; code: string }> {
 			validFrom: new Date('2026-01-01T00:00:00Z'),
 			validUntil: new Date('2027-12-31T00:00:00Z'),
 			usageLimit: 10,
+			...overrides,
 		})
 		.returning({ id: vouchers.id })
 	if (!row) throw new Error('voucher insert failed')
@@ -233,6 +237,32 @@ type LineInput = {
 	unitPrice: string
 	modifierTotal: string
 	lineTotal: string
+	discount?: { type: 'percent' | 'fixed'; value: string }
+	discountAmount?: string
+	void?: VoidInput
+}
+
+type VoidInput = { voidedAt: string; reason: string; voidedBy: number }
+
+const voidedAt = '2026-12-31T02:10:00.000Z'
+
+function voidBy(voidedBy: number, reason = 'Customer changed their mind'): VoidInput {
+	return { voidedAt, reason, voidedBy }
+}
+
+/** The next revision of `entry` at `seq` with `payload` changes. */
+function revise(entry: Entry, seq: number, payload: Record<string, unknown>): Entry {
+	const lines = payload['lines'] as LineInput[] | undefined
+	return {
+		...entry,
+		seq,
+		revision: entry.revision + 1,
+		payload: {
+			...entry.payload,
+			...payload,
+			...(lines ? { lines: lines.map((line) => ({ modifierOptionIds: [], ...line })) } : {}),
+		},
+	}
 }
 
 function orderEntry(
@@ -971,6 +1001,500 @@ describe('POS sync push: orders', () => {
 			expect(await flaggedCount(manager, s.locationId)).toBe(0)
 			await expectError(await review(manager, elsewhere, orderId), 403, 'PERMISSION_DENIED')
 			expect(await flaggedCount(owner, s.locationId)).toBe(1)
+		})
+
+		test('a later revision after review reopens it on a new flag and keeps it on the same flags', async () => {
+			const s = await store()
+			const soupId = await menuItem(s.locationId, '10000')
+			await db.update(menuItems).set({ isSoldOut: true }).where(eq(menuItems.id, s.itemId))
+			const soup = {
+				menuItemId: soupId,
+				qty: '1.000000',
+				unitPrice: '10000',
+				modifierTotal: '0',
+				lineTotal: '10000',
+			}
+			const coffee = {
+				menuItemId: s.itemId,
+				qty: '2.000000',
+				modifierOptionIds: [s.optionId],
+				unitPrice: '25000',
+				modifierTotal: '10000',
+				lineTotal: '50000',
+			}
+			const rev1 = orderEntry(2, s, {
+				lines: [coffee, soup],
+				payments: [{ paymentMethodId: s.cashId, amount: '66600' }],
+				totals: { subtotal: '60000', discountAmount: '0', taxAmount: '6600', total: '66600' },
+			})
+			const first = await push(s.device.token, [rev1])
+			const orderId = first.results[0]?.serverId ?? 0
+			expect(first.results[0]?.flags).toEqual(['item_unavailable'])
+			const { id: managerId, token: manager } = await staffLogin(s.locationId, 'manager')
+			expect((await review(manager, s.locationId, orderId)).status).toBe(200)
+
+			// Voiding the soup with matching totals: still only item_unavailable, review stands.
+			const rev2 = revise(rev1, 3, {
+				lines: [coffee, { ...soup, void: voidBy(managerId) }],
+				totals: { subtotal: '50000', discountAmount: '0', taxAmount: '5500', total: '55500' },
+			})
+			const second = await push(s.device.token, [rev2])
+			expect(second.results).toEqual([
+				{ seq: 3, status: 'applied', serverId: orderId, flags: ['item_unavailable'] },
+			])
+			expect(await orderByClientId(rev1.clientId)).toMatchObject({
+				flags: ['item_unavailable'],
+				flagsReviewedAt: expect.any(Date),
+				flagsReviewedBy: managerId,
+			})
+			expect(await flaggedCount(manager, s.locationId)).toBe(0)
+
+			// Voiding the order with totals the server does not have: totals_mismatch is new.
+			const rev3 = revise(rev2, 4, {
+				status: 'voided',
+				void: voidBy(managerId, 'Wrong table'),
+				totals: { subtotal: '50000', discountAmount: '0', taxAmount: '5500', total: '1' },
+			})
+			const third = await push(s.device.token, [rev3])
+			expect(third.results).toEqual([
+				{
+					seq: 4,
+					status: 'applied',
+					serverId: orderId,
+					flags: ['item_unavailable', 'totals_mismatch'],
+				},
+			])
+			expect(await orderByClientId(rev1.clientId)).toMatchObject({
+				status: 'voided',
+				flags: ['item_unavailable', 'totals_mismatch'],
+				flagsReviewedAt: null,
+				flagsReviewedBy: null,
+			})
+			expect(await flaggedCount(manager, s.locationId)).toBe(1)
+		})
+	})
+
+	describe('vouchers, discounts and voids', () => {
+		const discounted = {
+			subtotal: '50000',
+			discountAmount: '5000',
+			taxAmount: '4950',
+			total: '49950',
+		}
+
+		async function voidLog(orderId: number) {
+			return db
+				.select({ userId: auditLogs.userId, summary: auditLogs.summary })
+				.from(auditLogs)
+				.where(
+					and(
+						eq(auditLogs.module, 'pos-order'),
+						eq(auditLogs.entityId, orderId),
+						eq(auditLogs.entity, 'order'),
+					),
+				)
+		}
+
+		async function movementsOf(orderId: number) {
+			return db
+				.select({
+					materialId: stockMovements.materialId,
+					type: stockMovements.type,
+					quantity: stockMovements.quantity,
+				})
+				.from(stockMovements)
+				.where(
+					and(eq(stockMovements.referenceType, 'order'), eq(stockMovements.referenceId, orderId)),
+				)
+		}
+
+		test('a voucher over its limit, expired, inactive or below its minimum is applied, counted and flagged', async () => {
+			const s = await store()
+			const promos = [
+				await voucher('5000', { usageLimit: 1, usageCount: 1 }),
+				await voucher('5000', { validUntil: new Date('2026-12-30T00:00:00Z') }),
+				await voucher('5000', { isActive: false }),
+				await voucher('5000', { minPurchase: '60000' }),
+			]
+			const entries = promos.map((promo, index) =>
+				orderEntry(index + 2, s, {
+					receiptNo: `${s.device.code}-00000${index + 1}`,
+					voucherCode: promo.code,
+					payments: [{ paymentMethodId: s.cashId, amount: '49950' }],
+					totals: discounted,
+				}),
+			)
+
+			const body = await push(s.device.token, entries)
+			expect(body.results).toEqual(
+				entries.map((entry) => ({
+					seq: entry.seq,
+					status: 'applied',
+					serverId: expect.any(Number),
+					flags: ['voucher_invalid'],
+				})),
+			)
+			for (const [index, promo] of promos.entries()) {
+				expect(await orderByClientId(entries[index]?.clientId ?? '')).toMatchObject({
+					voucherId: promo.id,
+					voucherCode: promo.code,
+					discountAmount: '5000',
+					total: '49950',
+					flags: ['voucher_invalid'],
+				})
+			}
+			expect(await Promise.all(promos.map((promo) => usageCount(promo.id)))).toEqual([2, 1, 1, 1])
+		})
+
+		test('the voucher is checked at the time the tablet sold the order', async () => {
+			const s = await store()
+			// Valid at orderedAt (02:00), expired by the time it is pushed.
+			const promo = await voucher('5000', {
+				validFrom: new Date('2026-12-31T01:30:00Z'),
+				validUntil: new Date('2026-12-31T02:30:00Z'),
+			})
+			const entry = orderEntry(2, s, {
+				voucherCode: promo.code,
+				payments: [{ paymentMethodId: s.cashId, amount: '49950' }],
+				totals: discounted,
+			})
+			const body = await push(s.device.token, [entry])
+			expect(body.results).toEqual([{ seq: 2, status: 'applied', serverId: expect.any(Number) }])
+			expect(await usageCount(promo.id)).toBe(1)
+		})
+
+		test('an unknown voucher code gives no discount and flags voucher_invalid', async () => {
+			const s = await store()
+			const code = `NOPE${uniqueSuffix()}`.toUpperCase()
+			const entry = orderEntry(2, s, { voucherCode: code })
+			const body = await push(s.device.token, [entry])
+			expect(body.results).toEqual([
+				{ seq: 2, status: 'applied', serverId: expect.any(Number), flags: ['voucher_invalid'] },
+			])
+			expect(await orderByClientId(entry.clientId)).toMatchObject({
+				voucherId: null,
+				voucherCode: code,
+				discountAmount: '0',
+				total: '55500',
+				flags: ['voucher_invalid'],
+			})
+		})
+
+		test('line and order discounts are priced by the server with the voucher', async () => {
+			const s = await store()
+			const promo = await voucher('5000')
+			// Line 50000 - 10% = 45000; voucher 5000; 10% of the 40000 left = 4000; tax 11% of 36000.
+			const entry = orderEntry(2, s, {
+				voucherCode: promo.code,
+				lines: [
+					{
+						menuItemId: s.itemId,
+						qty: '2.000000',
+						modifierOptionIds: [s.optionId],
+						unitPrice: '25000',
+						modifierTotal: '10000',
+						discount: { type: 'percent', value: '10' },
+						discountAmount: '5000',
+						lineTotal: '45000',
+					},
+				],
+				payments: [{ paymentMethodId: s.cashId, amount: '39960' }],
+				totals: { subtotal: '45000', discountAmount: '9000', taxAmount: '3960', total: '39960' },
+				payload: { discount: { type: 'percent', value: '10' } },
+			})
+			const body = await push(s.device.token, [entry])
+			expect(body.results).toEqual([{ seq: 2, status: 'applied', serverId: expect.any(Number) }])
+			const order = await orderByClientId(entry.clientId)
+			expect(order).toMatchObject({
+				subtotal: '45000',
+				discountAmount: '9000',
+				taxAmount: '3960',
+				total: '39960',
+				discountType: 'percent',
+				discountValue: '10.00',
+				voucherId: promo.id,
+			})
+			const [line] = await db
+				.select()
+				.from(orderLines)
+				.where(eq(orderLines.orderId, order?.id ?? 0))
+			expect(line).toMatchObject({
+				discountType: 'percent',
+				discountValue: '10.00',
+				discountAmount: '5000',
+				lineTotal: '45000',
+				status: 'active',
+			})
+		})
+
+		test('a cashier without discount.apply cannot push a discount', async () => {
+			const s = await store()
+			const roleCode = `till-${uniqueSuffix()}`
+			await db.insert(roles).values({
+				code: roleCode,
+				name: `Till ${roleCode}`,
+				isSystem: false,
+				permissions: ['order.create', 'payment.create', 'shift.open', 'shift.close'],
+			})
+			const tillId = await createStoreStaff(s.locationId, roleCode)
+			const shiftClientId = Bun.randomUUIDv7()
+			await push(s.device.token, [
+				{
+					seq: 1,
+					kind: 'shift.open',
+					clientId: shiftClientId,
+					cashierId: tillId,
+					revision: 1,
+					payload: { openingCash: '0', openedAt },
+				},
+			])
+			const entry = {
+				...orderEntry(2, s, {
+					shiftClientId,
+					payload: { discount: { type: 'fixed', value: '1000' } },
+				}),
+				cashierId: tillId,
+			}
+			const body = await push(s.device.token, [entry])
+			expect(body).toEqual({
+				results: [],
+				stoppedAt: { seq: 2, code: 'PERMISSION_DENIED', message: expect.any(String) },
+			})
+			expect(await orderByClientId(entry.clientId)).toBeUndefined()
+
+			// Without the discount the same cashier sells.
+			const plain = { ...orderEntry(3, s, { shiftClientId }), cashierId: tillId }
+			expect((await push(s.device.token, [plain])).results[0]?.status).toBe('applied')
+		})
+
+		test('a full void of a completed order reverses its stock and voucher use once', async () => {
+			const s = await store()
+			const materialId = await recipeMaterial(s.locationId, s.itemId, '1', '10')
+			const promo = await voucher('5000')
+			const managerId = await createStoreStaff(s.locationId, 'manager')
+			const rev1 = orderEntry(2, s, {
+				voucherCode: promo.code,
+				payments: [{ paymentMethodId: s.cashId, amount: '49950' }],
+				totals: discounted,
+			})
+			const first = await push(s.device.token, [rev1])
+			const orderId = first.results[0]?.serverId ?? 0
+			expect(await balance(materialId, s.locationId)).toBe('8.000000')
+			expect(await usageCount(promo.id)).toBe(1)
+
+			const rev2 = revise(rev1, 3, { status: 'voided', void: voidBy(managerId, 'Wrong order') })
+			const voided = await push(s.device.token, [rev2])
+			expect(voided).toEqual({ results: [{ seq: 3, status: 'applied', serverId: orderId }] })
+			expect(await orderByClientId(rev1.clientId)).toMatchObject({
+				status: 'voided',
+				clientRevision: 2,
+				notes: 'Wrong order',
+				updatedBy: managerId,
+				total: '49950',
+			})
+			expect(await balance(materialId, s.locationId)).toBe('10.000000')
+			expect(await usageCount(promo.id)).toBe(0)
+			expect((await movementsOf(orderId)).toSorted((a, b) => a.type.localeCompare(b.type))).toEqual(
+				[
+					{ materialId, type: 'return_in', quantity: '2.000000' },
+					{ materialId, type: 'sales', quantity: '2.000000' },
+				],
+			)
+			expect(await voidLog(orderId)).toContainEqual({
+				userId: managerId,
+				summary: expect.stringContaining('Wrong order'),
+			})
+
+			// The response was lost: the void revision again, and twice at once.
+			const again = await push(s.device.token, [{ ...rev2, seq: 4 }])
+			expect(again).toEqual({ results: [{ seq: 4, status: 'duplicate', serverId: orderId }] })
+			const both = await Promise.all([
+				push(s.device.token, [{ ...rev2, seq: 5 }]),
+				push(s.device.token, [{ ...rev2, seq: 5 }]),
+			])
+			expect(both.map((body) => body.results[0]?.status)).toEqual(['duplicate', 'duplicate'])
+			expect(await balance(materialId, s.locationId)).toBe('10.000000')
+			expect(await usageCount(promo.id)).toBe(0)
+			expect(await movementsOf(orderId)).toHaveLength(2)
+
+			// A voided order takes no later revision.
+			const after = await push(s.device.token, [revise(rev2, 6, {})])
+			expect(after.stoppedAt).toEqual({
+				seq: 6,
+				code: 'ORDER_REVISION_REFUSED',
+				message: expect.any(String),
+			})
+		})
+
+		test('voiding twice at once from two revisions reverses once', async () => {
+			const s = await store()
+			const materialId = await recipeMaterial(s.locationId, s.itemId, '1', '10')
+			const managerId = await createStoreStaff(s.locationId, 'manager')
+			const rev1 = orderEntry(2, s)
+			await push(s.device.token, [rev1])
+			const rev2 = revise(rev1, 3, { status: 'voided', void: voidBy(managerId) })
+			const [a, b] = await Promise.all([push(s.device.token, [rev2]), push(s.device.token, [rev2])])
+			const statuses = [a.results[0]?.status ?? '', b.results[0]?.status ?? '']
+			expect(statuses.toSorted((x, y) => x.localeCompare(y))).toEqual(['applied', 'duplicate'])
+			expect(await balance(materialId, s.locationId)).toBe('10.000000')
+		})
+
+		test('the void is authorized by voidedBy: a cashier needs a manager with order.void here', async () => {
+			const s = await store()
+			const managerId = await createStoreStaff(s.locationId, 'manager')
+			const elsewhere = await createStoreStaff(await createLocation(owner, 'store'), 'manager')
+			const rev1 = orderEntry(2, s)
+			await push(s.device.token, [rev1])
+
+			const refusals = [
+				[s.cashierId, 'PERMISSION_DENIED'],
+				[elsewhere, 'PERMISSION_DENIED'],
+				[2_000_000_000, 'SYNC_VOIDER_UNKNOWN'],
+			] as const
+			for (const [voider, code] of refusals) {
+				const body = await push(s.device.token, [
+					revise(rev1, 3, { status: 'voided', void: voidBy(voider) }),
+				])
+				expect(body.stoppedAt).toEqual({ seq: 3, code, message: expect.any(String) })
+				expect(await orderByClientId(rev1.clientId)).toMatchObject({
+					status: 'completed',
+					clientRevision: 1,
+				})
+			}
+			const lineVoid = await push(s.device.token, [
+				revise(rev1, 3, {
+					lines: (rev1.payload['lines'] as LineInput[]).map((line) => ({
+						...line,
+						void: voidBy(s.cashierId),
+					})),
+				}),
+			])
+			expect(lineVoid.stoppedAt?.code).toBe('PERMISSION_DENIED')
+
+			const allowed = await push(s.device.token, [
+				revise(rev1, 3, { status: 'voided', void: voidBy(managerId) }),
+			])
+			expect(allowed.results[0]?.status).toBe('applied')
+		})
+
+		test('a partial line void leaves the totals and reverses only that line stock', async () => {
+			const s = await store()
+			const coffeeBeans = await recipeMaterial(s.locationId, s.itemId, '1', '10')
+			const soupId = await menuItem(s.locationId, '10000')
+			const broth = await recipeMaterial(s.locationId, soupId, '2', '10')
+			const managerId = await createStoreStaff(s.locationId, 'manager')
+			const coffee = {
+				menuItemId: s.itemId,
+				qty: '2.000000',
+				modifierOptionIds: [s.optionId],
+				unitPrice: '25000',
+				modifierTotal: '10000',
+				lineTotal: '50000',
+			}
+			const soup = {
+				menuItemId: soupId,
+				qty: '1.000000',
+				unitPrice: '10000',
+				modifierTotal: '0',
+				lineTotal: '10000',
+			}
+			const rev1 = orderEntry(2, s, {
+				lines: [coffee, soup],
+				payments: [{ paymentMethodId: s.cashId, amount: '66600' }],
+				totals: { subtotal: '60000', discountAmount: '0', taxAmount: '6600', total: '66600' },
+			})
+			const first = await push(s.device.token, [rev1])
+			const orderId = first.results[0]?.serverId ?? 0
+			expect(await balance(broth, s.locationId)).toBe('8.000000')
+
+			const rev2 = revise(rev1, 3, {
+				lines: [coffee, { ...soup, void: voidBy(managerId, 'Spilled') }],
+				totals: { subtotal: '50000', discountAmount: '0', taxAmount: '5500', total: '55500' },
+			})
+			expect(await push(s.device.token, [rev2])).toEqual({
+				results: [{ seq: 3, status: 'applied', serverId: orderId }],
+			})
+			expect(await orderByClientId(rev1.clientId)).toMatchObject({
+				status: 'completed',
+				clientRevision: 2,
+				subtotal: '50000',
+				taxAmount: '5500',
+				total: '55500',
+				flags: [],
+			})
+			const lines = await db
+				.select()
+				.from(orderLines)
+				.where(eq(orderLines.orderId, orderId))
+				.orderBy(orderLines.id)
+			expect(lines.map((line) => line.status)).toEqual(['active', 'voided'])
+			expect(lines[1]).toMatchObject({
+				voidReason: 'Spilled',
+				voidedBy: managerId,
+				voidedAt: new Date(voidedAt),
+			})
+			expect(await balance(coffeeBeans, s.locationId)).toBe('8.000000')
+			expect(await balance(broth, s.locationId)).toBe('10.000000')
+
+			// Again: nothing more is reversed. Then the whole order: only the coffee comes back.
+			expect((await push(s.device.token, [{ ...rev2, seq: 4 }])).results[0]?.status).toBe(
+				'duplicate',
+			)
+			const rev3 = revise(rev2, 5, { status: 'voided', void: voidBy(managerId) })
+			expect((await push(s.device.token, [rev3])).results[0]?.status).toBe('applied')
+			expect(await balance(coffeeBeans, s.locationId)).toBe('10.000000')
+			expect(await balance(broth, s.locationId)).toBe('10.000000')
+		})
+
+		test('a later revision keeps the stored lines: no changed, added or restored line', async () => {
+			const s = await store()
+			const managerId = await createStoreStaff(s.locationId, 'manager')
+			const rev1 = orderEntry(2, s)
+			await push(s.device.token, [rev1])
+			const [line] = rev1.payload['lines'] as LineInput[]
+			if (!line) throw new Error('no line')
+
+			const changed = [
+				[{ ...line, qty: '3.000000' }],
+				[line, line],
+				[{ ...line, menuItemId: await menuItem(s.locationId, '20000') }],
+			]
+			for (const lines of changed) {
+				const body = await push(s.device.token, [revise(rev1, 3, { lines })])
+				expect(body.stoppedAt?.code).toBe('ORDER_REVISION_LINES_CHANGED')
+			}
+
+			await push(s.device.token, [
+				revise(rev1, 3, { lines: [{ ...line, void: voidBy(managerId) }] }),
+			])
+			const restored = await push(s.device.token, [
+				revise({ ...rev1, revision: 2 }, 4, { lines: [line] }),
+			])
+			expect(restored.stoppedAt?.code).toBe('ORDER_REVISION_LINES_CHANGED')
+		})
+
+		test('an order first pushed already voided is stored voided with no stock or voucher left used', async () => {
+			const s = await store()
+			const materialId = await recipeMaterial(s.locationId, s.itemId, '1', '10')
+			const promo = await voucher('5000')
+			const managerId = await createStoreStaff(s.locationId, 'manager')
+			const entry = orderEntry(2, s, {
+				voucherCode: promo.code,
+				payments: [{ paymentMethodId: s.cashId, amount: '49950' }],
+				totals: discounted,
+				payload: { status: 'voided', void: voidBy(managerId) },
+			})
+			const body = await push(s.device.token, [entry])
+			expect(body.results).toEqual([{ seq: 2, status: 'applied', serverId: expect.any(Number) }])
+			expect(await orderByClientId(entry.clientId)).toMatchObject({ status: 'voided' })
+			expect(await balance(materialId, s.locationId)).toBe('10.000000')
+			expect(await usageCount(promo.id)).toBe(0)
+		})
+
+		test('a void needs its reason and voidedBy', async () => {
+			const s = await store()
+			const body = await push(s.device.token, [orderEntry(2, s, { payload: { status: 'voided' } })])
+			expect(body.stoppedAt?.code).toBe('SYNC_PAYLOAD_INVALID')
 		})
 	})
 })

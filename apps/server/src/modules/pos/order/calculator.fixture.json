@@ -2,59 +2,297 @@
 	"lineCases": [
 		{
 			"name": "calculates a price snapshot with modifiers and quantity",
-			"input": { "basePrice": "20000", "modifierPrices": ["5000"], "qty": "2" },
-			"expected": { "unitPrice": "25000", "modifierTotal": "10000", "lineTotal": "50000" }
+			"input": {
+				"basePrice": "20000",
+				"modifierPrices": ["5000"],
+				"qty": "2"
+			},
+			"expected": {
+				"unitPrice": "25000",
+				"modifierTotal": "10000",
+				"discountAmount": "0",
+				"lineTotal": "50000"
+			}
 		},
 		{
 			"name": "keeps amount serialization at zero decimal places",
-			"input": { "basePrice": "100.5", "modifierPrices": [], "qty": "1" },
-			"expected": { "unitPrice": "101", "modifierTotal": "0", "lineTotal": "101" }
+			"input": {
+				"basePrice": "100.5",
+				"modifierPrices": [],
+				"qty": "1"
+			},
+			"expected": {
+				"unitPrice": "101",
+				"modifierTotal": "0",
+				"discountAmount": "0",
+				"lineTotal": "101"
+			}
 		},
 		{
 			"name": "multiplies the unrounded unit price by the quantity",
-			"input": { "basePrice": "100.5", "modifierPrices": [], "qty": "2" },
-			"expected": { "unitPrice": "101", "modifierTotal": "0", "lineTotal": "201" }
+			"input": {
+				"basePrice": "100.5",
+				"modifierPrices": [],
+				"qty": "2"
+			},
+			"expected": {
+				"unitPrice": "101",
+				"modifierTotal": "0",
+				"discountAmount": "0",
+				"lineTotal": "201"
+			}
 		},
 		{
 			"name": "sums several modifiers before multiplying by the quantity",
-			"input": { "basePrice": "18000", "modifierPrices": ["3000", "1500", "0"], "qty": "3" },
-			"expected": { "unitPrice": "22500", "modifierTotal": "13500", "lineTotal": "67500" }
+			"input": {
+				"basePrice": "18000",
+				"modifierPrices": ["3000", "1500", "0"],
+				"qty": "3"
+			},
+			"expected": {
+				"unitPrice": "22500",
+				"modifierTotal": "13500",
+				"discountAmount": "0",
+				"lineTotal": "67500"
+			}
 		},
 		{
 			"name": "rounds a half-way line total half up at quantity 0.5",
-			"input": { "basePrice": "12345", "modifierPrices": [], "qty": "0.5" },
-			"expected": { "unitPrice": "12345", "modifierTotal": "0", "lineTotal": "6173" }
+			"input": {
+				"basePrice": "12345",
+				"modifierPrices": [],
+				"qty": "0.5"
+			},
+			"expected": {
+				"unitPrice": "12345",
+				"modifierTotal": "0",
+				"discountAmount": "0",
+				"lineTotal": "6173"
+			}
 		},
 		{
 			"name": "rounds a half-way line total half up at a 6 dp quantity",
-			"input": { "basePrice": "500000", "modifierPrices": [], "qty": "0.333333" },
-			"expected": { "unitPrice": "500000", "modifierTotal": "0", "lineTotal": "166667" }
+			"input": {
+				"basePrice": "500000",
+				"modifierPrices": [],
+				"qty": "0.333333"
+			},
+			"expected": {
+				"unitPrice": "500000",
+				"modifierTotal": "0",
+				"discountAmount": "0",
+				"lineTotal": "166667"
+			}
 		},
 		{
 			"name": "keeps a 6 dp quantity at full precision until the boundary",
-			"input": { "basePrice": "10000", "modifierPrices": [], "qty": "1.234567" },
-			"expected": { "unitPrice": "10000", "modifierTotal": "0", "lineTotal": "12346" }
+			"input": {
+				"basePrice": "10000",
+				"modifierPrices": [],
+				"qty": "1.234567"
+			},
+			"expected": {
+				"unitPrice": "10000",
+				"modifierTotal": "0",
+				"discountAmount": "0",
+				"lineTotal": "12346"
+			}
 		},
 		{
 			"name": "rounds modifier total and line total independently",
-			"input": { "basePrice": "10001", "modifierPrices": ["10001"], "qty": "0.5" },
-			"expected": { "unitPrice": "20002", "modifierTotal": "5001", "lineTotal": "10001" }
+			"input": {
+				"basePrice": "10001",
+				"modifierPrices": ["10001"],
+				"qty": "0.5"
+			},
+			"expected": {
+				"unitPrice": "20002",
+				"modifierTotal": "5001",
+				"discountAmount": "0",
+				"lineTotal": "10001"
+			}
 		},
 		{
 			"name": "rounds a negative half-way modifier total away from zero",
-			"input": { "basePrice": "10000", "modifierPrices": ["-2001"], "qty": "0.5" },
-			"expected": { "unitPrice": "7999", "modifierTotal": "-1001", "lineTotal": "4000" }
+			"input": {
+				"basePrice": "10000",
+				"modifierPrices": ["-2001"],
+				"qty": "0.5"
+			},
+			"expected": {
+				"unitPrice": "7999",
+				"modifierTotal": "-1001",
+				"discountAmount": "0",
+				"lineTotal": "4000"
+			}
 		},
 		{
 			"name": "prints a negative amount that rounds to zero as 0",
-			"input": { "basePrice": "0", "modifierPrices": ["-1"], "qty": "0.4" },
-			"expected": { "unitPrice": "-1", "modifierTotal": "0", "lineTotal": "0" }
+			"input": {
+				"basePrice": "0",
+				"modifierPrices": ["-1"],
+				"qty": "0.4"
+			},
+			"expected": {
+				"unitPrice": "-1",
+				"modifierTotal": "0",
+				"discountAmount": "0",
+				"lineTotal": "0"
+			}
+		},
+		{
+			"name": "applies a percent line discount rounded half up once (10% of 12345)",
+			"input": {
+				"basePrice": "12345",
+				"modifierPrices": [],
+				"qty": "1",
+				"discount": {
+					"type": "percent",
+					"value": "10"
+				}
+			},
+			"expected": {
+				"unitPrice": "12345",
+				"modifierTotal": "0",
+				"discountAmount": "1235",
+				"lineTotal": "11110"
+			}
+		},
+		{
+			"name": "applies a percent line discount to a half-way line at quantity 0.5",
+			"input": {
+				"basePrice": "12345",
+				"modifierPrices": [],
+				"qty": "0.5",
+				"discount": {
+					"type": "percent",
+					"value": "10"
+				}
+			},
+			"expected": {
+				"unitPrice": "12345",
+				"modifierTotal": "0",
+				"discountAmount": "617",
+				"lineTotal": "5556"
+			}
+		},
+		{
+			"name": "applies a fixed line discount to the whole line",
+			"input": {
+				"basePrice": "20000",
+				"modifierPrices": ["5000"],
+				"qty": "2",
+				"discount": {
+					"type": "fixed",
+					"value": "7500"
+				}
+			},
+			"expected": {
+				"unitPrice": "25000",
+				"modifierTotal": "10000",
+				"discountAmount": "7500",
+				"lineTotal": "42500"
+			}
+		},
+		{
+			"name": "clamps a fixed line discount above the line to the line",
+			"input": {
+				"basePrice": "10000",
+				"modifierPrices": [],
+				"qty": "1",
+				"discount": {
+					"type": "fixed",
+					"value": "15000"
+				}
+			},
+			"expected": {
+				"unitPrice": "10000",
+				"modifierTotal": "0",
+				"discountAmount": "10000",
+				"lineTotal": "0"
+			}
+		},
+		{
+			"name": "clamps a percent line discount above 100% to the line",
+			"input": {
+				"basePrice": "10000",
+				"modifierPrices": [],
+				"qty": "1",
+				"discount": {
+					"type": "percent",
+					"value": "150"
+				}
+			},
+			"expected": {
+				"unitPrice": "10000",
+				"modifierTotal": "0",
+				"discountAmount": "10000",
+				"lineTotal": "0"
+			}
+		},
+		{
+			"name": "clamps a fixed line discount on a half-way line without going below zero",
+			"input": {
+				"basePrice": "12345",
+				"modifierPrices": [],
+				"qty": "0.5",
+				"discount": {
+					"type": "fixed",
+					"value": "7000"
+				}
+			},
+			"expected": {
+				"unitPrice": "12345",
+				"modifierTotal": "0",
+				"discountAmount": "6173",
+				"lineTotal": "0"
+			}
+		},
+		{
+			"name": "clamps a negative line discount to zero",
+			"input": {
+				"basePrice": "10000",
+				"modifierPrices": [],
+				"qty": "1",
+				"discount": {
+					"type": "fixed",
+					"value": "-500"
+				}
+			},
+			"expected": {
+				"unitPrice": "10000",
+				"modifierTotal": "0",
+				"discountAmount": "0",
+				"lineTotal": "10000"
+			}
+		},
+		{
+			"name": "gives no discount on a line priced below zero",
+			"input": {
+				"basePrice": "0",
+				"modifierPrices": ["-1000"],
+				"qty": "1",
+				"discount": {
+					"type": "percent",
+					"value": "10"
+				}
+			},
+			"expected": {
+				"unitPrice": "-1000",
+				"modifierTotal": "-1000",
+				"discountAmount": "0",
+				"lineTotal": "-1000"
+			}
 		}
 	],
 	"orderCases": [
 		{
 			"name": "calculates subtotal, discount, tax, and total as numeric strings",
-			"input": { "lineTotals": ["50000", "50000"], "discountAmount": "10000", "taxRate": "11" },
+			"input": {
+				"lineTotals": ["50000", "50000"],
+				"discountAmount": "10000",
+				"taxRate": "11"
+			},
 			"expected": {
 				"subtotal": "100000",
 				"discountAmount": "10000",
@@ -64,7 +302,11 @@
 		},
 		{
 			"name": "clamps taxable amount and total at zero",
-			"input": { "lineTotals": ["30000"], "discountAmount": "50000", "taxRate": "11" },
+			"input": {
+				"lineTotals": ["30000"],
+				"discountAmount": "50000",
+				"taxRate": "11"
+			},
 			"expected": {
 				"subtotal": "30000",
 				"discountAmount": "50000",
@@ -74,7 +316,11 @@
 		},
 		{
 			"name": "rounds tax at the amount boundary",
-			"input": { "lineTotals": ["33333"], "discountAmount": "0", "taxRate": "11" },
+			"input": {
+				"lineTotals": ["33333"],
+				"discountAmount": "0",
+				"taxRate": "11"
+			},
 			"expected": {
 				"subtotal": "33333",
 				"discountAmount": "0",
@@ -84,7 +330,11 @@
 		},
 		{
 			"name": "rounds a half-way tax half up (10% of 12345)",
-			"input": { "lineTotals": ["12345"], "discountAmount": "0", "taxRate": "10" },
+			"input": {
+				"lineTotals": ["12345"],
+				"discountAmount": "0",
+				"taxRate": "10"
+			},
 			"expected": {
 				"subtotal": "12345",
 				"discountAmount": "0",
@@ -94,7 +344,11 @@
 		},
 		{
 			"name": "applies a 2 dp tax rate at full precision",
-			"input": { "lineTotals": ["12345"], "discountAmount": "0", "taxRate": "12.5" },
+			"input": {
+				"lineTotals": ["12345"],
+				"discountAmount": "0",
+				"taxRate": "12.5"
+			},
 			"expected": {
 				"subtotal": "12345",
 				"discountAmount": "0",
@@ -104,7 +358,11 @@
 		},
 		{
 			"name": "applies no tax at a zero tax rate",
-			"input": { "lineTotals": ["25000", "17500"], "discountAmount": "2500", "taxRate": "0" },
+			"input": {
+				"lineTotals": ["25000", "17500"],
+				"discountAmount": "2500",
+				"taxRate": "0"
+			},
 			"expected": {
 				"subtotal": "42500",
 				"discountAmount": "2500",
@@ -114,7 +372,11 @@
 		},
 		{
 			"name": "leaves zero tax when the discount equals the subtotal",
-			"input": { "lineTotals": ["20000"], "discountAmount": "20000", "taxRate": "11" },
+			"input": {
+				"lineTotals": ["20000"],
+				"discountAmount": "20000",
+				"taxRate": "11"
+			},
 			"expected": {
 				"subtotal": "20000",
 				"discountAmount": "20000",
@@ -124,7 +386,11 @@
 		},
 		{
 			"name": "taxes the unrounded taxable amount when the discount has a fraction",
-			"input": { "lineTotals": ["10000"], "discountAmount": "0.5", "taxRate": "10" },
+			"input": {
+				"lineTotals": ["10000"],
+				"discountAmount": "0.5",
+				"taxRate": "10"
+			},
 			"expected": {
 				"subtotal": "10000",
 				"discountAmount": "1",
@@ -134,12 +400,260 @@
 		},
 		{
 			"name": "returns zeros for an order without lines",
-			"input": { "lineTotals": [], "discountAmount": "0", "taxRate": "11" },
+			"input": {
+				"lineTotals": [],
+				"discountAmount": "0",
+				"taxRate": "11"
+			},
 			"expected": {
 				"subtotal": "0",
 				"discountAmount": "0",
 				"taxAmount": "0",
 				"total": "0"
+			}
+		},
+		{
+			"name": "applies a percent order discount rounded half up once (10% of 12345)",
+			"input": {
+				"lineTotals": ["12345"],
+				"discountAmount": "0",
+				"taxRate": "11",
+				"manualDiscount": {
+					"type": "percent",
+					"value": "10"
+				}
+			},
+			"expected": {
+				"subtotal": "12345",
+				"discountAmount": "1235",
+				"taxAmount": "1222",
+				"total": "12332"
+			}
+		},
+		{
+			"name": "applies a fixed order discount",
+			"input": {
+				"lineTotals": ["50000", "50000"],
+				"discountAmount": "0",
+				"taxRate": "11",
+				"manualDiscount": {
+					"type": "fixed",
+					"value": "10000"
+				}
+			},
+			"expected": {
+				"subtotal": "100000",
+				"discountAmount": "10000",
+				"taxAmount": "9900",
+				"total": "99900"
+			}
+		},
+		{
+			"name": "clamps a fixed order discount above the subtotal to the subtotal",
+			"input": {
+				"lineTotals": ["30000"],
+				"discountAmount": "0",
+				"taxRate": "11",
+				"manualDiscount": {
+					"type": "fixed",
+					"value": "50000"
+				}
+			},
+			"expected": {
+				"subtotal": "30000",
+				"discountAmount": "30000",
+				"taxAmount": "0",
+				"total": "0"
+			}
+		},
+		{
+			"name": "clamps a percent order discount above 100% to the subtotal",
+			"input": {
+				"lineTotals": ["20000"],
+				"discountAmount": "0",
+				"taxRate": "10",
+				"manualDiscount": {
+					"type": "percent",
+					"value": "120"
+				}
+			},
+			"expected": {
+				"subtotal": "20000",
+				"discountAmount": "20000",
+				"taxAmount": "0",
+				"total": "0"
+			}
+		},
+		{
+			"name": "takes the order discount after the voucher discount",
+			"input": {
+				"lineTotals": ["100000"],
+				"discountAmount": "10000",
+				"taxRate": "11",
+				"manualDiscount": {
+					"type": "percent",
+					"value": "10"
+				}
+			},
+			"expected": {
+				"subtotal": "100000",
+				"discountAmount": "19000",
+				"taxAmount": "8910",
+				"total": "89910"
+			}
+		},
+		{
+			"name": "gives no order discount when the voucher already covers the subtotal",
+			"input": {
+				"lineTotals": ["20000"],
+				"discountAmount": "25000",
+				"taxRate": "11",
+				"manualDiscount": {
+					"type": "fixed",
+					"value": "5000"
+				}
+			},
+			"expected": {
+				"subtotal": "20000",
+				"discountAmount": "25000",
+				"taxAmount": "0",
+				"total": "0"
+			}
+		},
+		{
+			"name": "rounds a half-way percent order discount half up before tax",
+			"input": {
+				"lineTotals": ["1005"],
+				"discountAmount": "0",
+				"taxRate": "10",
+				"manualDiscount": {
+					"type": "percent",
+					"value": "50"
+				}
+			},
+			"expected": {
+				"subtotal": "1005",
+				"discountAmount": "503",
+				"taxAmount": "50",
+				"total": "552"
+			}
+		},
+		{
+			"name": "clamps a negative order discount to zero",
+			"input": {
+				"lineTotals": ["10000"],
+				"discountAmount": "0",
+				"taxRate": "10",
+				"manualDiscount": {
+					"type": "fixed",
+					"value": "-100"
+				}
+			},
+			"expected": {
+				"subtotal": "10000",
+				"discountAmount": "0",
+				"taxAmount": "1000",
+				"total": "11000"
+			}
+		}
+	],
+	"voucherCases": [
+		{
+			"name": "a percentage voucher rounds half up (10% of 12345)",
+			"input": {
+				"voucher": {
+					"type": "percentage",
+					"value": "10.00",
+					"maxDiscount": null
+				},
+				"subtotal": "12345"
+			},
+			"expected": {
+				"discountAmount": "1235"
+			}
+		},
+		{
+			"name": "a percentage voucher applies a 2 dp rate at full precision",
+			"input": {
+				"voucher": {
+					"type": "percentage",
+					"value": "12.50",
+					"maxDiscount": null
+				},
+				"subtotal": "12345"
+			},
+			"expected": {
+				"discountAmount": "1543"
+			}
+		},
+		{
+			"name": "a percentage voucher is capped at its maximum discount",
+			"input": {
+				"voucher": {
+					"type": "percentage",
+					"value": "20.00",
+					"maxDiscount": "5000"
+				},
+				"subtotal": "100000"
+			},
+			"expected": {
+				"discountAmount": "5000"
+			}
+		},
+		{
+			"name": "a maximum discount above the percentage leaves it",
+			"input": {
+				"voucher": {
+					"type": "percentage",
+					"value": "10.00",
+					"maxDiscount": "5000"
+				},
+				"subtotal": "20000"
+			},
+			"expected": {
+				"discountAmount": "2000"
+			}
+		},
+		{
+			"name": "a fixed voucher gives its value",
+			"input": {
+				"voucher": {
+					"type": "fixed",
+					"value": "5000.00",
+					"maxDiscount": null
+				},
+				"subtotal": "50000"
+			},
+			"expected": {
+				"discountAmount": "5000"
+			}
+		},
+		{
+			"name": "a fixed voucher above the subtotal gives the subtotal",
+			"input": {
+				"voucher": {
+					"type": "fixed",
+					"value": "50000.00",
+					"maxDiscount": null
+				},
+				"subtotal": "30000"
+			},
+			"expected": {
+				"discountAmount": "30000"
+			}
+		},
+		{
+			"name": "a voucher on an empty subtotal gives nothing",
+			"input": {
+				"voucher": {
+					"type": "percentage",
+					"value": "10.00",
+					"maxDiscount": null
+				},
+				"subtotal": "0"
+			},
+			"expected": {
+				"discountAmount": "0"
 			}
 		}
 	]

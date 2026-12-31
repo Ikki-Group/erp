@@ -93,6 +93,16 @@ export const OrderError = {
 			code: 'ORDER_CLIENT_ID_TAKEN',
 			context: { clientId },
 		}),
+	revisionRefused: (id: number, status: string) =>
+		new ConflictError('This order takes no later revision in its current status', {
+			code: 'ORDER_REVISION_REFUSED',
+			context: { id, status },
+		}),
+	revisionLinesChanged: (id: number) =>
+		new BadRequestError(
+			'A later revision must keep the stored lines in order; it may only void them',
+			{ code: 'ORDER_REVISION_LINES_CHANGED', context: { id } },
+		),
 	notFlagged: (id: number) =>
 		new BadRequestError('Order has no flags to review', {
 			code: 'ORDER_NOT_FLAGGED',

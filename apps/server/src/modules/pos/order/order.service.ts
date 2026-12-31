@@ -23,8 +23,8 @@ import type { PaymentMethodApi } from '@/modules/payment-method/index.ts'
 import type { ShiftService } from '../shift/shift.service.ts'
 import type { TableService } from '../table/table.service.ts'
 import type { VoucherService } from '../voucher/voucher.service.ts'
-import { calculateLineTotal, calculateOrderTotals } from './order.calculator.ts'
-import type { OrderTotalsResult } from './order.calculator.ts'
+import { calculateLineTotal, calculateOrderTotals, voucherDiscount } from './order.calculator.ts'
+import type { DiscountInput, OrderTotalsResult } from './order.calculator.ts'
 import type {
 	OrderApplyVoucherDto,
 	OrderCompleteDto,
@@ -42,7 +42,7 @@ import type {
 	OrderVoidDto,
 } from './order.contract.ts'
 import type { StockDeductor } from './order.deduction.ts'
-import { deviceOrderFlags } from './order.flags.ts'
+import { deviceOrderFlags, reviewAfterRevision } from './order.flags.ts'
 import { OrderError } from './order.internal.ts'
 import type { IOrderRepo } from './order.repo.ts'
 
@@ -54,6 +54,14 @@ const EXTERNAL_REF_CONSTRAINT = 'orders_external_ref_uniq'
 type MenuItemDetail = Awaited<ReturnType<MenuApi['itemDetail']>>
 type LineInsert = Parameters<IOrderRepo['insertLines']>[0][number]
 
+/** A void on the tablet: when, why and who authorized it (ADR-0023 §7). */
+export interface DeviceVoid {
+	at: Date
+	reason: string
+	/** The cashier, or the manager who entered their PIN; needs `order.void` at the Store. */
+	by: number
+}
+
 /** A line as the tablet sold it: what to price, plus the tablet's own prices (audit only). */
 interface DeviceOrderLine {
 	menuItemId: number
@@ -61,9 +69,12 @@ interface DeviceOrderLine {
 	qty: string
 	modifierOptionIds: number[]
 	notes: string | null
+	discount: DiscountInput | null
 	unitPrice: string
 	modifierTotal: string
+	discountAmount: string
 	lineTotal: string
+	void: DeviceVoid | null
 }
 
 /** A payment the tablet recorded: the applied amount (tender and change stay on the tablet). */
@@ -74,7 +85,7 @@ interface DeviceOrderPayment {
 	paidAt: Date
 }
 
-/** A completed tablet order (push entry `order.upsert`), already validated. */
+/** A completed or voided tablet order (push entry `order.upsert`), already validated. */
 export interface DeviceOrder {
 	locationId: number
 	device: { id: number; code: string }
@@ -85,11 +96,16 @@ export interface DeviceOrder {
 	receiptNo: string
 	type: OrderTypeEnum
 	tableId: number | null
+	status: 'completed' | 'voided'
 	/** The tablet's times: the order's business timestamps. */
 	orderedAt: Date
 	completedAt: Date
 	notes: string | null
 	voucherCode: string | null
+	/** Manual order discount. */
+	discount: DiscountInput | null
+	/** Set when `status` is `voided`. */
+	void: DeviceVoid | null
 	lines: DeviceOrderLine[]
 	payments: DeviceOrderPayment[]
 	/** The tablet's provisional totals, stored as `device_totals`. */
@@ -99,10 +115,20 @@ export interface DeviceOrder {
 /** A tablet order priced from current menu data (`priceDeviceOrder`). */
 export interface PricedDeviceOrder {
 	lines: LineInsert[]
+	/** The known voucher; null for none or an unknown code. */
 	voucher: { id: number; code: string } | null
+	/** Unknown code, or a voucher inactive, expired or below its minimum when sold. */
+	voucherInvalid: boolean
 	totals: OrderTotalsResult
-	/** A line's item was sold out or inactive at pricing time (`item_unavailable`). */
+	/** An active line's item was sold out or inactive at pricing time (`item_unavailable`). */
 	itemUnavailable: boolean
+}
+
+/** Who a push entry acts as: the cashier, and whoever authorized each void. */
+export interface DeviceOrderAccess {
+	cashier: Actor
+	/** The user named by a void, at the device's Store (the cashier, or a manager). */
+	voider(userId: number): Promise<Actor>
 }
 
 export interface DeviceOrderWrite {
@@ -556,13 +582,16 @@ export class OrderService {
 	 * reference reads, so the push transaction holds its connection only for its own reads and
 	 * writes. Refuses a missing item, an unknown payment method and another Store's item,
 	 * payment method or table; sold-out or inactive items and payment methods disabled at the
-	 * Store are accepted (the sale happened). Null when the order is already stored at this
-	 * revision or later (a retry): nothing to price.
+	 * Store are accepted (the sale happened). Null when there is nothing to price: the order is
+	 * already stored at this revision or later (a retry), or stored completed or voided (a later
+	 * revision keeps the stored prices and only adds voids).
 	 */
 	async priceDeviceOrder(data: DeviceOrder): Promise<PricedDeviceOrder | null> {
 		const { locationId } = data
 		const stored = await this.repo.findByClientId(data.clientId)
-		if (stored && data.revision <= (stored.clientRevision ?? 0)) return null
+		if (stored && (data.revision <= (stored.clientRevision ?? 0) || stored.status !== 'open')) {
+			return null
+		}
 
 		if (data.tableId !== null) {
 			const table = await this.deps.tableService.getById(data.tableId)
@@ -579,7 +608,8 @@ export class OrderService {
 			}
 		}
 
-		// The tablet's prices are kept for audit only.
+		// The tablet's prices are kept for audit only. A voided line is stored voided and
+		// leaves the totals.
 		const lines: LineInsert[] = []
 		let itemUnavailable = false
 		for (const line of data.lines) {
@@ -587,47 +617,51 @@ export class OrderService {
 			if (itemDetail.locationId !== locationId) {
 				throw OrderError.menuItemWrongLocation(line.menuItemId, locationId)
 			}
+			const priced = this.#priceLine(0, itemDetail, line)
+			if (line.void) {
+				lines.push({ ...priced, ...voidedLine(line.void) })
+				continue
+			}
 			if (itemDetail.isSoldOut || itemDetail.status !== 'active') itemUnavailable = true
-			lines.push(this.#priceLine(0, itemDetail, line))
+			lines.push(priced)
 		}
-		const lineTotals = lines.map((line) => line.lineTotal)
+		const lineTotals = lines.filter((l) => l.status === 'active').map((line) => line.lineTotal)
 		const subtotal = lineTotals
 			.reduce((sum, lineTotal) => sum.add(Money.of(lineTotal)), Money.zero())
 			.toAmount()
 
-		// A valid voucher discounts and counts; any other code gives no discount here.
-		let voucher: PricedDeviceOrder['voucher'] = null
-		let discountAmount = '0'
-		if (data.voucherCode) {
-			const validation = await this.deps.voucherService.handleValidate(data.voucherCode, subtotal)
-			const found = validation.valid
-				? await this.deps.voucherService.getByCode(data.voucherCode)
-				: undefined
-			if (found) {
-				voucher = { id: found.id, code: found.code }
-				discountAmount = validation.discountAmount
-			}
-		}
+		// A known voucher discounts and counts even when invalid; an unknown code gives none.
+		const voucher = data.voucherCode
+			? await this.deps.voucherService.priceForDevice(data.voucherCode, data.orderedAt, subtotal)
+			: { voucher: null, discountAmount: '0', invalid: false }
 		const totals = calculateOrderTotals({
 			lineTotals,
-			discountAmount,
+			discountAmount: voucher.discountAmount,
 			taxRate: await this.#getTaxRate(),
+			manualDiscount: data.discount ?? undefined,
 		})
-		return { lines, voucher, totals, itemUnavailable }
+		return {
+			lines,
+			voucher: voucher.voucher,
+			voucherInvalid: voucher.invalid,
+			totals,
+			itemUnavailable,
+		}
 	}
 
 	/**
-	 * Stores and completes a priced tablet order inside the caller's unit of work, through the
-	 * web's rules: payments recorded, then the complete use-case (voucher usage and stock
-	 * deduction) in this transaction (ADR-0013 §1). A client id already stored at this
-	 * revision or later is a duplicate and changes nothing. The receipt number must be of this
-	 * device's sequence and unused. A concurrent duplicate fails on a unique index; the push
-	 * runs the entry again.
+	 * Stores a tablet order revision inside the caller's unit of work, through the web's rules.
+	 * A new order: payments recorded, then the complete use-case (voucher usage and stock
+	 * deduction, ADR-0013 §1), then the void use-case when it arrives voided. A later revision
+	 * of a stored completed order applies its new voids (`#reviseFromDevice`). A client id
+	 * already stored at this revision or later is a duplicate and changes nothing. The receipt
+	 * number must be of this device's sequence and unused. A concurrent duplicate fails on a
+	 * unique index or waits on the order row lock; the push runs the entry again.
 	 */
 	async upsertFromDevice(
 		data: DeviceOrder,
 		priced: PricedDeviceOrder | null,
-		actor: Actor,
+		access: DeviceOrderAccess,
 		tx: Tx,
 	): Promise<DeviceOrderWrite> {
 		const { locationId, device } = data
@@ -641,22 +675,36 @@ export class OrderService {
 			if (data.revision <= (stored.clientRevision ?? 0)) {
 				return { id: stored.id, duplicate: true, flags: [] }
 			}
-			// A completed order takes no later revision yet (voids and open orders come later).
-			throw OrderError.notOpen(stored.id)
+			return this.#reviseFromDevice(stored.id, data, access, tx)
 		}
 		// Priced as a retry, but no longer stored.
 		if (!priced) throw OrderError.createFailed()
+		if (data.discount || data.lines.some((line) => line.discount)) {
+			access.cashier.assertCan(locationId, 'discount.apply')
+		}
+		const lineVoiders = new Map<number, Actor>()
+		for (const [index, line] of data.lines.entries()) {
+			if (line.void) lineVoiders.set(index, await this.#voider(access, line.void, locationId))
+		}
+		const orderVoider = data.void ? await this.#voider(access, data.void, locationId) : null
+		const actor = access.cashier
+
 		if (await this.repo.existsByOrderNo(data.receiptNo, tx)) {
 			throw OrderError.receiptNoTaken(data.receiptNo)
 		}
 		const shift = await this.deps.shiftService.getOnDevice(data.shiftClientId, device.id, tx)
 		const { totals, voucher } = priced
+		// Usage is judged on the locked voucher row, so concurrent pushes count it in turn.
+		const limitReached = voucher
+			? (await this.deps.voucherService.lockUsage(voucher.id, tx)).limitReached
+			: false
 		const flags = deviceOrderFlags({
 			itemUnavailable: priced.itemUnavailable,
+			voucherInvalid: priced.voucherInvalid || limitReached,
 			serverTotals: totals,
 			deviceTotals: data.totals,
 			paid: data.payments.reduce((sum, p) => sum.add(Money.of(p.amount)), Money.zero()),
-			completed: true,
+			completed: data.status === 'completed',
 		})
 
 		const inserted = await this.repo.insert(
@@ -669,20 +717,16 @@ export class OrderService {
 				status: 'open',
 				...totals,
 				voucherId: voucher?.id ?? null,
-				voucherCode: voucher?.code ?? null,
+				// An unknown code is kept for the reviewer, without a voucher.
+				voucherCode: voucher?.code ?? data.voucherCode,
+				discountType: data.discount?.type ?? null,
+				discountValue: data.discount?.value ?? null,
 				notes: data.notes,
 				orderedAt: data.orderedAt,
 				clientId: data.clientId,
 				deviceId: device.id,
 				clientRevision: data.revision,
-				deviceTotals: {
-					...data.totals,
-					lines: data.lines.map(({ unitPrice, modifierTotal, lineTotal }) => ({
-						unitPrice,
-						modifierTotal,
-						lineTotal,
-					})),
-				},
+				deviceTotals: deviceTotalsOf(data),
 				flags,
 				...stampCreate(actor.id),
 			},
@@ -716,15 +760,114 @@ export class OrderService {
 			priced.lines.map((line) => ({ ...line, orderId })),
 			tx,
 		)
+		for (const [index, voider] of lineVoiders) {
+			const line = priced.lines[index]
+			const reason = data.lines[index]?.void?.reason ?? ''
+			if (line)
+				await this.#auditLineVoid(orderId, data.receiptNo, line.menuItemName, reason, voider, tx)
+		}
 		for (const payment of data.payments) {
 			await this.#insertPayment(orderId, payment, actor, tx)
 		}
 
+		const open = assertFound(await this.repo.findByIdForUpdate(orderId, tx), () =>
+			OrderError.notFound(orderId),
+		)
+		await this.#completeInTx(open, data.completedAt, actor, tx)
+		if (orderVoider && data.void) {
+			const completed = assertFound(await this.repo.findByIdForUpdate(orderId, tx), () =>
+				OrderError.notFound(orderId),
+			)
+			await this.#voidInTx(completed, data.void.reason, orderVoider, tx)
+		}
+
+		return { id: orderId, duplicate: false, flags }
+	}
+
+	/**
+	 * A later revision of a stored completed order (ADR-0023 §5, §7): its lines must be the
+	 * stored ones in order; each newly voided line is voided (`#voidLineInTx`) and the totals
+	 * recalculated without it; a voided status voids the order (`#voidInTx`). Prices, discounts,
+	 * voucher and payments stay as stored. The revision's flags replace the stored ones
+	 * (`reviewAfterRevision`): `item_unavailable` and `voucher_invalid` are facts of the sale
+	 * and carry over; totals and payments are judged again.
+	 */
+	async #reviseFromDevice(
+		orderId: number,
+		data: DeviceOrder,
+		access: DeviceOrderAccess,
+		tx: Tx,
+	): Promise<DeviceOrderWrite> {
 		const current = assertFound(await this.repo.findByIdForUpdate(orderId, tx), () =>
 			OrderError.notFound(orderId),
 		)
-		await this.#completeInTx(current, data.completedAt, actor, tx)
+		if (current.status !== 'completed') throw OrderError.revisionRefused(orderId, current.status)
 
+		const storedLines = await this.repo.findLinesByOrderId(orderId, tx)
+		if (!sameLines(storedLines, data.lines)) throw OrderError.revisionLinesChanged(orderId)
+		const newVoids: Array<{ line: OrderLineDto; void: DeviceVoid }> = []
+		for (const [index, line] of storedLines.entries()) {
+			const next = data.lines[index]?.void ?? null
+			if (line.status === 'voided' && !next) throw OrderError.revisionLinesChanged(orderId)
+			if (line.status === 'active' && next) newVoids.push({ line, void: next })
+		}
+
+		let actor = access.cashier
+		for (const { line, void: lineVoid } of newVoids) {
+			actor = await this.#voider(access, lineVoid, current.locationId)
+			await this.#voidLineInTx(current, line, lineVoid, actor, tx)
+		}
+		const totals =
+			newVoids.length > 0
+				? await this.#totalsOf(
+						current,
+						storedLines.filter(
+							(l) => l.status === 'active' && !newVoids.some((v) => v.line.id === l.id),
+						),
+						tx,
+					)
+				: {
+						subtotal: current.subtotal,
+						discountAmount: current.discountAmount,
+						taxAmount: current.taxAmount,
+						total: current.total,
+					}
+
+		const flags = deviceOrderFlags({
+			itemUnavailable: current.flags.includes('item_unavailable'),
+			voucherInvalid: current.flags.includes('voucher_invalid'),
+			serverTotals: totals,
+			deviceTotals: data.totals,
+			paid: Money.of(await this.repo.sumPaymentsByOrderId(orderId, tx)),
+			completed: data.status === 'completed',
+		})
+		const written = await this.repo.update(
+			orderId,
+			{
+				...totals,
+				clientRevision: data.revision,
+				deviceTotals: deviceTotalsOf(data),
+				...reviewAfterRevision(
+					{
+						flags: current.flags,
+						flagsReviewedAt: current.flagsReviewedAt,
+						flagsReviewedBy: current.flagsReviewedBy,
+					},
+					flags,
+				),
+				...stampUpdate(actor.id),
+			},
+			tx,
+		)
+		if (!written) throw OrderError.updateFailed(orderId)
+
+		if (data.status === 'voided' && data.void) {
+			const voider = await this.#voider(access, data.void, current.locationId)
+			const revised = assertFound(await this.repo.findByIdForUpdate(orderId, tx), () =>
+				OrderError.notFound(orderId),
+			)
+			await this.#voidInTx(revised, data.void.reason, voider, tx)
+		}
 		return { id: orderId, duplicate: false, flags }
 	}
 
@@ -790,49 +933,20 @@ export class OrderService {
 			throw OrderError.notVoidable(orderId, order.status)
 		}
 
-		// 2. Update status, reverse stock for completed orders, and audit atomically
+		// 2. Update status, reverse stock and voucher use for completed orders, and audit atomically
 		const result = await this.deps.uow.run(async (tx) => {
 			// Row lock serializes concurrent voids so stock is reversed only once.
 			const current = assertFound(await this.repo.findByIdForUpdate(orderId, tx), () =>
 				OrderError.notFound(orderId),
 			)
-			if (current.status !== 'open' && current.status !== 'completed') {
-				throw OrderError.notVoidable(orderId, current.status)
-			}
-
-			const written = await this.repo.update(
-				orderId,
-				{
-					status: 'voided',
-					notes: reason,
-					...stampUpdate(actor.id),
-				},
-				tx,
-			)
-			if (!written) throw OrderError.updateFailed(orderId)
-
-			if (current.status === 'completed') {
-				const lines = await this.repo.findLinesByOrderId(orderId, tx)
-				await this.deps.stockDeductor.reverse(orderId, current.locationId, lines, actor.id, tx)
-			}
-
-			await this.deps.audit.record(
-				auditEntryOf(actor, {
-					module: 'pos-order',
-					entity: 'order',
-					entityId: orderId,
-					action: 'update',
-					summary: `Voided order #${orderId} (${order.orderNo}): ${reason}`,
-					oldValues: { status: current.status },
-					newValues: { status: 'voided', reason },
-				}),
-				tx,
-			)
-			return written
+			return this.#voidInTx(current, reason, actor, tx)
 		})
 
 		// 3. Update table status and invalidate cache after commit
-		if (order.status === 'completed') await this.deps.stockDeductor.invalidateCache()
+		if (order.status === 'completed') {
+			await this.deps.stockDeductor.invalidateCache()
+			if (order.voucherId) await this.deps.voucherService.invalidate(order.voucherId)
+		}
 		if (order.tableId) {
 			await this.deps.tableService.updateStatus(order.tableId, 'available')
 		}
@@ -846,7 +960,12 @@ export class OrderService {
 	#priceLine(
 		orderId: number,
 		itemDetail: MenuItemDetail,
-		line: { qty: string; modifierOptionIds: number[]; notes: string | null },
+		line: {
+			qty: string
+			modifierOptionIds: number[]
+			notes: string | null
+			discount?: DiscountInput | null
+		},
 	): LineInsert {
 		const optionMap = new Map<number, { name: string; priceAdjustment: string }>()
 		for (const group of itemDetail.modifierGroups) {
@@ -867,6 +986,7 @@ export class OrderService {
 			basePrice: itemDetail.basePrice,
 			modifierPrices: modifierSnapshot.map((m) => m.price),
 			qty: line.qty,
+			discount: line.discount ?? undefined,
 		})
 		return {
 			orderId,
@@ -876,7 +996,9 @@ export class OrderService {
 			unitPrice: priceResult.unitPrice,
 			modifiers: modifierSnapshot.length > 0 ? modifierSnapshot : null,
 			modifierTotal: priceResult.modifierTotal,
-			discountAmount: '0',
+			discountType: line.discount?.type ?? null,
+			discountValue: line.discount?.value ?? null,
+			discountAmount: priceResult.discountAmount,
 			lineTotal: priceResult.lineTotal,
 			status: 'active' as const,
 			notes: line.notes,
@@ -934,7 +1056,8 @@ export class OrderService {
 		tx: Tx,
 	): Promise<EntityRef> {
 		const orderId = current.id
-		const lines: OrderLineDto[] = await this.repo.findLinesByOrderId(orderId, tx)
+		// A line voided before completion never deducted stock.
+		const lines = activeLines(await this.repo.findLinesByOrderId(orderId, tx))
 
 		const updated = await this.repo.update(
 			orderId,
@@ -965,6 +1088,122 @@ export class OrderService {
 		return updated
 	}
 
+	/**
+	 * The full void use-case inside the caller's unit of work, on an order row the caller has
+	 * locked (ADR-0013 §4): status and reason; for a completed order the stock of its active
+	 * lines comes back (`return_in`) and its voucher use is reversed, floored at 0.
+	 */
+	async #voidInTx(current: OrderDto, reason: string, actor: Actor, tx: Tx): Promise<EntityRef> {
+		const orderId = current.id
+		if (current.status !== 'open' && current.status !== 'completed') {
+			throw OrderError.notVoidable(orderId, current.status)
+		}
+
+		const written = await this.repo.update(
+			orderId,
+			{ status: 'voided', notes: reason, ...stampUpdate(actor.id) },
+			tx,
+		)
+		if (!written) throw OrderError.updateFailed(orderId)
+
+		if (current.status === 'completed') {
+			const lines = activeLines(await this.repo.findLinesByOrderId(orderId, tx))
+			await this.deps.stockDeductor.reverse(orderId, current.locationId, lines, actor.id, tx)
+			if (current.voucherId) await this.deps.voucherService.decrementUsage(current.voucherId, tx)
+		}
+
+		await this.deps.audit.record(
+			{
+				...auditEntryOf(actor, {
+					module: 'pos-order',
+					entity: 'order',
+					entityId: orderId,
+					action: 'update',
+					summary: `Voided order #${orderId} (${current.orderNo}): ${reason}`,
+					oldValues: { status: current.status },
+					newValues: { status: 'voided', reason },
+				}),
+				locationId: current.locationId,
+			},
+			tx,
+		)
+		return written
+	}
+
+	/**
+	 * The partial void use-case for one line inside the caller's unit of work (ADR-0013 §4): the
+	 * line is voided with its reason and authorizer; on a completed order its stock comes back.
+	 * The caller recalculates the order totals.
+	 */
+	async #voidLineInTx(
+		order: OrderDto,
+		line: OrderLineDto,
+		lineVoid: DeviceVoid,
+		actor: Actor,
+		tx: Tx,
+	): Promise<void> {
+		await this.repo.updateLine(line.id, voidedLine({ ...lineVoid, by: actor.id }), tx)
+		if (order.status === 'completed') {
+			await this.deps.stockDeductor.reverse(order.id, order.locationId, [line], actor.id, tx)
+		}
+		await this.#auditLineVoid(
+			order.id,
+			order.orderNo,
+			line.menuItemName,
+			lineVoid.reason,
+			actor,
+			tx,
+		)
+	}
+
+	async #auditLineVoid(
+		orderId: number,
+		orderNo: string,
+		itemName: string,
+		reason: string,
+		actor: Actor,
+		tx: Tx,
+	): Promise<void> {
+		await this.deps.audit.record(
+			auditEntryOf(actor, {
+				module: 'pos-order',
+				entity: 'order',
+				entityId: orderId,
+				action: 'update',
+				summary: `Voided line "${itemName}" of order ${orderNo}: ${reason}`,
+				newValues: { voidedLine: itemName, reason },
+			}),
+			tx,
+		)
+	}
+
+	/** Order totals over `lines` with the order's voucher (current definition) and manual discount. */
+	async #totalsOf(order: OrderDto, lines: OrderLineDto[], tx: Tx): Promise<OrderTotalsResult> {
+		const lineTotals = lines.map((line) => line.lineTotal)
+		const subtotal = lineTotals
+			.reduce((sum, lineTotal) => sum.add(Money.of(lineTotal)), Money.zero())
+			.toAmount()
+		const voucher = order.voucherId
+			? await this.deps.voucherService.readInTx(order.voucherId, tx)
+			: undefined
+		return calculateOrderTotals({
+			lineTotals,
+			discountAmount: voucher ? voucherDiscount(voucher, subtotal) : '0',
+			taxRate: await this.#getTaxRate(),
+			manualDiscount:
+				order.discountType && order.discountValue
+					? { type: order.discountType, value: order.discountValue }
+					: undefined,
+		})
+	}
+
+	/** The user who authorized a void, checked for `order.void` at the Store. */
+	async #voider(access: DeviceOrderAccess, deviceVoid: DeviceVoid, locationId: number) {
+		const actor = await access.voider(deviceVoid.by)
+		actor.assertCan(locationId, 'order.void')
+		return actor
+	}
+
 	#replayExternalRef(existing: OrderDto, locationId: number): EntityRef {
 		if (existing.locationId !== locationId) {
 			throw OrderError.externalRefLocationMismatch(
@@ -982,6 +1221,47 @@ export class OrderService {
 }
 
 // ─── Helpers ───
+
+function activeLines(lines: OrderLineDto[]): OrderLineDto[] {
+	return lines.filter((line) => line.status === 'active')
+}
+
+function voidedLine(lineVoid: DeviceVoid) {
+	return {
+		status: 'voided' as const,
+		voidedAt: lineVoid.at,
+		voidedBy: lineVoid.by,
+		voidReason: lineVoid.reason,
+	}
+}
+
+/** The tablet's totals and line prices, kept for audit (ADR-0022 §3). */
+function deviceTotalsOf(data: DeviceOrder) {
+	return {
+		...data.totals,
+		lines: data.lines.map(({ unitPrice, modifierTotal, discountAmount, lineTotal }) => ({
+			unitPrice,
+			modifierTotal,
+			discountAmount,
+			lineTotal,
+		})),
+	}
+}
+
+/** A revision's lines are the stored ones, in order: same item and quantity. */
+function sameLines(stored: OrderLineDto[], next: DeviceOrder['lines']): boolean {
+	return (
+		stored.length === next.length &&
+		stored.every((line, index) => {
+			const other = next[index]
+			return (
+				other !== undefined &&
+				other.menuItemId === line.menuItemId &&
+				Qty.of(other.qty).sub(Qty.of(line.quantity)).isZero()
+			)
+		})
+	)
+}
 
 function sumQtyByItem(
 	lines: Array<{ menuItemId: number; qty: string | number }>,

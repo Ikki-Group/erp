@@ -7,6 +7,7 @@ import { describe, expect, test } from 'bun:test'
 const totals = { subtotal: '50000', discountAmount: '0', taxAmount: '5500', total: '55500' }
 const clean = {
 	itemUnavailable: false,
+	voucherInvalid: false,
 	serverTotals: totals,
 	deviceTotals: totals,
 	paid: Money.of('55500'),
@@ -33,16 +34,21 @@ describe('deviceOrderFlags', () => {
 		])
 	})
 
+	test('an invalid or unknown voucher flags voucher_invalid', () => {
+		expect(deviceOrderFlags({ ...clean, voucherInvalid: true })).toEqual(['voucher_invalid'])
+	})
+
 	test('flags come in the declared order', () => {
 		expect(
 			deviceOrderFlags({
 				itemUnavailable: true,
+				voucherInvalid: true,
 				serverTotals: totals,
 				deviceTotals: { ...totals, total: '1' },
 				paid: Money.of('1'),
 				completed: true,
 			}),
-		).toEqual(['item_unavailable', 'totals_mismatch', 'payment_short'])
+		).toEqual(['item_unavailable', 'voucher_invalid', 'totals_mismatch', 'payment_short'])
 	})
 })
 

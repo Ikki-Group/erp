@@ -272,50 +272,87 @@ const quantity = z
 	.regex(/^\d{1,12}(\.\d{1,6})?$/u)
 	.refine((value) => /[1-9]/u.test(value), { error: 'must be above 0' })
 
-/** A completed takeaway or dine-in order sold on the tablet (`order.upsert`, ADR-0023 §5). */
-export const OrderUpsertPayload = z.object({
-	/** The tablet shift the order was sold in. */
-	shiftClientId: z.uuid(),
-	/** `<deviceCode>-<6 digits>`, the printed receipt number; stored as the order number. */
-	receiptNo: z.string().regex(/^[A-Z0-9]{1,20}-\d{6}$/u),
-	type: z.enum(['dine_in', 'takeaway']),
-	tableId: zp.id.nullable().optional(),
-	status: z.literal('completed'),
-	orderedAt: deviceTime,
-	completedAt: deviceTime,
-	notes: z.string().trim().max(1000).nullable().optional(),
-	voucherCode: z.string().trim().min(1).max(50).nullable().optional(),
-	lines: z
-		.array(
-			z.object({
-				menuItemId: zp.id,
-				qty: quantity,
-				modifierOptionIds: z.array(zp.id).max(50),
-				notes: z.string().trim().max(500).nullable().optional(),
-				/** The tablet's prices for this line (audit only; the server prices it). */
-				unitPrice: signedAmount,
-				modifierTotal: signedAmount,
-				lineTotal: signedAmount,
-			}),
-		)
-		.min(1)
-		.max(500),
-	/** Applied amounts; tendered cash and change stay on the tablet. */
-	payments: z
-		.array(
-			z.object({
-				paymentMethodId: zp.id,
-				amount: positiveAmount,
-				reference: z.string().trim().max(255).nullable().optional(),
-				paidAt: deviceTime,
-			}),
-		)
-		.max(50),
-	/** The tablet's provisional totals (stored as `device_totals`). */
-	totals: z.object({
-		subtotal: signedAmount,
-		discountAmount: amount,
-		taxAmount: amount,
-		total: amount,
-	}),
+/** A percent of at most 100 with up to 2 decimals. */
+const percent = z.string().regex(/^(100(\.0{1,2})?|\d{1,2}(\.\d{1,2})?)$/u)
+
+/** A manual discount (`discount.apply`, ADR-0013 §7): a percent of its base or a whole amount. */
+const DiscountPayload = z.discriminatedUnion('type', [
+	z.object({ type: z.literal('percent'), value: percent }),
+	z.object({ type: z.literal('fixed'), value: amount }),
+])
+
+/**
+ * A void on the tablet (ADR-0023 §7): when, why and who authorized it, the cashier or a
+ * manager who entered their PIN. The server checks `voidedBy` holds `order.void` at the Store.
+ */
+const VoidPayload = z.object({
+	voidedAt: deviceTime,
+	reason: z.string().trim().min(1).max(500),
+	voidedBy: zp.id,
 })
+
+/**
+ * A completed or voided takeaway or dine-in order sold on the tablet (`order.upsert`,
+ * ADR-0023 §5). A later revision of a stored completed order only adds voids: its lines must
+ * be the stored ones in the same order; prices, discounts, voucher and payments stay as stored.
+ */
+export const OrderUpsertPayload = z
+	.object({
+		/** The tablet shift the order was sold in. */
+		shiftClientId: z.uuid(),
+		/** `<deviceCode>-<6 digits>`, the printed receipt number; stored as the order number. */
+		receiptNo: z.string().regex(/^[A-Z0-9]{1,20}-\d{6}$/u),
+		type: z.enum(['dine_in', 'takeaway']),
+		tableId: zp.id.nullable().optional(),
+		status: z.enum(['completed', 'voided']),
+		orderedAt: deviceTime,
+		completedAt: deviceTime,
+		notes: z.string().trim().max(1000).nullable().optional(),
+		/** One voucher per order; an unknown code is stored without a discount and flagged. */
+		voucherCode: z.string().trim().min(1).max(50).nullable().optional(),
+		/** Manual order discount, off the subtotal left after the voucher. */
+		discount: DiscountPayload.nullable().optional(),
+		/** Required when `status` is `voided`. */
+		void: VoidPayload.nullable().optional(),
+		lines: z
+			.array(
+				z.object({
+					menuItemId: zp.id,
+					qty: quantity,
+					modifierOptionIds: z.array(zp.id).max(50),
+					notes: z.string().trim().max(500).nullable().optional(),
+					discount: DiscountPayload.nullable().optional(),
+					/** The tablet's prices for this line (audit only; the server prices it). */
+					unitPrice: signedAmount,
+					modifierTotal: signedAmount,
+					discountAmount: amount.default('0'),
+					lineTotal: signedAmount,
+					/** A voided line leaves the totals; its stock comes back on a completed order. */
+					void: VoidPayload.nullable().optional(),
+				}),
+			)
+			.min(1)
+			.max(500),
+		/** Applied amounts; tendered cash and change stay on the tablet. */
+		payments: z
+			.array(
+				z.object({
+					paymentMethodId: zp.id,
+					amount: positiveAmount,
+					reference: z.string().trim().max(255).nullable().optional(),
+					paidAt: deviceTime,
+				}),
+			)
+			.max(50),
+		/** The tablet's provisional totals (stored as `device_totals`). */
+		totals: z.object({
+			subtotal: signedAmount,
+			discountAmount: amount,
+			taxAmount: amount,
+			total: amount,
+		}),
+	})
+	.refine((order) => order.status !== 'voided' || Boolean(order.void), {
+		error: 'a voided order needs void { voidedAt, reason, voidedBy }',
+		path: ['void'],
+	})

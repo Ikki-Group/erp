@@ -17,6 +17,11 @@ interface PushEntryContext extends DeviceAuthContext {
 	entry: SyncPushEntryDto
 	/** The entry's cashier at the device's Store; the audit actor. */
 	cashier: Actor
+	/**
+	 * Another user at the device's Store holding `permission` there (a manager authorizing a
+	 * void); refuses an unknown user (`SYNC_VOIDER_UNKNOWN`) or a missing permission.
+	 */
+	staffAt: (userId: number, permission: string) => Promise<Actor>
 }
 
 export type PushApplied = Omit<SyncPushResultDto, 'seq'>
@@ -118,6 +123,8 @@ export function createPushHandlers(deps: {
 			permission: 'order.create',
 			async prepare(entry, { device, location }) {
 				const payload = parsePayload(OrderUpsertPayload, entry)
+				const voidOf = (v: z.output<typeof OrderUpsertPayload>['void']) =>
+					v ? { at: v.voidedAt, reason: v.reason, by: v.voidedBy } : null
 				const order: DeviceOrder = {
 					locationId: location.id,
 					device: { id: device.id, code: device.code },
@@ -127,11 +134,19 @@ export function createPushHandlers(deps: {
 					receiptNo: payload.receiptNo,
 					type: payload.type,
 					tableId: payload.tableId ?? null,
+					status: payload.status,
 					orderedAt: payload.orderedAt,
 					completedAt: payload.completedAt,
 					notes: payload.notes ?? null,
 					voucherCode: payload.voucherCode ?? null,
-					lines: payload.lines.map((line) => ({ ...line, notes: line.notes ?? null })),
+					discount: payload.discount ?? null,
+					void: voidOf(payload.void),
+					lines: payload.lines.map((line) => ({
+						...line,
+						notes: line.notes ?? null,
+						discount: line.discount ?? null,
+						void: voidOf(line.void),
+					})),
 					payments: payload.payments.map((payment) => ({
 						...payment,
 						reference: payment.reference ?? null,
@@ -139,9 +154,18 @@ export function createPushHandlers(deps: {
 					totals: payload.totals,
 				}
 				const priced = await orderService.priceDeviceOrder(order)
-				return async ({ cashier }, tx) => {
+				return async ({ cashier, staffAt }, tx) => {
 					if (order.payments.length > 0) cashier.assertCan(location.id, 'payment.create')
-					const write = await orderService.upsertFromDevice(order, priced, cashier, tx)
+					const write = await orderService.upsertFromDevice(
+						order,
+						priced,
+						{
+							cashier,
+							voider: (userId) =>
+								userId === cashier.id ? Promise.resolve(cashier) : staffAt(userId, 'order.void'),
+						},
+						tx,
+					)
 					return write.flags.length > 0 ? { ...result(write), flags: write.flags } : result(write)
 				}
 			},
