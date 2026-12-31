@@ -218,13 +218,15 @@ async function orderByClientId(clientId: string) {
 /** Waits until `client` blocks another backend (the push), so its uncommitted state is held. */
 async function waitUntilBlocking(client: { query: typeof pool.query }): Promise<void> {
 	for (let attempt = 0; ; attempt++) {
+		// Inside the holder's transaction pg_stat_activity is read once and cached: drop it.
+		await client.query('select pg_stat_clear_snapshot()')
 		const { rows } = await client.query<{ n: number }>(
 			'select count(*)::int as n from pg_stat_activity where pg_backend_pid() = any(pg_blocking_pids(pid))',
 		)
 		if ((rows[0]?.n ?? 0) > 0) return
 		if (attempt > 1000) {
 			throw new Error(
-				`the push never waited on the held row (pool ${pool.totalCount}/${pool.idleCount}/${pool.waitingCount})`,
+				`the request never waited on the held row (pool ${pool.totalCount}/${pool.idleCount}/${pool.waitingCount})`,
 			)
 		}
 		await Bun.sleep(10)
@@ -2219,6 +2221,142 @@ describe('POS sync push: orders', () => {
 			await push(s.device.token, [rev1])
 			const rev2 = revise(rev1, 4, { totals: coffeeTotals })
 			expect((await push(s.device.token, [rev2])).results[0]?.flags).toEqual(['table_clash'])
+		})
+
+		describe('one tablet owns its open order', () => {
+			const web = (s: Store, path: string, body: Record<string, unknown>) =>
+				POST(`/pos/order/${path}`, { token: owner, locationId: s.locationId, body })
+
+			/** Everything a refused web write must leave alone. */
+			async function snapshot(orderId: number) {
+				const [order] = await db.select().from(orders).where(eq(orders.id, orderId))
+				const lines = await db.select().from(orderLines).where(eq(orderLines.orderId, orderId))
+				const paid = await db.select().from(payments).where(eq(payments.orderId, orderId))
+				return { order, lines, paid }
+			}
+
+			test('every web change is refused with 409 ORDER_DEVICE_BOUND and changes nothing; the tablet goes on', async () => {
+				const s = await store()
+				const materialId = await recipeMaterial(s.locationId, s.itemId, '1', '10')
+				const promo = await voucher('5000')
+				const plainTable = await diningTable(s.locationId)
+				const voucherTable = await diningTable(s.locationId)
+				const plain = openEntry(2, s, plainTable)
+				const withVoucher = openEntry(3, s, voucherTable, {
+					receiptNo: `${s.device.code}-000002`,
+					voucherCode: promo.code,
+					totals: { subtotal: '50000', discountAmount: '5000', taxAmount: '4950', total: '49950' },
+				})
+				const pushed = await push(s.device.token, [plain, withVoucher])
+				const plainId = pushed.results[0]?.serverId ?? 0
+				const voucherId = pushed.results[1]?.serverId ?? 0
+				const before = [await snapshot(plainId), await snapshot(voucherId)]
+
+				const attempts = [
+					() =>
+						web(s, 'lines/sync', { orderId: plainId, lines: [{ menuItemId: s.itemId, qty: 1 }] }),
+					() => web(s, 'voucher/apply', { orderId: plainId, voucherCode: promo.code }),
+					() => web(s, 'voucher/remove', { orderId: voucherId }),
+					() => web(s, 'payment', { orderId: plainId, paymentMethodId: s.cashId, amount: 1000 }),
+					() => web(s, 'complete', { orderId: plainId }),
+					() => web(s, 'void', { orderId: plainId, reason: 'Taken over on the web' }),
+				]
+				for (const attempt of attempts) {
+					await expectError(await attempt(), 409, 'ORDER_DEVICE_BOUND')
+				}
+				expect([await snapshot(plainId), await snapshot(voucherId)]).toEqual(before)
+				expect([await tableStatus(plainTable), await tableStatus(voucherTable)]).toEqual([
+					'occupied',
+					'occupied',
+				])
+
+				// The tablet's next revision still applies: paid once, deducted once.
+				const rev2 = revise(plain, 4, paid(s, '55500'))
+				expect(await push(s.device.token, [rev2])).toEqual({
+					results: [{ seq: 4, status: 'applied', serverId: plainId }],
+				})
+				expect(await orderByClientId(plain.clientId)).toMatchObject({ status: 'completed' })
+				expect(await db.select().from(payments).where(eq(payments.orderId, plainId))).toHaveLength(
+					1,
+				)
+				expect(await balance(materialId, s.locationId)).toBe('8.000000')
+				expect(await tableStatus(plainTable)).toBe('available')
+			})
+
+			test('a completed tablet order voids on the web as before; a revoked tablet’s open order is taken over', async () => {
+				const s = await store()
+				const tableId = await diningTable(s.locationId)
+				const sold = orderEntry(2, s)
+				const open = openEntry(3, s, tableId, { receiptNo: `${s.device.code}-000002` })
+				const pushed = await push(s.device.token, [sold, open])
+				const soldId = pushed.results[0]?.serverId ?? 0
+				const openId = pushed.results[1]?.serverId ?? 0
+
+				expect((await web(s, 'void', { orderId: soldId, reason: 'Wrong order' })).status).toBe(200)
+				expect(await orderByClientId(sold.clientId)).toMatchObject({ status: 'voided' })
+
+				const pay = () =>
+					web(s, 'payment', { orderId: openId, paymentMethodId: s.cashId, amount: 55500 })
+				const deviceOf = async (id: number) =>
+					(
+						await json(
+							await GET('/pos/order/detail', {
+								token: owner,
+								locationId: s.locationId,
+								query: { id: String(id) },
+							}),
+						)
+					).data.device
+				await expectError(await pay(), 409, 'ORDER_DEVICE_BOUND')
+				expect(await deviceOf(openId)).toEqual({
+					id: s.device.id,
+					code: s.device.code,
+					revoked: false,
+				})
+
+				// Lost tablet: once revoked, the web pays and completes its open order.
+				expect((await POST(`/pos/devices/${s.device.id}/revoke`, { token: owner })).status).toBe(
+					200,
+				)
+				expect((await deviceOf(openId))?.revoked).toBe(true)
+				expect((await pay()).status).toBe(200)
+				expect((await web(s, 'complete', { orderId: openId })).status).toBe(200)
+				expect(await orderByClientId(open.clientId)).toMatchObject({
+					status: 'completed',
+					tableId,
+				})
+				expect(await tableStatus(tableId)).toBe('available')
+			})
+
+			test('a re-pair committing while the web writes still refuses it: the device row is read for share', async () => {
+				const s = await store()
+				const tableId = await diningTable(s.locationId)
+				const open = openEntry(2, s, tableId)
+				const openId = (await push(s.device.token, [open])).results[0]?.serverId ?? 0
+				expect((await POST(`/pos/devices/${s.device.id}/revoke`, { token: owner })).status).toBe(
+					200,
+				)
+
+				const client = await pool.connect()
+				try {
+					// A re-pair un-revokes the device; not committed yet.
+					await client.query('BEGIN')
+					await client.query('UPDATE pos_devices SET revoked_at = NULL WHERE id = $1', [
+						s.device.id,
+					])
+					const inFlight = web(s, 'payment', {
+						orderId: openId,
+						paymentMethodId: s.cashId,
+						amount: 55500,
+					})
+					await waitUntilBlocking(client)
+					await client.query('COMMIT')
+					await expectError(await inFlight, 409, 'ORDER_DEVICE_BOUND')
+				} finally {
+					client.release()
+				}
+				expect(await db.select().from(payments).where(eq(payments.orderId, openId))).toEqual([])
+			})
 		})
 	})
 })

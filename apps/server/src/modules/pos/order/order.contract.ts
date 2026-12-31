@@ -112,6 +112,11 @@ export const OrderDetailDto = z.object({
 	...OrderDto.shape,
 	lines: z.array(OrderLineDto),
 	payments: z.array(OrderPaymentRecordDto),
+	/**
+	 * The tablet that pushed the order; null for a web order. While the order is open and the
+	 * tablet is not revoked, only that tablet changes it (409 `ORDER_DEVICE_BOUND`, ADR-0023 §9).
+	 */
+	device: z.object({ id: zp.id, code: zp.str, revoked: z.boolean() }).nullable(),
 })
 export type OrderDetailDto = z.infer<typeof OrderDetailDto>
 

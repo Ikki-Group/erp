@@ -28,6 +28,11 @@ export const OrderError = {
 			code: 'ORDER_NOT_OPEN',
 			context: { id },
 		}),
+	deviceBound: (id: number, deviceCode: string) =>
+		new ConflictError(
+			`This order is open on tablet ${deviceCode}: change it there, or revoke the tablet`,
+			{ code: 'ORDER_DEVICE_BOUND', context: { id, deviceCode } },
+		),
 	notVoidable: (id: number, status: string) =>
 		new BadRequestError('Order cannot be voided in its current status', {
 			code: 'ORDER_NOT_VOIDABLE',

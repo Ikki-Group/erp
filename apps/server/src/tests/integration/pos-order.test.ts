@@ -138,6 +138,7 @@ describe('pos/order lifecycle', () => {
 		})
 		const detail: Json = await detailRes.json()
 		const total = Number(detail.data.total)
+		expect(detail.data.device).toBeNull()
 
 		await POST('/pos/order/payment', {
 			token,

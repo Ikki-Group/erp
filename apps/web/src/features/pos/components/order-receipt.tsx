@@ -1,5 +1,7 @@
 import { PrinterIcon } from 'lucide-react'
 
+import { InlineAlert } from '@/components/shared/inline-alert.tsx'
+
 import { Button } from '@/components/ui/button'
 import {
 	Dialog,
@@ -19,8 +21,18 @@ interface OrderReceiptProps {
 	locationName: string
 }
 
+/**
+ * The tablet holding an open order it pushed: only that tablet changes the order until it is
+ * revoked (409 `ORDER_DEVICE_BOUND`, ADR-0023 §9).
+ */
+export function boundTablet(order: OrderDetailDto): string | null {
+	if (order.status !== 'open' || !order.device || order.device.revoked) return null
+	return order.device.code
+}
+
 export function OrderReceipt({ open, onOpenChange, order, locationName }: OrderReceiptProps) {
 	if (!order) return null
+	const tablet = boundTablet(order)
 
 	const handlePrint = () => {
 		window.print()
@@ -32,6 +44,12 @@ export function OrderReceipt({ open, onOpenChange, order, locationName }: OrderR
 				<DialogHeader>
 					<DialogTitle>Order receipt</DialogTitle>
 				</DialogHeader>
+
+				{tablet && (
+					<InlineAlert variant="info">
+						Open on tablet {tablet}. Revoke the tablet to take it over.
+					</InlineAlert>
+				)}
 
 				{/* The whole receipt renders in monospace — authentic to how a real thermal
 				    receipt printer outputs text, and gives every amount tabular alignment

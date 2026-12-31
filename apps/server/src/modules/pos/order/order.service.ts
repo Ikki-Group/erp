@@ -364,6 +364,8 @@ export class OrderService {
 			const totals = calculateOrderTotals({ lineTotals, discountAmount, taxRate })
 
 			await this.deps.uow.run(async (tx) => {
+				const current = await this.#lockForWeb(orderId, tx)
+				if (current.status !== 'open') throw OrderError.notOpen(orderId)
 				await this.repo.deleteLinesByOrderId(orderId, tx)
 				await this.repo.insertLines(lineInserts, tx)
 
@@ -430,6 +432,8 @@ export class OrderService {
 
 		// 6. Update order and audit atomically
 		await this.deps.uow.run(async (tx) => {
+			const current = await this.#lockForWeb(orderId, tx)
+			if (current.status !== 'open') throw OrderError.notOpen(orderId)
 			const written = await this.repo.update(
 				orderId,
 				{
@@ -483,6 +487,8 @@ export class OrderService {
 
 		// 4. Update order and audit atomically
 		const result = await this.deps.uow.run(async (tx) => {
+			const current = await this.#lockForWeb(orderId, tx)
+			if (current.status !== 'open') throw OrderError.notOpen(orderId)
 			const written = await this.repo.update(
 				orderId,
 				{
@@ -533,9 +539,7 @@ export class OrderService {
 		// 3. Insert payment and audit atomically. The order row is locked first so
 		// concurrent payments cannot both pass the "exceeds remaining" check.
 		const result = await this.deps.uow.run(async (tx) => {
-			const current = assertFound(await this.repo.findByIdForUpdate(orderId, tx), () =>
-				OrderError.notFound(orderId),
-			)
+			const current = await this.#lockForWeb(orderId, tx)
 			if (current.status !== 'open') throw OrderError.notOpen(orderId)
 
 			const totalPaid = Money.of(await this.repo.sumPaymentsByOrderId(orderId, tx))
@@ -569,17 +573,16 @@ export class OrderService {
 			actor.assertCan(order.locationId)
 			if (order.status !== 'open') throw OrderError.notOpen(orderId)
 
-			const orderTotal = Money.of(order.total)
-			const totalPaid = Money.of(await this.repo.sumPaymentsByOrderId(orderId))
-			const remaining = orderTotal.sub(totalPaid)
-			if (remaining.gt(Money.zero())) throw OrderError.notFullyPaid(orderId, remaining.toString())
-
 			const { updated, voucherId } = await this.deps.uow.run(async (tx) => {
-				// Row lock serializes concurrent completes so stock is deducted once.
-				const current = assertFound(await this.repo.findByIdForUpdate(orderId, tx), () =>
-					OrderError.notFound(orderId),
-				)
+				// Row lock serializes concurrent completes so stock is deducted once, and payments
+				// (recorded under the same lock) cannot change while the total is checked.
+				const current = await this.#lockForWeb(orderId, tx)
 				if (current.status !== 'open') throw OrderError.notOpen(orderId)
+				const totalPaid = Money.of(await this.repo.sumPaymentsByOrderId(orderId, tx))
+				const remaining = Money.of(current.total).sub(totalPaid)
+				if (remaining.gt(Money.zero())) {
+					throw OrderError.notFullyPaid(orderId, remaining.toString())
+				}
 				const updated = await this.#completeInTx(current, new Date(), actor, tx)
 				return { updated, voucherId: current.voucherId }
 			})
@@ -1037,6 +1040,8 @@ export class OrderService {
 		if (await this.repo.tableHeldByOpenOrder(tableId, orderId, tx)) {
 			return { tableId: null, clash: true }
 		}
+		// The push also re-runs an entry on any unique violation, which covers this race too; both
+		// are kept on purpose: the savepoint keeps the clash inside this unit of work.
 		try {
 			await tx.transaction((savepoint) => this.repo.update(orderId, { tableId }, savepoint))
 			return { tableId, clash: false }
@@ -1189,9 +1194,7 @@ export class OrderService {
 		// 2. Update status, reverse stock and voucher use for completed orders, and audit atomically
 		const result = await this.deps.uow.run(async (tx) => {
 			// Row lock serializes concurrent voids so stock is reversed only once.
-			const current = assertFound(await this.repo.findByIdForUpdate(orderId, tx), () =>
-				OrderError.notFound(orderId),
-			)
+			const current = await this.#lockForWeb(orderId, tx)
 			return this.#voidInTx(current, reason, actor, tx)
 		})
 
@@ -1208,6 +1211,24 @@ export class OrderService {
 	}
 
 	// ─── Private ───
+
+	/**
+	 * Row-locks an order for a web change. A tablet's open order changes only on that tablet
+	 * (ADR-0023 §9), whose next revision would otherwise pay or deduct twice or be refused, until
+	 * the tablet is revoked (lost): then the web takes it over. Completed and voided tablet orders
+	 * keep their web actions. The device row is read for share first, in the push's lock order
+	 * (device, then order), so a revoke or re-pair cannot change the answer before commit.
+	 */
+	async #lockForWeb(orderId: number, tx: Tx): Promise<OrderDto> {
+		const device = await this.repo.lockDeviceOf(orderId, tx)
+		const current = assertFound(await this.repo.findByIdForUpdate(orderId, tx), () =>
+			OrderError.notFound(orderId),
+		)
+		if (current.status === 'open' && device && device.revokedAt === null) {
+			throw OrderError.deviceBound(orderId, device.code)
+		}
+		return current
+	}
 
 	/** One order line priced from the item's current data (base price + chosen option prices). */
 	#priceLine(

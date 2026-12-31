@@ -1,6 +1,6 @@
 import { getTableColumns } from 'drizzle-orm'
 
-import { orderLines, orders, payments } from '@/db/schema/pos.ts'
+import { orderLines, orders, payments, posDevices } from '@/db/schema/pos.ts'
 
 import {
 	allOf,
@@ -160,6 +160,14 @@ export interface IOrderRepo {
 	existsByOrderNo(orderNo: string, db: DbContext): Promise<boolean>
 	/** Whether an open order other than `exceptId` sits at the table (`orders_table_open_uniq`). */
 	tableHeldByOpenOrder(tableId: number, exceptId: number | null, db?: DbContext): Promise<boolean>
+	/**
+	 * The tablet that pushed the order, its device row read FOR SHARE until commit so a revoke
+	 * or re-pair waits; undefined for a web order.
+	 */
+	lockDeviceOf(
+		orderId: number,
+		db: DbContext,
+	): Promise<{ id: number; code: string; revokedAt: Date | null } | undefined>
 	findDetailById(id: number, db?: DbContext): Promise<OrderDetailDto | undefined>
 	findPage(filter: OrderFilterDto, db?: DbContext): Promise<WithPaginationResult<OrderDto>>
 	findCursorPage(filter: OrderCursorFilterDto, db?: DbContext): Promise<WithCursorResult<OrderDto>>
@@ -267,14 +275,40 @@ export class OrderRepo implements IOrderRepo {
 		return row !== undefined
 	}
 
+	async lockDeviceOf(
+		orderId: number,
+		db: DbContext,
+	): Promise<{ id: number; code: string; revokedAt: Date | null } | undefined> {
+		return db
+			.select({ id: posDevices.id, code: posDevices.code, revokedAt: posDevices.revokedAt })
+			.from(orders)
+			.innerJoin(posDevices, eq(posDevices.id, orders.deviceId))
+			.where(eq(orders.id, orderId))
+			.for('share', { of: posDevices })
+			.then(takeFirst)
+	}
+
 	async findDetailById(id: number, db: DbContext = this.db): Promise<OrderDetailDto | undefined> {
 		const order = await this.findById(id, db)
 		if (!order) return undefined
 
 		const lines = await this.findLinesByOrderId(id, db)
 		const paymentRecords = await this.findPaymentsByOrderId(id, db)
+		const device = await db
+			.select({ id: posDevices.id, code: posDevices.code, revokedAt: posDevices.revokedAt })
+			.from(orders)
+			.innerJoin(posDevices, eq(posDevices.id, orders.deviceId))
+			.where(eq(orders.id, id))
+			.then(takeFirst)
 
-		return { ...order, lines, payments: paymentRecords }
+		return {
+			...order,
+			lines,
+			payments: paymentRecords,
+			device: device
+				? { id: device.id, code: device.code, revoked: device.revokedAt !== null }
+				: null,
+		}
 	}
 
 	async findPage(

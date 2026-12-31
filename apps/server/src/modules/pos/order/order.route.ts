@@ -109,7 +109,7 @@ function createOrderActionsRoute(service: OrderService) {
 					detail: {
 						summary: 'Complete an order',
 						description:
-							'Only an open, fully paid order can be completed. Deducts recipe ingredients from stock, counts the applied voucher as used, and frees the table.',
+							'Only an open, fully paid order can be completed. Deducts recipe ingredients from stock, counts the applied voucher as used, and frees the table. An open order from a tablet changes only on that tablet (409 `ORDER_DEVICE_BOUND`) unless the tablet is revoked.',
 					},
 				},
 			)
@@ -126,7 +126,7 @@ function createOrderActionsRoute(service: OrderService) {
 					detail: {
 						summary: 'Void an order',
 						description:
-							'An open or completed order can be voided; the reason is stored as the order notes and the table is freed. Voiding a completed order adds the deducted stock back.',
+							'An open or completed order can be voided; the reason is stored as the order notes and the table is freed. Voiding a completed order adds the deducted stock back. An open order from a tablet changes only on that tablet (409 `ORDER_DEVICE_BOUND`) unless the tablet is revoked.',
 					},
 				},
 			)
@@ -146,7 +146,7 @@ function createOrderActionsRoute(service: OrderService) {
 					detail: {
 						summary: 'Sync order lines',
 						description:
-							'Replaces all lines of an open order with the submitted list (not a merge). Prices are re-resolved from the menu items, which must belong to the order location, and totals are recalculated.',
+							'Replaces all lines of an open order with the submitted list (not a merge). Prices are re-resolved from the menu items, which must belong to the order location, and totals are recalculated. An open order from a tablet changes only on that tablet (409 `ORDER_DEVICE_BOUND`) unless the tablet is revoked.',
 					},
 				},
 			)
@@ -166,7 +166,7 @@ function createOrderActionsRoute(service: OrderService) {
 					detail: {
 						summary: 'Apply a voucher to an order',
 						description:
-							'Only on an open order with no voucher yet. An invalid voucher is not an error: the response has `applied: false` and a reason. On success the discount and totals are recalculated.',
+							'Only on an open order with no voucher yet. An invalid voucher is not an error: the response has `applied: false` and a reason. On success the discount and totals are recalculated. An open order from a tablet changes only on that tablet (409 `ORDER_DEVICE_BOUND`) unless the tablet is revoked.',
 					},
 				},
 			)
@@ -183,7 +183,7 @@ function createOrderActionsRoute(service: OrderService) {
 					detail: {
 						summary: 'Remove a voucher from an order',
 						description:
-							'Only on an open order that has a voucher. Clears the discount and recalculates totals.',
+							'Only on an open order that has a voucher. Clears the discount and recalculates totals. An open order from a tablet changes only on that tablet (409 `ORDER_DEVICE_BOUND`) unless the tablet is revoked.',
 					},
 				},
 			)
@@ -203,7 +203,7 @@ function createOrderActionsRoute(service: OrderService) {
 					detail: {
 						summary: 'Record an order payment',
 						description:
-							'Only on an open order. The payment method must be available at the order location and the amount cannot exceed the remaining balance; partial payments are allowed.',
+							'Only on an open order. The payment method must be available at the order location and the amount cannot exceed the remaining balance; partial payments are allowed. An open order from a tablet changes only on that tablet (409 `ORDER_DEVICE_BOUND`) unless the tablet is revoked.',
 					},
 				},
 			)
