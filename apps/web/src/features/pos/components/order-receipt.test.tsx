@@ -57,3 +57,47 @@ it.each([
 	)
 	expect(screen.queryByText(reason)).toBeNull()
 })
+
+it('marks a voided line instead of charging it', () => {
+	const line = {
+		orderId: 1,
+		quantity: '1.000000',
+		modifiers: [],
+		modifierTotal: '0',
+		discountAmount: '0',
+		notes: null,
+	}
+	render(
+		<OrderReceipt
+			open
+			onOpenChange={() => {}}
+			order={order({
+				status: 'completed',
+				lines: [
+					{
+						...line,
+						id: 1,
+						menuItemId: 8,
+						menuItemName: 'Special fried rice',
+						unitPrice: '35000',
+						lineTotal: '35000',
+						status: 'active',
+					},
+					{
+						...line,
+						id: 2,
+						menuItemId: 7,
+						menuItemName: 'Croissant',
+						unitPrice: '18000',
+						lineTotal: '18000',
+						status: 'voided',
+					},
+				],
+			})}
+			locationName="Store"
+		/>,
+	)
+	expect(screen.getByText('Void')).toBeTruthy()
+	expect(screen.queryByText('Rp 18.000')).toBeNull()
+	expect(screen.getAllByText('Rp 35.000')).not.toHaveLength(0)
+})

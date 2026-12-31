@@ -1,3 +1,4 @@
+import { cn } from 'cn'
 import { PrinterIcon } from 'lucide-react'
 
 import { InlineAlert } from '@/components/shared/inline-alert.tsx'
@@ -70,19 +71,25 @@ export function OrderReceipt({ open, onOpenChange, order, locationName }: OrderR
 					<Separator />
 
 					<div className="space-y-1.5">
-						{order.lines.map((line) => (
-							<div key={line.id} className="flex justify-between gap-2">
-								<div className="flex-1 min-w-0">
-									<p className="truncate">{line.menuItemName}</p>
-									<p className="text-muted-foreground">
-										{Number(line.quantity)} x Rp {Number(line.unitPrice).toLocaleString('id-ID')}
-									</p>
+						{order.lines.map((line) => {
+							const voided = line.status === 'voided'
+							return (
+								<div
+									key={line.id}
+									className={cn('flex justify-between gap-2', voided && 'text-muted-foreground')}
+								>
+									<div className={cn('flex-1 min-w-0', voided && 'line-through')}>
+										<p className="truncate">{line.menuItemName}</p>
+										<p className="text-muted-foreground">
+											{Number(line.quantity)} x Rp {Number(line.unitPrice).toLocaleString('id-ID')}
+										</p>
+									</div>
+									<span className="flex-shrink-0">
+										{voided ? 'Void' : `Rp ${Number(line.lineTotal).toLocaleString('id-ID')}`}
+									</span>
 								</div>
-								<span className="flex-shrink-0">
-									Rp {Number(line.lineTotal).toLocaleString('id-ID')}
-								</span>
-							</div>
-						))}
+							)
+						})}
 					</div>
 
 					<Separator />
