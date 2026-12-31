@@ -19,7 +19,7 @@ import { keyset, keysetOrderBy } from '@/infra/database/keyset.ts'
 import type { WithCursorResult, WithPaginationResult } from '@/shared/types/pagination.ts'
 import type { EntityRef } from '@/shared/types/utils.ts'
 
-import { OrderFlagEnum } from './order.contract.ts'
+import { OrderFlagEnum, OrderVoucherTerms } from './order.contract.ts'
 import type {
 	OrderCursorFilterDto,
 	OrderDetailDto,
@@ -58,6 +58,7 @@ export interface DeviceOrderRef {
 	deviceId: number | null
 	clientRevision: number | null
 	status: OrderRow['status']
+	voucherTerms: OrderVoucherTerms | null
 }
 
 const deviceOrderRef = {
@@ -65,12 +66,20 @@ const deviceOrderRef = {
 	deviceId: orders.deviceId,
 	clientRevision: orders.clientRevision,
 	status: orders.status,
+	voucherTerms: orders.voucherTerms,
+}
+
+function toDeviceOrderRef(row: Omit<DeviceOrderRef, 'voucherTerms'> & { voucherTerms: unknown }) {
+	return {
+		...row,
+		voucherTerms: row.voucherTerms === null ? null : OrderVoucherTerms.parse(row.voucherTerms),
+	}
 }
 
 // ─── Mappers ───
 
 function toOrderDto(
-	row: Omit<OrderRow, 'clientId' | 'deviceId' | 'clientRevision' | 'deviceTotals'>,
+	row: Omit<OrderRow, 'clientId' | 'deviceId' | 'clientRevision' | 'deviceTotals' | 'voucherTerms'>,
 ): OrderDto {
 	return {
 		id: row.id,
@@ -204,7 +213,7 @@ export class OrderRepo implements IOrderRepo {
 			.from(orders)
 			.where(eq(orders.clientId, clientId))
 			.limit(1)
-			.then(takeFirst)
+			.then((rows) => rows.map(toDeviceOrderRef).at(0))
 	}
 
 	async findByClientIdForUpdate(
@@ -217,7 +226,7 @@ export class OrderRepo implements IOrderRepo {
 			.where(eq(orders.clientId, clientId))
 			.for('update')
 			.limit(1)
-			.then(takeFirst)
+			.then((rows) => rows.map(toDeviceOrderRef).at(0))
 	}
 
 	async existsByOrderNo(orderNo: string, db: DbContext): Promise<boolean> {

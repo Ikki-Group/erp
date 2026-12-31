@@ -149,6 +149,11 @@ export const orders = pgTable(
 		total: numeric('total', { precision: 18, scale: 0 }).notNull().default('0'),
 		voucherId: integer('voucher_id').references(() => vouchers.id, { onDelete: 'set null' }),
 		voucherCode: varchar('voucher_code', { length: 50 }),
+		/**
+		 * The voucher terms a tablet order was sold with (`OrderVoucherTerms`), kept when applied
+		 * so a later revision recomputes the discount from them, not from an edited voucher.
+		 */
+		voucherTerms: jsonb('voucher_terms'),
 		/** Manual order discount, off the subtotal left after the voucher; `discount_amount` holds both. */
 		discountType: discountTypeEnum('discount_type'),
 		/** Percent (2 dp) or whole amount; null without a manual discount. */

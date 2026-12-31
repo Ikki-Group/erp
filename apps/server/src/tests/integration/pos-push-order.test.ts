@@ -1317,8 +1317,10 @@ describe('POS sync push: orders', () => {
 			expect(await usageCount(promo.id)).toBe(0)
 			expect(await movementsOf(orderId)).toHaveLength(2)
 
-			// A voided order takes no later revision.
-			const after = await push(s.device.token, [revise(rev2, 6, {})])
+			// A voided order is never completed again.
+			const after = await push(s.device.token, [
+				revise(rev2, 6, { status: 'completed', void: null }),
+			])
 			expect(after.stoppedAt).toEqual({
 				seq: 6,
 				code: 'ORDER_REVISION_REFUSED',
@@ -1471,6 +1473,204 @@ describe('POS sync push: orders', () => {
 				revise({ ...rev1, revision: 2 }, 4, { lines: [line] }),
 			])
 			expect(restored.stoppedAt?.code).toBe('ORDER_REVISION_LINES_CHANGED')
+		})
+
+		test('a later void revision of a voided order stores its reason and reverses nothing again', async () => {
+			const s = await store()
+			const materialId = await recipeMaterial(s.locationId, s.itemId, '1', '10')
+			const promo = await voucher('5000')
+			const managerId = await createStoreStaff(s.locationId, 'manager')
+			const rev1 = orderEntry(2, s, {
+				voucherCode: promo.code,
+				payments: [{ paymentMethodId: s.cashId, amount: '49950' }],
+				totals: discounted,
+			})
+			const orderId = (await push(s.device.token, [rev1])).results[0]?.serverId ?? 0
+			expect(await usageCount(promo.id)).toBe(1)
+
+			const rev2 = revise(rev1, 3, { status: 'voided', void: voidBy(managerId, 'Wrong order') })
+			await push(s.device.token, [rev2])
+			expect(await usageCount(promo.id)).toBe(0)
+			expect(await balance(materialId, s.locationId)).toBe('10.000000')
+
+			// The tablet corrects the reason: a new revision, still voided.
+			const rev3 = revise(rev2, 4, { void: voidBy(managerId, 'Customer left') })
+			expect(await push(s.device.token, [rev3])).toEqual({
+				results: [{ seq: 4, status: 'applied', serverId: orderId }],
+			})
+			expect(await orderByClientId(rev1.clientId)).toMatchObject({
+				status: 'voided',
+				clientRevision: 3,
+				notes: 'Customer left',
+			})
+			expect(await usageCount(promo.id)).toBe(0)
+			expect(await balance(materialId, s.locationId)).toBe('10.000000')
+			expect((await movementsOf(orderId)).map((m) => m.type).toSorted()).toEqual([
+				'return_in',
+				'sales',
+			])
+		})
+
+		test('a voucher already at its limit at push is applied, counted and flagged', async () => {
+			const s = await store()
+			const promo = await voucher('5000', { usageLimit: 5, usageCount: 5 })
+			const entry = orderEntry(2, s, {
+				voucherCode: promo.code,
+				payments: [{ paymentMethodId: s.cashId, amount: '49950' }],
+				totals: discounted,
+			})
+			const body = await push(s.device.token, [entry])
+			expect(body.results).toEqual([
+				{ seq: 2, status: 'applied', serverId: expect.any(Number), flags: ['voucher_invalid'] },
+			])
+			expect(await orderByClientId(entry.clientId)).toMatchObject({
+				voucherId: promo.id,
+				discountAmount: '5000',
+				total: '49950',
+			})
+			expect(await usageCount(promo.id)).toBe(6)
+		})
+
+		test('a later revision judges its own voucher: removed, replaced or below its minimum now', async () => {
+			const s = await store()
+			const managerId = await createStoreStaff(s.locationId, 'manager')
+			const soupId = await menuItem(s.locationId, '10000')
+			const coffee = {
+				menuItemId: s.itemId,
+				qty: '2.000000',
+				modifierOptionIds: [s.optionId],
+				unitPrice: '25000',
+				modifierTotal: '10000',
+				lineTotal: '50000',
+			}
+			const soup = {
+				menuItemId: soupId,
+				qty: '1.000000',
+				unitPrice: '10000',
+				modifierTotal: '0',
+				lineTotal: '10000',
+			}
+
+			// An unknown code, then removed: no flag, nothing counted.
+			const unknown = orderEntry(2, s, { voucherCode: `NOPE${uniqueSuffix()}`.toUpperCase() })
+			expect((await push(s.device.token, [unknown])).results[0]?.flags).toEqual(['voucher_invalid'])
+			const removed = revise(unknown, 3, { voucherCode: null })
+			expect((await push(s.device.token, [removed])).results[0]).toEqual({
+				seq: 3,
+				status: 'applied',
+				serverId: expect.any(Number),
+			})
+			expect(await orderByClientId(unknown.clientId)).toMatchObject({
+				voucherId: null,
+				voucherCode: null,
+				flags: [],
+			})
+
+			// An over-limit voucher replaced by a valid one: its use moves, the flag goes.
+			const full = await voucher('5000', { usageLimit: 1, usageCount: 1 })
+			const valid = await voucher('2000')
+			const overLimit = orderEntry(4, s, {
+				receiptNo: `${s.device.code}-000002`,
+				voucherCode: full.code,
+				payments: [{ paymentMethodId: s.cashId, amount: '55500' }],
+				totals: discounted,
+			})
+			expect((await push(s.device.token, [overLimit])).results[0]?.flags).toEqual([
+				'voucher_invalid',
+			])
+			expect(await usageCount(full.id)).toBe(2)
+			// 50000 - 2000 = 48000, tax 5280.
+			const replaced = revise(overLimit, 5, {
+				voucherCode: valid.code,
+				totals: { subtotal: '50000', discountAmount: '2000', taxAmount: '5280', total: '53280' },
+			})
+			expect((await push(s.device.token, [replaced])).results[0]).toEqual({
+				seq: 5,
+				status: 'applied',
+				serverId: expect.any(Number),
+			})
+			expect(await orderByClientId(overLimit.clientId)).toMatchObject({
+				voucherId: valid.id,
+				voucherCode: valid.code,
+				discountAmount: '2000',
+				total: '53280',
+				flags: [],
+			})
+			expect([await usageCount(full.id), await usageCount(valid.id)]).toEqual([1, 1])
+
+			// A valid voucher with a 55000 minimum; voiding the soup leaves 50000: flagged now,
+			// and the voucher is not counted again.
+			const minimum = await voucher('5000', { minPurchase: '55000' })
+			const sale = orderEntry(6, s, {
+				receiptNo: `${s.device.code}-000003`,
+				voucherCode: minimum.code,
+				lines: [coffee, soup],
+				payments: [{ paymentMethodId: s.cashId, amount: '61050' }],
+				totals: { subtotal: '60000', discountAmount: '5000', taxAmount: '6050', total: '61050' },
+			})
+			expect((await push(s.device.token, [sale])).results[0]?.flags).toBeUndefined()
+			const below = revise(sale, 7, {
+				lines: [coffee, { ...soup, void: voidBy(managerId) }],
+				totals: discounted,
+			})
+			expect((await push(s.device.token, [below])).results[0]?.flags).toEqual(['voucher_invalid'])
+			expect(await usageCount(minimum.id)).toBe(1)
+		})
+
+		test('a later revision keeps the sale prices and the voucher terms it was sold with', async () => {
+			const s = await store()
+			const managerId = await createStoreStaff(s.locationId, 'manager')
+			const soupId = await menuItem(s.locationId, '10000')
+			const promo = await voucher('10', { type: 'percentage', maxDiscount: '5000' })
+			const coffee = {
+				menuItemId: s.itemId,
+				qty: '2.000000',
+				modifierOptionIds: [s.optionId],
+				unitPrice: '25000',
+				modifierTotal: '10000',
+				lineTotal: '50000',
+			}
+			const soup = {
+				menuItemId: soupId,
+				qty: '1.000000',
+				unitPrice: '10000',
+				modifierTotal: '0',
+				lineTotal: '10000',
+			}
+			// 60000, 10% capped at 5000, tax 11% of 55000.
+			const rev1 = orderEntry(2, s, {
+				voucherCode: promo.code,
+				lines: [coffee, soup],
+				payments: [{ paymentMethodId: s.cashId, amount: '61050' }],
+				totals: { subtotal: '60000', discountAmount: '5000', taxAmount: '6050', total: '61050' },
+			})
+			expect((await push(s.device.token, [rev1])).results[0]?.flags).toBeUndefined()
+
+			// The voucher and the coffee price change after the sale.
+			await db
+				.update(vouchers)
+				.set({ value: '20', maxDiscount: '20000' })
+				.where(eq(vouchers.id, promo.id))
+			await db.update(menuItems).set({ basePrice: '30000' }).where(eq(menuItems.id, s.itemId))
+
+			// Soup voided: 50000 at the sale's 10% capped at 5000 (not 20% = 10000).
+			const rev2 = revise(rev1, 3, {
+				lines: [coffee, { ...soup, void: voidBy(managerId) }],
+				totals: discounted,
+			})
+			expect((await push(s.device.token, [rev2])).results[0]).toEqual({
+				seq: 3,
+				status: 'applied',
+				serverId: expect.any(Number),
+			})
+			expect(await orderByClientId(rev1.clientId)).toMatchObject({
+				subtotal: '50000',
+				discountAmount: '5000',
+				taxAmount: '4950',
+				total: '49950',
+				flags: [],
+			})
+			expect(await usageCount(promo.id)).toBe(1)
 		})
 
 		test('an order first pushed already voided is stored voided with no stock or voucher left used', async () => {

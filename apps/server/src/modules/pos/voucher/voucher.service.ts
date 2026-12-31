@@ -57,13 +57,23 @@ function voucherProblem(
 	return null
 }
 
+/** A voucher's discount terms, as a tablet order keeps them when the voucher is applied. */
+interface DeviceVoucherTerms {
+	type: VoucherDto['type']
+	value: string
+	maxDiscount: string | null
+	minPurchase: string | null
+}
+
 /** A voucher code on an order pushed from a tablet, priced and judged (ADR-0023 §6). */
 export interface DeviceVoucher {
 	/** Null for an unknown code. */
-	voucher: { id: number; code: string } | null
+	voucher: { id: number; code: string; terms: DeviceVoucherTerms } | null
 	discountAmount: string
 	/** Unknown, inactive, expired or below its minimum when sold (usage is checked in the transaction). */
 	invalid: boolean
+	/** Inactive or expired when sold: a fact of the sale, unlike the minimum on a changing subtotal. */
+	lapsed: boolean
 }
 
 // ─── Service ───
@@ -274,20 +284,29 @@ export class VoucherService {
 	 * A tablet's voucher code (ADR-0023 §6): a known voucher always gives its discount, and is
 	 * invalid when inactive, expired at `soldAt` (the tablet's time) or below its minimum. An
 	 * unknown code gives none and is invalid. Usage is judged by `lockUsage` in the transaction.
+	 * Read through the cache, or on the caller's transaction when `db` is given.
 	 */
-	async priceForDevice(code: string, soldAt: Date, subtotal: string): Promise<DeviceVoucher> {
-		const voucher = await this.getByCode(code)
-		if (!voucher) return { voucher: null, discountAmount: '0', invalid: true }
+	async priceForDevice(
+		code: string,
+		soldAt: Date,
+		subtotal: string,
+		db?: DbContext,
+	): Promise<DeviceVoucher> {
+		const voucher = db ? await this.repo.findByCode(code, db) : await this.getByCode(code)
+		if (!voucher) return { voucher: null, discountAmount: '0', invalid: true, lapsed: false }
+		const problem = voucherProblem(voucher, soldAt, subtotal, false)
+		const { type, value, maxDiscount, minPurchase } = voucher
 		return {
-			voucher: { id: voucher.id, code: voucher.code },
+			voucher: {
+				id: voucher.id,
+				code: voucher.code,
+				terms: { type, value, maxDiscount, minPurchase },
+			},
 			discountAmount: voucherDiscount(voucher, subtotal),
-			invalid: voucherProblem(voucher, soldAt, subtotal, false) !== null,
+			invalid: problem !== null,
+			lapsed:
+				problem === VoucherValidationReason.INACTIVE || problem === VoucherValidationReason.EXPIRED,
 		}
-	}
-
-	/** The voucher read on the caller's transaction (no cache read inside a unit of work). */
-	async readInTx(id: number, db: DbContext): Promise<VoucherDto | undefined> {
-		return this.repo.findById(id, db)
 	}
 
 	// ─── Usage Tracking (called by pos/order) ───

@@ -22,7 +22,7 @@ import type { PaymentMethodApi } from '@/modules/payment-method/index.ts'
 
 import type { ShiftService } from '../shift/shift.service.ts'
 import type { TableService } from '../table/table.service.ts'
-import type { VoucherService } from '../voucher/voucher.service.ts'
+import type { DeviceVoucher, VoucherService } from '../voucher/voucher.service.ts'
 import { calculateLineTotal, calculateOrderTotals, voucherDiscount } from './order.calculator.ts'
 import type { DiscountInput, OrderTotalsResult } from './order.calculator.ts'
 import type {
@@ -40,6 +40,7 @@ import type {
 	OrderRemoveVoucherDto,
 	OrderTypeEnum,
 	OrderVoidDto,
+	OrderVoucherTerms,
 } from './order.contract.ts'
 import type { StockDeductor } from './order.deduction.ts'
 import { deviceOrderFlags, reviewAfterRevision } from './order.flags.ts'
@@ -116,9 +117,11 @@ export interface DeviceOrder {
 export interface PricedDeviceOrder {
 	lines: LineInsert[]
 	/** The known voucher; null for none or an unknown code. */
-	voucher: { id: number; code: string } | null
+	voucher: DeviceVoucher['voucher']
 	/** Unknown code, or a voucher inactive, expired or below its minimum when sold. */
 	voucherInvalid: boolean
+	/** Inactive or expired when sold (kept in the order's voucher terms). */
+	voucherLapsed: boolean
 	totals: OrderTotalsResult
 	/** An active line's item was sold out or inactive at pricing time (`item_unavailable`). */
 	itemUnavailable: boolean
@@ -633,7 +636,7 @@ export class OrderService {
 		// A known voucher discounts and counts even when invalid; an unknown code gives none.
 		const voucher = data.voucherCode
 			? await this.deps.voucherService.priceForDevice(data.voucherCode, data.orderedAt, subtotal)
-			: { voucher: null, discountAmount: '0', invalid: false }
+			: { voucher: null, discountAmount: '0', invalid: false, lapsed: false }
 		const totals = calculateOrderTotals({
 			lineTotals,
 			discountAmount: voucher.discountAmount,
@@ -644,6 +647,7 @@ export class OrderService {
 			lines,
 			voucher: voucher.voucher,
 			voucherInvalid: voucher.invalid,
+			voucherLapsed: voucher.lapsed,
 			totals,
 			itemUnavailable,
 		}
@@ -653,7 +657,7 @@ export class OrderService {
 	 * Stores a tablet order revision inside the caller's unit of work, through the web's rules.
 	 * A new order: payments recorded, then the complete use-case (voucher usage and stock
 	 * deduction, ADR-0013 §1), then the void use-case when it arrives voided. A later revision
-	 * of a stored completed order applies its new voids (`#reviseFromDevice`). A client id
+	 * of a stored completed or voided order goes through `#reviseFromDevice`. A client id
 	 * already stored at this revision or later is a duplicate and changes nothing. The receipt
 	 * number must be of this device's sequence and unused. A concurrent duplicate fails on a
 	 * unique index or waits on the order row lock; the push runs the entry again.
@@ -675,7 +679,7 @@ export class OrderService {
 			if (data.revision <= (stored.clientRevision ?? 0)) {
 				return { id: stored.id, duplicate: true, flags: [] }
 			}
-			return this.#reviseFromDevice(stored.id, data, access, tx)
+			return this.#reviseFromDevice(stored.id, stored.voucherTerms, data, access, tx)
 		}
 		// Priced as a retry, but no longer stored.
 		if (!priced) throw OrderError.createFailed()
@@ -719,6 +723,9 @@ export class OrderService {
 				voucherId: voucher?.id ?? null,
 				// An unknown code is kept for the reviewer, without a voucher.
 				voucherCode: voucher?.code ?? data.voucherCode,
+				voucherTerms: voucher
+					? { ...voucher.terms, invalid: priced.voucherLapsed || limitReached }
+					: null,
 				discountType: data.discount?.type ?? null,
 				discountValue: data.discount?.value ?? null,
 				notes: data.notes,
@@ -785,15 +792,18 @@ export class OrderService {
 	}
 
 	/**
-	 * A later revision of a stored completed order (ADR-0023 §5, §7): its lines must be the
-	 * stored ones in order; each newly voided line is voided (`#voidLineInTx`) and the totals
-	 * recalculated without it; a voided status voids the order (`#voidInTx`). Prices, discounts,
-	 * voucher and payments stay as stored. The revision's flags replace the stored ones
-	 * (`reviewAfterRevision`): `item_unavailable` and `voucher_invalid` are facts of the sale
-	 * and carry over; totals and payments are judged again.
+	 * A later revision of a stored completed or voided order (ADR-0023 §5, §7). Its lines must be
+	 * the stored ones in order; each newly voided line is voided (`#voidLineInTx`). Stored lines
+	 * keep their prices; the voucher discount comes from the terms kept when it was applied
+	 * (`#reviseVoucher`), the manual discount stays as stored. A voided status voids a completed
+	 * order (`#voidInTx`); a voided order takes only a voided revision, which may change its
+	 * reason and reverses nothing again. The revision's flags replace the stored ones
+	 * (`reviewAfterRevision`): `item_unavailable` is a fact of the sale and carries over;
+	 * the voucher, totals and payments are judged again.
 	 */
 	async #reviseFromDevice(
 		orderId: number,
+		storedTerms: OrderVoucherTerms | null,
 		data: DeviceOrder,
 		access: DeviceOrderAccess,
 		tx: Tx,
@@ -801,7 +811,13 @@ export class OrderService {
 		const current = assertFound(await this.repo.findByIdForUpdate(orderId, tx), () =>
 			OrderError.notFound(orderId),
 		)
-		if (current.status !== 'completed') throw OrderError.revisionRefused(orderId, current.status)
+		const wasVoided = current.status === 'voided'
+		if (
+			current.status === 'open' ||
+			(wasVoided && (data.status !== 'voided' || data.voucherCode !== current.voucherCode))
+		) {
+			throw OrderError.revisionRefused(orderId, current.status)
+		}
 
 		const storedLines = await this.repo.findLinesByOrderId(orderId, tx)
 		if (!sameLines(storedLines, data.lines)) throw OrderError.revisionLinesChanged(orderId)
@@ -817,34 +833,51 @@ export class OrderService {
 			actor = await this.#voider(access, lineVoid, current.locationId)
 			await this.#voidLineInTx(current, line, lineVoid, actor, tx)
 		}
-		const totals =
-			newVoids.length > 0
-				? await this.#totalsOf(
-						current,
-						storedLines.filter(
-							(l) => l.status === 'active' && !newVoids.some((v) => v.line.id === l.id),
-						),
-						tx,
-					)
-				: {
-						subtotal: current.subtotal,
-						discountAmount: current.discountAmount,
-						taxAmount: current.taxAmount,
-						total: current.total,
-					}
+		const orderVoider = data.void ? await this.#voider(access, data.void, current.locationId) : null
+		if (orderVoider) actor = orderVoider
+
+		const lineTotals = storedLines
+			.filter((l) => l.status === 'active' && !newVoids.some((v) => v.line.id === l.id))
+			.map((l) => l.lineTotal)
+		const subtotal = lineTotals
+			.reduce((sum, lineTotal) => sum.add(Money.of(lineTotal)), Money.zero())
+			.toAmount()
+		const voucher = await this.#reviseVoucher(current, storedTerms, data, subtotal, tx)
+		const unchanged = newVoids.length === 0 && voucher.discountAmount === current.discountAmount
+		const totals: OrderTotalsResult = unchanged
+			? {
+					subtotal: current.subtotal,
+					discountAmount: current.discountAmount,
+					taxAmount: current.taxAmount,
+					total: current.total,
+				}
+			: calculateOrderTotals({
+					lineTotals,
+					discountAmount: voucher.discountAmount,
+					taxRate: await this.#getTaxRate(),
+					manualDiscount:
+						current.discountType && current.discountValue
+							? { type: current.discountType, value: current.discountValue }
+							: undefined,
+				})
 
 		const flags = deviceOrderFlags({
 			itemUnavailable: current.flags.includes('item_unavailable'),
-			voucherInvalid: current.flags.includes('voucher_invalid'),
+			voucherInvalid: voucher.invalid,
 			serverTotals: totals,
 			deviceTotals: data.totals,
 			paid: Money.of(await this.repo.sumPaymentsByOrderId(orderId, tx)),
 			completed: data.status === 'completed',
 		})
+		const reasonChanged = wasVoided && data.void !== null && data.void.reason !== current.notes
 		const written = await this.repo.update(
 			orderId,
 			{
 				...totals,
+				voucherId: voucher.voucherId,
+				voucherCode: voucher.voucherCode,
+				voucherTerms: voucher.voucherTerms,
+				...(reasonChanged && data.void ? { notes: data.void.reason } : {}),
 				clientRevision: data.revision,
 				deviceTotals: deviceTotalsOf(data),
 				...reviewAfterRevision(
@@ -861,14 +894,95 @@ export class OrderService {
 		)
 		if (!written) throw OrderError.updateFailed(orderId)
 
-		if (data.status === 'voided' && data.void) {
-			const voider = await this.#voider(access, data.void, current.locationId)
+		if (reasonChanged && data.void) {
+			await this.deps.audit.record(
+				auditEntryOf(actor, {
+					module: 'pos-order',
+					entity: 'order',
+					entityId: orderId,
+					action: 'update',
+					summary: `Changed the void reason of order ${current.orderNo}: ${data.void.reason}`,
+					oldValues: { reason: current.notes },
+					newValues: { reason: data.void.reason },
+				}),
+				tx,
+			)
+		}
+		if (!wasVoided && orderVoider && data.void) {
 			const revised = assertFound(await this.repo.findByIdForUpdate(orderId, tx), () =>
 				OrderError.notFound(orderId),
 			)
-			await this.#voidInTx(revised, data.void.reason, voider, tx)
+			await this.#voidInTx(revised, data.void.reason, orderVoider, tx)
 		}
 		return { id: orderId, duplicate: false, flags }
+	}
+
+	/**
+	 * The voucher of a later revision on `subtotal` (ADR-0023 §6). The voucher already applied to
+	 * this order is judged from the terms kept when it was applied (an edit to the voucher since
+	 * changes nothing) and is not counted again. A removed or replaced voucher gives its use
+	 * back; a new code is priced and judged as on a new order, at the tablet's order time.
+	 */
+	async #reviseVoucher(
+		current: OrderDto,
+		storedTerms: OrderVoucherTerms | null,
+		data: DeviceOrder,
+		subtotal: string,
+		tx: Tx,
+	): Promise<{
+		voucherId: number | null
+		voucherCode: string | null
+		voucherTerms: OrderVoucherTerms | null
+		discountAmount: string
+		invalid: boolean
+	}> {
+		const code = data.voucherCode
+		if (current.voucherId !== null && storedTerms && code === current.voucherCode) {
+			return {
+				voucherId: current.voucherId,
+				voucherCode: current.voucherCode,
+				voucherTerms: storedTerms,
+				discountAmount: voucherDiscount(storedTerms, subtotal),
+				invalid:
+					storedTerms.invalid ||
+					(storedTerms.minPurchase !== null &&
+						Money.of(subtotal).lt(Money.of(storedTerms.minPurchase))),
+			}
+		}
+		// The completed order counted its voucher; a voided one gave it back already.
+		if (current.voucherId !== null && current.status === 'completed') {
+			await this.deps.voucherService.decrementUsage(current.voucherId, tx)
+		}
+		if (code === null) {
+			return {
+				voucherId: null,
+				voucherCode: null,
+				voucherTerms: null,
+				discountAmount: '0',
+				invalid: false,
+			}
+		}
+		const priced = await this.deps.voucherService.priceForDevice(code, data.orderedAt, subtotal, tx)
+		if (!priced.voucher) {
+			return {
+				voucherId: null,
+				voucherCode: code,
+				voucherTerms: null,
+				discountAmount: '0',
+				invalid: true,
+			}
+		}
+		const { limitReached } = await this.deps.voucherService.lockUsage(priced.voucher.id, tx)
+		if (current.status === 'completed') {
+			await this.deps.voucherService.incrementUsage(priced.voucher.id, tx)
+		}
+		return {
+			voucherId: priced.voucher.id,
+			voucherCode: priced.voucher.code,
+			voucherTerms: { ...priced.voucher.terms, invalid: priced.lapsed || limitReached },
+			discountAmount: priced.discountAmount,
+			invalid: priced.invalid || limitReached,
+		}
 	}
 
 	/** Cache invalidation after a device order write commits. */
@@ -1175,26 +1289,6 @@ export class OrderService {
 			}),
 			tx,
 		)
-	}
-
-	/** Order totals over `lines` with the order's voucher (current definition) and manual discount. */
-	async #totalsOf(order: OrderDto, lines: OrderLineDto[], tx: Tx): Promise<OrderTotalsResult> {
-		const lineTotals = lines.map((line) => line.lineTotal)
-		const subtotal = lineTotals
-			.reduce((sum, lineTotal) => sum.add(Money.of(lineTotal)), Money.zero())
-			.toAmount()
-		const voucher = order.voucherId
-			? await this.deps.voucherService.readInTx(order.voucherId, tx)
-			: undefined
-		return calculateOrderTotals({
-			lineTotals,
-			discountAmount: voucher ? voucherDiscount(voucher, subtotal) : '0',
-			taxRate: await this.#getTaxRate(),
-			manualDiscount:
-				order.discountType && order.discountValue
-					? { type: order.discountType, value: order.discountValue }
-					: undefined,
-		})
 	}
 
 	/** The user who authorized a void, checked for `order.void` at the Store. */

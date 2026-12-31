@@ -28,6 +28,20 @@ export const OrderFlagEnum = z.enum([
 ])
 export type OrderFlagEnum = z.infer<typeof OrderFlagEnum>
 
+/**
+ * The voucher terms a tablet order was sold with, kept on the order when the voucher is applied
+ * (ADR-0023 §6): later revisions recompute the discount and judge the minimum from them.
+ */
+export const OrderVoucherTerms = z.object({
+	type: z.enum(['percentage', 'fixed']),
+	value: z.string(),
+	maxDiscount: z.string().nullable(),
+	minPurchase: z.string().nullable(),
+	/** Inactive, expired at the order time or already at its usage limit when applied. */
+	invalid: z.boolean(),
+})
+export type OrderVoucherTerms = z.infer<typeof OrderVoucherTerms>
+
 // ─── Response: Order ───
 
 export const OrderDto = z.object({
