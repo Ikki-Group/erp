@@ -35,6 +35,11 @@ The web POS needs a live server round-trip for every order (ADR-0017), so a Stor
 - `Hardware` (print receipt, kick drawer, kiosk on/off, kiosk state, test print) has a `FakeHardware` (in memory; iOS and tests, with a "Fake (simulator)" printer that previews text) and an `AndroidHardware`.
 - `AndroidHardware` talks to Kotlin in `MainActivity` over one `MethodChannel('id.ikki.pos/hardware')`: Bluetooth SPP, USB printer-class bulk transfer, Android lock task for kiosk. LAN printing is a plain `dart:io` socket.
 - Receipts are ESC/POS bytes from a small pure-Dart encoder; the drawer opens through the printer (`ESC p 0 25 250`). No vendor SDK and no printing plugin: tablets are generic, printers are external.
+- Each print call names its printer (the tablet's saved printer settings: connection, Bluetooth MAC / USB `vendorId:productId` / LAN host and port, default 9100, paper width), and `Hardware` also lists paired Bluetooth and attached USB printers for the setup screen. Failures surface as one error type with a message for the cashier.
+- Paper: 58 mm (32 characters, the default) or 80 mm (48 characters). The receipt prints ASCII only (the printer's default code page); other characters print as `?`. Amounts are the stored strings with dot thousands separators, never through `double` (ADR-0003, ADR-0022).
+- A receipt prints only after the order's local transaction committed. A printer failure leaves the order saved and shows the error with Retry; a retry prints the original receipt. Reprints from order history are marked `COPY` and never open the drawer.
+- The drawer opens, in the same print job, only when one of the order's payments was made with a method of type `cash` (the type stored with the payment, the same rule as the shift's expected cash).
+- Kiosk mode is turned on or off only by a user holding `device.kiosk` (ADR-0023 §1); there is no manager-PIN override, because a manager can unlock the tablet as themselves. Without device-owner provisioning, Android treats `startLockTask` as screen pinning and asks to confirm it; the state is read back from Android (`lockTaskModeState`), and kiosk mode is not restored after a restart.
 
 ## Alternatives Considered
 
