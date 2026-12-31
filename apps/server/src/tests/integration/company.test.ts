@@ -14,7 +14,8 @@ async function settingsBody(token: string): Promise<Settings> {
 }
 
 describe('company', () => {
-	test('owner can read company settings', async () => {
+	// Serial: company settings are shared; a concurrent test changing them breaks this one.
+	test.serial('owner can read company settings', async () => {
 		const response = await GET('/company/settings', {
 			token: await loginAs(SEED_USERS.owner.username),
 		})
@@ -29,7 +30,8 @@ describe('company', () => {
 		expect(body.data.offlineBlockHours).toBe(24)
 	})
 
-	test('offline limits are whole hours 1..168 with warn below block', async () => {
+	// Serial: company settings are shared; a concurrent test changing them breaks this one.
+	test.serial('offline limits are whole hours 1..168 with warn below block', async () => {
 		const token = await loginAs(SEED_USERS.owner.username)
 		const fields = await settingsBody(token)
 		for (const limits of [
@@ -49,7 +51,8 @@ describe('company', () => {
 		expect(await settingsBody(token)).toEqual(fields)
 	})
 
-	test('owner changes the offline limits', async () => {
+	// Serial: company settings are shared; a concurrent test changing them breaks this one.
+	test.serial('owner changes the offline limits', async () => {
 		const token = await loginAs(SEED_USERS.owner.username)
 		const fields = await settingsBody(token)
 		try {

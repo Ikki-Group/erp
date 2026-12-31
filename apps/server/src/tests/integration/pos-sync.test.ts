@@ -235,7 +235,8 @@ describe('POS sync pull', () => {
 		}
 	}
 
-	test('the first pull is a full snapshot of the device Store only', async () => {
+	// Serial: company settings are shared; a concurrent test changing them breaks this one.
+	test.serial('the first pull is a full snapshot of the device Store only', async () => {
 		const store = await createStore()
 		const other = await createStore()
 		const voucherId = await createVoucher()
@@ -510,7 +511,8 @@ describe('POS sync pull', () => {
 		expect((await pull(device.token)).paymentMethods).toEqual([])
 	})
 
-	test("every pull sends the company's offline limits", async () => {
+	// Serial: company settings are shared; a concurrent test changing them breaks this one.
+	test.serial("every pull sends the company's offline limits", async () => {
 		const device = await pairDevice(owner, await createLocation(owner, 'store'))
 		const read = await expectData<Record<string, unknown>>(
 			await GET('/company/settings', { token: owner }),
