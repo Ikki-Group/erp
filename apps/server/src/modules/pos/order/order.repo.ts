@@ -158,6 +158,8 @@ export interface IOrderRepo {
 	/** Row-locks a pushed order by its tablet client id. */
 	findByClientIdForUpdate(clientId: string, db: DbContext): Promise<DeviceOrderRef | undefined>
 	existsByOrderNo(orderNo: string, db: DbContext): Promise<boolean>
+	/** Whether an open order other than `exceptId` sits at the table (`orders_table_open_uniq`). */
+	tableHeldByOpenOrder(tableId: number, exceptId: number | null, db?: DbContext): Promise<boolean>
 	findDetailById(id: number, db?: DbContext): Promise<OrderDetailDto | undefined>
 	findPage(filter: OrderFilterDto, db?: DbContext): Promise<WithPaginationResult<OrderDto>>
 	findCursorPage(filter: OrderCursorFilterDto, db?: DbContext): Promise<WithCursorResult<OrderDto>>
@@ -240,6 +242,26 @@ export class OrderRepo implements IOrderRepo {
 			.select({ id: orders.id })
 			.from(orders)
 			.where(eq(orders.orderNo, orderNo))
+			.limit(1)
+			.then(takeFirst)
+		return row !== undefined
+	}
+
+	async tableHeldByOpenOrder(
+		tableId: number,
+		exceptId: number | null,
+		db: DbContext = this.db,
+	): Promise<boolean> {
+		const row = await db
+			.select({ id: orders.id })
+			.from(orders)
+			.where(
+				allOf(
+					eq(orders.tableId, tableId),
+					eq(orders.status, 'open'),
+					exceptId === null ? undefined : sql`${orders.id} <> ${exceptId}`,
+				),
+			)
 			.limit(1)
 			.then(takeFirst)
 		return row !== undefined

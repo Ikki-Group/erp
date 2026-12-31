@@ -12,6 +12,7 @@ const clean = {
 	deviceTotals: totals,
 	paid: Money.of('55500'),
 	completed: true,
+	tableClash: false,
 }
 
 describe('deviceOrderFlags', () => {
@@ -38,6 +39,10 @@ describe('deviceOrderFlags', () => {
 		expect(deviceOrderFlags({ ...clean, voucherInvalid: true })).toEqual(['voucher_invalid'])
 	})
 
+	test('a table held by another open order flags table_clash', () => {
+		expect(deviceOrderFlags({ ...clean, tableClash: true })).toEqual(['table_clash'])
+	})
+
 	test('flags come in the declared order', () => {
 		expect(
 			deviceOrderFlags({
@@ -47,8 +52,15 @@ describe('deviceOrderFlags', () => {
 				deviceTotals: { ...totals, total: '1' },
 				paid: Money.of('1'),
 				completed: true,
+				tableClash: true,
 			}),
-		).toEqual(['item_unavailable', 'voucher_invalid', 'totals_mismatch', 'payment_short'])
+		).toEqual([
+			'item_unavailable',
+			'voucher_invalid',
+			'totals_mismatch',
+			'payment_short',
+			'table_clash',
+		])
 	})
 })
 

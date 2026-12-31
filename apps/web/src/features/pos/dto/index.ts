@@ -122,6 +122,7 @@ export const OrderFlagEnum = z.enum([
 	'voucher_invalid',
 	'totals_mismatch',
 	'payment_short',
+	'table_clash',
 ])
 export type OrderFlagEnum = z.infer<typeof OrderFlagEnum>
 

@@ -292,9 +292,10 @@ const VoidPayload = z.object({
 })
 
 /**
- * A completed or voided takeaway or dine-in order sold on the tablet (`order.upsert`,
- * ADR-0023 §5). A later revision of a stored completed order only adds voids: its lines must
- * be the stored ones in the same order; prices, discounts, voucher and payments stay as stored.
+ * A takeaway or dine-in order sold on the tablet (`order.upsert`, ADR-0023 §5, §9): open
+ * (dine-in, still at its table), completed or voided. A later revision keeps the stored lines
+ * in the same order (same item and quantity) and may void them; an open order may also append
+ * new lines, move to another table, and complete or void. Stored lines keep their prices.
  */
 export const OrderUpsertPayload = z
 	.object({
@@ -303,10 +304,12 @@ export const OrderUpsertPayload = z
 		/** `<deviceCode>-<6 digits>`, the printed receipt number; stored as the order number. */
 		receiptNo: z.string().regex(/^[A-Z0-9]{1,20}-\d{6}$/u),
 		type: z.enum(['dine_in', 'takeaway']),
+		/** A table of the device's Store; a move is a new table id. */
 		tableId: zp.id.nullable().optional(),
-		status: z.enum(['completed', 'voided']),
+		status: z.enum(['open', 'completed', 'voided']),
 		orderedAt: deviceTime,
-		completedAt: deviceTime,
+		/** Required when `status` is `completed`; absent while the order is open. */
+		completedAt: deviceTime.nullable().optional(),
 		notes: z.string().trim().max(1000).nullable().optional(),
 		/** One voucher per order; an unknown code is stored without a discount and flagged. */
 		voucherCode: z.string().trim().min(1).max(50).nullable().optional(),
@@ -333,7 +336,7 @@ export const OrderUpsertPayload = z
 			)
 			.min(1)
 			.max(500),
-		/** Applied amounts; tendered cash and change stay on the tablet. */
+		/** Applied amounts; tendered cash and change stay on the tablet. None while open. */
 		payments: z
 			.array(
 				z.object({
@@ -356,3 +359,12 @@ export const OrderUpsertPayload = z
 		error: 'a voided order needs void { voidedAt, reason, voidedBy }',
 		path: ['void'],
 	})
+	.refine((order) => order.status !== 'completed' || Boolean(order.completedAt), {
+		error: 'a completed order needs completedAt',
+		path: ['completedAt'],
+	})
+	.refine(
+		(order) =>
+			order.status !== 'open' || (!order.completedAt && !order.void && order.payments.length === 0),
+		{ error: 'an open order has no completedAt, void or payments', path: ['status'] },
+	)

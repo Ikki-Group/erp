@@ -138,7 +138,7 @@ export function createPushHandlers(deps: {
 					tableId: payload.tableId ?? null,
 					status: payload.status,
 					orderedAt: payload.orderedAt,
-					completedAt: payload.completedAt,
+					completedAt: payload.completedAt ?? null,
 					notes: payload.notes ?? null,
 					voucherCode: payload.voucherCode ?? null,
 					discount: payload.discount ?? null,
@@ -171,9 +171,7 @@ export function createPushHandlers(deps: {
 					return {
 						applied:
 							write.flags.length > 0 ? { ...result(write), flags: write.flags } : result(write),
-						...(write.duplicate
-							? {}
-							: { afterCommit: () => orderService.invalidateAfterDeviceWrite(write) }),
+						...(write.duplicate ? {} : { afterCommit: () => orderService.afterDeviceWrite(write) }),
 					}
 				}
 			},

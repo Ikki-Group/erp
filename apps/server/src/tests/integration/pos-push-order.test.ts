@@ -27,7 +27,7 @@ import {
 	pairDevice,
 	uniqueSuffix,
 } from '../helpers/fixtures.ts'
-import { GET, POST, json } from '../helpers/request.ts'
+import { GET, POST, PUT, json } from '../helpers/request.ts'
 import { SEED_USERS } from '../helpers/seed.ts'
 import { beforeAll, describe, expect, test } from 'bun:test'
 
@@ -1775,6 +1775,450 @@ describe('POS sync push: orders', () => {
 			const s = await store()
 			const body = await push(s.device.token, [orderEntry(2, s, { payload: { status: 'voided' } })])
 			expect(body.stoppedAt?.code).toBe('SYNC_PAYLOAD_INVALID')
+		})
+	})
+
+	// ─── Dine-in and tables (ADR-0023 §9) ───
+
+	describe('dine-in and tables', () => {
+		const coffee = (s: Store): LineInput => ({
+			menuItemId: s.itemId,
+			qty: '2.000000',
+			modifierOptionIds: [s.optionId],
+			unitPrice: '25000',
+			modifierTotal: '10000',
+			lineTotal: '50000',
+		})
+		const coffeeTotals = {
+			subtotal: '50000',
+			discountAmount: '0',
+			taxAmount: '5500',
+			total: '55500',
+		}
+
+		async function diningTable(locationId: number): Promise<number> {
+			const [row] = await db
+				.insert(tables)
+				.values({ locationId, number: `D-${uniqueSuffix()}`, capacity: 4 })
+				.returning({ id: tables.id })
+			if (!row) throw new Error('table insert failed')
+			return row.id
+		}
+
+		/** Edits an item through the API, so the cached item detail the push prices from is fresh. */
+		async function editItem(
+			s: Store,
+			itemId: number,
+			changes: { basePrice?: string; isSoldOut?: boolean },
+		): Promise<void> {
+			const [item] = await db.select().from(menuItems).where(eq(menuItems.id, itemId))
+			if (!item) throw new Error('no item')
+			if (changes.basePrice) {
+				const res = await PUT('/menu/item/update', {
+					token: owner,
+					locationId: s.locationId,
+					body: {
+						id: itemId,
+						sku: item.sku,
+						name: item.name,
+						basePrice: changes.basePrice,
+						status: item.status,
+					},
+				})
+				expect(res.status).toBe(200)
+			}
+			if (changes.isSoldOut !== undefined) {
+				const res = await POST('/menu/item/availability', {
+					token: owner,
+					locationId: s.locationId,
+					body: { id: itemId, isSoldOut: changes.isSoldOut },
+				})
+				expect(res.status).toBe(200)
+			}
+		}
+
+		async function tableStatus(id: number): Promise<string | undefined> {
+			const [row] = await db.select({ status: tables.status }).from(tables).where(eq(tables.id, id))
+			return row?.status
+		}
+
+		/** An open dine-in order on `tableId` (no payments, no completion time). */
+		function openEntry(
+			seq: number,
+			s: Store,
+			tableId: number,
+			opts: Parameters<typeof orderEntry>[2] = {},
+		): Entry {
+			return orderEntry(seq, s, {
+				tableId,
+				...opts,
+				payments: [],
+				payload: { status: 'open', completedAt: null, ...opts.payload },
+			})
+		}
+
+		const paid = (s: Store, amount: string) => ({
+			status: 'completed',
+			completedAt,
+			payments: [{ paymentMethodId: s.cashId, amount, paidAt: completedAt }],
+		})
+
+		test('an open dine-in order is stored open on its table, which shows occupied', async () => {
+			const s = await store()
+			const materialId = await recipeMaterial(s.locationId, s.itemId, '1', '10')
+			const tableId = await diningTable(s.locationId)
+			const rev1 = openEntry(2, s, tableId)
+
+			const body = await push(s.device.token, [rev1])
+			expect(body).toEqual({
+				results: [{ seq: 2, status: 'applied', serverId: expect.any(Number) }],
+			})
+			expect(await orderByClientId(rev1.clientId)).toMatchObject({
+				type: 'dine_in',
+				status: 'open',
+				tableId,
+				completedAt: null,
+				total: '55500',
+				flags: [],
+			})
+			expect(await tableStatus(tableId)).toBe('occupied')
+			expect(await balance(materialId, s.locationId)).toBe('10.000000')
+			expect(await salesMovements(body.results[0]?.serverId ?? 0)).toEqual([])
+
+			// The pull shows the table occupied to every tablet of the Store.
+			const pulled = await GET('/pos/sync/pull', {
+				headers: { authorization: `Device ${s.device.token}` },
+			})
+			const pulledTables = (await json(pulled)).data.changes.tables as Array<{
+				id: number
+				status: string
+			}>
+			expect(pulledTables.find((t) => t.id === tableId)?.status).toBe('occupied')
+
+			expect((await push(s.device.token, [{ ...rev1, seq: 3 }])).results[0]?.status).toBe(
+				'duplicate',
+			)
+		})
+
+		test('an open order takes no payment and a completed one needs its completion time', async () => {
+			const s = await store()
+			const tableId = await diningTable(s.locationId)
+			const withPayment = orderEntry(2, s, {
+				tableId,
+				payload: { status: 'open', completedAt: null },
+			})
+			const noTime = orderEntry(2, s, { payload: { completedAt: null } })
+			for (const entry of [withPayment, noTime]) {
+				expect((await push(s.device.token, [entry])).stoppedAt?.code).toBe('SYNC_PAYLOAD_INVALID')
+			}
+		})
+
+		test('a later revision adds lines priced from the current menu; stored lines keep their price', async () => {
+			const s = await store()
+			const tableId = await diningTable(s.locationId)
+			const soupId = await menuItem(s.locationId, '10000')
+			const rev1 = openEntry(2, s, tableId)
+			const orderId = (await push(s.device.token, [rev1])).results[0]?.serverId ?? 0
+
+			// The menu changes after the first lines were sent: coffee costs more and is sold out
+			// now, soup costs 12000. The stored coffee keeps its price and raises no flag.
+			await editItem(s, s.itemId, { basePrice: '30000', isSoldOut: true })
+			await editItem(s, soupId, { basePrice: '12000' })
+			const soup = {
+				menuItemId: soupId,
+				qty: '1.000000',
+				unitPrice: '12000',
+				modifierTotal: '0',
+				lineTotal: '12000',
+			}
+			const rev2 = revise(rev1, 3, {
+				lines: [coffee(s), soup],
+				totals: { subtotal: '62000', discountAmount: '0', taxAmount: '6820', total: '68820' },
+			})
+			expect(await push(s.device.token, [rev2])).toEqual({
+				results: [{ seq: 3, status: 'applied', serverId: orderId }],
+			})
+			expect(await orderByClientId(rev1.clientId)).toMatchObject({
+				status: 'open',
+				tableId,
+				clientRevision: 2,
+				subtotal: '62000',
+				taxAmount: '6820',
+				total: '68820',
+				flags: [],
+			})
+			const lines = await db
+				.select()
+				.from(orderLines)
+				.where(eq(orderLines.orderId, orderId))
+				.orderBy(orderLines.id)
+			expect(lines.map((l) => [l.menuItemId, l.unitPrice, l.lineTotal])).toEqual([
+				[s.itemId, '25000', '50000'],
+				[soupId, '12000', '12000'],
+			])
+
+			// A retry stores nothing twice.
+			expect((await push(s.device.token, [{ ...rev2, seq: 4 }])).results[0]?.status).toBe(
+				'duplicate',
+			)
+			expect(
+				await db.select().from(orderLines).where(eq(orderLines.orderId, orderId)),
+			).toHaveLength(2)
+
+			// A new line of a sold-out item is a sale that happened: accepted and flagged.
+			const rev3 = revise(rev2, 5, {
+				lines: [
+					coffee(s),
+					soup,
+					{
+						...coffee(s),
+						qty: '1.000000',
+						unitPrice: '35000',
+						modifierTotal: '5000',
+						lineTotal: '35000',
+					},
+				],
+				totals: { subtotal: '97000', discountAmount: '0', taxAmount: '10670', total: '107670' },
+			})
+			expect((await push(s.device.token, [rev3])).results[0]?.flags).toEqual(['item_unavailable'])
+		})
+
+		test('an open order keeps its stored lines in order: no changed or removed line', async () => {
+			const s = await store()
+			const tableId = await diningTable(s.locationId)
+			const rev1 = openEntry(2, s, tableId)
+			await push(s.device.token, [rev1])
+			const soupId = await menuItem(s.locationId, '10000')
+			const soup = {
+				menuItemId: soupId,
+				qty: '1.000000',
+				unitPrice: '10000',
+				modifierTotal: '0',
+				lineTotal: '10000',
+			}
+			for (const lines of [[{ ...coffee(s), qty: '3.000000' }], [soup], [soup, coffee(s)]]) {
+				const body = await push(s.device.token, [revise(rev1, 3, { lines })])
+				expect(body.stoppedAt?.code).toBe('ORDER_REVISION_LINES_CHANGED')
+			}
+		})
+
+		test('a move puts the order on the new table and frees the old one', async () => {
+			const s = await store()
+			const first = await diningTable(s.locationId)
+			const second = await diningTable(s.locationId)
+			const rev1 = openEntry(2, s, first)
+			await push(s.device.token, [rev1])
+
+			const rev2 = revise(rev1, 3, { tableId: second })
+			expect((await push(s.device.token, [rev2])).results[0]?.status).toBe('applied')
+			expect(await orderByClientId(rev1.clientId)).toMatchObject({ tableId: second, flags: [] })
+			expect([await tableStatus(first), await tableStatus(second)]).toEqual([
+				'available',
+				'occupied',
+			])
+		})
+
+		test("an open order cannot move to another Store's table", async () => {
+			const s = await store()
+			const tableId = await diningTable(s.locationId)
+			const foreign = await diningTable(await createLocation(owner, 'store'))
+			const rev1 = openEntry(2, s, tableId)
+			await push(s.device.token, [rev1])
+
+			const body = await push(s.device.token, [revise(rev1, 3, { tableId: foreign })])
+			expect(body.stoppedAt?.code).toBe('TABLE_WRONG_LOCATION')
+			expect(await orderByClientId(rev1.clientId)).toMatchObject({ tableId, clientRevision: 1 })
+			expect(await tableStatus(foreign)).toBe('available')
+
+			// A completed order keeps its table: a later revision naming another one changes nothing.
+			const done = orderEntry(3, s, { tableId, receiptNo: `${s.device.code}-000002` })
+			await push(s.device.token, [done])
+			const later = revise(done, 4, { tableId: foreign })
+			expect((await push(s.device.token, [later])).results[0]?.status).toBe('applied')
+			expect(await orderByClientId(done.clientId)).toMatchObject({ tableId, clientRevision: 2 })
+		})
+
+		test('a table holding another open order: stored without a table and flagged table_clash', async () => {
+			const s = await store()
+			const tableId = await diningTable(s.locationId)
+			const seated = openEntry(2, s, tableId)
+			const late = openEntry(3, s, tableId, { receiptNo: `${s.device.code}-000002` })
+
+			const body = await push(s.device.token, [seated, late])
+			expect(body.results).toEqual([
+				{ seq: 2, status: 'applied', serverId: expect.any(Number) },
+				{ seq: 3, status: 'applied', serverId: expect.any(Number), flags: ['table_clash'] },
+			])
+			expect(await orderByClientId(seated.clientId)).toMatchObject({ tableId, flags: [] })
+			expect(await orderByClientId(late.clientId)).toMatchObject({
+				status: 'open',
+				tableId: null,
+				flags: ['table_clash'],
+			})
+
+			// The first order pays and leaves; the late one, still naming the table, now gets it.
+			await push(s.device.token, [revise(seated, 4, paid(s, '55500'))])
+			expect(await tableStatus(tableId)).toBe('available')
+			const again = await push(s.device.token, [revise(late, 5, {})])
+			expect(again.results).toEqual([
+				{ seq: 5, status: 'applied', serverId: body.results[1]?.serverId ?? 0 },
+			])
+			expect(await orderByClientId(late.clientId)).toMatchObject({ tableId, flags: [] })
+			expect(await tableStatus(tableId)).toBe('occupied')
+		})
+
+		test('a table taken by a transaction committing during the push clashes too', async () => {
+			const s = await store()
+			const tableId = await diningTable(s.locationId)
+			const other = openEntry(2, s, tableId)
+			// Seated elsewhere first, then moved onto the table by a transaction the push races.
+			await push(s.device.token, [{ ...other, payload: { ...other.payload, tableId: null } }])
+			const otherId = (await orderByClientId(other.clientId))?.id ?? 0
+			const late = openEntry(3, s, tableId, { receiptNo: `${s.device.code}-000002` })
+
+			const client = await pool.connect()
+			let pushed: Promise<PushResult>
+			try {
+				await client.query('BEGIN')
+				await client.query('UPDATE orders SET table_id = $1 WHERE id = $2', [tableId, otherId])
+				pushed = push(s.device.token, [late])
+				await waitUntilBlocking(client)
+				await client.query('COMMIT')
+			} catch (error) {
+				await client.query('ROLLBACK')
+				throw error
+			} finally {
+				client.release()
+			}
+			const body = await pushed
+			expect(body.results).toEqual([
+				{ seq: 3, status: 'applied', serverId: expect.any(Number), flags: ['table_clash'] },
+			])
+			expect(await orderByClientId(late.clientId)).toMatchObject({ tableId: null, status: 'open' })
+		})
+
+		test('a completed order never clashes, and leaves the table to the open order on it', async () => {
+			const s = await store()
+			const tableId = await diningTable(s.locationId)
+			await push(s.device.token, [openEntry(2, s, tableId)])
+			const done = orderEntry(3, s, { tableId, receiptNo: `${s.device.code}-000002` })
+
+			const body = await push(s.device.token, [done])
+			expect(body.results).toEqual([{ seq: 3, status: 'applied', serverId: expect.any(Number) }])
+			expect(await orderByClientId(done.clientId)).toMatchObject({
+				status: 'completed',
+				tableId,
+				flags: [],
+			})
+			expect(await tableStatus(tableId)).toBe('occupied')
+		})
+
+		test('completing an open order deducts stock and counts its voucher once, and frees the table', async () => {
+			const s = await store()
+			const materialId = await recipeMaterial(s.locationId, s.itemId, '1', '10')
+			const promo = await voucher('5000')
+			const tableId = await diningTable(s.locationId)
+			const discounted = {
+				subtotal: '50000',
+				discountAmount: '5000',
+				taxAmount: '4950',
+				total: '49950',
+			}
+			const rev1 = openEntry(2, s, tableId, { voucherCode: promo.code, totals: discounted })
+			const orderId = (await push(s.device.token, [rev1])).results[0]?.serverId ?? 0
+			expect(await usageCount(promo.id)).toBe(0)
+
+			const rev2 = revise(rev1, 3, paid(s, '49950'))
+			expect(await push(s.device.token, [rev2])).toEqual({
+				results: [{ seq: 3, status: 'applied', serverId: orderId }],
+			})
+			expect(await orderByClientId(rev1.clientId)).toMatchObject({
+				status: 'completed',
+				completedAt: new Date(completedAt),
+				tableId,
+				total: '49950',
+				flags: [],
+			})
+			expect(await balance(materialId, s.locationId)).toBe('8.000000')
+			expect(await usageCount(promo.id)).toBe(1)
+			expect(await tableStatus(tableId)).toBe('available')
+
+			const [a, b] = await Promise.all([
+				push(s.device.token, [{ ...rev2, seq: 4 }]),
+				push(s.device.token, [{ ...rev2, seq: 4 }]),
+			])
+			expect([a.results[0]?.status, b.results[0]?.status]).toEqual(['duplicate', 'duplicate'])
+			expect(await salesMovements(orderId)).toEqual([{ materialId, quantity: '2.000000' }])
+			expect(await usageCount(promo.id)).toBe(1)
+			expect(await db.select().from(payments).where(eq(payments.orderId, orderId))).toHaveLength(1)
+		})
+
+		test('voiding an open order frees the table and reverses nothing', async () => {
+			const s = await store()
+			const materialId = await recipeMaterial(s.locationId, s.itemId, '1', '10')
+			const managerId = await createStoreStaff(s.locationId, 'manager')
+			const tableId = await diningTable(s.locationId)
+			const rev1 = openEntry(2, s, tableId)
+			const orderId = (await push(s.device.token, [rev1])).results[0]?.serverId ?? 0
+
+			const rev2 = revise(rev1, 3, { status: 'voided', void: voidBy(managerId, 'Walked out') })
+			expect((await push(s.device.token, [rev2])).results[0]?.status).toBe('applied')
+			expect(await orderByClientId(rev1.clientId)).toMatchObject({
+				status: 'voided',
+				notes: 'Walked out',
+				tableId,
+			})
+			expect(await tableStatus(tableId)).toBe('available')
+			expect(await balance(materialId, s.locationId)).toBe('10.000000')
+			expect(await salesMovements(orderId)).toEqual([])
+			expect((await push(s.device.token, [{ ...rev2, seq: 4 }])).results[0]?.status).toBe(
+				'duplicate',
+			)
+		})
+
+		test('a later revision after review reopens it when table_clash appears', async () => {
+			const s = await store()
+			const taken = await diningTable(s.locationId)
+			const free = await diningTable(s.locationId)
+			await push(s.device.token, [openEntry(2, s, taken)])
+			const stale = { subtotal: '50000', discountAmount: '0', taxAmount: '5500', total: '1' }
+			const rev1 = openEntry(3, s, free, {
+				receiptNo: `${s.device.code}-000002`,
+				totals: stale,
+			})
+			const orderId = (await push(s.device.token, [rev1])).results[0]?.serverId ?? 0
+			const reviewed = await POST(`/pos/orders/${orderId}/review`, {
+				token: owner,
+				locationId: s.locationId,
+			})
+			expect(reviewed.status).toBe(200)
+
+			const rev2 = revise(rev1, 4, { tableId: taken })
+			expect((await push(s.device.token, [rev2])).results[0]?.flags).toEqual([
+				'totals_mismatch',
+				'table_clash',
+			])
+			expect(await orderByClientId(rev1.clientId)).toMatchObject({
+				tableId: null,
+				flags: ['totals_mismatch', 'table_clash'],
+				flagsReviewedAt: null,
+				flagsReviewedBy: null,
+			})
+			// The table it left is free again.
+			expect(await tableStatus(free)).toBe('available')
+			expect((await push(s.device.token, [{ ...rev2, seq: 5 }])).results[0]?.status).toBe(
+				'duplicate',
+			)
+		})
+
+		test('a pushed order keeps table_clash after the totals fix while the table stays taken', async () => {
+			const s = await store()
+			const tableId = await diningTable(s.locationId)
+			await push(s.device.token, [openEntry(2, s, tableId)])
+			const rev1 = openEntry(3, s, tableId, { receiptNo: `${s.device.code}-000002` })
+			await push(s.device.token, [rev1])
+			const rev2 = revise(rev1, 4, { totals: coffeeTotals })
+			expect((await push(s.device.token, [rev2])).results[0]?.flags).toEqual(['table_clash'])
 		})
 	})
 })

@@ -18,13 +18,14 @@ export type OrderLineStatusEnum = z.infer<typeof OrderLineStatusEnum>
 
 /**
  * A clash the server accepted a pushed order despite (ADR-0023 §6). Closed list; declaration
- * order is the stored order. `table_clash` (ticket 11) joins it.
+ * order is the stored order.
  */
 export const OrderFlagEnum = z.enum([
 	'item_unavailable',
 	'voucher_invalid',
 	'totals_mismatch',
 	'payment_short',
+	'table_clash',
 ])
 export type OrderFlagEnum = z.infer<typeof OrderFlagEnum>
 

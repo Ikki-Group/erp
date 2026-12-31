@@ -17,6 +17,8 @@ export interface DeviceOrderFacts {
 	/** Sum of the applied payments. */
 	paid: Money
 	completed: boolean
+	/** The named table held another open order, so the order was stored without it. */
+	tableClash: boolean
 }
 
 /** An order's flags with their review state, as stored. */
@@ -37,6 +39,7 @@ export function deviceOrderFlags(facts: DeviceOrderFacts): OrderFlagEnum[] {
 	if (facts.completed && facts.paid.lt(Money.of(facts.serverTotals.total))) {
 		raised.add('payment_short')
 	}
+	if (facts.tableClash) raised.add('table_clash')
 	return OrderFlagEnum.options.filter((flag) => raised.has(flag))
 }
 

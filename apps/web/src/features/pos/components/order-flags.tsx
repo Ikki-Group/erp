@@ -28,6 +28,11 @@ const FLAG_COPY: Record<OrderFlagEnum, { label: string; description: string }> =
 		label: 'Paid short',
 		description: 'The payments recorded are less than the order total.',
 	},
+	table_clash: {
+		label: 'Table taken',
+		description:
+			'The table the tablet named already had another open order, so this order was kept without a table.',
+	},
 }
 
 export const needsReview = (order: OrderDto) =>
